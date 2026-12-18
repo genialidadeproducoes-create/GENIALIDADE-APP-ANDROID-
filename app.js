@@ -1,38 +1,29 @@
-// Interface v30: recuperação de navegação com fallback local após resposta HTTP não bem-sucedida.
+// Interface v32: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
-let loadIssue=null,loadIssueRaw=null;
+let loadIssue=null,loadIssueRaw=null,persistedSnapshot=null;
 let db=load();
-let persistedSnapshot=JSON.stringify(db);
 function load(){
- let raw;
- try{
-  raw=localStorage.getItem(KEY);
-  if(raw===null)return empty();
-  const stored=JSON.parse(raw);
-  // Aplica às gravações locais as mesmas verificações estruturais e de vínculo usadas na importação.
-  // Em caso de inconsistência, preserva o conteúdo bruto e bloqueia alterações até a recuperação.
-  return validateBackupData(stored);
- }catch(error){
-  loadIssue=error.message||"Falha ao ler ou validar os dados locais";
-  loadIssueRaw=raw===undefined?null:raw;
-  console.error("Dados locais preservados sem sobrescrita:",error);
-  return empty();
- }
+ const state=window.StorageSafety.readValidatedData(localStorage,KEY,validateBackupData,empty);
+ loadIssue=state.issue;
+ loadIssueRaw=state.raw;
+ persistedSnapshot=state.snapshot;
+ if(loadIssue)console.error("Dados locais preservados sem sobrescrita:",state.error||loadIssue);
+ return state.data;
 }
 function save(){
  if(loadIssue){alert("Os dados locais anteriores apresentam uma estrutura inválida e foram preservados para recuperação. Exporte o arquivo bruto antes de qualquer tentativa de substituição.");return false;}
- try{
-  const serialized=JSON.stringify(db);
-  localStorage.setItem(KEY,serialized);
-  persistedSnapshot=serialized;
- }catch(error){
-  try{if(persistedSnapshot)db=JSON.parse(persistedSnapshot);}catch(restoreError){console.error("Falha ao restaurar a cópia anterior em memória:",restoreError);}
+ const result=window.StorageSafety.writeSnapshot(localStorage,KEY,db,persistedSnapshot);
+ if(!result.success){
+  if(result.restoredData!==null)db=result.restoredData;
   try{render();}catch(renderError){console.error("Falha ao redesenhar os dados restaurados:",renderError);}
   alert("Não foi possível salvar neste aparelho. Os dados anteriores foram restaurados nesta sessão. O formulário foi preservado; exporte um backup e verifique o espaço disponível.");
-  console.error(error);return false;
+  console.error(result.error);
+  if(result.restoreError)console.error("Falha ao restaurar a cópia anterior em memória:",result.restoreError);
+  return false;
  }
+ persistedSnapshot=result.snapshot;
  try{render();}
  catch(error){console.error("Os dados foram salvos, mas a atualização visual falhou:",error);alert("Os dados foram salvos, mas a tela não foi atualizada corretamente. Recarregue o aplicativo.");}
  return true;
