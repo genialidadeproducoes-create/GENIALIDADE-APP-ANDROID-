@@ -109,7 +109,29 @@ function initCatalog(){
  draw();
 }
 
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+function initTemporalIndex(){
+ const cadence=document.querySelector("#icehCadence");
+ const info=document.querySelector("#icehCadenceInfo");
+ const series=document.querySelector("#icehTimeSeries");
+ if(!cadence||!info||!series)return;
+ const descriptions={
+  auto:["Cadência adaptativa","A frequência será definida conforme a velocidade do acontecimento, a atualização das fontes e a disponibilidade de séries comparáveis. O sistema não deve publicar uma leitura sem dados novos ou evidência suficiente."],
+  daily:["Acompanhamento diário","Adequado quando o acontecimento muda rapidamente e há dados diários confiáveis. Cada leitura deverá indicar data e hora de referência, fonte e eventual atraso de publicação."],
+  weekly:["Acompanhamento semanal","Adequado para acompanhar a evolução de acontecimentos com mudanças frequentes, mas sem uma série diária consistente. Comparações devem usar semanas equivalentes."],
+  monthly:["Acompanhamento mensal","Adequado para indicadores econômicos e financeiros divulgados mensalmente. O painel deverá respeitar o mês de referência e a data de publicação."],
+  semiannual:["Acompanhamento semestral","Adequado para balanços intermediários e indicadores cuja atualização seja semestral ou para os quais essa janela seja metodologicamente justificável."],
+  annual:["Acompanhamento anual","Adequado para balanços estruturais e séries anuais. Não deve substituir uma frequência mais curta quando o acontecimento exigir acompanhamento mais próximo."]
+ };
+ function draw(){
+  const [heading,body]=descriptions[cadence.value]||descriptions.auto;
+  info.innerHTML="<b>"+esc(heading)+"</b><p>"+esc(body)+"</p>";
+  series.innerHTML='<p><b>Estado da série:</b> ainda não calculada.</p><p class="muted">A escolha da periodicidade organiza a apresentação; ela não cria dados nem autoriza interpolar valores ausentes. Cada leitura futura deverá guardar período de referência, data de publicação, país, acontecimento, indicadores utilizados, fontes, versão metodológica e limitações.</p><p class="muted">O índice oficial só será exibido depois da validação da tabela-mestre ICEH. Até lá, o painel pode mostrar indicadores observados separadamente, sem convertê-los em pontuação ICEH.</p>';
+ }
+ cadence.addEventListener("change",draw);
+ draw();
+}
+\nif("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
 initCatalog();
-initCalculator();
+initCalculator();\ninitTemporalIndex();
