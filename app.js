@@ -1,4 +1,4 @@
-// Interface v29: recuperação de navegação com fallback local após resposta HTTP não bem-sucedida.
+// Interface v30: recuperação de navegação com fallback local após resposta HTTP não bem-sucedida.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
@@ -96,7 +96,23 @@ function initCalculator(){
  event.addEventListener("change",draw);country.addEventListener("change",show);draw();
 }
 function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
-function activateView(viewId){const target=document.getElementById(viewId);if(!target||!target.classList.contains("view"))return;document.querySelectorAll("nav button,.view").forEach(x=>x.classList.remove("active"));target.classList.add("active");const navButton=document.querySelector('nav button[data-tab="'+viewId+'"]');if(navButton)navButton.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});}
+function activateView(viewId){
+ const target=document.getElementById(viewId);
+ if(!target||!target.classList.contains("view"))return;
+ document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===target));
+ document.querySelectorAll("nav button[data-tab]").forEach(button=>{
+  const isCurrent=button.dataset.tab===viewId;
+  button.classList.toggle("active",isCurrent);
+  if(isCurrent)button.setAttribute("aria-current","page");
+  else button.removeAttribute("aria-current");
+ });
+ const heading=target.querySelector("h1");
+ if(heading){
+  heading.setAttribute("tabindex","-1");
+  heading.focus({preventScroll:true});
+ }
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
