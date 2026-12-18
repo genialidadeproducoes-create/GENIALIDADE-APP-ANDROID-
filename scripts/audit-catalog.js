@@ -42,7 +42,9 @@ const countryFilterChecks = [
   ["outros países do Oceano Índico", false],
   ["Global", false],
   ["a definir por evento", false],
-  ["Brasil", true]
+  ["Brasil", true],
+  ["  Países   Baixos  ", true],
+  ["países\\teuropeus", false]
 ];
 for (const [label, expected] of countryFilterChecks) {
   if (isCountry(label) !== expected) {
