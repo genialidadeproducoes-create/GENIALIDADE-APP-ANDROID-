@@ -81,5 +81,5 @@ test("respeita a preferência do usuário por movimento reduzido", () => {
   assert.match(app, /function preferredScrollBehavior\(\)[\s\S]*prefers-reduced-motion/);
   assert.match(app, /behavior:preferredScrollBehavior\(\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
-  assert.match(css, /transition-duration:\\.01ms!important/);
+  assert.ok(css.includes("transition-duration:.01ms!important"));
 });
