@@ -4,9 +4,9 @@
   "private": true,
   "description": "Aplicativo Android e PWA do Projeto Integrado GENIALIDADE PRODUÇÕES",
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html style.css app.js backup-validation.js backup-format.js catalogo.js manifest.webmanifest sw.js icon.svg www/",
+    "build:web": "mkdir -p www && cp index.html style.css app.js backup-validation.js backup-format.js storage-safety.js catalogo.js manifest.webmanifest sw.js icon.svg www/",
     "audit:catalog": "node scripts/audit-catalog.js",
-    "check:syntax": "node --check catalogo.js && node --check backup-validation.js && node --check backup-format.js && node --check app.js && node --check scripts/audit-catalog.js && node --check tests/backup-validation.test.js && node --check tests/backup-format.test.js && node --check tests/accessibility.test.js",
+    "check:syntax": "node --check catalogo.js && node --check backup-validation.js && node --check backup-format.js && node --check storage-safety.js && node --check app.js && node --check scripts/audit-catalog.js && node --check tests/backup-validation.test.js && node --check tests/backup-format.test.js && node --check tests/storage-safety.test.js && node --check tests/accessibility.test.js",
     "test:unit": "node --test tests/*.test.js"
   },
   "dependencies": {
