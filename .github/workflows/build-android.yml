@@ -7,6 +7,7 @@ on:
       - 'style.css'
       - 'app.js'
       - 'backup-validation.js'
+      - 'backup-format.js'
       - 'catalogo.js'
       - 'tests/**'
       - 'manifest.webmanifest'
