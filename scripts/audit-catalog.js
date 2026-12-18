@@ -71,6 +71,7 @@ let invalidClassifications = 0;
 let emptyIndicatorRecords = 0;
 let invalidIndicatorCollections = 0;
 let duplicateCountryLabels = 0;
+let duplicateIndicatorMeasurements = 0;
 const metadataFields = ["name", "value", "unit", "period", "method", "source", "url", "classification", "limitations"];
 const missingFieldsByName = Object.fromEntries(metadataFields.map(field => [field, 0]));
 const classificationDistribution = { observado: 0, derivado: 0, estimativa: 0, proxy: 0 };
@@ -97,7 +98,18 @@ for (const event of events) {
       .filter(([, pattern]) => !indicators.some(item => pattern.test(String(item.name || ""))))
       .map(([name]) => name);
 
+    const seenIndicatorSignatures = new Set();
+    const duplicateIndicatorNames = [];
     for (const item of indicators) {
+      const signature = [
+        item.name, item.unit, item.period, item.source, item.url
+      ].map(value => String(value ?? "").trim().toLocaleLowerCase("pt-BR")).join("\u001f");
+      if (seenIndicatorSignatures.has(signature)) {
+        duplicateIndicatorMeasurements++;
+        duplicateIndicatorNames.push(item.name || "(sem nome)");
+      } else {
+        seenIndicatorSignatures.add(signature);
+      }
       for (const field of metadataFields) {
         if (item[field] === undefined || item[field] === null || item[field] === "") {
           missingMetadata++;
@@ -126,6 +138,7 @@ for (const event of events) {
       country,
       status: missing.length ? "FICHA_PARCIAL" : "COBERTURA_CATEGORIAS_PRESENTE",
       indicators: indicators.length,
+      duplicateIndicators: duplicateIndicatorNames,
       missing
     };
   });
@@ -174,6 +187,7 @@ const summary = {
   countryRecordsWithEmptyIndicatorLists: emptyIndicatorRecords,
   invalidIndicatorCollections,
   duplicateCountryLabels,
+  duplicateIndicatorMeasurements,
   classificationDistribution,
   countryEventSlotsWithAtLeastOneIndicator: allCountryRows.filter(row => row.indicators > 0).length,
   countryEventSlotsWithoutIndicators: allCountryRows.filter(row => row.indicators === 0).length,
@@ -182,7 +196,7 @@ const summary = {
   categoryCoverageDetection: "Correspondência por padrões nos nomes dos indicadores; ausência de correspondência é pendência de classificação/registro, não prova de inexistência do impacto.",
   categoryCoverage,
   orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, missing: row.missing}))})),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
   report
 };
 
@@ -202,6 +216,7 @@ console.log(JSON.stringify({
   countryRecordsWithEmptyIndicatorLists: summary.countryRecordsWithEmptyIndicatorLists,
   invalidIndicatorCollections: summary.invalidIndicatorCollections,
   duplicateCountryLabels: summary.duplicateCountryLabels,
+  duplicateIndicatorMeasurements: summary.duplicateIndicatorMeasurements,
   classificationDistribution: summary.classificationDistribution,
   countryEventSlotsWithAtLeastOneIndicator: summary.countryEventSlotsWithAtLeastOneIndicator,
   countryEventSlotsWithoutIndicators: summary.countryEventSlotsWithoutIndicators,
@@ -213,6 +228,6 @@ console.log(JSON.stringify({
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
-if (process.env.AUDIT_STRICT === "1" && (missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || summary.orphanCountryDataKeys.length > 0)) {
+if (process.env.AUDIT_STRICT === "1" && (missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
   process.exitCode = 1;
 }
