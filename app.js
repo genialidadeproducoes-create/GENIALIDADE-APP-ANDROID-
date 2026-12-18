@@ -18,8 +18,11 @@ function load(){
  }catch{return empty()}
 }
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(db));render();return true;}
+ try{localStorage.setItem(KEY,JSON.stringify(db));}
  catch(error){alert("Não foi possível salvar neste aparelho. Os dados anteriores foram preservados quando possível. Exporte um backup e verifique o espaço disponível.");console.error(error);return false;}
+ try{render();}
+ catch(error){console.error("Os dados foram salvos, mas a atualização visual falhou:",error);alert("Os dados foram salvos, mas a tela não foi atualizada corretamente. Recarregue o aplicativo.");}
+ return true;
 }
 function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -71,7 +74,45 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventD
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;if(related){alert("Este acontecimento possui "+related+" registro(s) relacionado(s). Para preservar a rastreabilidade, exclua ou reassocie esses registros antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
-document.querySelector("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const msg=document.querySelector("#backupMsg");try{const x=JSON.parse(await f.text());if(x.format&&x.format!=="GENIALIDADE-PROJETO-INTEGRADO")throw Error("Arquivo de outro sistema");if(x.version&&x.version>1)throw Error("Versão de backup futura não suportada");const d=x.data||x;if(!d||typeof d!=="object"||Array.isArray(d)||!Array.isArray(d.events)||!Array.isArray(d.evidences)||!Array.isArray(d.causes))throw Error("Estrutura principal inválida");for(const key of ["impacts","assessments","countryStudies"])if(d[key]!==undefined&&!Array.isArray(d[key]))throw Error("Lista inválida: "+key);const restored={...empty(),...d,events:d.events,evidences:d.evidences,causes:d.causes,impacts:d.impacts||[],assessments:d.assessments||[],countryStudies:d.countryStudies||[]};if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){const previous=db;db=restored;if(save()){msg.textContent="Backup importado e salvo neste aparelho."}else{db=previous;render();msg.textContent="A importação não foi concluída: o armazenamento local recusou os dados. Os registros anteriores foram mantidos na sessão."}}}catch(error){msg.textContent="Não foi possível importar: "+(error.message==="Arquivo de outro sistema"||error.message==="Versão de backup futura não suportada"||error.message==="Estrutura principal inválida"||error.message.startsWith("Lista inválida")?"estrutura ou versão incompatível.":"arquivo inválido ou danificado.");console.error(error)}e.target.value=""});
+function validateBackupData(data){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Estrutura principal inválida");
+ const keys=["events","evidences","causes","impacts","assessments","countryStudies"];
+ for(const key of keys){
+  if(data[key]!==undefined&&!Array.isArray(data[key]))throw Error("Lista inválida: "+key);
+  const rows=data[key]||[],seen=new Set();
+  for(let i=0;i<rows.length;i++){
+   const row=rows[i];
+   if(!row||typeof row!=="object"||Array.isArray(row)||typeof row.id!=="string"||!row.id.trim())throw Error("Registro inválido em "+key+" (item "+(i+1)+")");
+   if(seen.has(row.id))throw Error("Identificador duplicado em "+key);
+   seen.add(row.id);
+  }
+ }
+ const eventIds=new Set((data.events||[]).map(row=>row.id));
+ for(const evidence of data.evidences||[]){
+  if(evidence.eventId&&!eventIds.has(evidence.eventId))throw Error("Fonte vinculada a acontecimento inexistente");
+ }
+ return {...empty(),...data,events:data.events||[],evidences:data.evidences||[],causes:data.causes||[],impacts:data.impacts||[],assessments:data.assessments||[],countryStudies:data.countryStudies||[]};
+}
+document.querySelector("#importFile").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const msg=document.querySelector("#backupMsg");
+ try{
+  const x=JSON.parse(await f.text());
+  if(x.format&&x.format!=="GENIALIDADE-PROJETO-INTEGRADO")throw Error("Arquivo de outro sistema");
+  if(x.version!==undefined&&(!Number.isInteger(x.version)||x.version!==1))throw Error("Versão de backup não suportada");
+  const restored=validateBackupData(x.data===undefined?x:x.data);
+  if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){
+   const previous=db;db=restored;
+   if(save())msg.textContent="Backup importado e salvo neste aparelho.";
+   else{db=previous;render();msg.textContent="A importação não foi concluída: o armazenamento local recusou os dados. Os registros anteriores foram mantidos.";}
+  }
+ }catch(error){
+  const known=["Arquivo de outro sistema","Versão de backup não suportada","Estrutura principal inválida","Fonte vinculada a acontecimento inexistente"];
+  msg.textContent="Não foi possível importar: "+(known.includes(error.message)||/^(Lista inválida|Registro inválido|Identificador duplicado)/.test(error.message)?"o backup contém estrutura, registros ou vínculos inválidos.":"arquivo inválido ou danificado.");
+  console.error(error);
+ }
+ e.target.value="";
+});
 
 function catalogPeriodFor(eventId){const ev=db.events.find(e=>e.id===eventId);if(!ev)return "";const source=window.EVENT_CATALOG?.find(x=>x.id===ev.catalogId);return source?.period||[ev.start,ev.end].filter(Boolean).join("–")||""}
 function syncEventPeriod(selectId,inputId){const select=document.getElementById(selectId),input=document.getElementById(inputId);if(!select||!input)return;const update=()=>{const p=catalogPeriodFor(select.value);if(p){input.value=p;input.dataset.autofilled="true"}else if(input.dataset.autofilled==="true"){input.value="";delete input.dataset.autofilled}};select.addEventListener("change",update);update()}
