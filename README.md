@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 27  
+**Versão da interface:** 28  
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -40,7 +40,7 @@ O catálogo é um ponto de partida investigativo, não uma base exaustiva nem um
 - Os registros criados no aplicativo ficam no armazenamento local do navegador/aparelho.
 - Não há, nesta versão, sincronização em nuvem, conta de usuário, banco remoto ou controle de acesso por perfil.
 - Limpar os dados do navegador ou perder o aparelho pode apagar registros locais. Exporte backups regularmente e guarde-os em local seguro.
-- Se os dados locais estiverem corrompidos ou com estrutura incompatível, o aplicativo bloqueia novas alterações antes de modificar formulários ou registros, evitando perda de entradas e sobrescrita da cópia original; quando possível, oferece exportação bruta para recuperação. Se o armazenamento recusar uma gravação, os dados anteriores são restaurados em memória, a tela é redesenhada e os formulários não são limpos. Uma ficha nacional ou evento do catálogo só é apresentado como salvo quando a persistência confirma sucesso. Um backup JSON válido pode ser importado para restaurar o funcionamento.
+- Ao iniciar, o aplicativo valida também os registros já armazenados localmente: formato, identificadores únicos e vínculos entre registros e acontecimentos/fichas nacionais. Se encontrar estrutura incompatível ou vínculo inválido, bloqueia novas alterações e preserva o conteúdo bruto para recuperação; quando possível, oferece exportação bruta. Isso aplica às gravações locais os mesmos controles estruturais usados na importação de backups. Se o armazenamento recusar uma gravação, os dados anteriores são restaurados em memória, a tela é redesenhada e os formulários não são limpos. Uma ficha nacional ou evento do catálogo só é apresentado como salvo quando a persistência confirma sucesso. Um backup JSON válido pode ser importado para restaurar o funcionamento.
 - O backup pode conter informações inseridas pelo usuário; proteja os arquivos exportados e não inclua dados pessoais sensíveis.
 - O cache offline permite recuperar parte da interface após um primeiro carregamento bem-sucedido; não garante acesso a serviços ou dados externos sem conexão.
 - A compilação do APK de depuração não equivale a uma versão de produção assinada, publicada em loja ou testada em todos os aparelhos.
