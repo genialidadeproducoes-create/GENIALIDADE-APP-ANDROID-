@@ -1,4 +1,4 @@
-const CACHE="genialidade-app-shell-v28";
+const CACHE="genialidade-app-shell-v29";
 const FILES=["./","./index.html","./style.css","./app.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -20,7 +20,14 @@ self.addEventListener("fetch",event=>{
   if(refreshFirst){
    try{
     const response=await fetch(event.request,{cache:"no-store"});
-    if(response&&response.ok)await cache.put(event.request,response.clone());
+    if(response&&response.ok){
+     await cache.put(event.request,response.clone());
+     return response;
+    }
+    if(event.request.mode==="navigate"){
+     const fallback=await cache.match("./index.html");
+     if(fallback)return fallback;
+    }
     return response;
    }catch(error){
     const fallback=await cache.match(event.request)||await cache.match("./index.html");
