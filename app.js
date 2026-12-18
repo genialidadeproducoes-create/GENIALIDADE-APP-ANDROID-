@@ -10,22 +10,11 @@ function load(){
   raw=localStorage.getItem(KEY);
   if(raw===null)return empty();
   const stored=JSON.parse(raw);
-  if(!stored||typeof stored!=="object"||Array.isArray(stored))throw Error("Estrutura principal inválida");
-  for(const key of Object.keys(empty())){
-   if(stored[key]!==undefined&&!Array.isArray(stored[key]))throw Error("Lista inválida: "+key);
-  }
-  const base=empty();
-  return {
-   ...base,...stored,
-   events:Array.isArray(stored.events)?stored.events:[],
-   evidences:Array.isArray(stored.evidences)?stored.evidences:[],
-   causes:Array.isArray(stored.causes)?stored.causes:[],
-   impacts:Array.isArray(stored.impacts)?stored.impacts:[],
-   assessments:Array.isArray(stored.assessments)?stored.assessments:[],
-   countryStudies:Array.isArray(stored.countryStudies)?stored.countryStudies:[]
-  };
+  // Aplica às gravações locais as mesmas verificações estruturais e de vínculo usadas na importação.
+  // Em caso de inconsistência, preserva o conteúdo bruto e bloqueia alterações até a recuperação.
+  return validateBackupData(stored);
  }catch(error){
-  loadIssue=error.message||"Falha ao ler os dados locais";
+  loadIssue=error.message||"Falha ao ler ou validar os dados locais";
   loadIssueRaw=raw===undefined?null:raw;
   console.error("Dados locais preservados sem sobrescrita:",error);
   return empty();
