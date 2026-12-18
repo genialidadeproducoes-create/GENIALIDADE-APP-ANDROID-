@@ -123,18 +123,21 @@ test("carrega módulos de catálogo, validação e formato antes da aplicação"
   const catalogIndex = html.indexOf('<script src="./catalogo.js"></script>');
   const validationIndex = html.indexOf('<script src="./backup-validation.js"></script>');
   const formatIndex = html.indexOf('<script src="./backup-format.js"></script>');
+  const storageIndex = html.indexOf('<script src="./storage-safety.js"></script>');
   const appIndex = html.indexOf('<script src="./app.js"></script>');
   assert.ok(catalogIndex >= 0 && validationIndex > catalogIndex);
-  assert.ok(formatIndex > validationIndex && appIndex > formatIndex);
+  assert.ok(formatIndex > validationIndex && storageIndex > formatIndex && appIndex > storageIndex);
 });
 
 test("inclui o módulo de formato no cache offline versionado", () => {
   const sw = fs.readFileSync(path.join(projectRoot, "sw.js"), "utf8");
   assert.match(sw, /genialidade-app-shell-v31/);
   assert.match(sw, /["']\.\/backup-format\.js["']/);
+  assert.match(sw, /["']\.\/storage-safety\.js["']/);
 });
 
 test("copia o módulo de formato para a distribuição web", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
   assert.match(pkg.scripts["build:web"], /backup-format\.js/);
+  assert.match(pkg.scripts["build:web"], /storage-safety\.js/);
 });
