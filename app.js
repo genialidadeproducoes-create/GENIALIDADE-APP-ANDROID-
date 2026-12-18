@@ -1,11 +1,19 @@
 // Interface v24: consulta simples, rastreabilidade e validação reforçada.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
+let loadIssue=null,loadIssueRaw=null;
 let db=load();
 let persistedSnapshot=JSON.stringify(db);
 function load(){
+ let raw;
  try{
-  const stored=JSON.parse(localStorage.getItem(KEY)||"null")||{};
+  raw=localStorage.getItem(KEY);
+  if(raw===null)return empty();
+  const stored=JSON.parse(raw);
+  if(!stored||typeof stored!=="object"||Array.isArray(stored))throw Error("Estrutura principal inválida");
+  for(const key of Object.keys(empty())){
+   if(stored[key]!==undefined&&!Array.isArray(stored[key]))throw Error("Lista inválida: "+key);
+  }
   const base=empty();
   return {
    ...base,...stored,
@@ -16,9 +24,15 @@ function load(){
    assessments:Array.isArray(stored.assessments)?stored.assessments:[],
    countryStudies:Array.isArray(stored.countryStudies)?stored.countryStudies:[]
   };
- }catch{return empty()}
+ }catch(error){
+  loadIssue=error.message||"Falha ao ler os dados locais";
+  loadIssueRaw=raw===undefined?null:raw;
+  console.error("Dados locais preservados sem sobrescrita:",error);
+  return empty();
+ }
 }
 function save(){
+ if(loadIssue){alert("Os dados locais anteriores apresentam uma estrutura inválida e foram preservados para recuperação. Exporte o arquivo bruto antes de qualquer tentativa de substituição.");return false;}
  try{
   const serialized=JSON.stringify(db);
   localStorage.setItem(KEY,serialized);
@@ -86,6 +100,8 @@ document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefa
 document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();const x=formData(e.currentTarget);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});e.currentTarget.reset();save()});
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
+const recoveryBtn=document.querySelector("#exportRecoveryBtn");
+if(recoveryBtn){recoveryBtn.hidden=!loadIssue||loadIssueRaw===null;recoveryBtn.addEventListener("click",()=>{if(loadIssueRaw===null)return;const blob=new Blob([loadIssueRaw],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="recuperacao-bruta-genialidade.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Cópia bruta dos dados locais exportada. Guarde-a antes de qualquer reparo.";});}
 document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
 function validateBackupData(data){
  if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Estrutura principal inválida");
@@ -271,7 +287,7 @@ try{
  initCalculator();
  initTemporalIndex();
  const status=document.querySelector("#appStatus");
- if(status)status.textContent="Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
+ if(status)status.textContent=loadIssue?"ATENÇÃO: os dados locais apresentam estrutura inválida. A cópia original foi preservada; exporte a recuperação bruta antes de qualquer reparo.":"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
 }catch(error){
  console.error("Falha ao iniciar o aplicativo GENIALIDADE:",error);
  const status=document.querySelector("#appStatus");
