@@ -16,6 +16,20 @@ if (!Array.isArray(events)) {
   process.exit(2);
 }
 
+const appSource = fs.readFileSync("app.js", "utf8");
+const catalogDetailsUiChecks = {
+  method: appSource.includes("Como interpretar:") && appSource.includes("i.method"),
+  classification: appSource.includes("Classificação do dado:") && appSource.includes("i.classification"),
+  limitations: appSource.includes("Limitações e ressalvas:") && appSource.includes("i.limitations"),
+  source: appSource.includes("Fonte de referência cadastrada:") && appSource.includes("i.source")
+};
+const missingCatalogDetailsUi = Object.entries(catalogDetailsUiChecks)
+  .filter(([, passed]) => !passed)
+  .map(([field]) => field);
+if (missingCatalogDetailsUi.length) {
+  throw new Error("Detalhes metodológicos não exibidos no aplicativo: " + missingCatalogDetailsUi.join(", "));
+}
+
 const categories = {
   macroeconomia: /PIB|produto|crescimento|infla|produção industrial|produção real/i,
   emprego_renda: /desemprego|emprego|salário|renda|ocupação|massa salarial/i,
@@ -149,6 +163,7 @@ const categoryCoverage = Object.keys(categories).map(category => {
 const summary = {
   generatedAt: new Date().toISOString(),
   rule: "Ausência de indicador significa dado pendente/desconhecido, nunca valor zero.",
+  catalogDetailsUiChecks,
   categories: Object.keys(categories),
   events: report.length,
   countriesListed: report.reduce((n, event) => n + event.countriesListed, 0),
@@ -178,6 +193,7 @@ fs.mkdirSync("reports", { recursive: true });
 fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "\n");
 console.log(JSON.stringify({
   events: summary.events,
+  catalogDetailsUiChecks: summary.catalogDetailsUiChecks,
   countriesListed: summary.countriesListed,
   countriesWithRecords: summary.countriesWithRecords,
   countriesWithoutRecords: summary.countriesWithoutRecords,
