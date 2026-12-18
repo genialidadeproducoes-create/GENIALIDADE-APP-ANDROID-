@@ -32,7 +32,8 @@ O service worker atualiza os arquivos após respostas bem-sucedidas e, quando um
 
 - Ausência de dado significa **desconhecido**, nunca zero.
 - Não preencher lacunas com números, datas, pesos ou parâmetros inventados.
-- Indicadores devem manter fonte, período, unidade, método e limitações identificáveis.
+- Indicadores devem manter fonte, período, unidade, método, classificação metodológica e limitações explícitas.
+- Classificações permitidas no catálogo: `observado`, `derivado`, `estimativa` e `proxy`; a classificação não substitui a análise de causalidade.
 - Separar observação, cálculo derivado, estimativa/proxy, correlação, hipótese causal e atribuição.
 - Evitar dupla contagem de danos e perdas.
 - Não calcular o score final do ICEH antes da recuperação e reconciliação da tabela-mestre oficial.
@@ -55,7 +56,7 @@ O workflow **Auditar cobertura nacional do catálogo** examina as relações aco
 
 A classificação é estrutural e baseada em padrões nos nomes dos indicadores. Uma categoria sem correspondência significa que falta um indicador reconhecido no catálogo; não prova que o impacto não ocorreu. Do mesmo modo, uma ficha com pelo menos um indicador não deve ser interpretada como ficha completa.
 
-Na auditoria do commit `27019c2` foram identificadas 88 combinações acontecimento-país com ao menos um indicador, sem registros ausentes e sem metadados obrigatórios faltando. Entretanto, as 88 fichas continuavam parciais em relação às sete dimensões. Cobertura nominal encontrada nessa execução: macroeconomia 78,4%; emprego/renda 1,1%; comércio 2,3%; financeiro 0%; social/humano 17,0%; custos/danos 4,5%; recuperação 2,3%. Esses percentuais são uma fotografia daquela versão do catálogo, não uma medida da intensidade do dano e não um ICEH calculado.
+Na auditoria estrita do commit `bb229cb` foram identificadas 88 combinações acontecimento-país com ao menos um indicador, sem registros ausentes. Os 97 indicadores cadastrados estavam classificados: 69 `observado`, 22 `derivado` e 6 `estimativa`. A auditoria encontrou zero campos obrigatórios faltando (incluindo classificação e limitações), zero valores não numéricos, zero URLs de fonte inválidas e zero chaves nacionais órfãs. Entretanto, as 88 fichas ainda tinham lacunas em uma ou mais das sete dimensões. Cobertura nominal detectada: macroeconomia 78,4%; emprego/renda 1,1%; comércio 2,3%; financeiro 0%; social/humano 17,0%; custos/danos 4,5%; recuperação 2,3%. Esses percentuais vêm da correspondência de padrões nos nomes dos indicadores; ausência de correspondência significa pendência de classificação/registro, não ausência comprovada de impacto. Eles não medem intensidade de dano e não representam um ICEH calculado.
 
 ## Automação do GitHub
 
@@ -70,7 +71,7 @@ Consulte a aba **Actions** do repositório para verificar o resultado de cada ex
 
 ## Desenvolvimento local
 
-Requisitos usados pelo workflow Android: Node.js 22, Java 21 e Android SDK com plataforma/build-tools 35.
+Requisitos usados pelo workflow Android: Node.js 22, Java 21, Capacitor 8.7.1 e Android SDK API 36 com Build Tools 36. O Capacitor Core, Android e CLI permanecem alinhados na mesma versão principal.
 
 ```bash
 npm install
