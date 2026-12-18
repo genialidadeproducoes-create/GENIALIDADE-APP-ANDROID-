@@ -1,4 +1,4 @@
-// Interface v19: consulta principal simplificada; detalhes técnicos sob demanda.
+// Interface v22: consulta principal simplificada; detalhes técnicos sob demanda.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let db=load();
@@ -80,7 +80,7 @@ document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();const x=formData(e.currentTarget);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});e.currentTarget.reset();save()});
 document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();const x=formData(e.currentTarget);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});e.currentTarget.reset();save()});
 
-document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;if(related){alert("Este acontecimento possui "+related+" registro(s) relacionado(s). Para preservar a rastreabilidade, exclua ou reassocie esses registros antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
 function validateBackupData(data){
  if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Estrutura principal inválida");
@@ -98,6 +98,13 @@ function validateBackupData(data){
  const eventIds=new Set((data.events||[]).map(row=>row.id));
  for(const evidence of data.evidences||[]){
   if(evidence.eventId&&!eventIds.has(evidence.eventId))throw Error("Fonte vinculada a acontecimento inexistente");
+ }
+ const studyKeys=new Set();
+ for(const study of data.countryStudies||[]){
+  if(typeof study.catalogId!=="string"||!study.catalogId.trim()||typeof study.country!=="string"||!study.country.trim())throw Error("Ficha nacional sem acontecimento ou país identificado");
+  const key=study.catalogId+"::"+study.country;
+  if(studyKeys.has(key))throw Error("Ficha nacional duplicada para o mesmo acontecimento e país");
+  studyKeys.add(key);
  }
  return {...empty(),...data,events:data.events||[],evidences:data.evidences||[],causes:data.causes||[],impacts:data.impacts||[],assessments:data.assessments||[],countryStudies:data.countryStudies||[]};
 }
