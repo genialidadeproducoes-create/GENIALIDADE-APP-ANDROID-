@@ -69,6 +69,12 @@ Os workflows em `.github/workflows/` executam tarefas no GitHub Actions:
 
 Consulte a aba **Actions** do repositório para verificar o resultado de cada execução e baixar os artefatos enquanto estiverem disponíveis. Um workflow concluído com sucesso confirma aquela etapa automatizada; não substitui testes de instalação, acessibilidade, segurança e uso real.
 
+## Testes automatizados
+
+Execute `npm run check:syntax` para verificar a sintaxe e `npm run test:unit` para executar os testes isolados de validação de backup. O workflow **Testes de integridade do aplicativo** roda essas verificações no GitHub Actions quando os arquivos relacionados são alterados.
+
+Os testes cobrem estrutura, coleções, identificadores únicos, relações com acontecimentos, vínculos das fichas nacionais ao catálogo e preservação do objeto de entrada. Eles não calculam o ICEH nem substituem a validação documental da tabela-mestre.
+
 ## Desenvolvimento local
 
 Requisitos usados pelo workflow Android: Node.js 22, Java 21, Capacitor 8.7.1 e Android SDK API 36 com Build Tools 36. O Capacitor Core, Android e CLI permanecem alinhados na mesma versão principal.
