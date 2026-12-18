@@ -1,4 +1,4 @@
-// Interface v28: validação estrutural e de vínculos também no carregamento local.
+// Interface v29: recuperação de navegação com fallback local após resposta HTTP não bem-sucedida.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let loadIssue=null,loadIssueRaw=null;
