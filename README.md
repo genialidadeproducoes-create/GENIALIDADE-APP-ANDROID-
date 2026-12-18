@@ -1,39 +1,85 @@
-# Aplicativo GENIALIDADE — versão inicial Android
+# GENIALIDADE PRODUÇÕES — Projeto Integrado
 
-Esta primeira entrega é uma aplicação web progressiva (PWA), preparada para instalação pela tela inicial do Chrome no Android. Ela ainda não é um APK nativo.
+**Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
+**Versão da interface:** 24  
+**Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
+**Autoria:** Adriano Gomes da Silva
 
-## Instalação no Android
-1. Publique/ative o GitHub Pages para a pasta raiz do repositório ou configure hospedagem HTTPS.
-2. Abra o endereço publicado no Google Chrome do Android.
-3. Abra o menu ⋮ e escolha **Instalar app** ou **Adicionar à tela inicial**.
-4. Confirme. O ícone abrirá a aplicação em modo de aplicativo.
+Este repositório contém a aplicação web progressiva (PWA) e a configuração para gerar um APK Android de depuração usando Capacitor. A interface foi concebida para ser simples; isso não reduz as exigências de rastreabilidade, validação metodológica e integridade dos dados.
 
-## Recursos desta versão
-- Interface adaptável a telas de celular.
-- Cadastro local de eventos, fontes/evidências e relações causais.
-- Painel de contagens e pendências.
-- Exportação e importação de backup JSON.
-- Cache básico para abrir a estrutura sem conexão após o primeiro carregamento.
+## Acessar e instalar
 
-## Limitações conhecidas
-- Os dados ficam no armazenamento local do navegador/aparelho; não há sincronização em nuvem.
-- Não há ainda login, múltiplos usuários, banco de dados remoto ou permissões por perfil.
-- O ICEH não calcula score final: o cadastro-mestre aprovado precisa ser recuperado e validado.
-- Os campos C1–C8 ainda dependem de conferência da redação oficial.
-- Esta versão inicial não substitui pesquisa documental, validação de fontes ou auditoria independente.
+- **Aplicativo publicado:** https://genialidadeproducoes-create.github.io/GENIALIDADE-APP-ANDROID-/
+- **Código-fonte:** https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-
 
-## Próximas etapas técnicas
-1. Testes funcionais em Android e validação de acessibilidade.
-2. Recuperar e reconciliar cadastro-mestre ICEH e formulários C1–C8.
-3. Implementar banco estruturado, sincronização segura e trilha de auditoria.
-4. Evoluir para pacote Android APK/AAB (Capacitor ou solução nativa) e distribuição controlada.
+No Android, abra o endereço publicado no Chrome e use o menu do navegador para instalar o aplicativo ou adicioná-lo à tela inicial. A disponibilidade da opção pode variar conforme navegador e dispositivo.
 
-**Privacidade:** não inserir dados pessoais sensíveis. Faça backups regulares.
+## Módulos
 
-## Catálogo histórico e aplicativo Android
+- **Catálogo histórico:** consulta de acontecimentos e informações documentais disponíveis.
+- **Calculadora das Consequências e Causalidade:** organização de eventos, causas, impactos, avaliações e evidências.
+- **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
+- **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
+- **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
 
-O catálogo inicial reúne acontecimentos históricos e crises para investigação: causas, cadeia de consequências, áreas de impacto, danos, reconstrução, recuperação e fontes de referência. O catálogo é ampliável. Valores quantitativos só devem ser publicados após validação de fonte, unidade, período, moeda e metodologia.
+O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
 
-### Gerar APK
+## Metodologia e integridade
 
-O workflow `.github/workflows/build-android.yml` compila um APK Android de depuração. No GitHub, abra **Actions → Gerar APK Android → Run workflow**. Quando a execução terminar com sucesso, abra a execução e baixe o artefato `genialidade-producoes-android-apk`. Esse APK é para instalação/teste; uma distribuição pública assinada exige configuração de chave de assinatura e versão de release.
+- Ausência de dado significa **desconhecido**, nunca zero.
+- Não preencher lacunas com números, datas, pesos ou parâmetros inventados.
+- Indicadores devem manter fonte, período, unidade, método e limitações identificáveis.
+- Separar observação, cálculo derivado, estimativa/proxy, correlação, hipótese causal e atribuição.
+- Evitar dupla contagem de danos e perdas.
+- Não calcular o score final do ICEH antes da recuperação e reconciliação da tabela-mestre oficial.
+
+O catálogo é um ponto de partida investigativo, não uma base exaustiva nem uma validação automática das fontes. A existência de um indicador cadastrado não comprova, por si só, sua qualidade ou completude.
+
+## Armazenamento, privacidade e limites atuais
+
+- Os registros criados no aplicativo ficam no armazenamento local do navegador/aparelho.
+- Não há, nesta versão, sincronização em nuvem, conta de usuário, banco remoto ou controle de acesso por perfil.
+- Limpar os dados do navegador ou perder o aparelho pode apagar registros locais. Exporte backups regularmente e guarde-os em local seguro.
+- O backup pode conter informações inseridas pelo usuário; proteja os arquivos exportados e não inclua dados pessoais sensíveis.
+- O cache offline permite recuperar parte da interface após um primeiro carregamento bem-sucedido; não garante acesso a serviços ou dados externos sem conexão.
+- A compilação do APK de depuração não equivale a uma versão de produção assinada, publicada em loja ou testada em todos os aparelhos.
+
+## Automação do GitHub
+
+Os workflows em `.github/workflows/` executam tarefas no GitHub Actions:
+
+- **Publicar aplicativo GENIALIDADE:** publica a versão do repositório no GitHub Pages após alterações na branch principal.
+- **Compilar e disponibilizar APK Android:** compila um APK de depuração quando arquivos relevantes do aplicativo mudam ou quando o workflow é iniciado manualmente.
+- **Empacotar projeto em ZIP:** gera um arquivo ZIP do código versionado após alterações na branch principal ou execução manual.
+
+Consulte a aba **Actions** do repositório para verificar o resultado de cada execução e baixar os artefatos enquanto estiverem disponíveis. Um workflow concluído com sucesso confirma aquela etapa automatizada; não substitui testes de instalação, acessibilidade, segurança e uso real.
+
+## Desenvolvimento local
+
+Requisitos usados pelo workflow Android: Node.js 22, Java 21 e Android SDK com plataforma/build-tools 35.
+
+```bash
+npm install
+npm run build:web
+npx cap add android
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+O comando `npx cap add android` é necessário apenas na primeira criação da plataforma Android. O APK de depuração gerado pelo Gradle fica em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Próximas frentes de evolução
+
+1. Ampliar a cobertura nacional com documentação e fontes verificáveis.
+2. Declarar e validar a classificação metodológica dos indicadores.
+3. Testar fluxos de backup, exclusão, recuperação e integridade referencial em cenários extremos.
+4. Auditar acessibilidade, navegação por teclado, contraste e experiência em telas pequenas.
+5. Testar instalação e execução em aparelhos Android reais.
+6. Recuperar e reconciliar a tabela-mestre ICEH antes de qualquer cálculo final.
+7. Avaliar sincronização e autenticação apenas com projeto de segurança, privacidade e governança de dados.
+
+---
+
+**GENIALIDADE PRODUÇÕES**  
+“Do simples ao mágico, do mágico à própria genialidade.”
