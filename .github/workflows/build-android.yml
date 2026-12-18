@@ -73,6 +73,8 @@ jobs:
           }
           NODE
       - name: Auditar cobertura nacional do catálogo
+        env:
+          AUDIT_STRICT: "1"
         run: npm run audit:catalog
       - name: Preparar arquivos do aplicativo
         run: npm run build:web
