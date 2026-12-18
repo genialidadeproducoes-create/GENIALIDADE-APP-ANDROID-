@@ -160,3 +160,10 @@ test("restaura a última cópia quando o acesso ao armazenamento é bloqueado", 
   assert.deepEqual(result.restoredData, previous);
   assert.match(result.error.message, /Acesso ao armazenamento bloqueado/);
 });
+
+test("aplicativo centraliza todas as leituras e gravações em StorageSafety", () => {
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(app, /readValidatedData\(\(\)=>localStorage/);
+  assert.match(app, /writeSnapshot\(\(\)=>localStorage/);
+  assert.doesNotMatch(app, /localStorage\s*\.\s*(getItem|setItem)\s*\(/);
+});
