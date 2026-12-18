@@ -37,6 +37,22 @@ const isCountry = value => {
   // Rótulos regionais e grupos não são países; "Países Baixos" permanece um país válido.
   return !genericCountryLabels.has(label) && !genericCountryPrefixes.some(prefix => label.startsWith(prefix));
 };
+const countryFilterChecks = [
+  ["Países Baixos", true],
+  ["países europeus", false],
+  ["países importadores de petróleo", false],
+  ["países de todos os continentes", false],
+  ["países da União Europeia", false],
+  ["países importadores de energia e alimentos", false],
+  ["Global", false],
+  ["a definir por evento", false],
+  ["Brasil", true]
+];
+for (const [label, expected] of countryFilterChecks) {
+  if (isCountry(label) !== expected) {
+    throw new Error("Falha na classificação de rótulo do catálogo: " + label);
+  }
+}
 const report = [];
 let missingRecords = 0;
 let missingMetadata = 0;
@@ -93,7 +109,7 @@ const summary = {
   countriesWithRecords: report.reduce((n, event) => n + event.countriesWithRecords, 0),
   countriesWithoutRecords: missingRecords,
   indicatorMetadataFieldsMissing: missingMetadata,
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, missing: row.missing}))})),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, missing: row.missing}))})),
   report
 };
 
