@@ -1,4 +1,4 @@
-// Interface v25: consulta simples, rastreabilidade e validação reforçada.
+// Interface v26: consulta simples, rastreabilidade e validação reforçada.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let loadIssue=null,loadIssueRaw=null;
