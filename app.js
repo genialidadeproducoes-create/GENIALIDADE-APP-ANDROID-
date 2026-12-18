@@ -1,4 +1,4 @@
-// Interface v32: validação de backups e recuperação segura dos dados locais.
+// Interface v33: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
@@ -28,7 +28,15 @@ function save(){
  catch(error){console.error("Os dados foram salvos, mas a atualização visual falhou:",error);alert("Os dados foram salvos, mas a tela não foi atualizada corretamente. Recarregue o aplicativo.");}
  return true;
 }
-function canMutate(){if(!loadIssue)return true;alert("Os dados locais originais estão protegidos. Exporte a recuperação bruta ou importe um backup válido antes de adicionar, alterar ou excluir registros.");return false;}
+function canMutate(){
+ if(!loadIssue)return true;
+ const recoveryAvailable=loadIssueRaw!==null;
+ const message=recoveryAvailable
+  ?"Os dados locais originais estão protegidos e a cópia bruta foi preservada. Exporte a recuperação bruta ou importe um backup válido antes de adicionar, alterar ou excluir registros."
+  :"A leitura do armazenamento local falhou e não há cópia bruta disponível para exportação. As alterações continuam bloqueadas. Verifique o acesso ao armazenamento do navegador ou importe um backup válido.";
+ alert(message);
+ return false;
+}
 function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeHref(value){try{const url=new URL(String(value||""));return url.protocol==="https:"||url.protocol==="http:"?url.href:""}catch{return ""}}
@@ -285,7 +293,11 @@ try{
  initCalculator();
  initTemporalIndex();
  const status=document.querySelector("#appStatus");
- if(status)status.textContent=loadIssue?"ATENÇÃO: os dados locais apresentam estrutura inválida. A cópia original foi preservada; exporte a recuperação bruta antes de qualquer reparo.":"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
+ if(status)status.textContent=loadIssue
+  ?(loadIssueRaw!==null
+    ?"ATENÇÃO: os dados locais foram preservados em formato bruto. Use Exportar recuperação bruta antes de qualquer reparo."
+    :"ATENÇÃO: o armazenamento local não pôde ser lido. Nenhuma gravação foi feita e não há cópia bruta disponível; verifique o acesso ao armazenamento ou importe um backup válido.")
+  :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
 }catch(error){
  console.error("Falha ao iniciar o aplicativo GENIALIDADE:",error);
  const status=document.querySelector("#appStatus");
