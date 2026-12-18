@@ -32,7 +32,7 @@
 <label>Qual evento será analisado?<select name="eventId" id="impactEvent" required><option value="">Selecione um evento</option></select></label>
 <label>Indicador analisado<input name="indicator" required placeholder="Ex.: emprego, produção, renda, inflação"></label>
 <div class="two"><label>Valor de referência<input name="before" type="number" step="any" required placeholder="Antes"></label><label>Valor observado<input name="after" type="number" step="any" required placeholder="Depois"></label></div>
-<div class="two"><label>Unidade<input name="unit" required placeholder="Ex.: pessoas, %, R$ bilhões"></label><label>Período<input name="period" placeholder="Ex.: 2007–2009"></label></div>
+<div class="two"><label>Unidade<input name="unit" required placeholder="Ex.: pessoas, %, R$ bilhões"></label><label>Período do acontecimento<input name="period" id="impactPeriod" placeholder="Preenchido automaticamente pelo catálogo"></label></div>
 <label>Fonte dos valores<input name="source" placeholder="Relatório, base estatística ou link"></label>
 <button class="primary">Calcular e registrar teste</button>
 </form><div id="impactResult" class="notice" hidden></div><div id="impactList" class="records"></div>
@@ -42,7 +42,7 @@
 <label>O que será registrado?<select name="recordType"><option>Dano direto</option><option>Perda econômica</option><option>Resposta emergencial</option><option>Reconstrução</option><option>Compensação ou indenização</option><option>Recuperação de atividade</option><option>Tempo de recuperação</option></select></label>
 <label>Descrição / setor / local<input name="description" required placeholder="Ex.: reconstrução de moradias em determinada região"></label>
 <div class="two"><label>Montante (se conhecido)<input name="amount" type="number" step="any" placeholder="Deixe em branco se desconhecido"></label><label>Moeda ou unidade<input name="unit" placeholder="Ex.: R$, US$, pessoas, km"></label></div>
-<div class="two"><label>Início do período<input name="startDate" type="date"></label><label>Fim / data de referência<input name="endDate" type="date"></label></div>
+<label>Período do acontecimento<input name="period" id="assessmentPeriod" placeholder="Preenchido automaticamente pelo catálogo"></label>
 <label>Fonte ou documento<input name="source" placeholder="Instituição, relatório, link ou referência"></label>
 <label>Classificação do dado<select name="status"><option>Documentado</option><option>Estimativa publicada</option><option>Hipótese</option><option>Em apuração</option></select></label>
 <button class="primary">Salvar registro de dano ou recuperação</button>
