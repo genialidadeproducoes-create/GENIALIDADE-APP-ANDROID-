@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 28  
+**Versão da interface:** 29  
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -24,7 +24,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
 
-## Metodologia e integridade
+## Publicação e resiliência\n\nO service worker atualiza os arquivos após respostas bem-sucedidas e, quando uma navegação recebe erro HTTP ou falha de rede, tenta apresentar a cópia local do `index.html` já armazenada. Esse recurso ajuda instalações que já carregaram o aplicativo; não substitui a correção de um endereço de publicação indisponível na primeira visita.\n\n## Metodologia e integridade
 
 - Ausência de dado significa **desconhecido**, nunca zero.
 - Não preencher lacunas com números, datas, pesos ou parâmetros inventados.
