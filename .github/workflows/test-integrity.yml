@@ -1,0 +1,41 @@
+name: Testes de integridade do aplicativo
+on:
+  push:
+    branches: [main, "tests/**"]
+    paths:
+      - "app.js"
+      - "backup-validation.js"
+      - "index.html"
+      - "package.json"
+      - "sw.js"
+      - "tests/**"
+      - ".github/workflows/test-integrity.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "backup-validation.js"
+      - "index.html"
+      - "package.json"
+      - "sw.js"
+      - "tests/**"
+      - ".github/workflows/test-integrity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar sintaxe
+        run: npm run check:syntax
+      - name: Executar testes isolados de integridade
+        run: npm run test:unit
