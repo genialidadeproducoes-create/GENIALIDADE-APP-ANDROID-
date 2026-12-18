@@ -54,6 +54,12 @@ for (const [label, expected] of countryFilterChecks) {
 const report = [];
 let missingRecords = 0;
 let missingMetadata = 0;
+let invalidNumericValues = 0;
+let invalidSourceUrls = 0;
+let invalidClassifications = 0;
+const metadataFields = ["name", "value", "unit", "period", "method", "source", "url", "classification", "limitations"];
+const missingFieldsByName = Object.fromEntries(metadataFields.map(field => [field, 0]));
+const classificationDistribution = { observado: 0, derivado: 0, estimativa: 0, proxy: 0 };
 
 for (const event of events) {
   const rawLabels = event.countries || [];
@@ -73,8 +79,27 @@ for (const event of events) {
       .map(([name]) => name);
 
     for (const item of indicators) {
-      for (const field of ["name", "value", "unit", "period", "method", "source", "url"]) {
-        if (item[field] === undefined || item[field] === null || item[field] === "") missingMetadata++;
+      for (const field of metadataFields) {
+        if (item[field] === undefined || item[field] === null || item[field] === "") {
+          missingMetadata++;
+          missingFieldsByName[field]++;
+        }
+      }
+
+      if (typeof item.value !== "number" || !Number.isFinite(item.value)) invalidNumericValues++;
+
+      let validSourceUrl = false;
+      try {
+        const parsedUrl = new URL(String(item.url || ""));
+        validSourceUrl = parsedUrl.protocol === "https:" || parsedUrl.protocol === "http:";
+      } catch (_) {}
+      if (!validSourceUrl) invalidSourceUrls++;
+
+      const classification = String(item.classification || "").toLocaleLowerCase("pt-BR");
+      if (!Object.prototype.hasOwnProperty.call(classificationDistribution, classification)) {
+        invalidClassifications++;
+      } else {
+        classificationDistribution[classification]++;
       }
     }
 
@@ -120,6 +145,11 @@ const summary = {
   countriesWithRecords: report.reduce((n, event) => n + event.countriesWithRecords, 0),
   countriesWithoutRecords: missingRecords,
   indicatorMetadataFieldsMissing: missingMetadata,
+  indicatorMissingFieldsByName: missingFieldsByName,
+  indicatorNumericValuesInvalid: invalidNumericValues,
+  indicatorSourceUrlsInvalid: invalidSourceUrls,
+  indicatorClassificationsInvalid: invalidClassifications,
+  classificationDistribution,
   countryEventSlotsWithAtLeastOneIndicator: allCountryRows.filter(row => row.indicators > 0).length,
   countryEventSlotsWithoutIndicators: allCountryRows.filter(row => row.indicators === 0).length,
   countryRecordsWithAllDetectedCategories: allCountryRows.filter(row => row.missing.length === 0).length,
@@ -139,6 +169,11 @@ console.log(JSON.stringify({
   countriesWithRecords: summary.countriesWithRecords,
   countriesWithoutRecords: summary.countriesWithoutRecords,
   indicatorMetadataFieldsMissing: summary.indicatorMetadataFieldsMissing,
+  indicatorMissingFieldsByName: summary.indicatorMissingFieldsByName,
+  indicatorNumericValuesInvalid: summary.indicatorNumericValuesInvalid,
+  indicatorSourceUrlsInvalid: summary.indicatorSourceUrlsInvalid,
+  indicatorClassificationsInvalid: summary.indicatorClassificationsInvalid,
+  classificationDistribution: summary.classificationDistribution,
   countryEventSlotsWithAtLeastOneIndicator: summary.countryEventSlotsWithAtLeastOneIndicator,
   countryEventSlotsWithoutIndicators: summary.countryEventSlotsWithoutIndicators,
   countryRecordsWithAllDetectedCategories: summary.countryRecordsWithAllDetectedCategories,
@@ -149,6 +184,6 @@ console.log(JSON.stringify({
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
-if (process.env.AUDIT_STRICT === "1" && (missingRecords > 0 || missingMetadata > 0)) {
+if (process.env.AUDIT_STRICT === "1" && (missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || summary.orphanCountryDataKeys.length > 0)) {
   process.exitCode = 1;
 }
