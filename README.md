@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 31  
+**Versão da interface:** 32  
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -73,7 +73,7 @@ Consulte a aba **Actions** do repositório para verificar o resultado de cada ex
 
 Execute `npm run check:syntax` para verificar a sintaxe e `npm run test:unit` para executar os testes isolados de formato, importação, exportação, integridade de backup e acessibilidade. O workflow **Testes de integridade do aplicativo** roda essas verificações no GitHub Actions quando os arquivos relacionados são alterados. A compilação Android também executa a mesma suíte antes de gerar o APK, e os gatilhos incluem o módulo de validação e os arquivos de teste.
 
-A suíte contém 38 testes automatizados: 11 de integridade estrutural, 16 de formato, ciclo JSON e integração de backup e 11 de acessibilidade. Os testes de integridade cobrem coleções, identificadores únicos, relações com acontecimentos, vínculos das fichas nacionais ao catálogo e preservação do objeto de entrada. Eles não calculam o ICEH nem substituem a validação documental da tabela-mestre.
+A suíte contém 47 testes automatizados: 11 de integridade estrutural, 16 de formato, ciclo JSON e integração de backup, 9 de persistência local e 11 de acessibilidade. Os testes de integridade cobrem coleções, identificadores únicos, relações com acontecimentos, vínculos das fichas nacionais ao catálogo e preservação do objeto de entrada. Os testes de armazenamento simulam leitura bloqueada, JSON local corrompido, validação rejeitada, falha de gravação e restauração do último snapshot válido sem escrever sobre a cópia original. Eles não calculam o ICEH nem substituem a validação documental da tabela-mestre.
 
 
 A suíte verifica o formato de backup (envelope, versão, serialização, compatibilidade com JSON legado e rejeição de arquivos malformados), além de requisitos de acessibilidade estática: idioma do documento, nomes e destinos da navegação, estado da página atual, regiões de status, associação de rótulos a campos, anel de foco visível, acesso por teclado ao seletor de backup e respeito à preferência por movimento reduzido. Ao mudar de seção, o foco segue para o título da área. Essas verificações são preventivas e não substituem uma avaliação com leitores de tela e testes em aparelhos reais.
