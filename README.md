@@ -29,3 +29,11 @@ Esta primeira entrega é uma aplicação web progressiva (PWA), preparada para i
 4. Evoluir para pacote Android APK/AAB (Capacitor ou solução nativa) e distribuição controlada.
 
 **Privacidade:** não inserir dados pessoais sensíveis. Faça backups regulares.
+
+## Catálogo histórico e aplicativo Android
+
+O catálogo inicial reúne acontecimentos históricos e crises para investigação: causas, cadeia de consequências, áreas de impacto, danos, reconstrução, recuperação e fontes de referência. O catálogo é ampliável. Valores quantitativos só devem ser publicados após validação de fonte, unidade, período, moeda e metodologia.
+
+### Gerar APK
+
+O workflow `.github/workflows/android-apk.yml` compila um APK Android de depuração. No GitHub, abra **Actions → Gerar APK Android → Run workflow**. Quando a execução terminar com sucesso, abra a execução e baixe o artefato `genialidade-producoes-android-apk`. Esse APK é para instalação/teste; uma distribuição pública assinada exige configuração de chave de assinatura e versão de release.
