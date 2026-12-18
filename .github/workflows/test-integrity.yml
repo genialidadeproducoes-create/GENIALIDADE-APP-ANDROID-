@@ -6,6 +6,7 @@ on:
       - "app.js"
       - "backup-validation.js"
       - "backup-format.js"
+      - "storage-safety.js"
       - "index.html"
       - "package.json"
       - "sw.js"
