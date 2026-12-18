@@ -83,3 +83,7 @@ test("respeita a preferência do usuário por movimento reduzido", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.ok(css.includes("transition-duration:.01ms!important"));
 });
+
+test("mensagens do fluxo de backup são anunciadas como status", () => {
+  assert.match(html, /id="backupMsg"[^>]*role="status"[^>]*aria-live="polite"/);
+});
