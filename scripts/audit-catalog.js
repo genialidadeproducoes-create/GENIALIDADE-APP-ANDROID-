@@ -21,7 +21,7 @@ const categories = {
   emprego_renda: /desemprego|emprego|salário|renda|ocupação|massa salarial/i,
   comercio: /exporta|importa|comércio|balança comercial/i,
   financeiro: /crédito|banco|juros|câmbio|financeir|mercado|dívida|liquidez/i,
-  social_humano: /pobreza|fome|mortalidade|saúde|educação|deslocad|refugiado|habitação/i,
+  social_humano: /pobreza|fome|mortalidade|mortos?|mortes?|óbitos?|fatalidades?|vítimas?|saúde|educação|deslocad|refugiado|habitação/i,
   custos_danos: /custo|prejuízo|dano|perda monetária|gasto|despesa|reconstrução/i,
   recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
 };
@@ -45,6 +45,7 @@ const countryFilterChecks = [
   ["países da União Europeia", false],
   ["países importadores de energia e alimentos", false],
   ["outros países do Oceano Índico", false],
+  ["Países Baixos", true],
   ["Global", false],
   ["a definir por evento", false],
   ["Brasil", true]
