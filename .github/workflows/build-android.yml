@@ -44,7 +44,22 @@ jobs:
         run: npx cap sync android
       - name: Compilar APK de depuração
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            echo "Tentativa de compilação Android $attempt/3"
+            ./gradlew --no-daemon --max-workers=2 assembleDebug
+            result=$?
+            if [ "$result" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Compilação falhou (código $result). Aguardando ${delay}s antes de tentar novamente."
+              sleep "$delay"
+            fi
+          done
+          exit "$result"
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
