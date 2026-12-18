@@ -96,6 +96,7 @@ function initCalculator(){
  event.addEventListener("change",draw);country.addEventListener("change",show);draw();
 }
 function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
+function preferredScrollBehavior(){return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth";}
 function activateView(viewId){
  const target=document.getElementById(viewId);
  if(!target||!target.classList.contains("view"))return;
@@ -111,7 +112,7 @@ function activateView(viewId){
   heading.setAttribute("tabindex","-1");
   heading.focus({preventScroll:true});
  }
- window.scrollTo({top:0,behavior:"smooth"});
+ window.scrollTo({top:0,behavior:preferredScrollBehavior()});
 }
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
@@ -188,7 +189,7 @@ function initCatalog(){
    '<div class="module"><button class="primary" id="useCatalogEvent" type="button">Salvar este evento na minha investigação</button><p id="catalogEventSaveStatus" class="muted" aria-live="polite"></p></div>'+
    '<h3>10. Registrar uma fonte ou documento deste evento</h3><p class="muted">Você pode incluir outra fonte encontrada ou trazida para a investigação. O registro ficará vinculado a este acontecimento, com instituição, tipo, período e link.</p>'+
    '<form id="catalogEvidenceForm" class="module"><label>Nome do documento ou série<input name="title" required placeholder="Ex.: Contas Nacionais Trimestrais — 2008 a 2009"></label><label>Instituição ou autor<input name="author" placeholder="Ex.: IBGE, Banco Central, FMI"></label><label>Tipo de fonte<select name="kind"><option>Fonte primária</option><option>Documento oficial</option><option>Série estatística</option><option>Fonte secundária</option><option>Registro / evidência</option></select></label><label>Link da fonte<input name="url" type="url" placeholder="https://"></label><label>Data ou período<input name="period" placeholder="Ex.: 2007–2010"></label><label>O que esta fonte pode comprovar?<textarea name="notes" rows="2" placeholder="Ex.: PIB trimestral, crédito, desemprego, custo fiscal..."></textarea></label><button class="primary" type="submit">Salvar fonte neste evento</button></form><div id="catalogEventEvidenceList" class="records"></div>';
-  document.querySelector("#backCatalog").addEventListener("click",()=>{detail.hidden=true;list.scrollIntoView({behavior:"smooth",block:"start"})});
+  document.querySelector("#backCatalog").addEventListener("click",()=>{detail.hidden=true;list.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"})});
   const studyBox=document.querySelector("#countryStudyForm"),historyBox=document.querySelector("#countryStudyHistory"),countrySelect=document.querySelector("#studyCountry");
   function drawStudyHistory(){
    const rows=(db.countryStudies||[]).filter(r=>r.catalogId===x.id);
@@ -248,7 +249,7 @@ function initCatalog(){
    if(save()){form.reset();drawCatalogEvidence();}else{drawCatalogEvidence();}
   });
   drawCatalogEvidence();
-  detail.scrollIntoView({behavior:"smooth",block:"start"});
+  detail.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});
  }
  function activate(target){const card=target.closest("[data-catalog]");if(card)open(card.dataset.catalog)}
  list.addEventListener("click",e=>activate(e.target));
