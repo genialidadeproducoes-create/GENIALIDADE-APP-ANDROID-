@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+"use strict";
+
+// Auditoria estrutural do catálogo nacional.
+// Ausência de dado é registrada como pendência, nunca convertida em zero.
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const source = fs.readFileSync("catalogo.js", "utf8");
+const sandbox = { window: {} };
+vm.runInNewContext(source, sandbox, { timeout: 2000 });
+const events = sandbox.window.EVENT_CATALOG;
+
+if (!Array.isArray(events)) {
+  console.error("ERRO: EVENT_CATALOG não foi carregado.");
+  process.exit(2);
+}
+
+const categories = {
+  macroeconomia: /PIB|produto|crescimento|infla|produção industrial|produção real/i,
+  emprego_renda: /desemprego|emprego|salário|renda|ocupação|massa salarial/i,
+  comercio: /exporta|importa|comércio|balança comercial/i,
+  financeiro: /crédito|banco|juros|câmbio|financeir|mercado|dívida|liquidez/i,
+  social_humano: /pobreza|fome|mortalidade|saúde|educação|deslocad|refugiado|habitação/i,
+  custos_danos: /custo|prejuízo|dano|perda monetária|gasto|despesa|reconstrução/i,
+  recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
+};
+
+const isCountry = value => !/^(global|a definir|outros países|países |países$)/i.test(value.trim());
+const report = [];
+let missingRecords = 0;
+let missingMetadata = 0;
+
+for (const event of events) {
+  const countries = (event.countries || []).filter(isCountry);
+  const data = event.countryData || {};
+  const rows = countries.map(country => {
+    const record = data[country];
+    if (!record) {
+      missingRecords++;
+      return { country, status: "SEM_FICHA_NACIONAL", indicators: 0, missing: Object.keys(categories) };
+    }
+
+    const indicators = Array.isArray(record.indicators) ? record.indicators : [];
+    const missing = Object.entries(categories)
+      .filter(([, pattern]) => !indicators.some(item => pattern.test(String(item.name || ""))))
+      .map(([name]) => name);
+
+    for (const item of indicators) {
+      for (const field of ["name", "value", "unit", "period", "method", "source", "url"]) {
+        if (item[field] === undefined || item[field] === null || item[field] === "") missingMetadata++;
+      }
+    }
+
+    return {
+      country,
+      status: missing.length ? "FICHA_PARCIAL" : "COBERTURA_CATEGORIAS_PRESENTE",
+      indicators: indicators.length,
+      missing
+    };
+  });
+
+  report.push({
+    eventId: event.id,
+    eventName: event.name || event.title || event.id,
+    countriesListed: countries.length,
+    countriesWithRecords: rows.filter(row => row.status !== "SEM_FICHA_NACIONAL").length,
+    countriesWithoutRecords: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").length,
+    rows
+  });
+}
+
+const summary = {
+  generatedAt: new Date().toISOString(),
+  rule: "Ausência de indicador significa dado pendente/desconhecido, nunca valor zero.",
+  categories: Object.keys(categories),
+  events: report.length,
+  countriesListed: report.reduce((n, event) => n + event.countriesListed, 0),
+  countriesWithRecords: report.reduce((n, event) => n + event.countriesWithRecords, 0),
+  countriesWithoutRecords: missingRecords,
+  indicatorMetadataFieldsMissing: missingMetadata,
+  report
+};
+
+fs.mkdirSync("reports", { recursive: true });
+fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "\n");
+console.log(JSON.stringify({
+  events: summary.events,
+  countriesListed: summary.countriesListed,
+  countriesWithRecords: summary.countriesWithRecords,
+  countriesWithoutRecords: summary.countriesWithoutRecords,
+  indicatorMetadataFieldsMissing: summary.indicatorMetadataFieldsMissing,
+  report: "reports/auditoria-catalogo.json"
+}, null, 2));
+
+if (missingRecords > 0 || missingMetadata > 0) {
+  process.exitCode = 1;
+}
