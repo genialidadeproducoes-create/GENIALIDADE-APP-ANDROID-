@@ -1,0 +1,102 @@
+(function attachBackupValidation(root, factory) {
+  "use strict";
+  const api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.BackupValidation = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this, function createBackupValidation() {
+  "use strict";
+
+  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"];
+  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments"];
+
+  function emptyData() {
+    return {
+      events: [],
+      evidences: [],
+      causes: [],
+      impacts: [],
+      assessments: [],
+      countryStudies: []
+    };
+  }
+
+  // Valida e normaliza um backup sem modificar o objeto recebido.
+  // A lista do catálogo é fornecida pelo aplicativo para validar as fichas nacionais.
+  function validateBackupData(data, catalog) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("Estrutura principal inválida");
+    }
+
+    for (const key of COLLECTIONS) {
+      if (data[key] !== undefined && !Array.isArray(data[key])) {
+        throw new Error("Lista inválida: " + key);
+      }
+
+      const rows = data[key] || [];
+      const seen = new Set();
+
+      for (let index = 0; index < rows.length; index += 1) {
+        const row = rows[index];
+        if (!row || typeof row !== "object" || Array.isArray(row) ||
+            typeof row.id !== "string" || !row.id.trim()) {
+          throw new Error("Registro inválido em " + key + " (item " + (index + 1) + ")");
+        }
+        if (seen.has(row.id)) {
+          throw new Error("Identificador duplicado em " + key);
+        }
+        seen.add(row.id);
+      }
+    }
+
+    const events = data.events || [];
+    const eventIds = new Set(events.map(row => row.id));
+    for (const collection of EVENT_LINKED_COLLECTIONS) {
+      for (const record of data[collection] || []) {
+        if (record.eventId && !eventIds.has(record.eventId)) {
+          throw new Error("Registro vinculado a acontecimento inexistente: " + collection);
+        }
+      }
+    }
+
+    const catalogEvents = Array.isArray(catalog) ? catalog : [];
+    const catalogById = new Map(catalogEvents.map(event => [event.id, event]));
+    const studyKeys = new Set();
+
+    for (const study of data.countryStudies || []) {
+      if (typeof study.catalogId !== "string" || !study.catalogId.trim() ||
+          typeof study.country !== "string" || !study.country.trim()) {
+        throw new Error("Ficha nacional sem acontecimento ou país identificado");
+      }
+
+      const catalogEvent = catalogById.get(study.catalogId);
+      if (!catalogEvent) {
+        throw new Error("Ficha nacional vinculada a acontecimento ausente do catálogo");
+      }
+      if (!(catalogEvent.countries || []).includes(study.country)) {
+        throw new Error("País da ficha nacional não pertence ao acontecimento selecionado");
+      }
+
+      const key = study.catalogId + "::" + study.country;
+      if (studyKeys.has(key)) {
+        throw new Error("Ficha nacional duplicada para o mesmo acontecimento e país");
+      }
+      studyKeys.add(key);
+    }
+
+    return {
+      ...emptyData(),
+      ...data,
+      events: data.events || [],
+      evidences: data.evidences || [],
+      causes: data.causes || [],
+      impacts: data.impacts || [],
+      assessments: data.assessments || [],
+      countryStudies: data.countryStudies || []
+    };
+  }
+
+  return { validateBackupData };
+});
