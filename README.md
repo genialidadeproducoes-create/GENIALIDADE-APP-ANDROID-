@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 29  
+**Versão da interface:** 30  
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -74,6 +74,9 @@ Consulte a aba **Actions** do repositório para verificar o resultado de cada ex
 Execute `npm run check:syntax` para verificar a sintaxe e `npm run test:unit` para executar os testes isolados de validação de backup. O workflow **Testes de integridade do aplicativo** roda essas verificações no GitHub Actions quando os arquivos relacionados são alterados.
 
 Os testes cobrem estrutura, coleções, identificadores únicos, relações com acontecimentos, vínculos das fichas nacionais ao catálogo e preservação do objeto de entrada. Eles não calculam o ICEH nem substituem a validação documental da tabela-mestre.
+
+
+A suíte também verifica requisitos de acessibilidade estática: idioma do documento, nomes e destinos da navegação, estado da página atual, regiões de status, associação de rótulos a campos, anel de foco visível e acesso por teclado ao seletor de backup. Essas verificações são preventivas e não substituem uma avaliação com leitores de tela e testes em aparelhos reais.
 
 ## Desenvolvimento local
 
