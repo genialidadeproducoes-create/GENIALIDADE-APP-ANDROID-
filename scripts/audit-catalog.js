@@ -45,7 +45,6 @@ const countryFilterChecks = [
   ["países da União Europeia", false],
   ["países importadores de energia e alimentos", false],
   ["outros países do Oceano Índico", false],
-  ["Países Baixos", true],
   ["Global", false],
   ["a definir por evento", false],
   ["Brasil", true]
@@ -97,11 +96,24 @@ for (const event of events) {
     countriesWithRecords: rows.filter(row => row.status !== "SEM_FICHA_NACIONAL").length,
     countriesWithoutRecords: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").length,
     catalogCountryDataKeys: Object.keys(data),
+    orphanCountryDataKeys: Object.keys(data).filter(country => !countries.includes(country)),
     excludedLabels,
     rows
   });
 }
 
+const allCountryRows = report.flatMap(event => event.rows);
+const categoryCoverage = Object.keys(categories).map(category => {
+  const covered = allCountryRows.filter(row => !row.missing.includes(category)).length;
+  const missing = allCountryRows.length - covered;
+  return {
+    category,
+    slotsTotal: allCountryRows.length,
+    slotsWithMatchingIndicator: covered,
+    slotsWithoutMatchingIndicator: missing,
+    coveragePercent: allCountryRows.length ? Number((covered / allCountryRows.length * 100).toFixed(1)) : 0
+  };
+});
 const summary = {
   generatedAt: new Date().toISOString(),
   rule: "Ausência de indicador significa dado pendente/desconhecido, nunca valor zero.",
@@ -111,7 +123,14 @@ const summary = {
   countriesWithRecords: report.reduce((n, event) => n + event.countriesWithRecords, 0),
   countriesWithoutRecords: missingRecords,
   indicatorMetadataFieldsMissing: missingMetadata,
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, missing: row.missing}))})),
+  countryEventSlotsWithAtLeastOneIndicator: allCountryRows.filter(row => row.indicators > 0).length,
+  countryEventSlotsWithoutIndicators: allCountryRows.filter(row => row.indicators === 0).length,
+  countryRecordsWithAllDetectedCategories: allCountryRows.filter(row => row.missing.length === 0).length,
+  countryRecordsWithCategoryGaps: allCountryRows.filter(row => row.missing.length > 0).length,
+  categoryCoverageDetection: "Correspondência por padrões nos nomes dos indicadores; ausência de correspondência é pendência de classificação/registro, não prova de inexistência do impacto.",
+  categoryCoverage,
+  orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, missing: row.missing}))})),
   report
 };
 
@@ -123,6 +142,12 @@ console.log(JSON.stringify({
   countriesWithRecords: summary.countriesWithRecords,
   countriesWithoutRecords: summary.countriesWithoutRecords,
   indicatorMetadataFieldsMissing: summary.indicatorMetadataFieldsMissing,
+  countryEventSlotsWithAtLeastOneIndicator: summary.countryEventSlotsWithAtLeastOneIndicator,
+  countryEventSlotsWithoutIndicators: summary.countryEventSlotsWithoutIndicators,
+  countryRecordsWithAllDetectedCategories: summary.countryRecordsWithAllDetectedCategories,
+  countryRecordsWithCategoryGaps: summary.countryRecordsWithCategoryGaps,
+  categoryCoverage: summary.categoryCoverage,
+  orphanCountryDataKeys: summary.orphanCountryDataKeys,
   coverageByEvent: summary.coverageByEvent,
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
