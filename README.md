@@ -71,7 +71,7 @@ Consulte a aba **Actions** do repositório para verificar o resultado de cada ex
 
 ## Testes automatizados
 
-Execute `npm run check:syntax` para verificar a sintaxe e `npm run test:unit` para executar os testes isolados de validação de backup. O workflow **Testes de integridade do aplicativo** roda essas verificações no GitHub Actions quando os arquivos relacionados são alterados.
+Execute `npm run check:syntax` para verificar a sintaxe e `npm run test:unit` para executar os testes isolados de validação de backup. O workflow **Testes de integridade do aplicativo** roda essas verificações no GitHub Actions quando os arquivos relacionados são alterados. A compilação Android também executa a mesma suíte antes de gerar o APK, e os gatilhos incluem o módulo de validação e os arquivos de teste.
 
 Os testes cobrem estrutura, coleções, identificadores únicos, relações com acontecimentos, vínculos das fichas nacionais ao catálogo e preservação do objeto de entrada. Eles não calculam o ICEH nem substituem a validação documental da tabela-mestre.
 
