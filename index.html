@@ -36,4 +36,20 @@
 <div id="dashboardSummary" class="grid"></div><h2>Investigações por acontecimento e país</h2><div id="dashboardStudies" class="records"></div>
 <h2>Qualidade e rastreabilidade</h2><div id="dashboardQuality" class="module"></div>
 <h2>Estado do ICEH</h2><div class="notice"><b>Não calculado — validação da tabela-mestre pendente</b><p>Estrutura registrada: ICEH = 0,5R + 0,5F. Nenhuma pontuação será estimada nem redistribuída para compensar dados ausentes.</p></div>
+<h2>Acompanhamento temporal do índice</h2>
+<div class="module">
+<p><b>Modelo de acompanhamento inspirado na leitura contínua do índice do medo (VIX), com metodologia própria do ICEH.</b></p>
+<p class="muted">O ICEH deverá ter uma série histórica de leituras, e não apenas um resultado isolado. A frequência acompanha o ritmo do acontecimento e a periodicidade real das fontes.</p>
+<label>Periodicidade de acompanhamento
+<select id="icehCadence">
+<option value="auto">Automática — conforme acontecimento e fontes</option>
+<option value="daily">Diária</option>
+<option value="weekly">Semanal</option>
+<option value="monthly">Mensal</option>
+<option value="semiannual">Semestral</option>
+<option value="annual">Anual</option>
+</select></label>
+<div id="icehCadenceInfo" class="notice" aria-live="polite"><b>Cadência adaptativa</b><p>O sistema ainda precisa identificar a frequência dos dados documentados para cada acontecimento. Não será criada leitura quando não houver evidência nova ou série comparável.</p></div>
+<div id="icehTimeSeries" class="records"><p class="muted">Nenhuma série temporal do ICEH foi calculada. A pontuação permanece bloqueada até a reconciliação da tabela-mestre e a validação dos dados por período.</p></div>
+</div>
 <h2>Backup e portabilidade</h2><p class="muted">Exporte uma cópia dos registros para guardar ou transferir para outro aparelho. Os dados ainda não são sincronizados automaticamente.</p><div class="actions"><button id="exportBtn" class="primary">Exportar backup</button><label class="filebtn">Importar backup<input id="importFile" type="file" accept="application/json"></label></div><p id="backupMsg" class="muted"></p></section><section id="sobre" class="view"><h1>Identificação do trabalho</h1><div class="module"><small>PROJETO</small><h2>Calculadora das Consequências e Causalidade · ICEH · Painel Integrado</h2><p>Projeto integrado de investigação, organização de evidências e análise das consequências humanas, econômicas e financeiras de acontecimentos.</p></div><div class="module"><p><b>Idealizador e autor:</b> Adriano Gomes da Silva</p><p><b>Desenvolvedor / responsável pelo projeto:</b> Adriano Gomes da Silva</p><p><b>Organização:</b> GENIALIDADE PRODUÇÕES</p><p><b>Ano de desenvolvimento:</b> 2026</p></div><p class="muted">A identificação registra a autoria e a responsabilidade pelo projeto. As fontes, métodos, dados e resultados de cada investigação devem permanecer rastreáveis e sujeitos a validação.</p></section></main><footer>GENIALIDADE PRODUÇÕES · Projeto Integrado<br><span>Idealização, autoria e desenvolvimento: Adriano Gomes da Silva · 2026</span></footer><script src="./catalogo.js"></script><script src="./app.js"></script></body></html>
