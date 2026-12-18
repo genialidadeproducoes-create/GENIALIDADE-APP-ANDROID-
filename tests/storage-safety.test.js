@@ -1,0 +1,126 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readValidatedData, writeSnapshot } = require("../storage-safety.js");
+
+function fakeStorage(initialValue = null, options = {}) {
+  return {
+    value: initialValue,
+    writes: 0,
+    getItem() {
+      if (options.failRead) throw new Error("Leitura bloqueada");
+      return this.value;
+    },
+    setItem(_key, value) {
+      this.writes += 1;
+      if (options.failWrite) throw new Error("QuotaExceededError");
+      this.value = String(value);
+    }
+  };
+}
+
+const empty = () => ({ events: [], evidences: [] });
+const validate = value => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Dados locais inválidos");
+  }
+  return { ...empty(), ...value };
+};
+
+test("inicializa dados vazios quando não existe chave local", () => {
+  const storage = fakeStorage(null);
+  const result = readValidatedData(storage, "db", validate, empty);
+  assert.deepEqual(result.data, empty());
+  assert.equal(result.issue, null);
+  assert.equal(result.raw, null);
+  assert.equal(result.snapshot, JSON.stringify(empty()));
+  assert.equal(storage.writes, 0);
+});
+
+test("carrega, valida e prepara snapshot de dados locais válidos", () => {
+  const original = { events: [{ id: "event-1" }] };
+  const storage = fakeStorage(JSON.stringify(original));
+  const result = readValidatedData(storage, "db", validate, empty);
+  assert.deepEqual(result.data.events, original.events);
+  assert.deepEqual(JSON.parse(result.snapshot), result.data);
+  assert.equal(result.issue, null);
+  assert.equal(result.raw, null);
+  assert.equal(storage.writes, 0);
+});
+
+test("preserva o conteúdo bruto quando o JSON local está corrompido", () => {
+  const raw = "{ JSON quebrado";
+  const storage = fakeStorage(raw);
+  const result = readValidatedData(storage, "db", validate, empty);
+  assert.deepEqual(result.data, empty());
+  assert.match(result.issue, /JSON/);
+  assert.equal(result.raw, raw);
+  assert.equal(storage.value, raw);
+  assert.equal(storage.writes, 0);
+});
+
+test("preserva o conteúdo bruto quando a validação estrutural falha", () => {
+  const raw = JSON.stringify([]);
+  const storage = fakeStorage(raw);
+  const result = readValidatedData(storage, "db", validate, empty);
+  assert.deepEqual(result.data, empty());
+  assert.equal(result.issue, "Dados locais inválidos");
+  assert.equal(result.raw, raw);
+  assert.equal(storage.value, raw);
+  assert.equal(storage.writes, 0);
+});
+
+test("registra falha de leitura sem inventar conteúdo bruto", () => {
+  const storage = fakeStorage(null, { failRead: true });
+  const result = readValidatedData(storage, "db", validate, empty);
+  assert.deepEqual(result.data, empty());
+  assert.equal(result.issue, "Leitura bloqueada");
+  assert.equal(result.raw, null);
+  assert.equal(storage.writes, 0);
+});
+
+test("grava snapshot válido e atualiza a cópia de referência", () => {
+  const storage = fakeStorage(null);
+  const data = { events: [{ id: "event-1" }] };
+  const result = writeSnapshot(storage, "db", data, JSON.stringify(empty()));
+  assert.equal(result.success, true);
+  assert.deepEqual(JSON.parse(storage.value), data);
+  assert.equal(result.snapshot, storage.value);
+  assert.deepEqual(result.restoredData, data);
+  assert.equal(result.error, null);
+});
+
+test("quando a gravação falha, retorna os dados do último snapshot válido", () => {
+  const previous = { events: [{ id: "saved-before" }] };
+  const previousSnapshot = JSON.stringify(previous);
+  const storage = fakeStorage("conteúdo anterior", { failWrite: true });
+  const result = writeSnapshot(storage, "db", { events: [{ id: "new" }] }, previousSnapshot);
+  assert.equal(result.success, false);
+  assert.deepEqual(result.restoredData, previous);
+  assert.equal(result.snapshot, previousSnapshot);
+  assert.equal(storage.value, "conteúdo anterior");
+  assert.match(result.error.message, /QuotaExceededError/);
+});
+
+test("falha de serialização não chama o armazenamento e recupera o snapshot", () => {
+  const circular = {};
+  circular.self = circular;
+  const storage = fakeStorage("inalterado");
+  const previousSnapshot = JSON.stringify(empty());
+  const result = writeSnapshot(storage, "db", circular, previousSnapshot);
+  assert.equal(result.success, false);
+  assert.equal(storage.writes, 0);
+  assert.deepEqual(result.restoredData, empty());
+  assert.equal(result.snapshot, previousSnapshot);
+  assert.equal(storage.value, "inalterado");
+});
+
+test("informa quando também não é possível interpretar a cópia anterior", () => {
+  const storage = fakeStorage("inalterado", { failWrite: true });
+  const result = writeSnapshot(storage, "db", { events: [] }, "{snapshot corrompido");
+  assert.equal(result.success, false);
+  assert.equal(result.restoredData, null);
+  assert.ok(result.restoreError instanceof Error);
+  assert.equal(storage.value, "inalterado");
+});
