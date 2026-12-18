@@ -1,4 +1,4 @@
-// Interface v27: recuperação segura e confirmação de persistência em todos os fluxos.
+// Interface v28: validação estrutural e de vínculos também no carregamento local.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let loadIssue=null,loadIssueRaw=null;
