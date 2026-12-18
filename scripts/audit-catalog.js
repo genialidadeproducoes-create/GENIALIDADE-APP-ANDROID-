@@ -26,13 +26,25 @@ const categories = {
   recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
 };
 
-const isCountry = value => !/^(global|a definir|outros países|países (da|do|dos|em)\b|países$)/i.test(value.trim());
+const genericCountryPrefixes = [
+  "países da ", "países do ", "países dos ", "países de todos ",
+  "países em ", "países europeus", "países importadores ",
+  "efeitos internacionais"
+];
+const genericCountryLabels = new Set(["global", "a definir", "a definir por evento", "outros países", "países"]);
+const isCountry = value => {
+  const label = String(value || "").trim().toLocaleLowerCase("pt-BR").replace(/\s+/g, " ");
+  // Rótulos regionais e grupos não são países; "Países Baixos" permanece um país válido.
+  return !genericCountryLabels.has(label) && !genericCountryPrefixes.some(prefix => label.startsWith(prefix));
+};
 const report = [];
 let missingRecords = 0;
 let missingMetadata = 0;
 
 for (const event of events) {
-  const countries = (event.countries || []).filter(isCountry);
+  const rawLabels = event.countries || [];
+  const countries = rawLabels.filter(isCountry);
+  const excludedLabels = rawLabels.filter(value => !isCountry(value));
   const data = event.countryData || {};
   const rows = countries.map(country => {
     const record = data[country];
@@ -67,6 +79,7 @@ for (const event of events) {
     countriesWithRecords: rows.filter(row => row.status !== "SEM_FICHA_NACIONAL").length,
     countriesWithoutRecords: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").length,
     catalogCountryDataKeys: Object.keys(data),
+    excludedLabels,
     rows
   });
 }
@@ -80,7 +93,7 @@ const summary = {
   countriesWithRecords: report.reduce((n, event) => n + event.countriesWithRecords, 0),
   countriesWithoutRecords: missingRecords,
   indicatorMetadataFieldsMissing: missingMetadata,
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, missing: row.missing}))})),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, missing: row.missing}))})),
   report
 };
 
