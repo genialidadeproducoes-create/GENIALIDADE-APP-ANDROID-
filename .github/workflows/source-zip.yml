@@ -15,8 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Criar pacote do projeto
         run: |
-          zip -r GENIALIDADE-PRODUCOES-projeto-atual.zip . \
-            -x '.git/*' 'node_modules/*' 'android/*' 'www/*' '*.zip'
+          zip -r /tmp/GENIALIDADE-PRODUCOES-projeto-atual.zip . \
+            -x './.git/*' './node_modules/*' './android/*' './www/*'
+          cp /tmp/GENIALIDADE-PRODUCOES-projeto-atual.zip ./GENIALIDADE-PRODUCOES-projeto-atual.zip
       - name: Publicar ZIP para download
         uses: actions/upload-artifact@v4
         with:
