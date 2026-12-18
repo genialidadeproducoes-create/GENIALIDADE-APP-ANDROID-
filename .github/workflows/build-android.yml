@@ -113,6 +113,7 @@ jobs:
         with:
           name: diagnostico-dependencias-npm
           path: |
+            package-lock.json
             reports/npm-versions.txt
             reports/npm-tar-tree.txt
             reports/npm-tar-explain.txt
