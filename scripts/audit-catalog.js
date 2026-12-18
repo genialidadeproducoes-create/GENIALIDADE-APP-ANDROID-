@@ -44,7 +44,7 @@ const countryFilterChecks = [
   ["a definir por evento", false],
   ["Brasil", true],
   ["  Países   Baixos  ", true],
-  ["países\\teuropeus", false]
+  ["países   europeus", false]
 ];
 for (const [label, expected] of countryFilterChecks) {
   if (isCountry(label) !== expected) {
