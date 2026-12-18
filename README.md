@@ -36,4 +36,4 @@ O catálogo inicial reúne acontecimentos históricos e crises para investigaç�
 
 ### Gerar APK
 
-O workflow `.github/workflows/android-apk.yml` compila um APK Android de depuração. No GitHub, abra **Actions → Gerar APK Android → Run workflow**. Quando a execução terminar com sucesso, abra a execução e baixe o artefato `genialidade-producoes-android-apk`. Esse APK é para instalação/teste; uma distribuição pública assinada exige configuração de chave de assinatura e versão de release.
+O workflow `.github/workflows/build-android.yml` compila um APK Android de depuração. No GitHub, abra **Actions → Gerar APK Android → Run workflow**. Quando a execução terminar com sucesso, abra a execução e baixe o artefato `genialidade-producoes-android-apk`. Esse APK é para instalação/teste; uma distribuição pública assinada exige configuração de chave de assinatura e versão de release.
