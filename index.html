@@ -34,6 +34,17 @@
 <label>Fonte dos valores<input name="source" placeholder="Relatório, base estatística ou link"></label>
 <button class="primary">Calcular e registrar teste</button>
 </form><div id="impactResult" class="notice" hidden></div><div id="impactList" class="records"></div>
+<h2>Registro de danos, custos e recuperação</h2><p class="muted">Registre montantes e períodos separadamente. Valor desconhecido deve ficar em branco, nunca como zero. Informe fonte e classifique o dado.</p>
+<form id="assessmentForm">
+<label>Evento<select name="eventId" id="assessmentEvent" required><option value="">Selecione</option></select></label>
+<label>O que será registrado?<select name="recordType"><option>Dano direto</option><option>Perda econômica</option><option>Resposta emergencial</option><option>Reconstrução</option><option>Compensação ou indenização</option><option>Recuperação de atividade</option><option>Tempo de recuperação</option></select></label>
+<label>Descrição / setor / local<input name="description" required placeholder="Ex.: reconstrução de moradias em determinada região"></label>
+<div class="two"><label>Montante (se conhecido)<input name="amount" type="number" step="any" placeholder="Deixe em branco se desconhecido"></label><label>Moeda ou unidade<input name="unit" placeholder="Ex.: R$, US$, pessoas, km"></label></div>
+<div class="two"><label>Início do período<input name="startDate" type="date"></label><label>Fim / data de referência<input name="endDate" type="date"></label></div>
+<label>Fonte ou documento<input name="source" placeholder="Instituição, relatório, link ou referência"></label>
+<label>Classificação do dado<select name="status"><option>Documentado</option><option>Estimativa publicada</option><option>Hipótese</option><option>Em apuração</option></select></label>
+<button class="primary">Salvar registro de dano ou recuperação</button>
+</form><div id="assessmentList" class="records"></div>
 <div class="notice"><b>Importante sobre o ICEH</b><p>Esta ferramenta calcula diferenças entre valores informados. Isso não é, por si só, uma pontuação ICEH nem prova que o evento causou a variação. O cálculo oficial continua condicionado à validação do cadastro-mestre e das evidências.</p></div><div class="notice"><b>ICEH: cálculo final bloqueado</b><p>A fórmula estrutural registrada é ICEH = 0,5R + 0,5F. A aplicação numérica exige recuperar as definições aprovadas de cada componente, escala, unidade, direção e normalização. O aplicativo não inventará notas nem redistribuirá pesos.</p></div><h2>Análise de causalidade</h2><form id="causeForm">
 <label>O que pode ter causado o quê?<input name="mechanism" required placeholder="Ex.: aumento dos juros e redução do crédito"></label>
 <details class="more"><summary>Relacionar e explicar (opcional)</summary>
