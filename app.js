@@ -2,6 +2,7 @@
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let db=load();
+let persistedSnapshot=JSON.stringify(db);
 function load(){
  try{
   const stored=JSON.parse(localStorage.getItem(KEY)||"null")||{};
@@ -18,8 +19,15 @@ function load(){
  }catch{return empty()}
 }
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(db));}
- catch(error){alert("Não foi possível salvar neste aparelho. Os dados anteriores foram preservados quando possível. Exporte um backup e verifique o espaço disponível.");console.error(error);return false;}
+ try{
+  const serialized=JSON.stringify(db);
+  localStorage.setItem(KEY,serialized);
+  persistedSnapshot=serialized;
+ }catch(error){
+  try{if(persistedSnapshot)db=JSON.parse(persistedSnapshot);}catch(restoreError){console.error("Falha ao restaurar a cópia anterior em memória:",restoreError);}
+  alert("Não foi possível salvar neste aparelho. Os dados anteriores foram restaurados nesta sessão. Exporte um backup e verifique o espaço disponível.");
+  console.error(error);return false;
+ }
  try{render();}
  catch(error){console.error("Os dados foram salvos, mas a atualização visual falhou:",error);alert("Os dados foram salvos, mas a tela não foi atualizada corretamente. Recarregue o aplicativo.");}
  return true;
