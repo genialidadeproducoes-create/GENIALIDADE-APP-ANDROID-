@@ -73,3 +73,12 @@ window.isCatalogCountryLabel = function(value) {
   ];
   return !genericLabels.has(label) && !genericPrefixes.some(prefix => label.startsWith(prefix));
 };
+window.CATALOG_INDICATOR_CATEGORIES = {
+  macroeconomia: /PIB|produto|crescimento|infla|produção industrial|produção real/i,
+  emprego_renda: /desemprego|emprego|salário|renda|ocupação|massa salarial/i,
+  comercio: /exporta|importa|comércio|balança comercial/i,
+  financeiro: /crédito|banco|juros|câmbio|financeir|mercado|dívida|liquidez/i,
+  social_humano: /pobreza|fome|mortalidade|mortos?|mortes?|óbitos?|fatalidades?|vítimas?|saúde|educação|deslocad|refugiado|habitação/i,
+  custos_danos: /custo|prejuízo|dano|perda monetária|gasto|despesa|reconstrução/i,
+  recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
+};
