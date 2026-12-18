@@ -36,6 +36,39 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Instalar dependências
         run: npm install
+      - name: Registrar diagnóstico de dependências npm
+        if: always()
+        run: |
+          mkdir -p reports
+          npm ls --depth=0 > reports/npm-versions.txt 2>&1 || true
+          npm audit --json > reports/npm-audit.json 2> reports/npm-audit.stderr || true
+          npm audit --omit=dev --json > reports/npm-audit-production.json 2> reports/npm-audit-production.stderr || true
+          node - <<'NODE'
+          const fs = require("node:fs");
+          for (const file of ["reports/npm-audit.json", "reports/npm-audit-production.json"]) {
+            try {
+              const report = JSON.parse(fs.readFileSync(file, "utf8"));
+              const items = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
+                package: name,
+                severity: item.severity,
+                affectedRange: item.range,
+                advisories: (item.via || []).filter(v => typeof v === "object").map(v => ({
+                  title: v.title,
+                  url: v.url,
+                  range: v.range
+                })),
+                fixAvailable: item.fixAvailable
+              }));
+              console.log(JSON.stringify({
+                file,
+                totals: report.metadata?.vulnerabilities || null,
+                vulnerablePackages: items
+              }, null, 2));
+            } catch (error) {
+              console.log(JSON.stringify({ file, parseError: error.message }));
+            }
+          }
+          NODE
       - name: Auditar cobertura nacional do catálogo
         run: npm run audit:catalog
       - name: Preparar arquivos do aplicativo
@@ -68,4 +101,17 @@ jobs:
           name: genialidade-producoes-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
+      - name: Publicar diagnóstico de dependências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostico-dependencias-npm
+          path: |
+            reports/npm-versions.txt
+            reports/npm-audit.json
+            reports/npm-audit-production.json
+            reports/npm-audit.stderr
+            reports/npm-audit-production.stderr
+          if-no-files-found: warn
           retention-days: 30
