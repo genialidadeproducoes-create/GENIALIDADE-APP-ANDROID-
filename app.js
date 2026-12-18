@@ -1,4 +1,4 @@
-// Interface v17: consulta principal simplificada; detalhes técnicos sob demanda.
+// Interface v18: consulta principal simplificada; detalhes técnicos sob demanda.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let db=load();
