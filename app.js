@@ -1,4 +1,4 @@
-// Interface v14: consulta principal simplificada; detalhes técnicos sob demanda.
+// Interface v15: consulta principal simplificada; detalhes técnicos sob demanda.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let db=load();
@@ -39,7 +39,15 @@ function renderDashboard(){
  const studies=db.countryStudies||[],summary=document.querySelector("#dashboardSummary"),list=document.querySelector("#dashboardStudies"),quality=document.querySelector("#dashboardQuality");
  if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
  if(list)list.innerHTML=studies.length?studies.slice().reverse().map(x=>card(x.eventTitle+" — "+x.country,[x.periodLabel||[x.startDate,x.endDate].filter(Boolean).join(" a ")||"período não definido",(x.indicatorData||[]).map(v=>v.name+": "+v.value+" "+v.unit).join(" | "),x.durationText||"duração cronológica não consolidada",x.status].join(" · "),x.status||"Em investigação","study",x.id)).join(""):'<p class="muted">Nenhuma investigação nacional salva. Abra um acontecimento no catálogo e escolha um país.</p>';
- if(quality)quality.innerHTML='<p><b>Fontes registradas:</b> '+db.evidences.length+'</p><p><b>Relações causais cadastradas:</b> '+db.causes.length+'</p><p><b>Registros de indicadores pessoais/importados:</b> '+(db.impacts||[]).length+'</p><p><b>Registros de danos e recuperação:</b> '+(db.assessments||[]).length+'</p><p><b>Investigações nacionais:</b> '+studies.length+'</p><p class="muted">O painel não converte quantidade de registros em qualidade de evidência. O ICEH permanece bloqueado enquanto a tabela-mestre não for reconciliada.</p>';
+ if(quality){
+  const fields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
+  const audited=(db.evidences||[]).map(e=>({e,missing:fields.filter(([,get])=>!String(get(e)||"").trim()).map(([name])=>name)}));
+  const ready=audited.filter(x=>x.missing.length===0).length;
+  const pending=audited.length-ready;
+  const rows=audited.filter(x=>x.missing.length).map(({e,missing})=>'<article class="record"><b>'+esc(e.title||"Fonte sem título")+'</b><p>Campos ainda não informados: '+esc(missing.join(", "))+'</p></article>').join("");
+  const withIndicators=studies.filter(x=>(x.indicatorData||[]).length>0).length;
+  quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p></div>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
+ }
 }
 function initCalculator(){
  const event=document.querySelector("#calcEvent"),country=document.querySelector("#calcCountry"),results=document.querySelector("#calcResults");if(!event||!country||!results)return;
