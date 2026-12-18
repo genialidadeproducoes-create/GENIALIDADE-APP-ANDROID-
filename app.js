@@ -1,8 +1,25 @@
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 let db=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||empty()}catch{return empty()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function load(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(KEY)||"null")||{};
+  const base=empty();
+  return {
+   ...base,...stored,
+   events:Array.isArray(stored.events)?stored.events:[],
+   evidences:Array.isArray(stored.evidences)?stored.evidences:[],
+   causes:Array.isArray(stored.causes)?stored.causes:[],
+   impacts:Array.isArray(stored.impacts)?stored.impacts:[],
+   assessments:Array.isArray(stored.assessments)?stored.assessments:[],
+   countryStudies:Array.isArray(stored.countryStudies)?stored.countryStudies:[]
+  };
+ }catch{return empty()}
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(db));render();}
+ catch(error){alert("Não foi possível salvar neste aparelho. Exporte um backup e verifique o espaço disponível.");console.error(error);}
+}
 function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
@@ -180,7 +197,15 @@ function initTemporalIndex(){
  draw();
 }
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-render();
-initCatalog();
-initCalculator();
-initTemporalIndex();
+try{
+ render();
+ initCatalog();
+ initCalculator();
+ initTemporalIndex();
+ const status=document.querySelector("#appStatus");
+ if(status)status.textContent="Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
+}catch(error){
+ console.error("Falha ao iniciar o aplicativo GENIALIDADE:",error);
+ const status=document.querySelector("#appStatus");
+ if(status)status.textContent="Falha ao carregar uma função. Atualize a página; se persistir, envie esta mensagem ao suporte.";
+}
