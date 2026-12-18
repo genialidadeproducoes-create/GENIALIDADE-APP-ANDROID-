@@ -13,3 +13,5 @@
 .quality-summary p{background:#f3f5f8;border-radius:10px;padding:11px;margin:0;font-size:12px;line-height:1.45;color:#344054}
 .quality-summary b{display:block;margin-bottom:3px}
 @media(max-width:380px){.quality-summary{grid-template-columns:1fr}}
+
+.trace-record code{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:#f0f2f5;border-radius:5px;padding:2px 5px;font-size:11px}.trace-record .muted{font-size:11px}
