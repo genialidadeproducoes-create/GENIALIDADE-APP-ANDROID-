@@ -134,3 +134,29 @@ test("interface diferencia cópia bruta preservada de falha de leitura", () => {
   assert.match(app, /não há cópia bruta disponível para exportação/);
   assert.match(app, /não há cópia bruta disponível/);
 });
+
+test("captura falha ao acessar a própria propriedade do armazenamento", () => {
+  const result = readValidatedData(
+    () => { throw new Error("Acesso ao armazenamento bloqueado"); },
+    "db",
+    validate,
+    empty
+  );
+  assert.deepEqual(result.data, empty());
+  assert.equal(result.issue, "Acesso ao armazenamento bloqueado");
+  assert.equal(result.raw, null);
+  assert.equal(result.writes, undefined);
+});
+
+test("restaura a última cópia quando o acesso ao armazenamento é bloqueado", () => {
+  const previous = { events: [{ id: "safe-before" }] };
+  const result = writeSnapshot(
+    () => { throw new Error("Acesso ao armazenamento bloqueado"); },
+    "db",
+    { events: [{ id: "new" }] },
+    JSON.stringify(previous)
+  );
+  assert.equal(result.success, false);
+  assert.deepEqual(result.restoredData, previous);
+  assert.match(result.error.message, /Acesso ao armazenamento bloqueado/);
+});
