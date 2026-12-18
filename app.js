@@ -148,8 +148,8 @@ document.querySelector("#importFile").addEventListener("change",async e=>{
   const restored=validateBackupData(x.data===undefined?x:x.data);
   if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){
    const previous=db,previousIssue=loadIssue,previousRaw=loadIssueRaw;db=restored;loadIssue=null;loadIssueRaw=null;
-   if(save())msg.textContent="Backup importado e salvo neste aparelho.";
-   else{db=previous;loadIssue=previousIssue;loadIssueRaw=previousRaw;render();msg.textContent="A importação não foi concluída: o armazenamento local recusou os dados. Os registros anteriores foram mantidos."; }
+   if(save()){msg.textContent="Backup importado e salvo neste aparelho.";const status=document.querySelector("#appStatus");if(status)status.textContent="Backup restaurado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";if(recoveryBtn)recoveryBtn.hidden=true;if(normalExportBtn)normalExportBtn.disabled=false;}
+   else{db=previous;loadIssue=previousIssue;loadIssueRaw=previousRaw;render();msg.textContent="A importação não foi concluída: o armazenamento local recusou os dados. Os registros anteriores foram mantidos.";}
   }
  }catch(error){
   const known=["Arquivo de outro sistema","Versão de backup não suportada","Estrutura principal inválida","Fonte vinculada a acontecimento inexistente"];
