@@ -28,7 +28,7 @@ const categories = {
 
 const genericCountryPrefixes = [
   "países da ", "países do ", "países dos ", "países de todos ",
-  "países em ", "países europeus", "países importadores ",
+  "países em ", "países europeus", "países importadores ", "outros países ",
   "efeitos internacionais"
 ];
 const genericCountryLabels = new Set(["global", "a definir", "a definir por evento", "outros países", "países"]);
@@ -44,6 +44,7 @@ const countryFilterChecks = [
   ["países de todos os continentes", false],
   ["países da União Europeia", false],
   ["países importadores de energia e alimentos", false],
+  ["outros países do Oceano Índico", false],
   ["Global", false],
   ["a definir por evento", false],
   ["Brasil", true]
