@@ -82,6 +82,8 @@ function initCatalog(){
   const bullets=(arr)=>'<ul>'+arr.map(v=>'<li>'+esc(v)+'</li>').join("")+'</ul>';
   const timeline=(x.timeline||[]).map(t=>'<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>').join("");
   const sources=(x.sources||[]).map((s,i)=>'<article class="evidence-card"><div><span class="evidence-type">FONTE DE REFERÊNCIA '+(i+1)+'</span><h4>'+esc(s[0])+'</h4><a href="'+esc(s[1])+'" target="_blank" rel="noopener">Abrir documento ou instituição ↗</a></div></article>').join("");
+  const guide=x.sourceGuide||[];
+  const sourceGuideHtml=guide.length?guide.map((s,i)=>'<article class="evidence-card"><div><span class="evidence-type">'+esc(s.scope||"FONTE PARA CONSULTA")+'</span><h4>'+esc(s.name)+'</h4><p>'+esc(s.use||"Consultar dados e documentos relacionados ao acontecimento.")+'</p><a href="'+esc(s.url)+'" target="_blank" rel="noopener">Consultar fonte ↗</a></div></article>').join(""):'<p class="muted">O catálogo de fontes específicas deste acontecimento será ampliado com instituições e séries documentais verificadas.</p>';
   detail.hidden=false;
   detail.innerHTML='<button class="back-catalog" id="backCatalog">← Voltar ao catálogo</button><div class="detail-head"><small>'+esc(x.period)+' · '+esc(x.category)+'</small><h2>'+esc(x.title)+'</h2><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p></div>'+
    '<div class="dossier-grid"><div><span>INÍCIO REGISTRADO</span><b>'+esc(x.startYear||x.year)+'</b></div><div><span>PERÍODO FINAL / REFERÊNCIA</span><b>'+(x.endYear&&x.endYear>=(new Date()).getFullYear()?"Em andamento / acompanhamento":esc(x.endYear||x.year))+'</b></div><div><span>PAÍSES / REGIÕES</span><b>'+((x.countries||[]).length)+'</b></div><div><span>FONTES LISTADAS</span><b>'+((x.sources||[]).length)+'</b></div></div>'+
@@ -92,9 +94,11 @@ function initCatalog(){
    '<h3>5. Consequências humanas e econômicas a investigar</h3>'+bullets(x.impacts)+
    '<h3>6. Danos, perdas e montantes</h3><p>'+esc(x.amounts)+'</p><p class="muted">Os montantes serão exibidos quando houver fonte, moeda, período, unidade e metodologia identificáveis. Não há preenchimento automático com números sem comprovação.</p>'+
    '<h3>7. Resposta, reconstrução e recuperação</h3><p>'+esc(x.reconstruction)+'</p><h4>Tempo de recuperação</h4><p>'+esc(x.recovery)+'</p>'+
-   '<h3>8. Fontes e evidências documentais para consulta</h3><p class="muted">Estas são referências iniciais. A ficha deve ser ampliada com documentos específicos, séries estatísticas e fontes de cada país.</p><div class="evidence-list">'+sources+'</div>'+
+   '<h3>8. Fontes e evidências documentais para consulta</h3><p class="muted">Fontes de referência já associadas ao acontecimento:</p><div class="evidence-list">'+sources+'</div><h4>Outras fontes que podem fundamentar a investigação</h4><p class="muted">Cada instituição oferece tipos diferentes de dados. A fonte escolhida deve corresponder ao indicador, ao país e ao período; resultados divergentes devem ser mantidos com suas versões e metodologias.</p><div class="evidence-list">'+sourceGuideHtml+'</div>'+
    '<h3>9. Investigação por país</h3><p>Selecione um país para abrir uma ficha própria. As datas e os resultados não são copiados automaticamente do período mundial: precisam ser verificados para aquele país.</p><div class="module"><label>País a investigar<select id="studyCountry"><option value="">Selecione um país</option>'+(x.countries||[]).filter(c=>!/(global|países? de|outros países|a definir|todos os continentes|efeitos internacionais|países importadores)/i.test(c)).map(c=>'<option>'+esc(c)+'</option>').join("")+'</select></label><button class="primary" id="openCountryStudy" type="button">Abrir ficha deste país</button><div id="countryStudyForm"></div><div id="countryStudyHistory"></div></div>'+
-   '<button class="primary" id="useCatalogEvent">Adicionar este dossiê à minha investigação</button>';
+   '<div class="module"><button class="primary" id="useCatalogEvent" type="button">Salvar este evento na minha investigação</button><p id="catalogEventSaveStatus" class="muted" aria-live="polite"></p></div>'+
+   '<h3>10. Registrar uma fonte ou documento deste evento</h3><p class="muted">Você pode incluir outra fonte encontrada ou trazida para a investigação. O registro ficará vinculado a este acontecimento, com instituição, tipo, período e link.</p>'+
+   '<form id="catalogEvidenceForm" class="module"><label>Nome do documento ou série<input name="title" required placeholder="Ex.: Contas Nacionais Trimestrais — 2008 a 2009"></label><label>Instituição ou autor<input name="author" placeholder="Ex.: IBGE, Banco Central, FMI"></label><label>Tipo de fonte<select name="kind"><option>Fonte primária</option><option>Documento oficial</option><option>Série estatística</option><option>Fonte secundária</option><option>Registro / evidência</option></select></label><label>Link da fonte<input name="url" type="url" placeholder="https://"></label><label>Data ou período<input name="period" placeholder="Ex.: 2007–2010"></label><label>O que esta fonte pode comprovar?<textarea name="notes" rows="2" placeholder="Ex.: PIB trimestral, crédito, desemprego, custo fiscal..."></textarea></label><button class="primary" type="submit">Salvar fonte neste evento</button></form><div id="catalogEventEvidenceList" class="records"></div>';
   document.querySelector("#backCatalog").addEventListener("click",()=>{detail.hidden=true;list.scrollIntoView({behavior:"smooth",block:"start"})});
   const studyBox=document.querySelector("#countryStudyForm"),historyBox=document.querySelector("#countryStudyHistory"),countrySelect=document.querySelector("#studyCountry");
   function drawStudyHistory(){
@@ -117,12 +121,33 @@ function initCatalog(){
   }
   document.querySelector("#openCountryStudy").addEventListener("click",showStudyForm);
   drawStudyHistory();
-  document.querySelector("#useCatalogEvent").addEventListener("click",()=>{
+  function ensureCatalogEvent(){
    let existing=db.events.find(e=>e.catalogId===x.id);
    if(!existing){existing={id:id(),catalogId:x.id,title:x.title,start:String(x.startYear||x.year),end:x.endYear?String(x.endYear):"",places:(x.countries||[]).join(", "),description:x.summary,status:"Em investigação",createdAt:new Date().toISOString()};db.events.push(existing);save();}
-   document.querySelectorAll("nav button,.view").forEach(n=>n.classList.remove("active"));
-   document.querySelector('nav button[data-tab="eventos"]').classList.add("active");document.querySelector("#eventos").classList.add("active");
+   return existing;
+  }
+  const saveStatus=document.querySelector("#catalogEventSaveStatus");
+  function drawCatalogEvidence(){
+   const saved=db.events.find(e=>e.catalogId===x.id);
+   const box=document.querySelector("#catalogEventEvidenceList");
+   const rows=saved?(db.evidences||[]).filter(e=>e.eventId===saved.id):[];
+   if(box)box.innerHTML=rows.length?'<h4>Fontes já registradas neste evento</h4>'+rows.map(e=>'<article class="record"><b>'+esc(e.title)+'</b><p>'+esc([e.author,e.kind,e.period,e.notes].filter(Boolean).join(" · "))+'</p>'+(e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">Abrir fonte ↗</a>':'')+'</article>').join(""):'<p class="muted">Nenhuma fonte adicional registrada neste evento.</p>';
+  }
+  const savedEvent=db.events.find(e=>e.catalogId===x.id);
+  if(savedEvent&&saveStatus)saveStatus.textContent="Este evento já está salvo em Meus eventos.";
+  document.querySelector("#useCatalogEvent").addEventListener("click",()=>{
+   ensureCatalogEvent();
+   if(saveStatus)saveStatus.textContent="Evento salvo em Meus eventos. Você pode voltar ao catálogo e abrir o próximo acontecimento.";
+   drawCatalogEvidence();
   });
+  document.querySelector("#catalogEvidenceForm").addEventListener("submit",e=>{
+   e.preventDefault();
+   const saved=ensureCatalogEvent();
+   const form=e.currentTarget,record=formData(form);
+   db.evidences.push({...record,eventId:saved.id,catalogId:x.id,kind:record.kind||"Fonte primária",id:id(),createdAt:new Date().toISOString()});
+   save();form.reset();drawCatalogEvidence();
+  });
+  drawCatalogEvidence();
   detail.scrollIntoView({behavior:"smooth",block:"start"});
  }
  function activate(target){const card=target.closest("[data-catalog]");if(card)open(card.dataset.catalog)}
