@@ -1,0 +1,24 @@
+const KEY="genialidade-projeto-integrado-v1";
+const empty=()=>({events:[],evidences:[],causes:[]});
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||empty()}catch{return empty()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+function options(){return '<option value="">Selecione</option>'+db.events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title)+'</option>').join("")}
+function render(){document.querySelector("#nEventos").textContent=db.events.length;document.querySelector("#nEvidencias").textContent=db.evidences.length;document.querySelector("#nFontes").textContent=db.evidences.filter(x=>x.kind!=="Registro / evidência").length;document.querySelector("#nCausas").textContent=db.causes.length;document.querySelector("#nPendentes").textContent=[...db.events,...db.causes].filter(x=>/pendente|hipótese|investigação|parcial/i.test(x.status||"")).length;
+["eventSelect","causeEvent"].forEach(id=>{const el=document.getElementById(id),old=el.value;el.innerHTML=options();el.value=old});
+document.querySelector("#eventList").innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
+document.querySelector("#evidenceList").innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.url,e.notes].filter(Boolean).join(" · "),db.events.find(x=>x.id===e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
+document.querySelector("#causeList").innerHTML=db.causes.slice().reverse().map(c=>card(c.mechanism,[c.impact,c.evidence,c.limits].filter(Boolean).join(" · "),c.status,"cause",c.id)).join("")}
+function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button,.view").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")}));
+document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();const x=formData(e.currentTarget);db.events.push({...x,id:id(),createdAt:new Date().toISOString()});e.currentTarget.reset();save()});
+document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();const x=formData(e.currentTarget);db.evidences.push({...x,id:id(),createdAt:new Date().toISOString()});e.currentTarget.reset();save()});
+document.querySelector("#causeForm").addEventListener("submit",e=>{e.preventDefault();const x=formData(e.currentTarget);db.causes.push({...x,id:id(),createdAt:new Date().toISOString()});e.currentTarget.reset();save()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;const k={event:"events",evidence:"evidences",cause:"causes"}[b.dataset.delete];if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
+document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-genialidade-projeto.json";a.click();URL.revokeObjectURL(a.href);document.querySelector("#backupMsg").textContent="Backup exportado. Guarde o arquivo em local seguro."});
+document.querySelector("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());const d=x.data||x;if(!Array.isArray(d.events)||!Array.isArray(d.evidences)||!Array.isArray(d.causes))throw Error("Formato inválido");if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){db=d;save();document.querySelector("#backupMsg").textContent="Backup importado."}}catch{document.querySelector("#backupMsg").textContent="Não foi possível importar: arquivo inválido."}e.target.value=""});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
