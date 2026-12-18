@@ -45,17 +45,19 @@ test("navegação atualiza o estado acessível e leva o foco ao título da seç�
   assert.match(app, /heading\.focus\(\{preventScroll:true\}\)/);
 });
 
-test("todos os campos estáticos são associados a um rótulo", () => {
-  const controls = [...html.matchAll(/<(input|select|textarea)\b/gi)];
+test("todos os campos estáticos têm nome acessível", () => {
+  const controls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)];
   assert.ok(controls.length > 0, "nenhum campo estático encontrado");
   for (const control of controls) {
     const before = html.slice(0, control.index);
     const lastOpen = before.lastIndexOf("<label");
     const lastClose = before.lastIndexOf("</label>");
-    assert.ok(lastOpen > lastClose, "campo sem rótulo associado: " + control[0]);
+    const insideLabel = lastOpen > lastClose;
+    const attributes = control[2];
+    const hasAriaName = /\baria-label\s*=|\baria-labelledby\s*=/.test(attributes);
+    assert.ok(insideLabel || hasAriaName, "campo sem nome acessível: " + control[0]);
   }
 });
-
 test("controles interativos têm indicador de foco visível", () => {
   for (const selector of ["button", "a", "input", "select", "textarea"]) {
     assert.ok(
