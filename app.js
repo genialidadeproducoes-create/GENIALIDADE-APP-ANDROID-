@@ -124,23 +124,30 @@ const recoveryBtn=document.querySelector("#exportRecoveryBtn");
 const normalExportBtn=document.querySelector("#exportBtn");
 if(normalExportBtn)normalExportBtn.disabled=!!loadIssue;
 if(recoveryBtn){recoveryBtn.hidden=!loadIssue||loadIssueRaw===null;recoveryBtn.addEventListener("click",()=>{if(loadIssueRaw===null)return;const blob=new Blob([loadIssueRaw],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="recuperacao-bruta-genialidade.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Cópia bruta dos dados locais exportada. Guarde-a antes de qualquer reparo.";});}
-document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
+document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([window.BackupFormat.stringifyBackup(db)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
 document.querySelector("#importFile").addEventListener("change",async e=>{
  const f=e.target.files[0];if(!f)return;
  const msg=document.querySelector("#backupMsg");
  try{
-  const x=JSON.parse(await f.text());
-  if(x.format&&x.format!=="GENIALIDADE-PROJETO-INTEGRADO")throw Error("Arquivo de outro sistema");
-  if(x.version!==undefined&&(!Number.isInteger(x.version)||x.version!==1))throw Error("Versão de backup não suportada");
-  const restored=validateBackupData(x.data===undefined?x:x.data);
+  const parsed=window.BackupFormat.parseBackupText(await f.text());
+  const restored=validateBackupData(parsed.data);
   if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){
    const previous=db,previousIssue=loadIssue,previousRaw=loadIssueRaw;db=restored;loadIssue=null;loadIssueRaw=null;
    if(save()){msg.textContent="Backup importado e salvo neste aparelho.";const status=document.querySelector("#appStatus");if(status)status.textContent="Backup restaurado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";if(recoveryBtn)recoveryBtn.hidden=true;if(normalExportBtn)normalExportBtn.disabled=false;}
    else{db=previous;loadIssue=previousIssue;loadIssueRaw=previousRaw;render();msg.textContent="A importação não foi concluída: o armazenamento local recusou os dados. Os registros anteriores foram mantidos.";}
   }
  }catch(error){
-  const known=["Arquivo de outro sistema","Versão de backup não suportada","Estrutura principal inválida","Fonte vinculada a acontecimento inexistente"];
-  msg.textContent="Não foi possível importar: "+(known.includes(error.message)||/^(Lista inválida|Registro inválido|Identificador duplicado)/.test(error.message)?"o backup contém estrutura, registros ou vínculos inválidos.":"arquivo inválido ou danificado.");
+  const known=[
+   "Arquivo de backup vazio",
+   "Arquivo JSON inválido ou danificado",
+   "Arquivo de outro sistema",
+   "Versão de backup não suportada",
+   "Estrutura do backup inválida",
+   "Estrutura principal inválida"
+  ];
+  const structural=/^(Lista inválida|Registro inválido|Identificador duplicado|Registro vinculado|Ficha nacional|País da ficha)/.test(error.message||"");
+  const reason=known.includes(error.message)||structural?error.message:"arquivo inválido ou danificado";
+  msg.textContent="Não foi possível importar: "+reason+".";
   console.error(error);
  }
  e.target.value="";
