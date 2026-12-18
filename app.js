@@ -131,7 +131,7 @@ function initTemporalIndex(){
  cadence.addEventListener("change",draw);
  draw();
 }
-\nif("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
 initCatalog();
 initCalculator();
