@@ -17,6 +17,7 @@ on:
     paths:
       - "app.js"
       - "backup-validation.js"
+      - "backup-format.js"
       - "index.html"
       - "package.json"
       - "sw.js"
