@@ -23,6 +23,7 @@ on:
       - "index.html"
       - "package.json"
       - "sw.js"
+      - "style.css"
       - "tests/**"
       - ".github/workflows/test-integrity.yml"
   workflow_dispatch:
@@ -43,4 +44,15 @@ jobs:
       - name: Verificar sintaxe
         run: npm run check:syntax
       - name: Executar testes isolados de integridade
-        run: npm run test:unit
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          npm run test:unit 2>&1 | tee reports/testes-integridade.tap
+      - name: Publicar relatório de testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-integridade
+          path: reports/testes-integridade.tap
+          if-no-files-found: warn
+          retention-days: 30
