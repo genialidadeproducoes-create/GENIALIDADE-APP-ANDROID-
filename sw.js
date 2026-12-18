@@ -1,5 +1,5 @@
-const CACHE="genialidade-app-shell-v31";
-const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="genialidade-app-shell-v32";
+const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(FILES);
