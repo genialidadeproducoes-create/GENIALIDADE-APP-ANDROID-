@@ -5,7 +5,7 @@ function validateBackupData(data){return window.BackupValidation.validateBackupD
 let loadIssue=null,loadIssueRaw=null,persistedSnapshot=null;
 let db=load();
 function load(){
- const state=window.StorageSafety.readValidatedData(localStorage,KEY,validateBackupData,empty);
+ const state=window.StorageSafety.readValidatedData(()=>localStorage,KEY,validateBackupData,empty);
  loadIssue=state.issue;
  loadIssueRaw=state.raw;
  persistedSnapshot=state.snapshot;
@@ -14,7 +14,7 @@ function load(){
 }
 function save(){
  if(loadIssue){alert("Os dados locais anteriores apresentam uma estrutura inválida e foram preservados para recuperação. Exporte o arquivo bruto antes de qualquer tentativa de substituição.");return false;}
- const result=window.StorageSafety.writeSnapshot(localStorage,KEY,db,persistedSnapshot);
+ const result=window.StorageSafety.writeSnapshot(()=>localStorage,KEY,db,persistedSnapshot);
  if(!result.success){
   if(result.restoredData!==null)db=result.restoredData;
   try{render();}catch(renderError){console.error("Falha ao redesenhar os dados restaurados:",renderError);}
