@@ -1,4 +1,4 @@
-const CACHE="genialidade-app-shell-v16";
+const CACHE="genialidade-app-shell-v17";
 const FILES=["./","./index.html","./style.css","./app.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
