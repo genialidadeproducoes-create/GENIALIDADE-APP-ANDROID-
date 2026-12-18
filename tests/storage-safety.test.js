@@ -3,6 +3,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readValidatedData, writeSnapshot } = require("../storage-safety.js");
+const fs = require("node:fs");
+const path = require("node:path");
 
 function fakeStorage(initialValue = null, options = {}) {
   return {
@@ -123,4 +125,12 @@ test("informa quando também não é possível interpretar a cópia anterior", (
   assert.equal(result.restoredData, null);
   assert.ok(result.restoreError instanceof Error);
   assert.equal(storage.value, "inalterado");
+});
+
+test("interface diferencia cópia bruta preservada de falha de leitura", () => {
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(app, /const recoveryAvailable=loadIssueRaw!==null/);
+  assert.match(app, /Dados locais originais estão protegidos e a cópia bruta foi preservada/);
+  assert.match(app, /não há cópia bruta disponível para exportação/);
+  assert.match(app, /não há cópia bruta disponível/);
 });
