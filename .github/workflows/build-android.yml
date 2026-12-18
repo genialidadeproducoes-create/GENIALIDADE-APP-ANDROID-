@@ -36,6 +36,8 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Instalar dependências
         run: npm install
+      - name: Auditar cobertura nacional do catálogo
+        run: npm run audit:catalog
       - name: Preparar arquivos do aplicativo
         run: npm run build:web
       - name: Criar projeto Android
