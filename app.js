@@ -22,5 +22,43 @@ document.querySelector("#causeForm").addEventListener("submit",e=>{e.preventDefa
 document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;const k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts"}[b.dataset.delete];if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-genialidade-projeto.json";a.click();URL.revokeObjectURL(a.href);document.querySelector("#backupMsg").textContent="Backup exportado. Guarde o arquivo em local seguro."});
 document.querySelector("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());const d=x.data||x;if(!Array.isArray(d.events)||!Array.isArray(d.evidences)||!Array.isArray(d.causes))throw Error("Formato inválido");if(!Array.isArray(d.impacts))d.impacts=[];if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){db=d;save();document.querySelector("#backupMsg").textContent="Backup importado."}}catch{document.querySelector("#backupMsg").textContent="Não foi possível importar: arquivo inválido."}e.target.value=""});
+
+function initCatalog(){
+ const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory");
+ if(!list||!window.EVENT_CATALOG)return;
+ const categories=[...new Set(EVENT_CATALOG.map(x=>x.category))].sort();
+ category.innerHTML='<option value="">Todas as categorias</option>'+categories.map(x=>'<option>'+esc(x)+'</option>').join("");
+ function draw(){
+  const q=search.value.trim().toLocaleLowerCase("pt-BR"),cat=category.value;
+  const rows=EVENT_CATALOG.filter(x=>(!cat||x.category===cat)&&(!q||[x.title,x.region,x.category,x.summary].join(" ").toLocaleLowerCase("pt-BR").includes(q)));
+  list.innerHTML=rows.map(x=>'<article class="record catalog-card"><small>'+esc(x.year)+' · '+esc(x.category)+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.region)+'</p><p>'+esc(x.summary)+'</p><button class="primary" data-catalog="'+esc(x.id)+'">Investigar acontecimento</button></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado.</p>';
+ }
+ function open(id){
+  const x=EVENT_CATALOG.find(e=>e.id===id);if(!x)return;
+  const bullets=(arr)=>'<ul>'+arr.map(v=>'<li>'+esc(v)+'</li>').join("")+'</ul>';
+  detail.hidden=false;
+  detail.innerHTML='<div class="detail-head"><small>'+esc(x.period)+' · '+esc(x.category)+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.region)+'</p><p>'+esc(x.summary)+'</p></div>'+
+   '<h3>1. O que levou ao acontecimento?</h3>'+bullets(x.causes)+
+   '<h3>2. Como as consequências se propagaram?</h3>'+bullets(x.sequence)+
+   '<h3>3. Quais consequências devem ser investigadas?</h3>'+bullets(x.impacts)+
+   '<h3>4. Danos e montantes</h3><p>'+esc(x.amounts)+'</p><p class="tag">Valores quantitativos: pesquisa e validação necessárias</p>'+
+   '<h3>5. Reconstrução e resposta</h3><p>'+esc(x.reconstruction)+'</p>'+
+   '<h3>6. Tempo de recuperação</h3><p>'+esc(x.recovery)+'</p>'+
+   '<h3>7. Fontes de referência para pesquisa</h3><ul>'+x.sources.map(s=>'<li><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'</a></li>').join("")+'</ul>'+
+   '<p class="muted">Este resumo orienta a investigação. Não substitui a coleta dos dados primários nem comprova, sozinho, relações causais.</p>'+
+   '<button class="primary" id="useCatalogEvent">Adicionar aos meus eventos</button>';
+  document.querySelector("#useCatalogEvent").addEventListener("click",()=>{
+   const existing=db.events.find(e=>e.catalogId===x.id);
+   if(!existing){db.events.push({id:id(),catalogId:x.id,title:x.title,start:"",end:"",places:x.region,description:x.summary,status:"Em investigação",createdAt:new Date().toISOString()});save();}
+   document.querySelectorAll("nav button,.view").forEach(n=>n.classList.remove("active"));
+   document.querySelector('nav button[data-tab="eventos"]').classList.add("active");document.querySelector("#eventos").classList.add("active");
+  });
+  detail.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ list.addEventListener("click",e=>{const b=e.target.closest("[data-catalog]");if(b)open(b.dataset.catalog)});
+ search.addEventListener("input",draw);category.addEventListener("change",draw);draw();
+}
+
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
+initCatalog();
