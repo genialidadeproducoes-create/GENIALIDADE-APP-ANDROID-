@@ -19,6 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verificar sintaxe JavaScript
+        run: npm run check:syntax
       - name: Executar auditoria
         env:
           AUDIT_STRICT: "1"
