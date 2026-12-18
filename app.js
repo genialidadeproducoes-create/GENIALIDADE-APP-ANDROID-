@@ -26,39 +26,52 @@ document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=ne
 document.querySelector("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());const d=x.data||x;if(!Array.isArray(d.events)||!Array.isArray(d.evidences)||!Array.isArray(d.causes))throw Error("Formato inválido");if(!Array.isArray(d.impacts))d.impacts=[];if(!Array.isArray(d.assessments))d.assessments=[];if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){db=d;save();document.querySelector("#backupMsg").textContent="Backup importado."}}catch{document.querySelector("#backupMsg").textContent="Não foi possível importar: arquivo inválido."}e.target.value=""});
 
 function initCatalog(){
- const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory");
+ const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory"),country=document.querySelector("#catalogCountry"),period=document.querySelector("#catalogPeriod"),count=document.querySelector("#catalogCount");
  if(!list||!window.EVENT_CATALOG)return;
+ const allCountries=[...new Set(EVENT_CATALOG.flatMap(x=>x.countries||[x.region]))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ country.innerHTML='<option value="">Todos os países e regiões</option>'+allCountries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
  const categories=[...new Set(EVENT_CATALOG.map(x=>x.category))].sort();
- category.innerHTML='<option value="">Todas as categorias</option>'+categories.map(x=>'<option>'+esc(x)+'</option>').join("");
+ category.innerHTML='<option value="">Todas as categorias</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ const periods=[["Antes de 1900",0,1899],["1900–1945",1900,1945],["1946–1990",1946,1990],["1991–2000",1991,2000],["2001–2010",2001,2010],["2011–2020",2011,2020],["2021–2026",2021,2026]];
+ period.innerHTML='<option value="">Todos os períodos</option>'+periods.map(p=>'<option value="'+p[1]+':'+p[2]+'">'+p[0]+'</option>').join("");
  function draw(){
-  const q=search.value.trim().toLocaleLowerCase("pt-BR"),cat=category.value;
-  const rows=EVENT_CATALOG.filter(x=>(!cat||x.category===cat)&&(!q||[x.title,x.region,x.category,x.summary].join(" ").toLocaleLowerCase("pt-BR").includes(q)));
-  list.innerHTML=rows.map(x=>'<article class="record catalog-card"><small>'+esc(x.year)+' · '+esc(x.category)+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.region)+'</p><p>'+esc(x.summary)+'</p><button class="primary" data-catalog="'+esc(x.id)+'">Investigar acontecimento</button></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado.</p>';
+  const q=search.value.trim().toLocaleLowerCase("pt-BR"),catValue=category.value,countryValue=country.value,periodValue=period.value;
+  const range=periodValue?periodValue.split(":").map(Number):null;
+  const rows=EVENT_CATALOG.filter(x=>(!catValue||x.category===catValue)&&(!countryValue||(x.countries||[]).includes(countryValue))&&(!range||((x.endYear||x.year)>=range[0]&&(x.startYear||x.year)<=range[1]))&&(!q||[x.title,x.region,x.category,x.summary,...(x.countries||[])].join(" ").toLocaleLowerCase("pt-BR").includes(q))).sort((a,b)=>(b.startYear||b.year)-(a.startYear||a.year));
+  count.textContent=rows.length+" acontecimento(s) no catálogo · "+EVENT_CATALOG.length+" fichas disponíveis";
+  list.innerHTML=rows.map(x=>'<article class="record catalog-card" role="button" tabindex="0" data-catalog="'+esc(x.id)+'"><div class="catalog-card-top"><small>'+esc(x.period)+'</small><span class="tag">'+esc(x.category)+'</span></div><h3>'+esc(x.title)+'</h3><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p><div class="catalog-card-bottom"><span>'+((x.sources||[]).length)+' fontes de referência</span><b>Abrir dossiê <span aria-hidden="true">→</span></b></div></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado com esses filtros.</p>';
  }
  function open(id){
   const x=EVENT_CATALOG.find(e=>e.id===id);if(!x)return;
   const bullets=(arr)=>'<ul>'+arr.map(v=>'<li>'+esc(v)+'</li>').join("")+'</ul>';
+  const timeline=(x.timeline||[]).map(t=>'<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>').join("");
+  const sources=(x.sources||[]).map((s,i)=>'<article class="evidence-card"><div><span class="evidence-type">FONTE DE REFERÊNCIA '+(i+1)+'</span><h4>'+esc(s[0])+'</h4><a href="'+esc(s[1])+'" target="_blank" rel="noopener">Abrir documento ou instituição ↗</a></div></article>').join("");
   detail.hidden=false;
-  detail.innerHTML='<div class="detail-head"><small>'+esc(x.period)+' · '+esc(x.category)+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.region)+'</p><p>'+esc(x.summary)+'</p></div>'+
-   '<h3>1. O que levou ao acontecimento?</h3>'+bullets(x.causes)+
-   '<h3>2. Como as consequências se propagaram?</h3>'+bullets(x.sequence)+
-   '<h3>3. Quais consequências devem ser investigadas?</h3>'+bullets(x.impacts)+
-   '<h3>4. Danos e montantes</h3><p>'+esc(x.amounts)+'</p><p class="tag">Valores quantitativos: pesquisa e validação necessárias</p>'+
-   '<h3>5. Reconstrução e resposta</h3><p>'+esc(x.reconstruction)+'</p>'+
-   '<h3>6. Tempo de recuperação</h3><p>'+esc(x.recovery)+'</p>'+
-   '<h3>7. Fontes de referência para pesquisa</h3><ul>'+x.sources.map(s=>'<li><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'</a></li>').join("")+'</ul>'+
-   '<p class="muted">Este resumo orienta a investigação. Não substitui a coleta dos dados primários nem comprova, sozinho, relações causais.</p>'+
-   '<button class="primary" id="useCatalogEvent">Adicionar aos meus eventos</button>';
+  detail.innerHTML='<button class="back-catalog" id="backCatalog">← Voltar ao catálogo</button><div class="detail-head"><small>'+esc(x.period)+' · '+esc(x.category)+'</small><h2>'+esc(x.title)+'</h2><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p></div>'+
+   '<div class="dossier-grid"><div><span>INÍCIO REGISTRADO</span><b>'+esc(x.startYear||x.year)+'</b></div><div><span>PERÍODO FINAL / REFERÊNCIA</span><b>'+(x.endYear&&x.endYear>=(new Date()).getFullYear()?"Em andamento / acompanhamento":esc(x.endYear||x.year))+'</b></div><div><span>PAÍSES / REGIÕES</span><b>'+((x.countries||[]).length)+'</b></div><div><span>FONTES LISTADAS</span><b>'+((x.sources||[]).length)+'</b></div></div>'+
+   '<h3>1. Linha do tempo do acontecimento</h3><ol class="event-timeline">'+timeline+'</ol>'+
+   '<h3>2. O que levou ao acontecimento?</h3>'+bullets(x.causes)+
+   '<h3>3. Como as consequências se propagaram?</h3>'+bullets(x.sequence)+
+   '<h3>4. Países e regiões envolvidos</h3>'+bullets(x.countries||[x.region])+
+   '<h3>5. Consequências humanas e econômicas a investigar</h3>'+bullets(x.impacts)+
+   '<h3>6. Danos, perdas e montantes</h3><p>'+esc(x.amounts)+'</p><p class="muted">Os montantes serão exibidos quando houver fonte, moeda, período, unidade e metodologia identificáveis. Não há preenchimento automático com números sem comprovação.</p>'+
+   '<h3>7. Resposta, reconstrução e recuperação</h3><p>'+esc(x.reconstruction)+'</p><h4>Tempo de recuperação</h4><p>'+esc(x.recovery)+'</p>'+
+   '<h3>8. Fontes e evidências documentais para consulta</h3><p class="muted">Estas são referências iniciais. A ficha deve ser ampliada com documentos específicos, séries estatísticas e fontes de cada país.</p><div class="evidence-list">'+sources+'</div>'+
+   '<button class="primary" id="useCatalogEvent">Adicionar este dossiê à minha investigação</button>';
+  document.querySelector("#backCatalog").addEventListener("click",()=>{detail.hidden=true;list.scrollIntoView({behavior:"smooth",block:"start"})});
   document.querySelector("#useCatalogEvent").addEventListener("click",()=>{
-   const existing=db.events.find(e=>e.catalogId===x.id);
-   if(!existing){db.events.push({id:id(),catalogId:x.id,title:x.title,start:"",end:"",places:x.region,description:x.summary,status:"Em investigação",createdAt:new Date().toISOString()});save();}
+   let existing=db.events.find(e=>e.catalogId===x.id);
+   if(!existing){existing={id:id(),catalogId:x.id,title:x.title,start:String(x.startYear||x.year),end:x.endYear?String(x.endYear):"",places:(x.countries||[]).join(", "),description:x.summary,status:"Em investigação",createdAt:new Date().toISOString()};db.events.push(existing);save();}
    document.querySelectorAll("nav button,.view").forEach(n=>n.classList.remove("active"));
    document.querySelector('nav button[data-tab="eventos"]').classList.add("active");document.querySelector("#eventos").classList.add("active");
   });
   detail.scrollIntoView({behavior:"smooth",block:"start"});
  }
- list.addEventListener("click",e=>{const b=e.target.closest("[data-catalog]");if(b)open(b.dataset.catalog)});
- search.addEventListener("input",draw);category.addEventListener("change",draw);draw();
+ function activate(target){const card=target.closest("[data-catalog]");if(card)open(card.dataset.catalog)}
+ list.addEventListener("click",e=>activate(e.target));
+ list.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate(e.target)}});
+ [search,country,period,category].forEach(el=>el.addEventListener(el===search?"input":"change",draw));
+ draw();
 }
 
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
