@@ -26,16 +26,11 @@ const categories = {
   recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
 };
 
-const genericCountryPrefixes = [
-  "países da ", "países do ", "países dos ", "países de todos ",
-  "países em ", "países europeus", "países importadores ", "outros países ",
-  "efeitos internacionais"
-];
-const genericCountryLabels = new Set(["global", "a definir", "a definir por evento", "outros países", "países"]);
 const isCountry = value => {
-  const label = String(value || "").trim().toLocaleLowerCase("pt-BR").replace(/\s+/g, " ");
-  // Rótulos regionais e grupos não são países; "Países Baixos" permanece um país válido.
-  return !genericCountryLabels.has(label) && !genericCountryPrefixes.some(prefix => label.startsWith(prefix));
+  if (typeof sandbox.window.isCatalogCountryLabel !== "function") {
+    throw new Error("Função compartilhada de classificação de países não carregada.");
+  }
+  return sandbox.window.isCatalogCountryLabel(value);
 };
 const countryFilterChecks = [
   ["Países Baixos", true],
