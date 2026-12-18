@@ -21,7 +21,8 @@ const catalogDetailsUiChecks = {
   method: appSource.includes("Como interpretar:") && appSource.includes("i.method"),
   classification: appSource.includes("Classificação do dado:") && appSource.includes("i.classification"),
   limitations: appSource.includes("Limitações e ressalvas:") && appSource.includes("i.limitations"),
-  source: appSource.includes("Fonte de referência cadastrada:") && appSource.includes("i.source")
+  source: appSource.includes("Fonte de referência cadastrada:") && appSource.includes("i.source"),
+  classificationSummary: appSource.includes("const classificationCounts=") && appSource.includes("Indicadores por classificação:")
 };
 const missingCatalogDetailsUi = Object.entries(catalogDetailsUiChecks)
   .filter(([, passed]) => !passed)
