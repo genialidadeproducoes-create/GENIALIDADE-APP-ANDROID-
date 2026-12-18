@@ -6,7 +6,9 @@ on:
       - 'index.html'
       - 'style.css'
       - 'app.js'
+      - 'backup-validation.js'
       - 'catalogo.js'
+      - 'tests/**'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
@@ -74,6 +76,8 @@ jobs:
           NODE
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
+      - name: Executar testes de integridade e acessibilidade
+        run: npm run test:unit
       - name: Auditar cobertura nacional do catálogo
         env:
           AUDIT_STRICT: "1"
