@@ -26,7 +26,7 @@ const categories = {
   recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
 };
 
-const isCountry = value => !/^(global|a definir|outros países|países |países$)/i.test(value.trim());
+const isCountry = value => !/^(global|a definir|outros países|países (da|do|dos|em)\b|países$)/i.test(value.trim());
 const report = [];
 let missingRecords = 0;
 let missingMetadata = 0;
