@@ -79,6 +79,7 @@ const summary = {
   countriesWithRecords: report.reduce((n, event) => n + event.countriesWithRecords, 0),
   countriesWithoutRecords: missingRecords,
   indicatorMetadataFieldsMissing: missingMetadata,
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords})),
   report
 };
 
@@ -90,6 +91,7 @@ console.log(JSON.stringify({
   countriesWithRecords: summary.countriesWithRecords,
   countriesWithoutRecords: summary.countriesWithoutRecords,
   indicatorMetadataFieldsMissing: summary.indicatorMetadataFieldsMissing,
+  coverageByEvent: summary.coverageByEvent,
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
