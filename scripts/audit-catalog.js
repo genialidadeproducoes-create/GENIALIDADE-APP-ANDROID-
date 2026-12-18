@@ -66,6 +66,7 @@ for (const event of events) {
     countriesListed: countries.length,
     countriesWithRecords: rows.filter(row => row.status !== "SEM_FICHA_NACIONAL").length,
     countriesWithoutRecords: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").length,
+    catalogCountryDataKeys: Object.keys(data),
     rows
   });
 }
@@ -79,7 +80,7 @@ const summary = {
   countriesWithRecords: report.reduce((n, event) => n + event.countriesWithRecords, 0),
   countriesWithoutRecords: missingRecords,
   indicatorMetadataFieldsMissing: missingMetadata,
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, missing: row.missing}))})),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, missing: row.missing}))})),
   report
 };
 
