@@ -72,6 +72,8 @@ jobs:
             }
           }
           NODE
+      - name: Verificar sintaxe JavaScript
+        run: npm run check:syntax
       - name: Auditar cobertura nacional do catálogo
         env:
           AUDIT_STRICT: "1"
