@@ -130,7 +130,7 @@ test("informa quando também não é possível interpretar a cópia anterior", (
 test("interface diferencia cópia bruta preservada de falha de leitura", () => {
   const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   assert.match(app, /const recoveryAvailable=loadIssueRaw!==null/);
-  assert.match(app, /Dados locais originais estão protegidos e a cópia bruta foi preservada/);
+  assert.match(app, /dados locais originais estão protegidos e a cópia bruta foi preservada/i);
   assert.match(app, /não há cópia bruta disponível para exportação/);
   assert.match(app, /não há cópia bruta disponível/);
 });
