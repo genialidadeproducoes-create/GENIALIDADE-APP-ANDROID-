@@ -76,7 +76,7 @@ Execute `npm run check:syntax` para verificar a sintaxe e `npm run test:unit` pa
 Os testes cobrem estrutura, coleções, identificadores únicos, relações com acontecimentos, vínculos das fichas nacionais ao catálogo e preservação do objeto de entrada. Eles não calculam o ICEH nem substituem a validação documental da tabela-mestre.
 
 
-A suíte também verifica requisitos de acessibilidade estática: idioma do documento, nomes e destinos da navegação, estado da página atual, regiões de status, associação de rótulos a campos, anel de foco visível e acesso por teclado ao seletor de backup. Essas verificações são preventivas e não substituem uma avaliação com leitores de tela e testes em aparelhos reais.
+A suíte também verifica requisitos de acessibilidade estática: idioma do documento, nomes e destinos da navegação, estado da página atual, regiões de status, associação de rótulos a campos, anel de foco visível, acesso por teclado ao seletor de backup e respeito à preferência por movimento reduzido. Ao mudar de seção, o foco segue para o título da área. Essas verificações são preventivas e não substituem uma avaliação com leitores de tela e testes em aparelhos reais.
 
 ## Desenvolvimento local
 
