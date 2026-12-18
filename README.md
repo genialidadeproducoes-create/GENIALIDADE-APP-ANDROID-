@@ -24,7 +24,11 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
 
-## Publicação e resiliência\n\nO service worker atualiza os arquivos após respostas bem-sucedidas e, quando uma navegação recebe erro HTTP ou falha de rede, tenta apresentar a cópia local do `index.html` já armazenada. Esse recurso ajuda instalações que já carregaram o aplicativo; não substitui a correção de um endereço de publicação indisponível na primeira visita.\n\n## Metodologia e integridade
+## Publicação e resiliência
+
+O service worker atualiza os arquivos após respostas bem-sucedidas e, quando uma navegação recebe erro HTTP ou falha de rede, tenta apresentar a cópia local do `index.html` já armazenada. Esse recurso ajuda instalações que já carregaram o aplicativo; não substitui a correção de um endereço de publicação indisponível na primeira visita.
+
+## Metodologia e integridade
 
 - Ausência de dado significa **desconhecido**, nunca zero.
 - Não preencher lacunas com números, datas, pesos ou parâmetros inventados.
@@ -45,13 +49,22 @@ O catálogo é um ponto de partida investigativo, não uma base exaustiva nem um
 - O cache offline permite recuperar parte da interface após um primeiro carregamento bem-sucedido; não garante acesso a serviços ou dados externos sem conexão.
 - A compilação do APK de depuração não equivale a uma versão de produção assinada, publicada em loja ou testada em todos os aparelhos.
 
+## Auditoria de cobertura nacional
+
+O workflow **Auditar cobertura nacional do catálogo** examina as relações acontecimento-país, identifica registros ausentes, campos obrigatórios de metadados, rótulos genéricos que não representam países e chaves de dados nacionais sem correspondência no catálogo. O relatório também mede a cobertura nominal das sete dimensões de investigação: macroeconomia, emprego/renda, comércio, financeiro, social/humano, custos/danos e recuperação.
+
+A classificação é estrutural e baseada em padrões nos nomes dos indicadores. Uma categoria sem correspondência significa que falta um indicador reconhecido no catálogo; não prova que o impacto não ocorreu. Do mesmo modo, uma ficha com pelo menos um indicador não deve ser interpretada como ficha completa.
+
+Na auditoria do commit `27019c2` foram identificadas 88 combinações acontecimento-país com ao menos um indicador, sem registros ausentes e sem metadados obrigatórios faltando. Entretanto, as 88 fichas continuavam parciais em relação às sete dimensões. Cobertura nominal encontrada nessa execução: macroeconomia 78,4%; emprego/renda 1,1%; comércio 2,3%; financeiro 0%; social/humano 17,0%; custos/danos 4,5%; recuperação 2,3%. Esses percentuais são uma fotografia daquela versão do catálogo, não uma medida da intensidade do dano e não um ICEH calculado.
+
 ## Automação do GitHub
 
 Os workflows em `.github/workflows/` executam tarefas no GitHub Actions:
 
 - **Publicar aplicativo GENIALIDADE:** publica a versão do repositório no GitHub Pages após alterações na branch principal.
-- **Compilar e disponibilizar APK Android:** compila um APK de depuração quando arquivos relevantes do aplicativo mudam ou quando o workflow é iniciado manualmente.
+- **Compilar e disponibilizar APK Android:** compila um APK de depuração quando arquivos relevantes do aplicativo mudam ou quando o workflow é iniciado manualmente; também publica diagnóstico de dependências npm.
 - **Empacotar projeto em ZIP:** gera um arquivo ZIP do código versionado após alterações na branch principal ou execução manual.
+- **Auditar cobertura nacional do catálogo:** gera um relatório detalhado de cobertura e pendências por acontecimento e país.
 
 Consulte a aba **Actions** do repositório para verificar o resultado de cada execução e baixar os artefatos enquanto estiverem disponíveis. Um workflow concluído com sucesso confirma aquela etapa automatizada; não substitui testes de instalação, acessibilidade, segurança e uso real.
 
