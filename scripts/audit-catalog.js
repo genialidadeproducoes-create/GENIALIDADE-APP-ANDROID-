@@ -31,15 +31,10 @@ if (missingCatalogDetailsUi.length) {
   throw new Error("Detalhes metodológicos não exibidos no aplicativo: " + missingCatalogDetailsUi.join(", "));
 }
 
-const categories = {
-  macroeconomia: /PIB|produto|crescimento|infla|produção industrial|produção real/i,
-  emprego_renda: /desemprego|emprego|salário|renda|ocupação|massa salarial/i,
-  comercio: /exporta|importa|comércio|balança comercial/i,
-  financeiro: /crédito|banco|juros|câmbio|financeir|mercado|dívida|liquidez/i,
-  social_humano: /pobreza|fome|mortalidade|mortos?|mortes?|óbitos?|fatalidades?|vítimas?|saúde|educação|deslocad|refugiado|habitação/i,
-  custos_danos: /custo|prejuízo|dano|perda monetária|gasto|despesa|reconstrução/i,
-  recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
-};
+const categories = sandbox.window.CATALOG_INDICATOR_CATEGORIES;
+if (!categories || Object.keys(categories).length !== 7) {
+  throw new Error("Critérios compartilhados das sete dimensões não foram carregados.");
+}
 
 const isCountry = value => {
   if (typeof sandbox.window.isCatalogCountryLabel !== "function") {
