@@ -41,7 +41,10 @@ jobs:
         run: |
           mkdir -p reports
           npm ls --depth=0 > reports/npm-versions.txt 2>&1 || true
+          npm ls tar --all > reports/npm-tar-tree.txt 2>&1 || true
+          npm explain tar > reports/npm-tar-explain.txt 2>&1 || true
           npm audit --json > reports/npm-audit.json 2> reports/npm-audit.stderr || true
+          npm audit fix --dry-run --json > reports/npm-audit-fix-dry-run.json 2> reports/npm-audit-fix-dry-run.stderr || true
           npm audit --omit=dev --json > reports/npm-audit-production.json 2> reports/npm-audit-production.stderr || true
           node - <<'NODE'
           const fs = require("node:fs");
@@ -109,7 +112,11 @@ jobs:
           name: diagnostico-dependencias-npm
           path: |
             reports/npm-versions.txt
+            reports/npm-tar-tree.txt
+            reports/npm-tar-explain.txt
             reports/npm-audit.json
+            reports/npm-audit-fix-dry-run.json
+            reports/npm-audit-fix-dry-run.stderr
             reports/npm-audit-production.json
             reports/npm-audit.stderr
             reports/npm-audit-production.stderr
