@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "package.json"
       - "sw.js"
+      - "style.css"
       - "tests/**"
       - ".github/workflows/test-integrity.yml"
   pull_request:
