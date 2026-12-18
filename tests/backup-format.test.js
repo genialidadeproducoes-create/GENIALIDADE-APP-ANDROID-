@@ -2,6 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { parseBackupText, createBackupEnvelope, stringifyBackup, FORMAT, VERSION } =
   require("../backup-format.js");
 const { validateBackupData } = require("../backup-validation.js");
@@ -112,4 +114,27 @@ test("rejeita data de exportação vazia ou que não seja texto", () => {
       /Data de exportação inválida/
     );
   }
+});
+
+const projectRoot = path.join(__dirname, "..");
+
+test("carrega módulos de catálogo, validação e formato antes da aplicação", () => {
+  const html = fs.readFileSync(path.join(projectRoot, "index.html"), "utf8");
+  const catalogIndex = html.indexOf('<script src="./catalogo.js"></script>');
+  const validationIndex = html.indexOf('<script src="./backup-validation.js"></script>');
+  const formatIndex = html.indexOf('<script src="./backup-format.js"></script>');
+  const appIndex = html.indexOf('<script src="./app.js"></script>');
+  assert.ok(catalogIndex >= 0 && validationIndex > catalogIndex);
+  assert.ok(formatIndex > validationIndex && appIndex > formatIndex);
+});
+
+test("inclui o módulo de formato no cache offline versionado", () => {
+  const sw = fs.readFileSync(path.join(projectRoot, "sw.js"), "utf8");
+  assert.match(sw, /genialidade-app-shell-v31/);
+  assert.match(sw, /["']\.\/backup-format\.js["']/);
+});
+
+test("copia o módulo de formato para a distribuição web", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
+  assert.match(pkg.scripts["build:web"], /backup-format\.js/);
 });
