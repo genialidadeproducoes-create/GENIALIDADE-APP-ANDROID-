@@ -9,9 +9,14 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createStorageSafety() {
   "use strict";
 
-  function readValidatedData(storage, key, validate, createEmpty) {
+  function resolveStorage(storageSource) {
+    return typeof storageSource === "function" ? storageSource() : storageSource;
+  }
+
+  function readValidatedData(storageSource, key, validate, createEmpty) {
     let raw;
     try {
+      const storage = resolveStorage(storageSource);
       raw = storage.getItem(key);
       if (raw === null) {
         const data = createEmpty();
@@ -45,8 +50,9 @@
     }
   }
 
-  function writeSnapshot(storage, key, data, previousSnapshot) {
+  function writeSnapshot(storageSource, key, data, previousSnapshot) {
     try {
+      const storage = resolveStorage(storageSource);
       const serialized = JSON.stringify(data);
       if (typeof serialized !== "string") {
         throw new Error("Os dados locais não puderam ser serializados");
