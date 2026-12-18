@@ -1,6 +1,7 @@
 // Interface v29: recuperação de navegação com fallback local após resposta HTTP não bem-sucedida.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
+function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
 let loadIssue=null,loadIssueRaw=null;
 let db=load();
 let persistedSnapshot=JSON.stringify(db);
@@ -107,39 +108,6 @@ const normalExportBtn=document.querySelector("#exportBtn");
 if(normalExportBtn)normalExportBtn.disabled=!!loadIssue;
 if(recoveryBtn){recoveryBtn.hidden=!loadIssue||loadIssueRaw===null;recoveryBtn.addEventListener("click",()=>{if(loadIssueRaw===null)return;const blob=new Blob([loadIssueRaw],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="recuperacao-bruta-genialidade.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Cópia bruta dos dados locais exportada. Guarde-a antes de qualquer reparo.";});}
 document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
-function validateBackupData(data){
- if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Estrutura principal inválida");
- const keys=["events","evidences","causes","impacts","assessments","countryStudies"];
- for(const key of keys){
-  if(data[key]!==undefined&&!Array.isArray(data[key]))throw Error("Lista inválida: "+key);
-  const rows=data[key]||[],seen=new Set();
-  for(let i=0;i<rows.length;i++){
-   const row=rows[i];
-   if(!row||typeof row!=="object"||Array.isArray(row)||typeof row.id!=="string"||!row.id.trim())throw Error("Registro inválido em "+key+" (item "+(i+1)+")");
-   if(seen.has(row.id))throw Error("Identificador duplicado em "+key);
-   seen.add(row.id);
-  }
- }
- const eventIds=new Set((data.events||[]).map(row=>row.id));
- for(const collection of ["evidences","causes","impacts","assessments"]){
-  for(const record of data[collection]||[]){
-   if(record.eventId&&!eventIds.has(record.eventId))throw Error("Registro vinculado a acontecimento inexistente: "+collection);
-  }
- }
- const catalog=window.EVENT_CATALOG||[];
- const catalogById=new Map(catalog.map(event=>[event.id,event]));
- const studyKeys=new Set();
- for(const study of data.countryStudies||[]){
-  if(typeof study.catalogId!=="string"||!study.catalogId.trim()||typeof study.country!=="string"||!study.country.trim())throw Error("Ficha nacional sem acontecimento ou país identificado");
-  const catalogEvent=catalogById.get(study.catalogId);
-  if(!catalogEvent)throw Error("Ficha nacional vinculada a acontecimento ausente do catálogo");
-  if(!(catalogEvent.countries||[]).includes(study.country))throw Error("País da ficha nacional não pertence ao acontecimento selecionado");
-  const key=study.catalogId+"::"+study.country;
-  if(studyKeys.has(key))throw Error("Ficha nacional duplicada para o mesmo acontecimento e país");
-  studyKeys.add(key);
- }
- return {...empty(),...data,events:data.events||[],evidences:data.evidences||[],causes:data.causes||[],impacts:data.impacts||[],assessments:data.assessments||[],countryStudies:data.countryStudies||[]};
-}
 document.querySelector("#importFile").addEventListener("change",async e=>{
  const f=e.target.files[0];if(!f)return;
  const msg=document.querySelector("#backupMsg");
