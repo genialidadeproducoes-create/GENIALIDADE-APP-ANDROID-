@@ -4,7 +4,8 @@
   "private": true,
   "description": "Aplicativo Android e PWA do Projeto Integrado GENIALIDADE PRODUÇÕES",
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html style.css app.js catalogo.js manifest.webmanifest sw.js icon.svg www/"
+    "build:web": "mkdir -p www && cp index.html style.css app.js catalogo.js manifest.webmanifest sw.js icon.svg www/",
+    "audit:catalog": "node scripts/audit-catalog.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
