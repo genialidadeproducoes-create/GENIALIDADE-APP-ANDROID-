@@ -1,10 +1,10 @@
 "use strict";
 
 const RECOGNIZED_UNIT_CURRENCIES = [
-  { code: "USD", pattern: /(?:US\$|USD)/i },
-  { code: "EUR", pattern: /EUR/i },
-  { code: "CHF", pattern: /CHF/i },
-  { code: "JPY", pattern: /JPY|iene/i }
+  { code: "USD", pattern: /(?:US\$|\bUSD\b)/i },
+  { code: "EUR", pattern: /\bEUR\b/i },
+  { code: "CHF", pattern: /\bCHF\b/i },
+  { code: "JPY", pattern: /\bJPY\b|\bienes?\b/i }
 ];
 
 function expectedCurrencyFromUnit(unit) {
