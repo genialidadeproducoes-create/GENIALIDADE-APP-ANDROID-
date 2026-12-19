@@ -74,11 +74,11 @@ window.isCatalogCountryLabel = function(value) {
   return !genericLabels.has(label) && !genericPrefixes.some(prefix => label.startsWith(prefix));
 };
 window.CATALOG_INDICATOR_CATEGORIES = {
-  macroeconomia: /PIB|produto|crescimento|infla|defla|preç|produção industrial|produção real|investimento/i,
-  emprego_renda: /desemprego|emprego|salário|renda|ocupação|massa salarial|trabalhador/i,
-  comercio: /exporta|importa|comércio|balança comercial/i,
-  financeiro: /crédito|banco|juros|câmbio|financeir|mercado|dívida|liquidez/i,
-  social_humano: /pobreza|fome|mortalidade|mortos?|mortes?|óbitos?|fatalidades?|vítimas?|saúde|educação|deslocad|refugiado|habitação|evacua|assistência|susso|auxílio/i,
-  custos_danos: /custo|prejuízo|dano|perda monetária|gasto|despesa|reconstrução|falênc|execuç(?:ão|ões) hipotecári/i,
-  recuperacao: /recupera|retomada|reconstru|retorno ao nível|tempo de recuperação/i
+  macroeconomia: /PIB|produto|crescimento|infla|defla|preç|produção industrial|produção real|investimento|consumo|valor adicionado|atividade econômica/i,
+  emprego_renda: /desemprego|emprego|salário|renda|ocupação|massa salarial|trabalhador|horas trabalhadas|força de trabalho|participação laboral|subemprego|informalidade|remuneração/i,
+  comercio: /exporta|importa|comércio|balança comercial|termos de troca|volume comercial|corrente de comércio|tarifas comerciais/i,
+  financeiro: /crédito|banco|juros|câmbio|financeir|mercado|dívida|liquidez|spread|reservas internacionais|inadimplência|risco soberano|serviço da dívida/i,
+  social_humano: /pobreza|fome|insegurança alimentar|desnutri|mortalidade|mortos?|mortes?|óbitos?|fatalidades?|vítimas?|saúde|doença|ferid|hospitaliza|educação|matrícula|deslocad|desabrigad|desalojad|refugiado|habitação|evacua|assistência|subsidi|auxílio|saneamento|água potável/i,
+  custos_danos: /custo|prejuízo|dano|destrui|perda monetária|perda patrimonial|perdas e danos|gasto|despesa|reconstrução|indeniza|infraestrutura danificada|lucros cessantes|falênc|execuç(?:ão|ões) hipotecári/i,
+  recuperacao: /recupera|retomada|reconstru|reabilita|normaliza|restaura|reassent|reabertura|reposição|retorno ao nível|retorno da produção|tempo de recuperação/i
 };
