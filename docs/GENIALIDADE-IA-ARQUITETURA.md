@@ -52,3 +52,17 @@ A interface e a API estão em desenvolvimento isolado. A publicação de produç
 - O workflow registra agora a identidade do pacote e a impressão digital SHA-256 do certificado em `android-signing.txt`, junto ao diagnóstico de build.
 - Uma versão de distribuição atualizável exige uma chave de assinatura persistente, protegida em segredo do repositório/ambiente e mantida sob controle do proprietário. Não armazenar keystore ou senhas no código-fonte.
 - Não remover a instalação antiga nem afirmar compatibilidade até comparar a assinatura da versão instalada com a nova. Se a chave original não estiver disponível, será necessário planejar uma migração segura; a simples troca de assinatura não permite atualização direta.
+
+
+## Provedor alternativo gratuito — OpenRouter (fallback opcional)
+
+- O Worker mantém Cloudflare Workers AI como provedor principal.
+- Foi preparado um fallback para o modelo roteador gratuito `openrouter/free`, usando a API compatível com Chat Completions.
+- O fallback só é tentado quando o provedor principal falha e **todas** estas condições são verdadeiras: `IA_ENABLED=true`, `IA_FALLBACK_ENABLED=true` e o secret `OPENROUTER_API_KEY` está configurado.
+- Por padrão, `IA_ENABLED` e `IA_FALLBACK_ENABLED` permanecem desativados. Ausência de configuração não ativa chamadas externas; nenhuma inferência é executada em testes.
+- A chave deve ser cadastrada somente como secret protegido no ambiente Cloudflare do Worker de prévia. Nunca colocar chave em arquivo, código, commit, interface pública ou conversa.
+- O plano gratuito do OpenRouter informa limite de 50 solicitações por dia e 20 por minuto para variantes gratuitas, sujeito às regras e disponibilidade dos provedores. Não comprar créditos, não habilitar cobrança e não migrar para modelo pago.
+- A rota gratuita pode selecionar provedores diferentes. Antes de enviar dados reais, avaliar as políticas de retenção/uso de dados do modelo e do provedor efetivamente selecionado. Não enviar informações pessoais, segredos ou dados confidenciais do ICEH.
+- O fallback usa o mesmo prompt, validações, limite por IP e limites de conteúdo do Worker. O frontend continua sem persistência local e sem retries automáticos.
+- A chave e o fallback ainda não foram configurados nem ativados; o teste automatizado usa apenas uma resposta simulada e não acessa a internet.
+- Se a cota gratuita estiver indisponível, a IA deve informar indisponibilidade e permanecer sem cobrança. Não há upgrade ou compra automática.
