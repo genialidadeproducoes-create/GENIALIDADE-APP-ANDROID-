@@ -9,8 +9,10 @@ const valid=(status)=>({status,justification:"Avaliação documental registrada.
 test("distingue indicador localizado, pendência de classificação e pendência de avaliação",()=>{
  const matcher=/PIB|produto/i;
  assert.equal(classifyDimension({indicators:[{name:"PIB real"}]},"macroeconomia",matcher).status,STATUS.INDICADOR_LOCALIZADO);
- assert.equal(classifyDimension({indicators:[{name:"Indicador sem categoria reconhecida"}]},"macroeconomia",matcher).status,STATUS.PENDENTE_CLASSIFICACAO);
- assert.equal(classifyDimension({indicators:[]},"macroeconomia",matcher).status,STATUS.PENDENTE_AVALIACAO);
+ const all={macroeconomia:/PIB|produto/i,emprego_renda:/emprego|salário/i};
+ assert.equal(classifyDimension({indicators:[{name:"Indicador sem categoria reconhecida"}]},"macroeconomia",matcher,all).status,STATUS.PENDENTE_CLASSIFICACAO);
+ assert.equal(classifyDimension({indicators:[{name:"Taxa de emprego"}]},"macroeconomia",matcher,all).status,STATUS.PENDENTE_AVALIACAO);
+ assert.equal(classifyDimension({indicators:[]},"macroeconomia",matcher,all).status,STATUS.PENDENTE_AVALIACAO);
 });
 
 test("aceita os quatro estados explícitos somente com trilha documental completa",()=>{
