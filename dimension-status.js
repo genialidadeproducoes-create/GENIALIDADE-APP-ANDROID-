@@ -47,5 +47,6 @@
   }
   return {status:indicators.length?STATUS.PENDENTE_CLASSIFICACAO:STATUS.PENDENTE_AVALIACAO,indicatorCount:0,assessment:null};
  }
- root.DimensionStatus={STATUS,LABELS,validateAssessment,classifyDimension};\n if(typeof module!=="undefined"&&module.exports)module.exports=root.DimensionStatus;
+ root.DimensionStatus={STATUS,LABELS,validateAssessment,classifyDimension};
+ if(typeof module!=="undefined"&&module.exports)module.exports=root.DimensionStatus;
 })(typeof window!=="undefined"?window:globalThis);
