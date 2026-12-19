@@ -10,6 +10,15 @@
 
   let history = [];
   let pending = false;
+  let selectedContext = "";
+  window.addEventListener("genialidade:context", (event) => {
+    const context = event.detail?.context;
+    selectedContext = typeof context === "string" ? context.slice(0, 6000) : "";
+    if (selectedContext) {
+      status.textContent = "Ficha selecionada anexada à conversa. Revise e envie sua pergunta.";
+      addMessage("assistant", "Recebi o contexto da ficha " + (event.detail?.title || "selecionada") + (event.detail?.country ? " — " + event.detail.country : "") + ". Faça sua pergunta; somente os dados desta ficha serão enviados.");
+    }
+  });
 
   function addMessage(role, content) {
     const article = document.createElement("article");
@@ -57,7 +66,7 @@
       const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.slice(-8) }),
+        body: JSON.stringify({ messages: history.slice(-8), ...(selectedContext ? { context: selectedContext } : {}) }),
         credentials: "omit",
         cache: "no-store",
         referrerPolicy: "no-referrer"
