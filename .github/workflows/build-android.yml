@@ -12,6 +12,7 @@ on:
       - 'currency-reference.js'
       - 'catalogo.js'
       - 'currency-audit.js'
+      - 'dimension-status.js'
       - 'tests/**'
       - 'manifest.webmanifest'
       - 'sw.js'
