@@ -5,6 +5,8 @@
 // Ausência de dado é registrada como pendência, nunca convertida em zero.
 const fs = require("node:fs");
 const vm = require("node:vm");
+const { auditCurrencyRecords } = require("../currency-audit.js");
+const { classifyDimension, STATUS } = require("../dimension-status.js");
 
 const source = fs.readFileSync("catalogo.js", "utf8");
 const sandbox = { window: {} };
@@ -23,7 +25,8 @@ const catalogDetailsUiChecks = {
   limitations: appSource.includes("Limitações e ressalvas:") && appSource.includes("i.limitations"),
   source: appSource.includes("Fonte de referência cadastrada:") && appSource.includes("i.source"),
   classificationSummary: appSource.includes("const classificationCounts=") && appSource.includes("Indicadores por classificação:"),
-  categoryCoverage: appSource.includes("window.CATALOG_INDICATOR_CATEGORIES") && appSource.includes("Cobertura nominal por dimensão:") && appSource.includes("dimensionCoverageHtml")
+  categoryCoverage: appSource.includes("window.CATALOG_INDICATOR_CATEGORIES") && appSource.includes("Cobertura nominal por dimensão:") && appSource.includes("dimensionCoverageHtml"),
+  dimensionStates: appSource.includes("window.DimensionStatus.classifyDimension") && appSource.includes("Estado metodológico das dimensões")
 };
 const missingCatalogDetailsUi = Object.entries(catalogDetailsUiChecks)
   .filter(([, passed]) => !passed)
@@ -63,6 +66,8 @@ for (const [label, expected] of countryFilterChecks) {
   }
 }
 const report = [];
+const dimensionStatusCounts = Object.fromEntries(Object.values(STATUS).map(status => [status, 0]));
+let invalidDimensionAssessments = 0;
 let missingRecords = 0;
 let missingMetadata = 0;
 let invalidNumericValues = 0;
@@ -87,16 +92,32 @@ for (const event of events) {
     const record = data[country];
     if (!record) {
       missingRecords++;
-      return { country, status: "SEM_FICHA_NACIONAL", indicators: 0, missing: Object.keys(categories) };
+      const dimensionStates = Object.keys(categories).map(dimension => {
+        dimensionStatusCounts[STATUS.PENDENTE_AVALIACAO]++;
+        return { dimension, status: STATUS.PENDENTE_AVALIACAO, indicatorCount: 0, assessmentIssue: null };
+      });
+      return { country, status: "SEM_FICHA_NACIONAL", indicators: 0, dimensionStates, missing: Object.keys(categories) };
     }
 
     const validIndicatorCollection = Array.isArray(record.indicators);
     if (!validIndicatorCollection) invalidIndicatorCollections++;
     const indicators = validIndicatorCollection ? record.indicators : [];
     if (indicators.length === 0) emptyIndicatorRecords++;
-    const missing = Object.entries(categories)
-      .filter(([, pattern]) => !indicators.some(item => pattern.test(String(item.name || ""))))
-      .map(([name]) => name);
+    const unclassifiedIndicators = indicators.filter(item => !Object.values(categories).some(pattern => {
+      pattern.lastIndex = 0;
+      return pattern.test(String(item.name || ""));
+    })).map(item => ({
+      name: item.name || null, value: item.value ?? null, unit: item.unit || null,
+      period: item.period || null, method: item.method || null, source: item.source || null,
+      url: item.url || null, classification: item.classification || null, limitations: item.limitations || null
+    }));
+    const dimensionStates = Object.entries(categories).map(([key, pattern]) => {
+      const result = classifyDimension(record, key, pattern, categories);
+      dimensionStatusCounts[result.status]++;
+      if (result.assessment && !result.assessment.valid) invalidDimensionAssessments++;
+      return { dimension: key, status: result.status, indicatorCount: result.indicatorCount, assessmentIssue: result.assessment && !result.assessment.valid ? result.assessment.reason : null };
+    });
+    const missing = dimensionStates.filter(item => item.status !== STATUS.INDICADOR_LOCALIZADO).map(item => item.dimension);
 
     const seenIndicatorSignatures = new Set();
     const duplicateIndicatorNames = [];
@@ -139,6 +160,8 @@ for (const event of events) {
       status: missing.length ? "FICHA_PARCIAL" : "COBERTURA_CATEGORIAS_PRESENTE",
       indicators: indicators.length,
       duplicateIndicators: duplicateIndicatorNames,
+      unclassifiedIndicators,
+      dimensionStates,
       missing
     };
   });
@@ -170,7 +193,9 @@ const categoryCoverage = Object.keys(categories).map(category => {
     coveragePercent: allCountryRows.length ? Number((covered / allCountryRows.length * 100).toFixed(1)) : 0
   };
 });
+const currencyAudit = auditCurrencyRecords(events);
 const summary = {
+  currencyAudit,
   generatedAt: new Date().toISOString(),
   rule: "Ausência de indicador significa dado pendente/desconhecido, nunca valor zero.",
   catalogDetailsUiChecks,
@@ -193,7 +218,11 @@ const summary = {
   countryEventSlotsWithoutIndicators: allCountryRows.filter(row => row.indicators === 0).length,
   countryRecordsWithAllDetectedCategories: allCountryRows.filter(row => row.missing.length === 0).length,
   countryRecordsWithCategoryGaps: allCountryRows.filter(row => row.missing.length > 0).length,
-  categoryCoverageDetection: "Correspondência por padrões nos nomes dos indicadores; ausência de correspondência é pendência de classificação/registro, não prova de inexistência do impacto.",
+  categoryCoverageDetection: "Estados separados: indicador localizado; não aplicável; não observado; não localizado; pendente de classificação; pendente de avaliação. Estados explícitos exigem justificativa, fonte, URL, método, data de revisão, escopo e limitações. Ausência de indicador nunca prova inexistência do impacto.",
+  dimensionStatusCounts,
+  invalidDimensionAssessments,
+  unclassifiedIndicatorCount: report.reduce((n, event) => n + event.rows.reduce((m, row) => m + (row.unclassifiedIndicators || []).length, 0), 0),
+  unclassifiedIndicatorReviewQueue: report.flatMap(event => event.rows.filter(row => row.unclassifiedIndicators?.length).map(row => ({ eventId: event.eventId, eventName: event.eventName, country: row.country, indicators: row.unclassifiedIndicators }))),
   categoryCoverage,
   orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
   coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
@@ -204,6 +233,7 @@ fs.mkdirSync("reports", { recursive: true });
 fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "\n");
 console.log(JSON.stringify({
   events: summary.events,
+  currencyAudit: summary.currencyAudit,
   catalogDetailsUiChecks: summary.catalogDetailsUiChecks,
   countriesListed: summary.countriesListed,
   countriesWithRecords: summary.countriesWithRecords,
@@ -223,11 +253,15 @@ console.log(JSON.stringify({
   countryRecordsWithAllDetectedCategories: summary.countryRecordsWithAllDetectedCategories,
   countryRecordsWithCategoryGaps: summary.countryRecordsWithCategoryGaps,
   categoryCoverage: summary.categoryCoverage,
+  dimensionStatusCounts: summary.dimensionStatusCounts,
+  invalidDimensionAssessments: summary.invalidDimensionAssessments,
+  unclassifiedIndicatorCount: summary.unclassifiedIndicatorCount,
+  unclassifiedIndicatorReviewQueue: summary.unclassifiedIndicatorReviewQueue,
   orphanCountryDataKeys: summary.orphanCountryDataKeys,
   coverageByEvent: summary.coverageByEvent,
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
-if (process.env.AUDIT_STRICT === "1" && (missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
+if (process.env.AUDIT_STRICT === "1" && (invalidDimensionAssessments > 0 || missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
   process.exitCode = 1;
 }

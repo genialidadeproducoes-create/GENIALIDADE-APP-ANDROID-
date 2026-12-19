@@ -64,7 +64,7 @@ function renderDashboard(){
   const rows=audited.filter(x=>x.missing.length).map(({e,missing})=>'<article class="record"><b>'+esc(e.title||"Fonte sem título")+'</b><p>Campos ainda não informados: '+esc(missing.join(", "))+'</p></article>').join("");
   const withIndicators=studies.filter(x=>(x.indicatorData||[]).length>0).length;
   const catalog=window.EVENT_CATALOG||[];
-  const catalogCountries=catalog.flatMap(event=>(event.countries||[]).filter(country=>window.isCatalogCountryLabel(country)).map(country=>({country,indicators:event.countryData?.[country]?.indicators||[]})));
+  const catalogCountries=catalog.flatMap(event=>(event.countries||[]).filter(country=>window.isCatalogCountryLabel(country)).map(country=>({country,indicators:event.countryData?.[country]?.indicators||[],dimensionAssessments:event.countryData?.[country]?.dimensionAssessments||{}})));
   const coveredCountries=catalogCountries.filter(item=>item.indicators.length).length;
   const catalogIndicators=catalogCountries.flatMap(item=>item.indicators);
   const unclassifiedIndicators=catalogIndicators.filter(item=>!String(item.classification||"").trim()).length;
@@ -79,7 +79,14 @@ function renderDashboard(){
    return {label:dimensionLabels[key]||key,covered,total:catalogCountries.length,percent};
   });
   const dimensionCoverageHtml='<ul>'+dimensionCoverage.map(item=>'<li>'+esc(item.label)+': '+item.covered+' de '+item.total+' ('+item.percent+'%)</li>').join("")+'</ul>';
-  quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'</div><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
+  const dimensionStateCounts={INDICADOR_LOCALIZADO:0,NAO_APLICAVEL:0,NAO_OBSERVADO:0,NAO_LOCALIZADO:0,PENDENTE_CLASSIFICACAO:0,PENDENTE_AVALIACAO:0};
+  catalogCountries.forEach(item=>Object.entries(categoryMatchers).forEach(([key,matcher])=>{
+   const state=window.DimensionStatus.classifyDimension({indicators:item.indicators,dimensionAssessments:item.dimensionAssessments},key,matcher,categoryMatchers).status;
+   dimensionStateCounts[state]=(dimensionStateCounts[state]||0)+1;
+  }));
+  const dimensionStateLabels=window.DimensionStatus.LABELS;
+  const dimensionStatesHtml='<ul>'+Object.entries(dimensionStateCounts).map(([key,count])=>'<li>'+esc(dimensionStateLabels[key])+': '+count+'</li>').join("")+'</ul>';
+  quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'<p><b>Estado metodológico das dimensões (país-evento × dimensão):</b></p>'+dimensionStatesHtml+'</div><p class="muted">Os estados explícitos “não aplicável”, “não observado”, “não localizado” e “pendente de classificação” só são aceitos com justificativa, fonte, URL, método, data de revisão, escopo e limitações. Sem avaliação documentada, o estado permanece pendente; ausência de indicador não é tratada como zero nem como prova de inexistência do impacto.</p><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
  }
 }
 function currencyReferenceHtml(indicator){
@@ -273,6 +280,14 @@ function initCatalog(){
 }
 
 
+function initIcehIntegrity(){
+ const panel=document.querySelector("#icehIntegrity");
+ if(!panel||!window.ICEHIntegrity)return;
+ const spec=window.ICEHIntegrity.getSpecification();
+ const audit=window.ICEHIntegrity.evaluate({master:{validated:false},components:{}});
+ const rows=spec.components.map(item=>'<li><b>'+esc(item.id)+' / '+esc(item.parameter)+'</b> — bloco '+esc(item.block)+' — peso '+esc(item.label)+'</li>').join("");
+ panel.innerHTML='<h3>Integridade metodológica do ICEH</h3><p><b>'+esc(spec.formula)+'</b></p><p>Bloco R: 50% · Bloco F: 50% · Total: 100%.</p><ul>'+rows+'</ul><p><b>Pesos:</b> '+esc(spec.individualWeightsStatus)+'</p><p><b>Cadastro-mestre:</b> '+esc(spec.masterRegistryStatus)+'</p><p><b>Estado do motor:</b> '+esc(audit.status)+'</p><p class="muted">O cálculo permanece bloqueado até recuperar o cadastro-mestre completo, conferir suas regras individuais e registrar a impressão digital SHA-256 do artefato aprovado. Cada um dos 11 valores deverá estar normalizado pela regra oficial, validado e vinculado à evidência. Dados ausentes não são convertidos em zero; pesos não são redistribuídos.</p>';
+}
 function initTemporalIndex(){
  const cadence=document.querySelector("#icehCadence");
  const info=document.querySelector("#icehCadenceInfo");
@@ -300,6 +315,7 @@ try{
  initCatalog();
  initCalculator();
  initTemporalIndex();
+ initIcehIntegrity();
  const status=document.querySelector("#appStatus");
  if(status)status.textContent=loadIssue
   ?(loadIssueRaw!==null

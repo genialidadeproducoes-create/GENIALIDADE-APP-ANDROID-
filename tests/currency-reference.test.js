@@ -54,3 +54,15 @@ test("preserva sinal e precisão matemática sem arredondamento silencioso", () 
   const result = convertCurrencyReference({ ...valid, value: -12.345 });
   assert.ok(Math.abs(result[0].value - (-0.14814)) < 1e-12);
 });
+
+test("rejeita datas impossíveis mesmo quando o formato AAAA-MM-DD está correto", () => {
+  for (const rateDate of ["2020-02-30", "2021-04-31", "2023-13-01", "2023-00-10"]) {
+    const metadata = { ...valid.currencyReference, rateDate };
+    assert.deepEqual(convertCurrencyReference({ ...valid, currencyReference: metadata }), []);
+  }
+});
+
+test("rejeita objeto de taxas em formato de array", () => {
+  const metadata = { ...valid.currencyReference, rates: [0.5, 0.6, 5.1] };
+  assert.deepEqual(convertCurrencyReference({ ...valid, currencyReference: metadata }), []);
+});
