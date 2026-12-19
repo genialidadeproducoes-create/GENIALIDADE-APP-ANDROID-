@@ -185,3 +185,69 @@ test("cliente descarta resposta atrasada quando uma nova ficha é selecionada", 
   assert.equal(elements.genialidadeIaSend.disabled, false);
   assert.equal(input.disabled, false);
 });
+
+
+test("cliente apresenta aviso claro quando a IA retorna HTTP 503", async () => {
+  const fs = require("node:fs");
+  const vm = require("node:vm");
+  const frontend = fs.readFileSync(path.join(__dirname, "..", "genialidade-ia.js"), "utf8");
+
+  class FakeElement {
+    constructor() {
+      this.children = [];
+      this.listeners = {};
+      this.value = "";
+      this.disabled = false;
+      this.textContent = "";
+      this.dataset = {};
+    }
+    addEventListener(type, callback) { this.listeners[type] = callback; }
+    append(...items) { this.children.push(...items); }
+    appendChild(item) { this.children.push(item); return item; }
+    replaceChildren() { this.children = []; }
+    focus() {}
+  }
+
+  const elements = {
+    genialidadeIaForm: new FakeElement(),
+    genialidadeIaInput: new FakeElement(),
+    genialidadeIaMessages: new FakeElement(),
+    genialidadeIaStatus: new FakeElement(),
+    genialidadeIaSend: new FakeElement(),
+    genialidadeIaClear: new FakeElement()
+  };
+  const document = {
+    getElementById: (id) => elements[id] || null,
+    createElement: () => new FakeElement(),
+    querySelectorAll: () => []
+  };
+  let fetchCalls = 0;
+  const fetch = async () => {
+    fetchCalls++;
+    return {
+      ok: false,
+      status: 503,
+      json: async () => ({ error: "IA desativada" })
+    };
+  };
+
+  vm.runInNewContext(frontend, {
+    document,
+    window: { addEventListener() {} },
+    fetch,
+    AbortController
+  });
+
+  const input = elements.genialidadeIaInput;
+  input.value = "Oi";
+  await elements.genialidadeIaForm.listeners.submit({ preventDefault() {} });
+
+  const listText = elements.genialidadeIaMessages.children
+    .flatMap((item) => [item.textContent, ...item.children.map((child) => child.textContent)])
+    .join(" ");
+  assert.match(elements.genialidadeIaStatus.textContent, /temporariamente desativada para proteger a cota gratuita/);
+  assert.match(listText, /temporariamente desativada para proteger a cota gratuita/);
+  assert.equal(fetchCalls, 1);
+  assert.equal(elements.genialidadeIaSend.disabled, false);
+  assert.equal(input.disabled, false);
+});
