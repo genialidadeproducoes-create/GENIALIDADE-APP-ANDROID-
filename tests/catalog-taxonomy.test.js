@@ -19,12 +19,18 @@ test("mantém exatamente as sete dimensões metodológicas", () => {
 test("reconhece termos representativos de cada dimensão", () => {
   const cases = [
     ["macroeconomia", "Consumo das famílias"],
+    ["macroeconomia", "Produção manufatureira"],
+    ["macroeconomia", "Produção mineira"],
     ["emprego_renda", "Horas trabalhadas"],
+    ["emprego_renda", "Desempregados registrados"],
     ["comercio", "Termos de troca"],
     ["financeiro", "Reservas internacionais"],
     ["social_humano", "Pessoas desabrigadas"],
+    ["social_humano", "Pessoas desaparecidas"],
     ["custos_danos", "Perda patrimonial"],
-    ["recuperacao", "Tempo de reabilitação"]
+    ["custos_danos", "Perdas econômicas"],
+    ["recuperacao", "Tempo de reabilitação"],
+    ["recuperacao", "Instalações que retomaram operações"]
   ];
   for (const [dimension, label] of cases) {
     assert.equal(dimensions[dimension].test(label), true, `${dimension} deve reconhecer: ${label}`);
