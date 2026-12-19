@@ -124,7 +124,13 @@ export default {
       const messages = validateMessages(body?.messages);
       const context = validateContext(body?.context);
 
-      // Fail-closed: nenhuma inferência é executada sem ativação explícita do operador.\n      if (env.IA_ENABLED !== "true") {\n        return jsonResponse({ error: "Genialidade IA temporariamente indisponível. Nenhum plano pago será ativado." }, 503, origin);\n      }\n      if (!env.IA_RATE_LIMITER || !env.AI) {\n        return jsonResponse({ error: "O serviço de IA ainda não está configurado." }, 503, origin);\n      }
+      // Fail-closed: nenhuma inferência é executada sem ativação explícita do operador.
+      if (env.IA_ENABLED !== "true") {
+        return jsonResponse({ error: "Genialidade IA temporariamente indisponível. Nenhum plano pago será ativado." }, 503, origin);
+      }
+      if (!env.IA_RATE_LIMITER || !env.AI) {
+        return jsonResponse({ error: "O serviço de IA ainda não está configurado." }, 503, origin);
+      }
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const limit = await env.IA_RATE_LIMITER.limit({ key: ip });
       if (!limit.success) {
