@@ -140,7 +140,7 @@ export default {
     if (request.method !== "POST" || url.pathname !== "/v1/chat") {
       return jsonResponse({ error: "Rota não encontrada." }, 404, origin);
     }
-    if (!/^application\\/json(?:;|$)/i.test(request.headers.get("Content-Type") || "")) {
+    if (!/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type") || "")) {
       return jsonResponse({ error: "Use o formato JSON." }, 415, origin);
     }
 
