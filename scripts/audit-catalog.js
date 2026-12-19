@@ -5,6 +5,7 @@
 // Ausência de dado é registrada como pendência, nunca convertida em zero.
 const fs = require("node:fs");
 const vm = require("node:vm");
+const { auditCurrencyRecords } = require("../currency-audit.js");
 
 const source = fs.readFileSync("catalogo.js", "utf8");
 const sandbox = { window: {} };
@@ -170,7 +171,9 @@ const categoryCoverage = Object.keys(categories).map(category => {
     coveragePercent: allCountryRows.length ? Number((covered / allCountryRows.length * 100).toFixed(1)) : 0
   };
 });
+const currencyAudit = auditCurrencyRecords(events);
 const summary = {
+  currencyAudit,
   generatedAt: new Date().toISOString(),
   rule: "Ausência de indicador significa dado pendente/desconhecido, nunca valor zero.",
   catalogDetailsUiChecks,
@@ -204,6 +207,7 @@ fs.mkdirSync("reports", { recursive: true });
 fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "\n");
 console.log(JSON.stringify({
   events: summary.events,
+  currencyAudit: summary.currencyAudit,
   catalogDetailsUiChecks: summary.catalogDetailsUiChecks,
   countriesListed: summary.countriesListed,
   countriesWithRecords: summary.countriesWithRecords,
@@ -228,6 +232,6 @@ console.log(JSON.stringify({
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
-if (process.env.AUDIT_STRICT === "1" && (missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
+if (process.env.AUDIT_STRICT === "1" && (currencyAudit.monetaryIndicatorsMissingCurrencyCode > 0 || currencyAudit.monetaryIndicatorsWithCurrencyMismatch > 0 || missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
   process.exitCode = 1;
 }
