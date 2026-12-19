@@ -25,7 +25,9 @@ test("Genialidade IA limita histórico e aceita somente mensagens user/assistant
   assert.throws(() => validateMessages([{ role: "assistant", content: "resposta" }]), /última mensagem/);
   assert.throws(() => validateMessages(Array.from({ length: 9 }, () => ({ role: "user", content: "x" }))), /1 a 8/);
   assert.equal(validateContext(undefined), "");
-  assert.equal(validateContext("ficha de teste"), "ficha de teste");\n  assert.throws(() => validateContext("x".repeat(6001)), /contexto da ficha/);\n  assert.throws(() => validateContext({ raw: "objeto" }), /contexto da ficha/);
+  assert.equal(validateContext("ficha de teste"), "ficha de teste");
+  assert.throws(() => validateContext("x".repeat(6001)), /contexto da ficha/);
+  assert.throws(() => validateContext({ raw: "objeto" }), /contexto da ficha/);
 });
 
 test("prompt mantém salvaguardas do ICEH e proíbe alterações de registros", async () => {
