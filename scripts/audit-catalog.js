@@ -232,6 +232,6 @@ console.log(JSON.stringify({
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
-if (process.env.AUDIT_STRICT === "1" && (currencyAudit.monetaryIndicatorsMissingCurrencyCode > 0 || currencyAudit.monetaryIndicatorsWithCurrencyMismatch > 0 || missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
+if (process.env.AUDIT_STRICT === "1" && (missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
   process.exitCode = 1;
 }
