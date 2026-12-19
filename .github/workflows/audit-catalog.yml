@@ -5,6 +5,8 @@ on:
     paths:
       - 'catalogo.js'
       - 'currency-audit.js'
+      - 'dimension-status.js'
+      - 'tests/dimension-status.test.js'
       - 'scripts/audit-catalog.js'
       - 'package.json'
       - '.github/workflows/audit-catalog.yml'
@@ -22,6 +24,8 @@ jobs:
           node-version: 22
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
+      - name: Executar testes unitários
+        run: npm run test:unit
       - name: Executar auditoria
         env:
           AUDIT_STRICT: "1"
