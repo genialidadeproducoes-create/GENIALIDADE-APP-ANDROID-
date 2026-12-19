@@ -10,6 +10,9 @@ test("reconhece códigos monetários explicitamente presentes na unidade", () =>
   assert.equal(expectedCurrencyFromUnit("CHF bilhões"), "CHF");
   assert.equal(expectedCurrencyFromUnit("trilhões de ienes (JPY)"), "JPY");
   assert.equal(expectedCurrencyFromUnit("% do PIB"), null);
+  assert.equal(expectedCurrencyFromUnit("NEURO unidades"), null);
+  assert.equal(expectedCurrencyFromUnit("valor expresso em euros"), null);
+  assert.equal(expectedCurrencyFromUnit("valor em EUR"), "EUR");
 });
 
 test("identifica moeda original ausente sem inventar código", () => {
