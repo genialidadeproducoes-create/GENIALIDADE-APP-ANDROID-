@@ -109,6 +109,6 @@ Exemplo de estrutura para uma avaliação documentada (modelo ilustrativo, não 
 }
 ```
 
-O auditor agora produz contagens e estados por combinação país-evento × dimensão e valida a presença do módulo na interface. A tela de qualidade apresenta os totais separados, mantendo a cobertura nominal anterior apenas como diagnóstico auxiliar. Nenhuma avaliação manual foi inventada ou atribuída aos 89 registros existentes; sem avaliação documentada, o sistema mantém o estado pendente.
+O auditor agora produz contagens e estados por combinação país-evento × dimensão, além de uma fila de revisão dos indicadores que não correspondem a nenhuma dimensão, preservando nome, valor, unidade, período, método, fonte, URL, classificação e limitações. Isso permite revisão por indicador e país sem alterar o cadastro original. A interface usa a mesma regra cruzada e valida a presença do módulo. A tela de qualidade apresenta os totais separados, mantendo a cobertura nominal anterior apenas como diagnóstico auxiliar. Nenhuma avaliação manual foi inventada ou atribuída aos 89 registros existentes; sem avaliação documentada, o sistema mantém o estado pendente.
 
 Testes novos em `tests/dimension-status.test.js` cobrem os seis estados, exigência de trilha documental, rejeição de URL/data inválida e precedência de indicador localizado sobre marcação manual de ausência.
