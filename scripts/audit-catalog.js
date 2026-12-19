@@ -218,8 +218,7 @@ const summary = {
 };
 
 fs.mkdirSync("reports", { recursive: true });
-fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "
-");
+fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "\n");
 console.log(JSON.stringify({
   events: summary.events,
   currencyAudit: summary.currencyAudit,
