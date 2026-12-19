@@ -160,6 +160,8 @@ for (const event of events) {
       status: missing.length ? "FICHA_PARCIAL" : "COBERTURA_CATEGORIAS_PRESENTE",
       indicators: indicators.length,
       duplicateIndicators: duplicateIndicatorNames,
+      unclassifiedIndicators,
+      dimensionStates,
       missing
     };
   });
