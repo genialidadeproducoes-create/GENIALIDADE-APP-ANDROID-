@@ -51,6 +51,10 @@ test("cliente não persiste conversas nem envia backups", () => {
   assert.match(frontend, /requestController\?\.abort\(\)/);
   assert.match(frontend, /requestVersion === conversationVersion/);
   assert.match(frontend, /signal: requestController\.signal/);
+  assert.match(frontend, /error\?\.status === 503/);
+  assert.match(frontend, /temporariamente desativada para proteger a cota gratuita/);
+  assert.match(frontend, /error\?\.status === 429/);
+  assert.match(frontend, /Nenhuma nova tentativa será feita automaticamente/);
 });
 
 
