@@ -64,3 +64,15 @@ Nenhum dos 89 registros país-evento apresentou correspondência nominal nas set
 3. Distinguir, quando houver evidência, não aplicável, não observado, não localizado e pendente de classificação; não confundir esses estados.
 4. Pesquisar taxas históricas individualmente, mantendo data, fonte, método e moeda de origem.
 5. Manter PR4 em rascunho e sem merge até autorização explícita.
+
+## Ampliação controlada da taxonomia das sete dimensões — 19/12/2026
+
+A taxonomia nominal compartilhada no catálogo foi ampliada para reconhecer termos adicionais de consumo e atividade econômica; horas trabalhadas e força de trabalho; termos de troca e volume comercial; reservas internacionais, spreads e inadimplência; desabrigo, desnutrição, ferimentos, saneamento e água potável; destruição, perda patrimonial e indenizações; além de reabilitação, normalização, restauração e reassentamento.
+
+Foi removido um fragmento tipográfico inválido da expressão de saúde/social. Os dados originais, valores, unidades, períodos, fontes, classificações, pesos e fórmula do ICEH não foram modificados.
+
+Foi criado o teste tests/catalog-taxonomy.test.js, cobrindo a presença das sete dimensões, exemplos positivos, separação entre categorias e compatibilidade de termos anteriores.
+
+A auditoria de cobertura executada após a alteração da taxonomia terminou com sucesso. A ampliação não mudou os percentuais observados no catálogo atual: os termos adicionais ainda não aparecem nos nomes dos indicadores cadastrados. A taxonomia ampliada fica preparada para classificar novos indicadores quando forem incluídos com fonte e metadados completos. Isso evita apresentar um aumento artificial de cobertura.
+
+No commit seguinte, a etapa de sintaxe, os testes de integridade/acessibilidade e a auditoria do catálogo concluíram com sucesso; a compilação Android ainda estava em andamento no momento deste registro. Aguardando o resultado final do APK.
