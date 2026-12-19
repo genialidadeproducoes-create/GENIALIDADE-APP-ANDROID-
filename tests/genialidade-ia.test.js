@@ -44,5 +44,7 @@ test("cliente não persiste conversas nem envia backups", () => {
   assert.match(frontend, /credentials: "omit"/);
   assert.match(frontend, /history\.slice\(-8\)/);
   assert.match(frontend, /selectedContext/);
+  assert.match(frontend, /history = \[\];[\s\S]*selectedContext = nextContext/);
+  assert.match(frontend, /list\.replaceChildren\(\)/);
   assert.match(frontend, /textContent = content/);
 });
