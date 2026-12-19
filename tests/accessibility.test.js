@@ -1,0 +1,89 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
+
+test("documento declara idioma principal em português do Brasil", () => {
+  assert.match(html, /<html\s+lang="pt-BR">/i);
+});
+
+test("região de status anuncia mensagens dinâmicas", () => {
+  assert.match(html, /id="appStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /id="backupMsg"/);
+});
+
+test("cada botão de navegação aponta para uma seção existente", () => {
+  const buttons = [...html.matchAll(/<button\b([^>]*data-tab="([^"]+)"[^>]*)>([\s\S]*?)<\/button>/g)];
+  assert.ok(buttons.length > 0, "nenhum botão de navegação encontrado");
+  for (const match of buttons) {
+    const attributes = match[1];
+    const target = match[2];
+    const accessibleName = match[3].replace(/<[^>]+>/g, "").trim();
+    assert.match(attributes, new RegExp('aria-controls="' + target + '"'));
+    assert.ok(accessibleName.length > 0, "botão de navegação sem nome acessível: " + target);
+    assert.match(html, new RegExp('<section\\b[^>]*id="' + target + '"'));
+  }
+});
+
+test("somente a página inicial selecionada recebe aria-current no HTML inicial", () => {
+  const current = [...html.matchAll(/<button\b[^>]*data-tab="[^"]+"[^>]*aria-current="page"/g)];
+  assert.equal(current.length, 1);
+  assert.match(current[0][0], /data-tab="catalogo"/);
+});
+
+test("navegação atualiza o estado acessível e leva o foco ao título da seção", () => {
+  assert.match(app, /button\.setAttribute\("aria-current","page"\)/);
+  assert.match(app, /button\.removeAttribute\("aria-current"\)/);
+  assert.match(app, /heading\.setAttribute\("tabindex","-1"\)/);
+  assert.match(app, /heading\.focus\(\{preventScroll:true\}\)/);
+});
+
+test("todos os campos estáticos têm nome acessível", () => {
+  const controls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)];
+  assert.ok(controls.length > 0, "nenhum campo estático encontrado");
+  for (const control of controls) {
+    const before = html.slice(0, control.index);
+    const lastOpen = before.lastIndexOf("<label");
+    const lastClose = before.lastIndexOf("</label>");
+    const insideLabel = lastOpen > lastClose;
+    const attributes = control[2];
+    const hasAriaName = /\baria-label\s*=|\baria-labelledby\s*=/.test(attributes);
+    assert.ok(insideLabel || hasAriaName, "campo sem nome acessível: " + control[0]);
+  }
+});
+test("controles interativos têm indicador de foco visível", () => {
+  for (const selector of ["button", "a", "input", "select", "textarea"]) {
+    assert.ok(
+      css.includes(selector + ":focus-visible"),
+      "seletor sem foco visível: " + selector
+    );
+  }
+});
+
+test("seletor de arquivo permanece acessível por teclado", () => {
+  assert.match(html, /id="importFile"[^>]*aria-describedby="backupMsg"/);
+  assert.doesNotMatch(css, /\.filebtn\s+input\s*\{[^}]*display\s*:\s*none/i);
+  assert.match(css, /\.filebtn:focus-within\s*\{[^}]*outline/);
+});
+
+test("botões criados dinamicamente mantêm nomes textuais", () => {
+  assert.match(app, /<button class="delete"[^>]*>Excluir registro<\/button>/);
+});
+
+test("respeita a preferência do usuário por movimento reduzido", () => {
+  assert.match(app, /function preferredScrollBehavior\(\)[\s\S]*prefers-reduced-motion/);
+  assert.match(app, /behavior:preferredScrollBehavior\(\)/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.ok(css.includes("transition-duration:.01ms!important"));
+});
+
+test("mensagens do fluxo de backup são anunciadas como status", () => {
+  assert.match(html, /id="backupMsg"[^>]*role="status"[^>]*aria-live="polite"/);
+});

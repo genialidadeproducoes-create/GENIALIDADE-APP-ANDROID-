@@ -1,42 +1,42 @@
-// Interface v29: recuperação de navegação com fallback local após resposta HTTP não bem-sucedida.
+// Interface v33: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
-let loadIssue=null,loadIssueRaw=null;
+function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
+let loadIssue=null,loadIssueRaw=null,persistedSnapshot=null;
 let db=load();
-let persistedSnapshot=JSON.stringify(db);
 function load(){
- let raw;
- try{
-  raw=localStorage.getItem(KEY);
-  if(raw===null)return empty();
-  const stored=JSON.parse(raw);
-  // Aplica às gravações locais as mesmas verificações estruturais e de vínculo usadas na importação.
-  // Em caso de inconsistência, preserva o conteúdo bruto e bloqueia alterações até a recuperação.
-  return validateBackupData(stored);
- }catch(error){
-  loadIssue=error.message||"Falha ao ler ou validar os dados locais";
-  loadIssueRaw=raw===undefined?null:raw;
-  console.error("Dados locais preservados sem sobrescrita:",error);
-  return empty();
- }
+ const state=window.StorageSafety.readValidatedData(()=>localStorage,KEY,validateBackupData,empty);
+ loadIssue=state.issue;
+ loadIssueRaw=state.raw;
+ persistedSnapshot=state.snapshot;
+ if(loadIssue)console.error("Dados locais preservados sem sobrescrita:",state.error||loadIssue);
+ return state.data;
 }
 function save(){
  if(loadIssue){alert("Os dados locais anteriores apresentam uma estrutura inválida e foram preservados para recuperação. Exporte o arquivo bruto antes de qualquer tentativa de substituição.");return false;}
- try{
-  const serialized=JSON.stringify(db);
-  localStorage.setItem(KEY,serialized);
-  persistedSnapshot=serialized;
- }catch(error){
-  try{if(persistedSnapshot)db=JSON.parse(persistedSnapshot);}catch(restoreError){console.error("Falha ao restaurar a cópia anterior em memória:",restoreError);}
+ const result=window.StorageSafety.writeSnapshot(()=>localStorage,KEY,db,persistedSnapshot);
+ if(!result.success){
+  if(result.restoredData!==null)db=result.restoredData;
   try{render();}catch(renderError){console.error("Falha ao redesenhar os dados restaurados:",renderError);}
   alert("Não foi possível salvar neste aparelho. Os dados anteriores foram restaurados nesta sessão. O formulário foi preservado; exporte um backup e verifique o espaço disponível.");
-  console.error(error);return false;
+  console.error(result.error);
+  if(result.restoreError)console.error("Falha ao restaurar a cópia anterior em memória:",result.restoreError);
+  return false;
  }
+ persistedSnapshot=result.snapshot;
  try{render();}
  catch(error){console.error("Os dados foram salvos, mas a atualização visual falhou:",error);alert("Os dados foram salvos, mas a tela não foi atualizada corretamente. Recarregue o aplicativo.");}
  return true;
 }
-function canMutate(){if(!loadIssue)return true;alert("Os dados locais originais estão protegidos. Exporte a recuperação bruta ou importe um backup válido antes de adicionar, alterar ou excluir registros.");return false;}
+function canMutate(){
+ if(!loadIssue)return true;
+ const recoveryAvailable=loadIssueRaw!==null;
+ const message=recoveryAvailable
+  ?"Os dados locais originais estão protegidos e a cópia bruta foi preservada. Exporte a recuperação bruta ou importe um backup válido antes de adicionar, alterar ou excluir registros."
+  :"A leitura do armazenamento local falhou e não há cópia bruta disponível para exportação. As alterações continuam bloqueadas. Verifique o acesso ao armazenamento do navegador ou importe um backup válido.";
+ alert(message);
+ return false;
+}
 function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeHref(value){try{const url=new URL(String(value||""));return url.protocol==="https:"||url.protocol==="http:"?url.href:""}catch{return ""}}
@@ -82,6 +82,14 @@ function renderDashboard(){
   quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'</div><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
  }
 }
+function currencyReferenceHtml(indicator){
+ if(!indicator||!indicator.currencyCode)return '<p class="muted">Moeda de origem não identificada explicitamente; conversão internacional pendente.</p>';
+ const converted=window.CurrencyReference?.convertCurrencyReference(indicator)||[];
+ if(!converted.length)return '<p class="muted">Valor original em '+esc(indicator.currencyCode)+'. Equivalentes em USD, EUR e BRL ainda não exibidos: falta taxa histórica com fonte, data e método validados. A moeda original foi preservada.</p>';
+ const meta=indicator.currencyReference;
+ const values=converted.map(item=>'<li><b>'+item.currency+':</b> '+new Intl.NumberFormat("pt-BR",{style:"currency",currency:item.currency,maximumFractionDigits:2}).format(item.value)+'</li>').join("");
+ return '<div class="currency-reference"><b>Equivalentes monetários de referência</b><ul>'+values+'</ul><p class="muted">Taxa de referência: '+esc(meta.rateDate)+' · '+esc(meta.rateSource)+' · '+esc(meta.rateMethod)+'. O valor original em '+esc(indicator.currencyCode)+' permanece preservado.</p></div>';
+}
 function initCalculator(){
  const event=document.querySelector("#calcEvent"),country=document.querySelector("#calcCountry"),results=document.querySelector("#calcResults");if(!event||!country||!results)return;
  const items=window.EVENT_CATALOG||[];event.innerHTML='<option value="">Selecione um acontecimento</option>'+items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
@@ -90,12 +98,29 @@ function initCalculator(){
  function draw(){const x=items.find(z=>z.id===event.value),countries=countryList(x);country.innerHTML='<option value="">Selecione um país</option>'+countries.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");results.innerHTML=x?'<div class="result-intro"><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"Consulte as informações registradas para este acontecimento.")+'</p><div class="result-period">Agora escolha o país para ver as consequências documentadas.</div></div>':'<div class="result-intro"><h3>Vamos começar</h3><p>Escolha um acontecimento na primeira lista. Depois, selecione o país que deseja conhecer.</p></div>';const causal=document.querySelector("#causeCatalogResults");if(causal)causal.innerHTML=x?'<article class="record"><h3>'+esc(x.title)+'</h3><h4>Causas documentadas</h4>'+bullets(x.causes)+'<h4>Como os efeitos se espalharam</h4>'+bullets(x.sequence)+'<h4>Consequências investigadas</h4>'+bullets(x.impacts)+'</article>':'<p class="muted">Selecione um acontecimento.</p>';}
  function show(){const x=items.find(z=>z.id===event.value),name=country.value;if(!x||!name){draw();return;}const d=x.countryData?.[name],indicators=d?.indicators||[];const fmt=n=>typeof n==="number"?new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1}).format(n):esc(n);
  const cards=indicators.map(i=>'<article class="indicator-card"><span>'+esc(i.name)+'</span><strong>'+(typeof i.value==="number"&&i.value<0?"−":"")+fmt(typeof i.value==="number"?Math.abs(i.value):i.value)+esc(i.unit)+'</strong><small>'+esc(i.period||"Período não informado")+'</small></article>').join("");
- const details=indicators.map((i,index)=>{const slug=String(i.name||"indicador").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const traceId="IND-"+x.id+"-"+slug+"-"+(index+1);const href=safeHref(i.url);const sourceLink=href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.source||"Abrir referência")+'</a>':esc(i.source||"Fonte não informada");return '<article class="record trace-record"><h4>'+esc(i.name)+'</h4><p><b>ID do indicador:</b> <code>'+esc(traceId)+'</code></p><p><b>Valor registrado:</b> '+(typeof i.value==="number"?fmt(i.value):esc(i.value))+esc(i.unit)+'</p><p><b>País:</b> '+esc(name)+'</p><p><b>Período:</b> '+esc(i.period||"Não informado")+'</p><p><b>Como interpretar:</b> '+esc(i.method||"Método não documentado")+'</p><p><b>Classificação do dado:</b> '+esc(i.classification||"Não declarada no cadastro")+'</p><p><b>Limitações e ressalvas:</b> '+esc(i.limitations||"Limitações específicas ainda não documentadas.")+'</p><p><b>Fonte de referência cadastrada:</b> '+sourceLink+'</p><p><b>Estado da rastreabilidade:</b> Referência cadastrada; transformação detalhada e linhagem documental ainda não registradas neste indicador.</p><p class="muted">A presença de um link identifica uma referência indicada no catálogo; não comprova, por si só, acesso, autenticidade, independência ou validação do conteúdo.</p></article>';}).join("");
+ const details=indicators.map((i,index)=>{const slug=String(i.name||"indicador").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const traceId="IND-"+x.id+"-"+slug+"-"+(index+1);const href=safeHref(i.url);const sourceLink=href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.source||"Abrir referência")+'</a>':esc(i.source||"Fonte não informada");return '<article class="record trace-record"><h4>'+esc(i.name)+'</h4><p><b>ID do indicador:</b> <code>'+esc(traceId)+'</code></p><p><b>Valor original registrado:</b> '+(typeof i.value==="number"?fmt(i.value):esc(i.value))+esc(i.unit)+'</p>'+currencyReferenceHtml(i)+'<p><b>País:</b> '+esc(name)+'</p><p><b>Período:</b> '+esc(i.period||"Não informado")+'</p><p><b>Como interpretar:</b> '+esc(i.method||"Método não documentado")+'</p><p><b>Classificação do dado:</b> '+esc(i.classification||"Não declarada no cadastro")+'</p><p><b>Limitações e ressalvas:</b> '+esc(i.limitations||"Limitações específicas ainda não documentadas.")+'</p><p><b>Fonte de referência cadastrada:</b> '+sourceLink+'</p><p><b>Estado da rastreabilidade:</b> Referência cadastrada; transformação detalhada e linhagem documental ainda não registradas neste indicador.</p><p class="muted">A presença de um link identifica uma referência indicada no catálogo; não comprova, por si só, acesso, autenticidade, independência ou validação do conteúdo.</p></article>';}).join("");
  results.innerHTML='<div class="result-intro"><h3>'+esc(x.title)+' — '+esc(name)+'</h3><p>'+esc(x.summary||"Este acontecimento tem informações registradas no catálogo.")+'</p><div class="result-period"><b>Período nacional:</b> '+esc(d?.period||"Período específico deste país ainda não consolidado")+'</div></div>'+(indicators.length?'<h4>O que os dados mostram</h4><div class="indicator-grid">'+cards+'</div><p class="muted">Os números representam indicadores específicos. Eles não são, por si só, o custo total do acontecimento.</p>':'<div class="no-data"><b>Os dados deste país ainda estão sendo completados.</b><br>Já temos o contexto do acontecimento, mas ainda não há indicadores nacionais validados nesta ficha. Nenhum valor será inventado ou preenchido como zero.</div>')+'<details class="advanced-analysis"><summary>Ver causas, impactos, fontes e detalhes</summary><h4>O que levou ao acontecimento?</h4>'+bullets(x.causes)+'<h4>Como as consequências se espalharam?</h4>'+bullets(x.sequence)+'<h4>Quais áreas foram afetadas?</h4>'+bullets(x.impacts)+'<h4>Dados e fontes utilizados</h4>'+(details||'<p class="muted">Não há série estatística nacional validada nesta ficha.</p>')+'<h4>Contexto e cronologia geral</h4><ol class="event-timeline">'+(x.timeline||[]).map(t=>'<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>').join("")+'</ol><p class="muted">O período mundial não é automaticamente atribuído ao país. Duração, contração e recuperação nacionais exigem séries próprias. Dados ausentes permanecem identificados como pendentes.</p></details>';}
  event.addEventListener("change",draw);country.addEventListener("change",show);draw();
 }
 function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
-function activateView(viewId){const target=document.getElementById(viewId);if(!target||!target.classList.contains("view"))return;document.querySelectorAll("nav button,.view").forEach(x=>x.classList.remove("active"));target.classList.add("active");const navButton=document.querySelector('nav button[data-tab="'+viewId+'"]');if(navButton)navButton.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});}
+function preferredScrollBehavior(){return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth";}
+function activateView(viewId){
+ const target=document.getElementById(viewId);
+ if(!target||!target.classList.contains("view"))return;
+ document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===target));
+ document.querySelectorAll("nav button[data-tab]").forEach(button=>{
+  const isCurrent=button.dataset.tab===viewId;
+  button.classList.toggle("active",isCurrent);
+  if(isCurrent)button.setAttribute("aria-current","page");
+  else button.removeAttribute("aria-current");
+ });
+ const heading=target.querySelector("h1");
+ if(heading){
+  heading.setAttribute("tabindex","-1");
+  heading.focus({preventScroll:true});
+ }
+ window.scrollTo({top:0,behavior:preferredScrollBehavior()});
+}
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
@@ -106,56 +131,30 @@ const recoveryBtn=document.querySelector("#exportRecoveryBtn");
 const normalExportBtn=document.querySelector("#exportBtn");
 if(normalExportBtn)normalExportBtn.disabled=!!loadIssue;
 if(recoveryBtn){recoveryBtn.hidden=!loadIssue||loadIssueRaw===null;recoveryBtn.addEventListener("click",()=>{if(loadIssueRaw===null)return;const blob=new Blob([loadIssueRaw],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="recuperacao-bruta-genialidade.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Cópia bruta dos dados locais exportada. Guarde-a antes de qualquer reparo.";});}
-document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"GENIALIDADE-PROJETO-INTEGRADO",version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
-function validateBackupData(data){
- if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Estrutura principal inválida");
- const keys=["events","evidences","causes","impacts","assessments","countryStudies"];
- for(const key of keys){
-  if(data[key]!==undefined&&!Array.isArray(data[key]))throw Error("Lista inválida: "+key);
-  const rows=data[key]||[],seen=new Set();
-  for(let i=0;i<rows.length;i++){
-   const row=rows[i];
-   if(!row||typeof row!=="object"||Array.isArray(row)||typeof row.id!=="string"||!row.id.trim())throw Error("Registro inválido em "+key+" (item "+(i+1)+")");
-   if(seen.has(row.id))throw Error("Identificador duplicado em "+key);
-   seen.add(row.id);
-  }
- }
- const eventIds=new Set((data.events||[]).map(row=>row.id));
- for(const collection of ["evidences","causes","impacts","assessments"]){
-  for(const record of data[collection]||[]){
-   if(record.eventId&&!eventIds.has(record.eventId))throw Error("Registro vinculado a acontecimento inexistente: "+collection);
-  }
- }
- const catalog=window.EVENT_CATALOG||[];
- const catalogById=new Map(catalog.map(event=>[event.id,event]));
- const studyKeys=new Set();
- for(const study of data.countryStudies||[]){
-  if(typeof study.catalogId!=="string"||!study.catalogId.trim()||typeof study.country!=="string"||!study.country.trim())throw Error("Ficha nacional sem acontecimento ou país identificado");
-  const catalogEvent=catalogById.get(study.catalogId);
-  if(!catalogEvent)throw Error("Ficha nacional vinculada a acontecimento ausente do catálogo");
-  if(!(catalogEvent.countries||[]).includes(study.country))throw Error("País da ficha nacional não pertence ao acontecimento selecionado");
-  const key=study.catalogId+"::"+study.country;
-  if(studyKeys.has(key))throw Error("Ficha nacional duplicada para o mesmo acontecimento e país");
-  studyKeys.add(key);
- }
- return {...empty(),...data,events:data.events||[],evidences:data.evidences||[],causes:data.causes||[],impacts:data.impacts||[],assessments:data.assessments||[],countryStudies:data.countryStudies||[]};
-}
+document.querySelector("#exportBtn").addEventListener("click",()=>{const blob=new Blob([window.BackupFormat.stringifyBackup(db)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-genialidade-projeto.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector("#backupMsg").textContent="Backup preparado para exportação. Guarde o arquivo em local seguro."});
 document.querySelector("#importFile").addEventListener("change",async e=>{
  const f=e.target.files[0];if(!f)return;
  const msg=document.querySelector("#backupMsg");
  try{
-  const x=JSON.parse(await f.text());
-  if(x.format&&x.format!=="GENIALIDADE-PROJETO-INTEGRADO")throw Error("Arquivo de outro sistema");
-  if(x.version!==undefined&&(!Number.isInteger(x.version)||x.version!==1))throw Error("Versão de backup não suportada");
-  const restored=validateBackupData(x.data===undefined?x:x.data);
+  const parsed=window.BackupFormat.parseBackupText(await f.text());
+  const restored=validateBackupData(parsed.data);
   if(confirm("A importação substituirá os registros locais atuais. Deseja continuar?")){
    const previous=db,previousIssue=loadIssue,previousRaw=loadIssueRaw;db=restored;loadIssue=null;loadIssueRaw=null;
    if(save()){msg.textContent="Backup importado e salvo neste aparelho.";const status=document.querySelector("#appStatus");if(status)status.textContent="Backup restaurado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";if(recoveryBtn)recoveryBtn.hidden=true;if(normalExportBtn)normalExportBtn.disabled=false;}
    else{db=previous;loadIssue=previousIssue;loadIssueRaw=previousRaw;render();msg.textContent="A importação não foi concluída: o armazenamento local recusou os dados. Os registros anteriores foram mantidos.";}
   }
  }catch(error){
-  const known=["Arquivo de outro sistema","Versão de backup não suportada","Estrutura principal inválida","Fonte vinculada a acontecimento inexistente"];
-  msg.textContent="Não foi possível importar: "+(known.includes(error.message)||/^(Lista inválida|Registro inválido|Identificador duplicado)/.test(error.message)?"o backup contém estrutura, registros ou vínculos inválidos.":"arquivo inválido ou danificado.");
+  const known=[
+   "Arquivo de backup vazio",
+   "Arquivo JSON inválido ou danificado",
+   "Arquivo de outro sistema",
+   "Versão de backup não suportada",
+   "Estrutura do backup inválida",
+   "Estrutura principal inválida"
+  ];
+  const structural=/^(Lista inválida|Registro inválido|Identificador duplicado|Registro vinculado|Ficha nacional|País da ficha)/.test(error.message||"");
+  const reason=known.includes(error.message)||structural?error.message:"arquivo inválido ou danificado";
+  msg.textContent="Não foi possível importar: "+reason+".";
   console.error(error);
  }
  e.target.value="";
@@ -204,7 +203,7 @@ function initCatalog(){
    '<div class="module"><button class="primary" id="useCatalogEvent" type="button">Salvar este evento na minha investigação</button><p id="catalogEventSaveStatus" class="muted" aria-live="polite"></p></div>'+
    '<h3>10. Registrar uma fonte ou documento deste evento</h3><p class="muted">Você pode incluir outra fonte encontrada ou trazida para a investigação. O registro ficará vinculado a este acontecimento, com instituição, tipo, período e link.</p>'+
    '<form id="catalogEvidenceForm" class="module"><label>Nome do documento ou série<input name="title" required placeholder="Ex.: Contas Nacionais Trimestrais — 2008 a 2009"></label><label>Instituição ou autor<input name="author" placeholder="Ex.: IBGE, Banco Central, FMI"></label><label>Tipo de fonte<select name="kind"><option>Fonte primária</option><option>Documento oficial</option><option>Série estatística</option><option>Fonte secundária</option><option>Registro / evidência</option></select></label><label>Link da fonte<input name="url" type="url" placeholder="https://"></label><label>Data ou período<input name="period" placeholder="Ex.: 2007–2010"></label><label>O que esta fonte pode comprovar?<textarea name="notes" rows="2" placeholder="Ex.: PIB trimestral, crédito, desemprego, custo fiscal..."></textarea></label><button class="primary" type="submit">Salvar fonte neste evento</button></form><div id="catalogEventEvidenceList" class="records"></div>';
-  document.querySelector("#backCatalog").addEventListener("click",()=>{detail.hidden=true;list.scrollIntoView({behavior:"smooth",block:"start"})});
+  document.querySelector("#backCatalog").addEventListener("click",()=>{detail.hidden=true;list.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"})});
   const studyBox=document.querySelector("#countryStudyForm"),historyBox=document.querySelector("#countryStudyHistory"),countrySelect=document.querySelector("#studyCountry");
   function drawStudyHistory(){
    const rows=(db.countryStudies||[]).filter(r=>r.catalogId===x.id);
@@ -264,7 +263,7 @@ function initCatalog(){
    if(save()){form.reset();drawCatalogEvidence();}else{drawCatalogEvidence();}
   });
   drawCatalogEvidence();
-  detail.scrollIntoView({behavior:"smooth",block:"start"});
+  detail.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});
  }
  function activate(target){const card=target.closest("[data-catalog]");if(card)open(card.dataset.catalog)}
  list.addEventListener("click",e=>activate(e.target));
@@ -302,7 +301,11 @@ try{
  initCalculator();
  initTemporalIndex();
  const status=document.querySelector("#appStatus");
- if(status)status.textContent=loadIssue?"ATENÇÃO: os dados locais apresentam estrutura inválida. A cópia original foi preservada; exporte a recuperação bruta antes de qualquer reparo.":"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
+ if(status)status.textContent=loadIssue
+  ?(loadIssueRaw!==null
+    ?"ATENÇÃO: os dados locais foram preservados em formato bruto. Use Exportar recuperação bruta antes de qualquer reparo."
+    :"ATENÇÃO: o armazenamento local não pôde ser lido. Nenhuma gravação foi feita e não há cópia bruta disponível; verifique o acesso ao armazenamento ou importe um backup válido.")
+  :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
 }catch(error){
  console.error("Falha ao iniciar o aplicativo GENIALIDADE:",error);
  const status=document.querySelector("#appStatus");

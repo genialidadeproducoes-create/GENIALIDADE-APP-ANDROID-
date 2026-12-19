@@ -1,0 +1,58 @@
+name: Testes de integridade do aplicativo
+on:
+  push:
+    branches: [main, "tests/**"]
+    paths:
+      - "app.js"
+      - "backup-validation.js"
+      - "backup-format.js"
+      - "storage-safety.js"
+      - "index.html"
+      - "package.json"
+      - "sw.js"
+      - "style.css"
+      - "tests/**"
+      - ".github/workflows/test-integrity.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "backup-validation.js"
+      - "backup-format.js"
+      - "storage-safety.js"
+      - "index.html"
+      - "package.json"
+      - "sw.js"
+      - "style.css"
+      - "tests/**"
+      - ".github/workflows/test-integrity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar sintaxe
+        run: npm run check:syntax
+      - name: Executar testes isolados de integridade
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          npm run test:unit 2>&1 | tee reports/testes-integridade.tap
+      - name: Publicar relatório de testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-integridade
+          path: reports/testes-integridade.tap
+          if-no-files-found: warn
+          retention-days: 30

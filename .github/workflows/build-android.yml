@@ -6,7 +6,12 @@ on:
       - 'index.html'
       - 'style.css'
       - 'app.js'
+      - 'backup-validation.js'
+      - 'backup-format.js'
+      - 'storage-safety.js'
+      - 'currency-reference.js'
       - 'catalogo.js'
+      - 'tests/**'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
@@ -74,6 +79,19 @@ jobs:
           NODE
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
+      - name: Executar testes de integridade e acessibilidade
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          npm run test:unit 2>&1 | tee reports/testes-integridade.tap
+      - name: Publicar relatório de testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-integridade
+          path: reports/testes-integridade.tap
+          if-no-files-found: warn
+          retention-days: 30
       - name: Auditar cobertura nacional do catálogo
         env:
           AUDIT_STRICT: "1"

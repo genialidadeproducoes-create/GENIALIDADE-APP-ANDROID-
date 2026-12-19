@@ -1,0 +1,114 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { validateBackupData } = require("../backup-validation.js");
+
+const catalog = [
+  { id: "catalog-event-1", countries: ["Brasil", "Japão"] }
+];
+
+function validData() {
+  return {
+    events: [{ id: "event-1", title: "Evento de teste" }],
+    evidences: [{ id: "evidence-1", eventId: "event-1" }],
+    causes: [{ id: "cause-1", eventId: "event-1" }],
+    impacts: [{ id: "impact-1", eventId: "event-1" }],
+    assessments: [{ id: "assessment-1", eventId: "event-1" }],
+    countryStudies: [{
+      id: "study-1",
+      catalogId: "catalog-event-1",
+      country: "Brasil"
+    }]
+  };
+}
+
+test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
+  const result = validateBackupData({}, catalog);
+  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"]) {
+    assert.deepEqual(result[key], []);
+  }
+  assert.equal(Object.hasOwn(result, "icehScore"), false);
+});
+
+test("aceita backup íntegro com vínculos e ficha nacional válidos", () => {
+  const result = validateBackupData(validData(), catalog);
+  assert.equal(result.events[0].id, "event-1");
+  assert.equal(result.evidences[0].eventId, "event-1");
+  assert.equal(result.countryStudies[0].country, "Brasil");
+});
+
+test("completa coleções omitidas sem alterar o objeto original", () => {
+  const input = { events: [{ id: "e1" }], extension: { preserved: true } };
+  const before = structuredClone(input);
+  const result = validateBackupData(input, catalog);
+  assert.deepEqual(input, before);
+  assert.deepEqual(result.evidences, []);
+  assert.deepEqual(result.extension, { preserved: true });
+});
+
+test("rejeita estrutura principal nula, primitiva ou em array", () => {
+  for (const input of [null, "backup", 7, []]) {
+    assert.throws(() => validateBackupData(input, catalog), /Estrutura principal inválida/);
+  }
+});
+
+test("rejeita coleção que não seja array", () => {
+  assert.throws(() => validateBackupData({ events: {} }, catalog), /Lista inválida: events/);
+});
+
+test("rejeita registros sem objeto ou sem identificador válido", () => {
+  const invalidRows = [null, [], {}, { id: "" }, { id: 4 }];
+  for (const row of invalidRows) {
+    assert.throws(
+      () => validateBackupData({ events: [row] }, catalog),
+      /Registro inválido em events/
+    );
+  }
+});
+
+test("rejeita identificadores duplicados dentro da mesma coleção", () => {
+  assert.throws(
+    () => validateBackupData({ events: [{ id: "same" }, { id: "same" }] }, catalog),
+    /Identificador duplicado em events/
+  );
+});
+
+test("rejeita referências a acontecimentos inexistentes em todas as coleções dependentes", () => {
+  for (const collection of ["evidences", "causes", "impacts", "assessments"]) {
+    assert.throws(
+      () => validateBackupData({ [collection]: [{ id: "dependent-1", eventId: "missing" }] }, catalog),
+      new RegExp("Registro vinculado a acontecimento inexistente: " + collection)
+    );
+  }
+});
+
+test("rejeita ficha nacional sem vínculo de catálogo reconhecido", () => {
+  assert.throws(
+    () => validateBackupData({
+      countryStudies: [{ id: "s1", catalogId: "missing", country: "Brasil" }]
+    }, catalog),
+    /acontecimento ausente do catálogo/
+  );
+});
+
+test("rejeita país que não pertence ao acontecimento do catálogo", () => {
+  assert.throws(
+    () => validateBackupData({
+      countryStudies: [{ id: "s1", catalogId: "catalog-event-1", country: "Canadá" }]
+    }, catalog),
+    /País da ficha nacional não pertence/
+  );
+});
+
+test("rejeita ficha nacional duplicada para o mesmo acontecimento e país", () => {
+  assert.throws(
+    () => validateBackupData({
+      countryStudies: [
+        { id: "s1", catalogId: "catalog-event-1", country: "Brasil" },
+        { id: "s2", catalogId: "catalog-event-1", country: "Brasil" }
+      ]
+    }, catalog),
+    /Ficha nacional duplicada/
+  );
+});
