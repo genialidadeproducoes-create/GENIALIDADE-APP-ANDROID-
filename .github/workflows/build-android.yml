@@ -10,6 +10,7 @@ on:
       - 'backup-format.js'
       - 'storage-safety.js'
       - 'catalogo.js'
+      - 'currency-audit.js'
       - 'tests/**'
       - 'manifest.webmanifest'
       - 'sw.js'
