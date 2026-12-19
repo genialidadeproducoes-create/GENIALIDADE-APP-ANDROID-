@@ -34,6 +34,7 @@
 
   function resetConversation() {
     history = [];
+    selectedContext = "";
     list.replaceChildren();
     addMessage("assistant", "Olá! Posso ajudar você a conhecer o aplicativo, encontrar ferramentas e organizar uma investigação. O que gostaria de fazer?");
     status.textContent = "Conversa limpa. Pronta para ajudar.";
