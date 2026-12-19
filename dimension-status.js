@@ -35,7 +35,7 @@
   if(!validDate(item.reviewedAt))return {valid:false,reason:"DATA_DE_REVISAO_INVALIDA"};
   return {valid:true,status:item.status};
  }
- function classifyDimension(record,key,matcher){
+ function classifyDimension(record,key,matcher,allMatchers){
   const indicators=Array.isArray(record?.indicators)?record.indicators:[];
   const matches=indicators.filter(item=>matcher&&typeof matcher.test==="function"?(matcher.lastIndex=0,matcher.test(String(item.name||""))):false);
   if(matches.length)return {status:STATUS.INDICADOR_LOCALIZADO,indicatorCount:matches.length,assessment:null};
@@ -45,7 +45,12 @@
    if(validation.valid)return {status:assessment.status,indicatorCount:0,assessment:validation};
    return {status:STATUS.PENDENTE_AVALIACAO,indicatorCount:0,assessment:validation};
   }
-  return {status:indicators.length?STATUS.PENDENTE_CLASSIFICACAO:STATUS.PENDENTE_AVALIACAO,indicatorCount:0,assessment:null};
+  const hasUnclassifiedIndicator=indicators.some(item=>{
+   const name=String(item.name||"");
+   const matchers=allMatchers&&typeof allMatchers==="object"?Object.values(allMatchers):[matcher];
+   return !matchers.some(pattern=>pattern&&typeof pattern.test==="function"?(pattern.lastIndex=0,pattern.test(name)):false);
+  });
+  return {status:hasUnclassifiedIndicator?STATUS.PENDENTE_CLASSIFICACAO:STATUS.PENDENTE_AVALIACAO,indicatorCount:0,assessment:null};
  }
  root.DimensionStatus={STATUS,LABELS,validateAssessment,classifyDimension};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.DimensionStatus;
