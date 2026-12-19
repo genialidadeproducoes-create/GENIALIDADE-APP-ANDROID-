@@ -52,5 +52,5 @@ test("não converte valor textual ou não finito", () => {
 
 test("preserva sinal e precisão matemática sem arredondamento silencioso", () => {
   const result = convertCurrencyReference({ ...valid, value: -12.345 });
-  assert.equal(result[0].value, -0.14814);
+  assert.ok(Math.abs(result[0].value - (-0.14814)) < 1e-12);
 });
