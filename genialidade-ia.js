@@ -94,8 +94,12 @@
         referrerPolicy: "no-referrer",
         signal: requestController.signal
       });
+      // AbortController é uma otimização; a versão também protege contra respostas tardias
+      // caso a rede ou o mock de transporte conclua uma solicitação já cancelada.
+      if (requestVersion !== conversationVersion) return;
       let data = {};
       try { data = await response.json(); } catch { /* resposta sem JSON */ }
+      if (requestVersion !== conversationVersion) return;
       if (!response.ok) {
         const message = data.error || "Não foi possível obter uma resposta.";
         if ([429, 503].includes(response.status)) {
