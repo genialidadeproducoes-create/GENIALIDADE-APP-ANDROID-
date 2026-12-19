@@ -21,6 +21,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
 - **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
+- **GENIALIDADE IA:** assistente integrado para orientar usuários na navegação e no uso das ferramentas, sem alterar registros nem substituir validações metodológicas.
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
 
@@ -107,3 +108,16 @@ O comando `npx cap add android` é necessário apenas na primeira criação da p
 
 **GENIALIDADE PRODUÇÕES**  
 “Do simples ao mágico, do mágico à própria genialidade.”
+
+
+## GENIALIDADE IA
+
+A GENIALIDADE IA é um módulo integrado ao mesmo aplicativo web/PWA e ao APK Android. A primeira etapa oferece orientação de navegação e explicação das ferramentas por uma API dedicada no Cloudflare Workers AI. A conversa é enviada somente quando o usuário escolhe enviar uma mensagem; o histórico desta versão permanece em memória durante a sessão e não é salvo no armazenamento local do projeto.
+
+Limites permanentes:
+- Não acessar nem enviar backups, registros locais ou dados pessoais automaticamente.
+- Não criar, alterar ou excluir registros; qualquer futura ação de escrita exigirá confirmação explícita do usuário.
+- Não inventar fontes, valores, datas, unidades ou parâmetros.
+- Não calcular ou publicar pontuação oficial do ICEH enquanto a tabela-mestre e suas regras não estiverem reconciliadas.
+- Preservar a fórmula ICEH, os pesos, os dados originais e as fontes.
+- Respeitar limites de tamanho de mensagem e controle de frequência no serviço de IA.
