@@ -103,8 +103,16 @@ for (const event of events) {
     if (!validIndicatorCollection) invalidIndicatorCollections++;
     const indicators = validIndicatorCollection ? record.indicators : [];
     if (indicators.length === 0) emptyIndicatorRecords++;
+    const unclassifiedIndicators = indicators.filter(item => !Object.values(categories).some(pattern => {
+      pattern.lastIndex = 0;
+      return pattern.test(String(item.name || ""));
+    })).map(item => ({
+      name: item.name || null, value: item.value ?? null, unit: item.unit || null,
+      period: item.period || null, method: item.method || null, source: item.source || null,
+      url: item.url || null, classification: item.classification || null, limitations: item.limitations || null
+    }));
     const dimensionStates = Object.entries(categories).map(([key, pattern]) => {
-      const result = classifyDimension(record, key, pattern);
+      const result = classifyDimension(record, key, pattern, categories);
       dimensionStatusCounts[result.status]++;
       if (result.assessment && !result.assessment.valid) invalidDimensionAssessments++;
       return { dimension: key, status: result.status, indicatorCount: result.indicatorCount, assessmentIssue: result.assessment && !result.assessment.valid ? result.assessment.reason : null };
@@ -211,6 +219,8 @@ const summary = {
   categoryCoverageDetection: "Estados separados: indicador localizado; não aplicável; não observado; não localizado; pendente de classificação; pendente de avaliação. Estados explícitos exigem justificativa, fonte, URL, método, data de revisão, escopo e limitações. Ausência de indicador nunca prova inexistência do impacto.",
   dimensionStatusCounts,
   invalidDimensionAssessments,
+  unclassifiedIndicatorCount: report.reduce((n, event) => n + event.rows.reduce((m, row) => m + (row.unclassifiedIndicators || []).length, 0), 0),
+  unclassifiedIndicatorReviewQueue: report.flatMap(event => event.rows.filter(row => row.unclassifiedIndicators?.length).map(row => ({ eventId: event.eventId, eventName: event.eventName, country: row.country, indicators: row.unclassifiedIndicators }))),
   categoryCoverage,
   orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
   coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
@@ -243,6 +253,8 @@ console.log(JSON.stringify({
   categoryCoverage: summary.categoryCoverage,
   dimensionStatusCounts: summary.dimensionStatusCounts,
   invalidDimensionAssessments: summary.invalidDimensionAssessments,
+  unclassifiedIndicatorCount: summary.unclassifiedIndicatorCount,
+  unclassifiedIndicatorReviewQueue: summary.unclassifiedIndicatorReviewQueue,
   orphanCountryDataKeys: summary.orphanCountryDataKeys,
   coverageByEvent: summary.coverageByEvent,
   report: "reports/auditoria-catalogo.json"
