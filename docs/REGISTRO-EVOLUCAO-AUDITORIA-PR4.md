@@ -141,3 +141,10 @@ A aplicação Ucrânia 2022 preserva os valores preliminares U4=86,88; U6=100; U
 Foi criado `iceh-integrity.js`, com pesos oficiais codificados como frações exatas e mapeamento U1–U11, e testes em `tests/iceh-integrity.test.js`. O motor só libera resultado quando: (1) versão do cadastro-mestre explicitamente validada; (2) os 11 valores são numéricos e normalizados; (3) cada componente tem validação `Validado`; e (4) cada entrada aponta evidência e regra oficial de normalização. Caso contrário, o score permanece nulo e o estado identifica bloqueio ou pendência. Não altera catálogo, planilhas, valores, fontes, fórmula ou pesos.
 
 A interface do painel passa a exibir a estrutura e o bloqueio metodológico. O cache PWA foi atualizado para v37. A execução de CI após estas alterações ainda precisa confirmar testes e compilação Android; não declarar build concluído antes do workflow.
+
+
+## CI da trava de integridade ICEH — 18/12/2026
+
+O workflow de auditoria `50424997563`, no commit `686efbdb053c4f1a3d515e568dee2fe33ca18eba`, concluiu com sucesso: sintaxe validada, 78 testes aprovados, zero falhas, auditoria estrita executada e relatório publicado (artefato `17282249715`). O primeiro teste identificou apenas a diferença de representação decimal binária ao somar os pesos fracionários de F; a implementação foi ajustada para arredondar somente o resultado final a 10 casas, sem arredondamento intermediário de `1/12`, em linha com a memória de cálculo da planilha. A reexecução passou.
+
+A compilação Android correspondente está em execução no workflow `50424997612`; APK e resultado de build permanecem pendentes até conclusão desse workflow.
