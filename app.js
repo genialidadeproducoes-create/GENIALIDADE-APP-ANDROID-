@@ -81,7 +81,7 @@ function renderDashboard(){
   const dimensionCoverageHtml='<ul>'+dimensionCoverage.map(item=>'<li>'+esc(item.label)+': '+item.covered+' de '+item.total+' ('+item.percent+'%)</li>').join("")+'</ul>';
   const dimensionStateCounts={INDICADOR_LOCALIZADO:0,NAO_APLICAVEL:0,NAO_OBSERVADO:0,NAO_LOCALIZADO:0,PENDENTE_CLASSIFICACAO:0,PENDENTE_AVALIACAO:0};
   catalogCountries.forEach(item=>Object.entries(categoryMatchers).forEach(([key,matcher])=>{
-   const state=window.DimensionStatus.classifyDimension({indicators:item.indicators,dimensionAssessments:item.dimensionAssessments},key,matcher).status;
+   const state=window.DimensionStatus.classifyDimension({indicators:item.indicators,dimensionAssessments:item.dimensionAssessments},key,matcher,categoryMatchers).status;
    dimensionStateCounts[state]=(dimensionStateCounts[state]||0)+1;
   }));
   const dimensionStateLabels=window.DimensionStatus.LABELS;
