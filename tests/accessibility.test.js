@@ -87,3 +87,14 @@ test("respeita a preferência do usuário por movimento reduzido", () => {
 test("mensagens do fluxo de backup são anunciadas como status", () => {
   assert.match(html, /id="backupMsg"[^>]*role="status"[^>]*aria-live="polite"/);
 });
+
+
+test("link de salto permite pular a navegação e focar o conteúdo principal", () => {
+  assert.match(html, /<a class="skip-link" href="#main-content">Pular para o conteúdo principal<\/a>/);
+  assert.match(html, /<main id="main-content" tabindex="-1">/);
+  assert.match(css, /\.skip-link:focus\s*\{/);
+});
+
+test("botões e controles de arquivo têm área de toque mínima de 44 pixels", () => {
+  assert.ok(css.includes("button,.filebtn{min-height:44px}"));
+});

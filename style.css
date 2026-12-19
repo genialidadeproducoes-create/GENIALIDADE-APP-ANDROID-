@@ -17,3 +17,10 @@
 .trace-record code{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:#f0f2f5;border-radius:5px;padding:2px 5px;font-size:11px}.trace-record .muted{font-size:11px}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Acessibilidade: salto de navegação, foco e áreas de toque. */
+.skip-link{position:absolute;left:12px;top:12px;z-index:1000;transform:translateY(-200%);background:#fff;color:#17243b;padding:12px 16px;border:2px solid #17243b;border-radius:8px;font-weight:800;text-decoration:none}
+.skip-link:focus{transform:translateY(0);outline:3px solid #c49b48;outline-offset:3px}
+#main-content:focus{outline:none}
+button,.filebtn{min-height:44px}
