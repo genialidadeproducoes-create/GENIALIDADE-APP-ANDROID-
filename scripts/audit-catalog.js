@@ -5,7 +5,8 @@
 // Ausência de dado é registrada como pendência, nunca convertida em zero.
 const fs = require("node:fs");
 const vm = require("node:vm");
-const { auditCurrencyRecords } = require("../currency-audit.js");\nconst { classifyDimension, STATUS } = require("../dimension-status.js");
+const { auditCurrencyRecords } = require("../currency-audit.js");
+const { classifyDimension, STATUS } = require("../dimension-status.js");
 
 const source = fs.readFileSync("catalogo.js", "utf8");
 const sandbox = { window: {} };
@@ -63,7 +64,9 @@ for (const [label, expected] of countryFilterChecks) {
     throw new Error("Falha na classificação de rótulo do catálogo: " + label);
   }
 }
-const report = [];\nconst dimensionStatusCounts = Object.fromEntries(Object.values(STATUS).map(status => [status, 0]));\nlet invalidDimensionAssessments = 0;
+const report = [];
+const dimensionStatusCounts = Object.fromEntries(Object.values(STATUS).map(status => [status, 0]));
+let invalidDimensionAssessments = 0;
 let missingRecords = 0;
 let missingMetadata = 0;
 let invalidNumericValues = 0;
@@ -204,7 +207,9 @@ const summary = {
   countryEventSlotsWithoutIndicators: allCountryRows.filter(row => row.indicators === 0).length,
   countryRecordsWithAllDetectedCategories: allCountryRows.filter(row => row.missing.length === 0).length,
   countryRecordsWithCategoryGaps: allCountryRows.filter(row => row.missing.length > 0).length,
-  categoryCoverageDetection: "Estados separados: indicador localizado; não aplicável; não observado; não localizado; pendente de classificação; pendente de avaliação. Estados explícitos exigem justificativa, fonte, URL, método, data de revisão, escopo e limitações. Ausência de indicador nunca prova inexistência do impacto.",\n  dimensionStatusCounts,\n  invalidDimensionAssessments,
+  categoryCoverageDetection: "Estados separados: indicador localizado; não aplicável; não observado; não localizado; pendente de classificação; pendente de avaliação. Estados explícitos exigem justificativa, fonte, URL, método, data de revisão, escopo e limitações. Ausência de indicador nunca prova inexistência do impacto.",
+  dimensionStatusCounts,
+  invalidDimensionAssessments,
   categoryCoverage,
   orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
   coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
@@ -212,7 +217,8 @@ const summary = {
 };
 
 fs.mkdirSync("reports", { recursive: true });
-fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "\n");
+fs.writeFileSync("reports/auditoria-catalogo.json", JSON.stringify(summary, null, 2) + "
+");
 console.log(JSON.stringify({
   events: summary.events,
   currencyAudit: summary.currencyAudit,
@@ -234,7 +240,9 @@ console.log(JSON.stringify({
   countryEventSlotsWithoutIndicators: summary.countryEventSlotsWithoutIndicators,
   countryRecordsWithAllDetectedCategories: summary.countryRecordsWithAllDetectedCategories,
   countryRecordsWithCategoryGaps: summary.countryRecordsWithCategoryGaps,
-  categoryCoverage: summary.categoryCoverage,\n  dimensionStatusCounts: summary.dimensionStatusCounts,\n  invalidDimensionAssessments: summary.invalidDimensionAssessments,
+  categoryCoverage: summary.categoryCoverage,
+  dimensionStatusCounts: summary.dimensionStatusCounts,
+  invalidDimensionAssessments: summary.invalidDimensionAssessments,
   orphanCountryDataKeys: summary.orphanCountryDataKeys,
   coverageByEvent: summary.coverageByEvent,
   report: "reports/auditoria-catalogo.json"
