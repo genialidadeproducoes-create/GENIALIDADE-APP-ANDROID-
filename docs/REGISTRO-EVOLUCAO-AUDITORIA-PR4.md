@@ -29,3 +29,38 @@ O conjunto de testes detectou uma falha na expressão de validação da data ISO
 - Nenhuma conversão monetária foi apresentada como concluída.
 - As taxas devem ser pesquisadas e documentadas individualmente, com data, fonte e método.
 - O PR4 permanece em rascunho, empilhado sobre o PR3, sem integração automática.
+
+## Revalidação após endurecimento do reconhecimento monetário
+
+Em 18/12/2026 (horário de Brasília), a revisão passou a exigir códigos monetários isolados (USD, EUR, CHF, JPY) e termos explícitos de iene. Foram acrescentados testes para impedir falsos positivos em palavras que apenas contêm sequências semelhantes, como NEURO, e para não inferir EUR a partir de euros em texto livre.
+
+A execução de CI do commit fc1fe6ebb433e5d8e83a68afed037052f0397b18 confirmou:
+- 64 testes aprovados, 0 falhas e 0 ignorados;
+- compilação Android concluída com BUILD SUCCESSFUL;
+- APK de depuração publicado como artefato do GitHub Actions;
+- 13 indicadores monetários com código declarado, 0 ausências e 0 divergências;
+- 13 conversões ainda pendentes por falta de taxas históricas rastreáveis.
+
+## Cobertura nominal das sete dimensões
+
+A auditoria estrutural contabilizou 89 registros país-evento com ao menos um indicador. A correspondência nominal dos indicadores com as sete dimensões ficou assim:
+
+| Dimensão | Registros com correspondência | Sem correspondência | Cobertura |
+|---|---:|---:|---:|
+| Macroeconomia | 71 | 18 | 79,8% |
+| Emprego e renda | 44 | 45 | 49,4% |
+| Comércio | 44 | 45 | 49,4% |
+| Financeiro | 25 | 64 | 28,1% |
+| Social e humano | 18 | 71 | 20,2% |
+| Custos e danos | 5 | 84 | 5,6% |
+| Recuperação | 5 | 84 | 5,6% |
+
+Nenhum dos 89 registros país-evento apresentou correspondência nominal nas sete dimensões simultaneamente. Isso é uma pendência de cobertura/classificação do catálogo, não prova de que os impactos não existiram. Os nomes dos indicadores são comparados por padrões; indicadores equivalentes com nomenclatura diferente podem exigir revisão metodológica. Não preencher lacunas com zero, estimativas sem fonte ou dados fabricados.
+
+## Pendências preservadas
+
+1. Revisar a taxonomia e os padrões de correspondência das sete dimensões, sem alterar indicadores originais.
+2. Priorizar evidências documentais para custos/danos e recuperação, atualmente com menor cobertura nominal.
+3. Distinguir, quando houver evidência, não aplicável, não observado, não localizado e pendente de classificação; não confundir esses estados.
+4. Pesquisar taxas históricas individualmente, mantendo data, fonte, método e moeda de origem.
+5. Manter PR4 em rascunho e sem merge até autorização explícita.
