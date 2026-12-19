@@ -95,3 +95,89 @@ test("Worker não chama modelo quando o limitador não está configurado", async
   assert.equal(response.status, 503);
   assert.equal(calls, 0);
 });
+
+
+test("cliente descarta resposta atrasada quando uma nova ficha é selecionada", async () => {
+  const fs = require("node:fs");
+  const vm = require("node:vm");
+  const frontend = fs.readFileSync(path.join(__dirname, "..", "genialidade-ia.js"), "utf8");
+
+  class FakeElement {
+    constructor() {
+      this.children = [];
+      this.listeners = {};
+      this.value = "";
+      this.disabled = false;
+      this.textContent = "";
+      this.scrollHeight = 0;
+      this.scrollTop = 0;
+      this.dataset = {};
+    }
+    addEventListener(type, callback) { this.listeners[type] = callback; }
+    append(...items) { this.children.push(...items); }
+    appendChild(item) { this.children.push(item); return item; }
+    replaceChildren() { this.children = []; }
+    focus() {}
+  }
+
+  const elements = {
+    genialidadeIaForm: new FakeElement(),
+    genialidadeIaInput: new FakeElement(),
+    genialidadeIaMessages: new FakeElement(),
+    genialidadeIaStatus: new FakeElement(),
+    genialidadeIaSend: new FakeElement(),
+    genialidadeIaClear: new FakeElement()
+  };
+  const windowListeners = {};
+  const document = {
+    getElementById: (id) => elements[id] || null,
+    createElement: () => new FakeElement(),
+    querySelectorAll: () => []
+  };
+  const window = {
+    addEventListener: (type, callback) => { windowListeners[type] = callback; }
+  };
+  const pendingFetches = [];
+  const fetch = (url, options) => new Promise((resolve) => {
+    pendingFetches.push({ resolve, options });
+  });
+
+  vm.runInNewContext(frontend, { document, window, fetch, AbortController });
+  const form = elements.genialidadeIaForm;
+  const input = elements.genialidadeIaInput;
+  const list = elements.genialidadeIaMessages;
+  const submit = () => form.listeners.submit({ preventDefault() {} });
+  const visibleText = () => {
+    const collect = (node) => [node.textContent, ...node.children.flatMap(collect)].filter(Boolean);
+    return collect(list).join(" ");
+  };
+
+  input.value = "Pergunta da ficha A";
+  const oldRequest = submit();
+  assert.equal(pendingFetches.length, 1);
+  assert.equal(pendingFetches[0].options.signal.aborted, false);
+
+  windowListeners["genialidade:context"]({
+    detail: { context: "Contexto da ficha B", title: "Ficha B", country: "Brasil" }
+  });
+  assert.equal(pendingFetches[0].options.signal.aborted, true);
+  assert.equal(input.disabled, false);
+
+  pendingFetches[0].resolve({ ok: true, json: async () => ({ reply: "RESPOSTA ANTIGA DA FICHA A" }) });
+  await oldRequest;
+  assert.doesNotMatch(visibleText(), /RESPOSTA ANTIGA DA FICHA A|Pergunta da ficha A/);
+  assert.match(visibleText(), /Ficha B/);
+
+  input.value = "Pergunta da ficha B";
+  const newRequest = submit();
+  assert.equal(pendingFetches.length, 2);
+  assert.match(pendingFetches[1].options.body, /Contexto da ficha B/);
+  pendingFetches[1].resolve({ ok: true, json: async () => ({ reply: "RESPOSTA CORRETA DA FICHA B" }) });
+  await newRequest;
+
+  assert.match(visibleText(), /Pergunta da ficha B/);
+  assert.match(visibleText(), /RESPOSTA CORRETA DA FICHA B/);
+  assert.doesNotMatch(visibleText(), /RESPOSTA ANTIGA DA FICHA A/);
+  assert.equal(elements.genialidadeIaSend.disabled, false);
+  assert.equal(input.disabled, false);
+});
