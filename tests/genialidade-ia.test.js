@@ -251,3 +251,75 @@ test("cliente apresenta aviso claro quando a IA retorna HTTP 503", async () => {
   assert.equal(elements.genialidadeIaSend.disabled, false);
   assert.equal(input.disabled, false);
 });
+
+
+test("Worker usa OpenRouter somente como fallback explicitamente habilitado", async () => {
+  const { default: worker, OPENROUTER_MODEL } = await import(workerUrl);
+  const originalFetch = globalThis.fetch;
+  let fallbackCalls = 0;
+  globalThis.fetch = async (url, options) => {
+    fallbackCalls++;
+    assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
+    assert.equal(options.headers.Authorization, "Bearer test-secret");
+    const body = JSON.parse(options.body);
+    assert.equal(body.model, OPENROUTER_MODEL);
+    assert.match(body.messages[0].content, /0,5R_t \\+ 0,5F_t/);
+    return new Response(JSON.stringify({
+      choices: [{ message: { content: "Resposta alternativa de teste." } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  const request = new Request("https://example.workers.dev/v1/chat", {
+    method: "POST",
+    headers: {
+      Origin: "https://genialidade-producoes-app.pages.dev",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Teste" }] })
+  });
+
+  try {
+    const response = await worker.fetch(request, {
+      IA_ENABLED: "true",
+      IA_FALLBACK_ENABLED: "true",
+      OPENROUTER_API_KEY: "test-secret",
+      AI: { run: async () => { throw new Error("provedor principal indisponível"); } },
+      IA_RATE_LIMITER: { limit: async () => ({ success: true }) }
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).reply, "Resposta alternativa de teste.");
+    assert.equal(fallbackCalls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Worker não chama OpenRouter quando fallback não está explicitamente habilitado", async () => {
+  const { default: worker } = await import(workerUrl);
+  const originalFetch = globalThis.fetch;
+  let fallbackCalls = 0;
+  globalThis.fetch = async () => {
+    fallbackCalls++;
+    throw new Error("não deveria chamar rede");
+  };
+  const request = new Request("https://example.workers.dev/v1/chat", {
+    method: "POST",
+    headers: {
+      Origin: "https://genialidade-producoes-app.pages.dev",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Teste" }] })
+  });
+  try {
+    const response = await worker.fetch(request, {
+      IA_ENABLED: "true",
+      OPENROUTER_API_KEY: "test-secret",
+      AI: { run: async () => { throw new Error("provedor principal indisponível"); } },
+      IA_RATE_LIMITER: { limit: async () => ({ success: true }) }
+    });
+    assert.equal(response.status, 502);
+    assert.equal(fallbackCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
