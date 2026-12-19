@@ -48,3 +48,46 @@ test("cliente não persiste conversas nem envia backups", () => {
   assert.match(frontend, /list\.replaceChildren\(\)/);
   assert.match(frontend, /textContent = content/);
 });
+
+
+test("Worker permanece fechado sem ativação explícita e não consome inferência", async () => {
+  const { default: worker } = await import(workerUrl);
+  let calls = 0;
+  const request = () => new Request("https://example.workers.dev/v1/chat", {
+    method: "POST",
+    headers: {
+      Origin: "https://genialidade-producoes-app.pages.dev",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Teste" }] })
+  });
+  for (const enabled of [undefined, "false"]) {
+    const response = await worker.fetch(request(), {
+      IA_ENABLED: enabled,
+      AI: { run: async () => { calls++; return { response: "não deveria executar" }; } },
+      IA_RATE_LIMITER: { limit: async () => ({ success: true }) }
+    });
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error, /Nenhum plano pago será ativado/);
+  }
+  assert.equal(calls, 0);
+});
+
+test("Worker não chama modelo quando o limitador não está configurado", async () => {
+  const { default: worker } = await import(workerUrl);
+  let calls = 0;
+  const request = new Request("https://example.workers.dev/v1/chat", {
+    method: "POST",
+    headers: {
+      Origin: "https://genialidade-producoes-app.pages.dev",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Teste" }] })
+  });
+  const response = await worker.fetch(request, {
+    IA_ENABLED: "true",
+    AI: { run: async () => { calls++; return { response: "não deveria executar" }; } }
+  });
+  assert.equal(response.status, 503);
+  assert.equal(calls, 0);
+});
