@@ -1,7 +1,8 @@
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const MAX_MESSAGES = 8;
 const MAX_MESSAGE_LENGTH = 1200;
-const MAX_BODY_BYTES = 20000;\nconst MAX_CONTEXT_LENGTH = 6000;
+const MAX_BODY_BYTES = 20000;
+const MAX_CONTEXT_LENGTH = 6000;
 
 const SYSTEM_PROMPT = `Você é a GENIALIDADE IA, assistente integrada ao aplicativo e site da GENIALIDADE PRODUÇÕES.
 Seu papel nesta primeira versão é orientar o usuário sobre a navegação, as ferramentas e a organização de investigações.
@@ -77,7 +78,7 @@ function jsonResponse(data, status, origin) {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
-export { MODEL, SYSTEM_PROMPT, isAllowedOrigin, validateMessages };
+export { MODEL, SYSTEM_PROMPT, isAllowedOrigin, validateMessages, validateContext };
 
 export default {
   async fetch(request, env) {
@@ -120,7 +121,8 @@ export default {
       try { body = JSON.parse(raw); } catch {
         return jsonResponse({ error: "Não foi possível ler a mensagem enviada." }, 400, origin);
       }
-      const messages = validateMessages(body?.messages);\n      const context = validateContext(body?.context);
+      const messages = validateMessages(body?.messages);
+      const context = validateContext(body?.context);
 
       if (!env.IA_RATE_LIMITER || !env.AI) {
         return jsonResponse({ error: "O serviço de IA ainda não está configurado." }, 503, origin);
