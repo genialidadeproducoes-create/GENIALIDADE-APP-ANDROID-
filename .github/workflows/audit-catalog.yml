@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'catalogo.js'
+      - 'currency-audit.js'
       - 'scripts/audit-catalog.js'
       - 'package.json'
       - '.github/workflows/audit-catalog.yml'
