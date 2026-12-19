@@ -148,3 +148,14 @@ A interface do painel passa a exibir a estrutura e o bloqueio metodológico. O c
 O workflow de auditoria `50424997563`, no commit `686efbdb053c4f1a3d515e568dee2fe33ca18eba`, concluiu com sucesso: sintaxe validada, 78 testes aprovados, zero falhas, auditoria estrita executada e relatório publicado (artefato `17282249715`). O primeiro teste identificou apenas a diferença de representação decimal binária ao somar os pesos fracionários de F; a implementação foi ajustada para arredondar somente o resultado final a 10 casas, sem arredondamento intermediário de `1/12`, em linha com a memória de cálculo da planilha. A reexecução passou.
 
 A compilação Android correspondente está em execução no workflow `50424997612`; APK e resultado de build permanecem pendentes até conclusão desse workflow.
+
+
+## Endurecimento da autorização do motor ICEH — 19/12/2026
+
+A revisão do motor identificou que os campos `master.validated` e `master.version` eram fornecidos pelo próprio chamador e, portanto, não constituíam prova independente de aprovação do cadastro-mestre. A trava foi endurecida: a autorização passa a exigir um SHA-256 presente em uma lista confiável mantida no código. Essa lista permanece intencionalmente vazia até a recuperação do cadastro-mestre completo, conferência independente e registro do hash aprovado.
+
+A fórmula oficial `ICEH = 0,5R + 0,5F), os pesos individuais documentados (R1–R5 = 10% cada; F1–F6 = 1/12 cada) e o mapeamento U1–U11 foram preservados. O bloqueio atual não contesta esses pesos: ele impede somente a liberação do cálculo enquanto o artefato completo com definições, unidades, direções, limites, escalas e regras de normalização não estiver recuperado e verificado.
+
+A interface agora distingue explicitamente o estado dos pesos (`PESOS_OFICIAIS_DOCUMENTADOS`) do estado do cadastro-mestre (`PENDENTE_RECUPERACAO_E_VERIFICACAO`). Os testes foram atualizados para provar que booleanos, versões e hashes arbitrários enviados pelo chamador não liberam cálculo, mesmo com os 11 componentes preenchidos. O score permanece nulo; ausência de dado não vira zero e pesos não são redistribuídos.
+
+A execução de CI dos commits desta correção está pendente. Não declarar testes ou APK concluídos até que os workflows terminem.
