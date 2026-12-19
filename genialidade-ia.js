@@ -1,0 +1,99 @@
+(() => {
+  const API_URL = "https://genialidade-ia-preview.genialidadeproducoes.workers.dev/v1/chat";
+  const form = document.getElementById("genialidadeIaForm");
+  const input = document.getElementById("genialidadeIaInput");
+  const list = document.getElementById("genialidadeIaMessages");
+  const status = document.getElementById("genialidadeIaStatus");
+  const send = document.getElementById("genialidadeIaSend");
+  const clear = document.getElementById("genialidadeIaClear");
+  if (!form || !input || !list || !status || !send || !clear) return;
+
+  let history = [];
+  let pending = false;
+
+  function addMessage(role, content) {
+    const article = document.createElement("article");
+    article.className = "ia-message " + role;
+    const label = document.createElement("b");
+    label.textContent = role === "user" ? "Você" : "Genialidade IA";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = content;
+    article.append(label, paragraph);
+    list.appendChild(article);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function resetConversation() {
+    history = [];
+    list.replaceChildren();
+    addMessage("assistant", "Olá! Posso ajudar você a conhecer o aplicativo, encontrar ferramentas e organizar uma investigação. O que gostaria de fazer?");
+    status.textContent = "Conversa limpa. Pronta para ajudar.";
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (pending) return;
+    const content = input.value.trim();
+    if (!content) {
+      status.textContent = "Escreva uma mensagem antes de enviar.";
+      input.focus();
+      return;
+    }
+    if (content.length > 1200) {
+      status.textContent = "Sua mensagem deve ter no máximo 1.200 caracteres.";
+      return;
+    }
+
+    pending = true;
+    send.disabled = true;
+    send.textContent = "Enviando...";
+    input.disabled = true;
+    history.push({ role: "user", content });
+    addMessage("user", content);
+    input.value = "";
+    status.textContent = "A Genialidade IA está preparando uma resposta...";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history.slice(-8) }),
+        credentials: "omit",
+        cache: "no-store",
+        referrerPolicy: "no-referrer"
+      });
+      let data = {};
+      try { data = await response.json(); } catch { /* resposta sem JSON */ }
+      if (!response.ok) throw new Error(data.error || "Não foi possível obter uma resposta.");
+      if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("A resposta recebida estava vazia.");
+      history.push({ role: "assistant", content: data.reply });
+      history = history.slice(-8);
+      addMessage("assistant", data.reply);
+      status.textContent = "Resposta recebida.";
+    } catch (error) {
+      history.pop();
+      status.textContent = error instanceof Error ? error.message : "Falha de conexão com a Genialidade IA.";
+      addMessage("assistant", "Não consegui responder agora. Verifique sua conexão e tente novamente. Sua mensagem não foi salva pelo aplicativo.");
+    } finally {
+      pending = false;
+      send.disabled = false;
+      send.textContent = "Enviar mensagem";
+      input.disabled = false;
+      input.focus();
+    }
+  });
+
+  clear.addEventListener("click", () => {
+    if (pending) return;
+    resetConversation();
+    input.value = "";
+  });
+
+  document.querySelectorAll("[data-ia-prompt]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (pending) return;
+      input.value = button.dataset.iaPrompt || "";
+      input.focus();
+    });
+  });
+})();
