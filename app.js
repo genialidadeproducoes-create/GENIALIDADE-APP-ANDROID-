@@ -64,7 +64,7 @@ function renderDashboard(){
   const rows=audited.filter(x=>x.missing.length).map(({e,missing})=>'<article class="record"><b>'+esc(e.title||"Fonte sem título")+'</b><p>Campos ainda não informados: '+esc(missing.join(", "))+'</p></article>').join("");
   const withIndicators=studies.filter(x=>(x.indicatorData||[]).length>0).length;
   const catalog=window.EVENT_CATALOG||[];
-  const catalogCountries=catalog.flatMap(event=>(event.countries||[]).filter(country=>window.isCatalogCountryLabel(country)).map(country=>({country,indicators:event.countryData?.[country]?.indicators||[]})));
+  const catalogCountries=catalog.flatMap(event=>(event.countries||[]).filter(country=>window.isCatalogCountryLabel(country)).map(country=>({country,indicators:event.countryData?.[country]?.indicators||[],dimensionAssessments:event.countryData?.[country]?.dimensionAssessments||{}})));
   const coveredCountries=catalogCountries.filter(item=>item.indicators.length).length;
   const catalogIndicators=catalogCountries.flatMap(item=>item.indicators);
   const unclassifiedIndicators=catalogIndicators.filter(item=>!String(item.classification||"").trim()).length;
