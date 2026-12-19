@@ -106,7 +106,6 @@ Exemplo de estrutura para uma avaliação documentada (modelo ilustrativo, não 
       "limitations": "A busca não prova inexistência do dano; fontes locais podem estar ausentes."
     }
   }
-  }
 }
 ```
 
