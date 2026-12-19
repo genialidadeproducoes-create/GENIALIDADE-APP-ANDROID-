@@ -37,7 +37,7 @@
  }
  function classifyDimension(record,key,matcher){
   const indicators=Array.isArray(record?.indicators)?record.indicators:[];
-  const matches=indicators.filter(item=>matcher instanceof RegExp?(matcher.lastIndex=0,matcher.test(String(item.name||""))):false);
+  const matches=indicators.filter(item=>matcher&&typeof matcher.test==="function"?(matcher.lastIndex=0,matcher.test(String(item.name||""))):false);
   if(matches.length)return {status:STATUS.INDICADOR_LOCALIZADO,indicatorCount:matches.length,assessment:null};
   const assessment=record?.dimensionAssessments?.[key];
   if(assessment){
