@@ -125,6 +125,22 @@ jobs:
             fi
           done
           exit "$result"
+      - name: Registrar identidade e assinatura do APK
+        if: success()
+        run: |
+          mkdir -p reports
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          {
+            echo "Diagnóstico do APK Android"
+            echo "Commit: $GITHUB_SHA"
+            echo "Gerado em UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "Identidade do pacote:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | sed -n '1p'
+            echo
+            echo "Certificado de assinatura:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -E 'Signer #1 certificate (DN|SHA-256 digest)' || true
+          } | tee reports/android-signing.txt
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v7
         with:
