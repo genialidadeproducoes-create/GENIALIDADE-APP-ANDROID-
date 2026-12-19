@@ -77,7 +77,7 @@
       });
       let data = {};
       try { data = await response.json(); } catch { /* resposta sem JSON */ }
-      if (!response.ok) throw new Error(data.error || "Não foi possível obter uma resposta.");
+      if (!response.ok) {\n        const message = data.error || "Não foi possível obter uma resposta.";\n        if ([429, 503].includes(response.status)) {\n          status.textContent = message + " O aplicativo não fará novas tentativas automaticamente.";\n          throw new Error(message);\n        }\n        throw new Error(message);\n      }
       if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("A resposta recebida estava vazia.");
       history.push({ role: "assistant", content: data.reply });
       history = history.slice(-8);
