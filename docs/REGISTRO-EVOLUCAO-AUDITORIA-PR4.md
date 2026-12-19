@@ -154,7 +154,7 @@ A compilação Android correspondente está em execução no workflow `504249976
 
 A revisão do motor identificou que os campos `master.validated` e `master.version` eram fornecidos pelo próprio chamador e, portanto, não constituíam prova independente de aprovação do cadastro-mestre. A trava foi endurecida: a autorização passa a exigir um SHA-256 presente em uma lista confiável mantida no código. Essa lista permanece intencionalmente vazia até a recuperação do cadastro-mestre completo, conferência independente e registro do hash aprovado.
 
-A fórmula oficial `ICEH = 0,5R + 0,5F), os pesos individuais documentados (R1–R5 = 10% cada; F1–F6 = 1/12 cada) e o mapeamento U1–U11 foram preservados. O bloqueio atual não contesta esses pesos: ele impede somente a liberação do cálculo enquanto o artefato completo com definições, unidades, direções, limites, escalas e regras de normalização não estiver recuperado e verificado.
+A fórmula oficial `ICEH = 0,5R + 0,5F`, os pesos individuais documentados (R1–R5 = 10% cada; F1–F6 = 1/12 cada) e o mapeamento U1–U11 foram preservados. O bloqueio atual não contesta esses pesos: ele impede somente a liberação do cálculo enquanto o artefato completo com definições, unidades, direções, limites, escalas e regras de normalização não estiver recuperado e verificado.
 
 A interface agora distingue explicitamente o estado dos pesos (`PESOS_OFICIAIS_DOCUMENTADOS`) do estado do cadastro-mestre (`PENDENTE_RECUPERACAO_E_VERIFICACAO`). Os testes foram atualizados para provar que booleanos, versões e hashes arbitrários enviados pelo chamador não liberam cálculo, mesmo com os 11 componentes preenchidos. O score permanece nulo; ausência de dado não vira zero e pesos não são redistribuídos.
 
