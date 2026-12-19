@@ -44,3 +44,11 @@ Integrar uma assistente de uso dentro do mesmo Projeto Integrado GENIALIDADE PRO
 ## Estado
 
 A interface e a API estão em desenvolvimento isolado. A publicação de produção e os dados do ICEH não são alterados por esta etapa.
+
+## Atualização Android e assinatura
+
+- O workflow atual gera um APK de depuração a partir de um projeto Android criado durante a execução. O identificador do pacote está definido em `capacitor.config.json`, mas isso, isoladamente, não garante atualização sobre uma instalação existente.
+- APKs de depuração gerados em ambientes CI diferentes podem receber certificados diferentes. O Android exige que uma atualização use certificado compatível com o aplicativo instalado; caso contrário, a instalação é recusada.
+- O workflow registra agora a identidade do pacote e a impressão digital SHA-256 do certificado em `android-signing.txt`, junto ao diagnóstico de build.
+- Uma versão de distribuição atualizável exige uma chave de assinatura persistente, protegida em segredo do repositório/ambiente e mantida sob controle do proprietário. Não armazenar keystore ou senhas no código-fonte.
+- Não remover a instalação antiga nem afirmar compatibilidade até comparar a assinatura da versão instalada com a nova. Se a chave original não estiver disponível, será necessário planejar uma migração segura; a simples troca de assinatura não permite atualização direta.
