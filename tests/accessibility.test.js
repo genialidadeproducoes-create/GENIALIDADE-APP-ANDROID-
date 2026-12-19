@@ -96,5 +96,5 @@ test("link de salto permite pular a navegação e focar o conteúdo principal", 
 });
 
 test("botões e controles de arquivo têm área de toque mínima de 44 pixels", () => {
-  assert.match(css, /button,\\s*\\.filebtn\\s*\\{[^}]*min-height:\\s*44px/);
+  assert.ok(css.includes("button,.filebtn{min-height:44px}"));
 });
