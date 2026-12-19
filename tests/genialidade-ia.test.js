@@ -47,6 +47,10 @@ test("cliente não persiste conversas nem envia backups", () => {
   assert.match(frontend, /history = \[\];[\s\S]*selectedContext = nextContext/);
   assert.match(frontend, /list\.replaceChildren\(\)/);
   assert.match(frontend, /textContent = content/);
+  assert.match(frontend, /new AbortController\(\)/);
+  assert.match(frontend, /requestController\?\.abort\(\)/);
+  assert.match(frontend, /requestVersion === conversationVersion/);
+  assert.match(frontend, /signal: requestController\.signal/);
 });
 
 
