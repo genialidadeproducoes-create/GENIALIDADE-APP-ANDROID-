@@ -88,7 +88,11 @@ for (const event of events) {
     const record = data[country];
     if (!record) {
       missingRecords++;
-      return { country, status: "SEM_FICHA_NACIONAL", indicators: 0, missing: Object.keys(categories) };
+      const dimensionStates = Object.keys(categories).map(dimension => {
+        dimensionStatusCounts[STATUS.PENDENTE_AVALIACAO]++;
+        return { dimension, status: STATUS.PENDENTE_AVALIACAO, indicatorCount: 0, assessmentIssue: null };
+      });
+      return { country, status: "SEM_FICHA_NACIONAL", indicators: 0, dimensionStates, missing: Object.keys(categories) };
     }
 
     const validIndicatorCollection = Array.isArray(record.indicators);
