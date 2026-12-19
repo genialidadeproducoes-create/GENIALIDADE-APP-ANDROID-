@@ -11,11 +11,20 @@
   let history = [];
   let pending = false;
   let selectedContext = "";
+  let conversationVersion = 0;
+  let requestController = null;
   window.addEventListener("genialidade:context", (event) => {
     const context = event.detail?.context;
     const nextContext = typeof context === "string" ? context.slice(0, 6000) : "";
     if (!nextContext) return;
-    // Uma ficha nova inicia uma conversa isolada para impedir mistura de contextos.
+    // Uma ficha nova cancela qualquer envio anterior e isola a conversa seguinte.
+    conversationVersion++;
+    requestController?.abort();
+    requestController = null;
+    pending = false;
+    send.disabled = false;
+    input.disabled = false;
+    send.textContent = "Enviar mensagem";
     history = [];
     selectedContext = nextContext;
     list.replaceChildren();
@@ -36,6 +45,13 @@
   }
 
   function resetConversation() {
+    conversationVersion++;
+    requestController?.abort();
+    requestController = null;
+    pending = false;
+    send.disabled = false;
+    input.disabled = false;
+    send.textContent = "Enviar mensagem";
     history = [];
     selectedContext = "";
     list.replaceChildren();
@@ -58,6 +74,8 @@
     }
 
     pending = true;
+    const requestVersion = conversationVersion;
+    requestController = new AbortController();
     send.disabled = true;
     send.textContent = "Enviando...";
     input.disabled = true;
@@ -73,7 +91,8 @@
         body: JSON.stringify({ messages: history.slice(-8), ...(selectedContext ? { context: selectedContext } : {}) }),
         credentials: "omit",
         cache: "no-store",
-        referrerPolicy: "no-referrer"
+        referrerPolicy: "no-referrer",
+        signal: requestController.signal
       });
       let data = {};
       try { data = await response.json(); } catch { /* resposta sem JSON */ }
@@ -91,15 +110,22 @@
       addMessage("assistant", data.reply);
       status.textContent = "Resposta recebida.";
     } catch (error) {
-      history.pop();
-      status.textContent = error instanceof Error ? error.message : "Falha de conexão com a Genialidade IA.";
-      addMessage("assistant", "Não consegui responder agora. Verifique sua conexão e tente novamente. Sua mensagem não foi salva pelo aplicativo.");
+      if (requestVersion === conversationVersion) {
+        history.pop();
+        if (error?.name !== "AbortError") {
+          status.textContent = error instanceof Error ? error.message : "Falha de conexão com a Genialidade IA.";
+          addMessage("assistant", "Não consegui responder agora. Verifique sua conexão e tente novamente. Sua mensagem não foi salva pelo aplicativo.");
+        }
+      }
     } finally {
-      pending = false;
-      send.disabled = false;
-      send.textContent = "Enviar mensagem";
-      input.disabled = false;
-      input.focus();
+      if (requestVersion === conversationVersion) {
+        pending = false;
+        requestController = null;
+        send.disabled = false;
+        send.textContent = "Enviar mensagem";
+        input.disabled = false;
+        input.focus();
+      }
     }
   });
 
