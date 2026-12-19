@@ -280,6 +280,14 @@ function initCatalog(){
 }
 
 
+function initIcehIntegrity(){
+ const panel=document.querySelector("#icehIntegrity");
+ if(!panel||!window.ICEHIntegrity)return;
+ const spec=window.ICEHIntegrity.getSpecification();
+ const audit=window.ICEHIntegrity.evaluate({master:{validated:false},components:{}});
+ const rows=spec.components.map(item=>'<li><b>'+esc(item.id)+' / '+esc(item.parameter)+'</b> — bloco '+esc(item.block)+' — peso '+esc(item.label)+'</li>').join("");
+ panel.innerHTML='<h3>Integridade metodológica do ICEH</h3><p><b>'+esc(spec.formula)+'</b></p><p>Bloco R: 50% · Bloco F: 50% · Total: 100%.</p><ul>'+rows+'</ul><p><b>Estado do motor:</b> '+esc(audit.status)+'</p><p class="muted">O cálculo permanece bloqueado até recuperar e validar a versão do cadastro-mestre aprovado. Cada um dos 11 valores deverá estar normalizado pela regra oficial, validado e vinculado à evidência. Dados ausentes não são convertidos em zero; pesos não são redistribuídos.</p>';
+}
 function initTemporalIndex(){
  const cadence=document.querySelector("#icehCadence");
  const info=document.querySelector("#icehCadenceInfo");
@@ -307,6 +315,7 @@ try{
  initCatalog();
  initCalculator();
  initTemporalIndex();
+ initIcehIntegrity();
  const status=document.querySelector("#appStatus");
  if(status)status.textContent=loadIssue
   ?(loadIssueRaw!==null
