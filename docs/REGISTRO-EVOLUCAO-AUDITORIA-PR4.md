@@ -122,3 +122,22 @@ A auditoria do commit `9c14de1f0bc85ee774dada750e9dd19447d44c59` foi concluída 
 A fila de revisão de indicadores sem correspondência ficou em zero após a ampliação específica da taxonomia. O relatório também passou a preservar, por país e acontecimento, nome, valor, unidade, período, método, fonte, URL, classificação e limitações de cada indicador eventualmente não classificado.
 
 A validação automática foi concluída no workflow `50423974922`, com 73/73 testes, auditoria estrita aprovada e publicação do relatório. A compilação Android do commit mais recente está em execução separada; não declarar APK novo concluído até o workflow de build finalizar.
+
+
+## Trava de integridade do ICEH e reconciliação documental — 18/12/2026
+
+A conferência das cópias documentais acessíveis (GENIALIDADE_PROJETO_INTEGRADO_v13_13_AUDITADA.xlsx, GENIALIDADE_PROJETO_INTEGRADO_v13_11.xlsx e Relatório de Auditoria Final — Fase 2) reafirmou a estrutura oficial, sem alteração:
+
+- Fórmula: `ICEH = 0,5R + 0,5F`.
+- R1–R5: 10% cada (50% do total).
+- F1–F6: `1/12` exato cada (50% do total); sem arredondar a fração antes do cálculo.
+- Correspondência: U1–U5 ↔ R1–R5; U6–U11 ↔ F1–F6. U1–U11 são parâmetros de operacionalização, não recebem pesos adicionais.
+- Descritores recuperados para U6–U11: crédito; liquidez; câmbio; juros e financiamento; mercados financeiros; solvência e risco. U4/R4: danos físicos, estoque de capital e disponibilidade operacional, mantendo separados dano direto, estoque e proxy.
+
+A cópia disponível não contém o cadastro-mestre completo com definições individuais, unidades, direções, limites, escalas e regras de normalização dos 11 componentes. R1, R2, R3 e R5 continuam sem descrições individuais comprovadas nesta cópia; os descritores gerais de F1–F6 não substituem as regras formais. A pendência documental PEND-001 permanece impeditiva.
+
+A aplicação Ucrânia 2022 preserva os valores preliminares U4=86,88; U6=100; U7=35,5; U8=78,41; U11=100. A soma parcial 34,847 não é ICEH final; U9 e U10 não têm score completo recuperado e não se redistribuem pesos. No caso 2008, a planilha registra 238 observações financeiras brutas em 19 séries, sem score F1–F6; séries candidatas não são pontuação e os componentes reais R1–R5 ainda não estão integralmente aplicados.
+
+Foi criado `iceh-integrity.js`, com pesos oficiais codificados como frações exatas e mapeamento U1–U11, e testes em `tests/iceh-integrity.test.js`. O motor só libera resultado quando: (1) versão do cadastro-mestre explicitamente validada; (2) os 11 valores são numéricos e normalizados; (3) cada componente tem validação `Validado`; e (4) cada entrada aponta evidência e regra oficial de normalização. Caso contrário, o score permanece nulo e o estado identifica bloqueio ou pendência. Não altera catálogo, planilhas, valores, fontes, fórmula ou pesos.
+
+A interface do painel passa a exibir a estrutura e o bloqueio metodológico. O cache PWA foi atualizado para v37. A execução de CI após estas alterações ainda precisa confirmar testes e compilação Android; não declarar build concluído antes do workflow.
