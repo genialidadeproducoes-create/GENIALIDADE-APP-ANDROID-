@@ -1,0 +1,46 @@
+# GENIALIDADE IA — arquitetura e etapas
+
+## Objetivo
+
+Integrar uma assistente de uso dentro do mesmo Projeto Integrado GENIALIDADE PRODUÇÕES, disponível na PWA/site e no APK Android. Não é um segundo aplicativo nem substitui a Calculadora, o ICEH ou o Painel.
+
+## Primeira entrega
+
+- Área de conversa integrada à navegação do aplicativo.
+- Atalhos para tarefas comuns: consulta por acontecimento/país, explicação dos módulos, backup e interpretação de pendências.
+- API no Cloudflare Workers AI, isolada do frontend.
+- Modelo inicial: `@cf/zai-org/glm-4.7-flash`.
+- Limite de 1.200 caracteres por mensagem, até 8 mensagens de contexto e limite de frequência por IP.
+- Histórico mantido somente em memória na sessão do navegador; não é gravado no armazenamento local do aplicativo.
+- O cliente envia somente as mensagens digitadas na conversa. Não envia backups nem registros locais automaticamente.
+- Sem ferramentas de escrita: a IA não pode criar, editar ou excluir registros.
+
+## Salvaguardas metodológicas
+
+- ICEH permanece com a fórmula oficial `ICEH_t = 0,5R_t + 0,5F_t`.
+- Não apresentar pontuação final enquanto a tabela-mestre e suas regras individuais não estiverem recuperadas e reconciliadas.
+- Ausência de dado significa desconhecido, nunca zero; não redistribuir pesos.
+- Não inventar valores, fontes, períodos, unidades, pesos ou parâmetros.
+- O Índice da Maldade continua sendo projeto separado.
+
+## Infraestrutura
+
+- `workers/genialidade-ia/worker.mjs`: API stateless de conversa.
+- Binding `AI`: inferência por Cloudflare Workers AI.
+- Binding `IA_RATE_LIMITER`: limite aproximado de 12 chamadas por minuto por IP e localidade Cloudflare.
+- CORS restrito aos domínios do projeto e à origem local do Capacitor.
+- Respostas com `Cache-Control: no-store`; prompts não são escritos em logs pela aplicação.
+- A API de prévia deve ser validada antes de qualquer endpoint de produção.
+
+## Próximas etapas
+
+1. Validar compilação, testes e prévia do site.
+2. Implantar e verificar a API de prévia, sem alterar o Worker de produção existente.
+3. Testar a conversa em navegador e no APK Android.
+4. Adicionar acesso somente de leitura ao catálogo, enviando apenas o recorte necessário à pergunta.
+5. Planejar autenticação, preferências e eventuais ações com confirmação explícita antes de ampliar permissões.
+6. Promover para produção somente após revisão, validação de custos/limites e aprovação.
+
+## Estado
+
+A interface e a API estão em desenvolvimento isolado. A publicação de produção e os dados do ICEH não são alterados por esta etapa.
