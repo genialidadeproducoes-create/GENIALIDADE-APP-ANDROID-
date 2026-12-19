@@ -40,7 +40,8 @@
   }
   if(missing.length)return {status:"PENDENTE_DADOS",formula:FORMULA,score:null,missingComponents:missing,invalidComponents:invalid,masterVersion:master.version};
   if(invalid.length)return {status:"BLOQUEADO_VALIDACAO",formula:FORMULA,score:null,missingComponents:[],invalidComponents:invalid,masterVersion:master.version};
-  const score=COMPONENTS.reduce((sum,spec)=>sum+entries[spec.id].value*spec.numerator/spec.denominator,0);
+  const rawScore=COMPONENTS.reduce((sum,spec)=>sum+entries[spec.id].value*spec.numerator/spec.denominator,0);
+  const score=Math.round(rawScore*1e10)/1e10;
   return {status:"CALCULADO",formula:FORMULA,score,missingComponents:[],invalidComponents:[],masterVersion:master.version};
  }
  root.ICEHIntegrity={getSpecification,evaluate};
