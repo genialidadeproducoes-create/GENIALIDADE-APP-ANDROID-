@@ -102,11 +102,9 @@
       if (requestVersion !== conversationVersion) return;
       if (!response.ok) {
         const message = data.error || "Não foi possível obter uma resposta.";
-        if ([429, 503].includes(response.status)) {
-          status.textContent = message + " O aplicativo não fará novas tentativas automaticamente.";
-          throw new Error(message);
-        }
-        throw new Error(message);
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
       }
       if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("A resposta recebida estava vazia.");
       history.push({ role: "assistant", content: data.reply });
@@ -117,8 +115,18 @@
       if (requestVersion === conversationVersion) {
         history.pop();
         if (error?.name !== "AbortError") {
-          status.textContent = error instanceof Error ? error.message : "Falha de conexão com a Genialidade IA.";
-          addMessage("assistant", "Não consegui responder agora. Verifique sua conexão e tente novamente. Sua mensagem não foi salva pelo aplicativo.");
+          if (error?.status === 503) {
+            const notice = "A Genialidade IA está temporariamente desativada para proteger a cota gratuita. Nenhuma cobrança será feita. O restante do aplicativo continua disponível.";
+            status.textContent = notice;
+            addMessage("assistant", notice);
+          } else if (error?.status === 429) {
+            const notice = "O limite temporário de mensagens foi atingido. Aguarde um pouco antes de tentar novamente. Nenhuma nova tentativa será feita automaticamente.";
+            status.textContent = notice;
+            addMessage("assistant", notice);
+          } else {
+            status.textContent = error instanceof Error ? error.message : "Falha de conexão com a Genialidade IA.";
+            addMessage("assistant", "Não consegui responder agora. Verifique sua conexão e tente novamente. Sua mensagem não foi salva pelo aplicativo.");
+          }
         }
       }
     } finally {
