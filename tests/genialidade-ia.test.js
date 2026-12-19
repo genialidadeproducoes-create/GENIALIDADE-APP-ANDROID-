@@ -263,7 +263,7 @@ test("Worker usa OpenRouter somente como fallback explicitamente habilitado", as
     assert.equal(options.headers.Authorization, "Bearer test-secret");
     const body = JSON.parse(options.body);
     assert.equal(body.model, OPENROUTER_MODEL);
-    assert.match(body.messages[0].content, /0,5R_t \\+ 0,5F_t/);
+    assert.match(body.messages[0].content, /0,5R_t \+ 0,5F_t/);
     return new Response(JSON.stringify({
       choices: [{ message: { content: "Resposta alternativa de teste." } }]
     }), { status: 200, headers: { "Content-Type": "application/json" } });
