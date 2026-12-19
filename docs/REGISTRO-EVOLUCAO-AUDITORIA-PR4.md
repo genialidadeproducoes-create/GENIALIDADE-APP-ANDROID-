@@ -76,3 +76,40 @@ Foi criado o teste tests/catalog-taxonomy.test.js, cobrindo a presença das sete
 A auditoria de cobertura executada após a alteração da taxonomia terminou com sucesso. A ampliação não mudou os percentuais observados no catálogo atual: os termos adicionais ainda não aparecem nos nomes dos indicadores cadastrados. A taxonomia ampliada fica preparada para classificar novos indicadores quando forem incluídos com fonte e metadados completos. Isso evita apresentar um aumento artificial de cobertura.
 
 No commit seguinte, a etapa de sintaxe, os testes de integridade/acessibilidade e a auditoria do catálogo concluíram com sucesso; a compilação Android ainda estava em andamento no momento deste registro. Aguardando o resultado final do APK.
+
+## Classificação metodológica auditável por país-evento e dimensão
+
+Foi criado o módulo `dimension-status.js` para separar seis estados, sem alterar a fórmula nem os pesos do ICEH:
+
+- `INDICADOR_LOCALIZADO`: existe ao menos um indicador cujo nome corresponde ao padrão da dimensão.
+- `NAO_APLICAVEL`: avaliação explícita concluiu que a dimensão não se aplica ao recorte, com justificativa e evidência.
+- `NAO_OBSERVADO`: a dimensão foi examinada no escopo documentado e não foi observada, sem inferir inexistência absoluta.
+- `NAO_LOCALIZADO`: houve busca documentada, mas a evidência/indicador não foi localizado.
+- `PENDENTE_CLASSIFICACAO`: há indicador(es) na ficha, mas nenhum foi associado à dimensão pela taxonomia atual; requer revisão humana.
+- `PENDENTE_AVALIACAO`: não há informação suficiente ou ficha nacional para concluir o estado.
+
+Os quatro estados explícitos exigem `justification`, `source`, `sourceUrl` HTTP/HTTPS, `method`, `reviewedAt` em data real `YYYY-MM-DD`, `scope` e `limitations`. Registro incompleto ou inválido não é aceito como ausência confirmada: permanece `PENDENTE_AVALIACAO` e o relatório sinaliza a falha de metadados.
+
+Exemplo de estrutura para uma avaliação documentada (modelo ilustrativo, não aplicado a nenhum país ou acontecimento):
+
+```json
+{
+  "dimensionAssessments": {
+    "custos_danos": {
+      "status": "NAO_LOCALIZADO",
+      "justification": "Busca delimitada concluída sem localizar série comparável.",
+      "source": "Catálogo de fontes consultadas",
+      "sourceUrl": "https://example.org/catalogo",
+      "method": "Busca documental por país, evento e período",
+      "reviewedAt": "2026-12-18",
+      "scope": "País X, evento Y, período Z",
+      "limitations": "A busca não prova inexistência do dano; fontes locais podem estar ausentes."
+    }
+  }
+  }
+}
+```
+
+O auditor agora produz contagens e estados por combinação país-evento × dimensão e valida a presença do módulo na interface. A tela de qualidade apresenta os totais separados, mantendo a cobertura nominal anterior apenas como diagnóstico auxiliar. Nenhuma avaliação manual foi inventada ou atribuída aos 89 registros existentes; sem avaliação documentada, o sistema mantém o estado pendente.
+
+Testes novos em `tests/dimension-status.test.js` cobrem os seis estados, exigência de trilha documental, rejeição de URL/data inválida e precedência de indicador localizado sobre marcação manual de ausência.
