@@ -13,6 +13,7 @@ on:
       - 'catalogo.js'
       - 'currency-audit.js'
       - 'dimension-status.js'
+      - 'iceh-integrity.js'
       - 'tests/**'
       - 'manifest.webmanifest'
       - 'sw.js'
