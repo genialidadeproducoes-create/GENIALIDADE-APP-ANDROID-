@@ -112,3 +112,13 @@ Exemplo de estrutura para uma avaliação documentada (modelo ilustrativo, não 
 O auditor agora produz contagens e estados por combinação país-evento × dimensão, além de uma fila de revisão dos indicadores que não correspondem a nenhuma dimensão, preservando nome, valor, unidade, período, método, fonte, URL, classificação e limitações. Isso permite revisão por indicador e país sem alterar o cadastro original. A interface usa a mesma regra cruzada e valida a presença do módulo. A tela de qualidade apresenta os totais separados, mantendo a cobertura nominal anterior apenas como diagnóstico auxiliar. Nenhuma avaliação manual foi inventada ou atribuída aos 89 registros existentes; sem avaliação documentada, o sistema mantém o estado pendente.
 
 Testes novos em `tests/dimension-status.test.js` cobrem os seis estados, exigência de trilha documental, rejeição de URL/data inválida e precedência de indicador localizado sobre marcação manual de ausência.
+
+## Revalidação da classificação cruzada e fila por indicador — 19/12/2026
+
+A revisão dos seis indicadores que inicialmente não correspondiam a nenhuma dimensão permitiu ampliar de forma específica os padrões: produção manufatureira e mineira; desempregados registrados; pessoas desaparecidas; perdas econômicas; e operações retomadas. Foram acrescentados testes de regressão para esses termos. Os dados dos indicadores permaneceram inalterados.
+
+A auditoria do commit `9c14de1f0bc85ee774dada750e9dd19447d44c59` foi concluída com sucesso: 73 testes aprovados, zero falhas. A contagem dimensional resultou em 212 estados `INDICADOR_LOCALIZADO` e 411 estados `PENDENTE_AVALIACAO`, distribuídos em 623 combinações (89 registros país-evento × 7 dimensões). Os quatro estados explícitos de avaliação permaneceram em zero, pois nenhuma avaliação documentada foi cadastrada; isso é intencional e evita inventar conclusões.
+
+A fila de revisão de indicadores sem correspondência ficou em zero após a ampliação específica da taxonomia. O relatório também passou a preservar, por país e acontecimento, nome, valor, unidade, período, método, fonte, URL, classificação e limitações de cada indicador eventualmente não classificado.
+
+A validação automática foi concluída no workflow `50423974922`, com 73/73 testes, auditoria estrita aprovada e publicação do relatório. A compilação Android do commit mais recente está em execução separada; não declarar APK novo concluído até o workflow de build finalizar.
