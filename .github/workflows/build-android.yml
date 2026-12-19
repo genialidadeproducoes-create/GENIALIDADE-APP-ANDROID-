@@ -141,6 +141,14 @@ jobs:
             echo "Certificado de assinatura:"
             "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -E 'Signer #1 certificate (DN|SHA-256 digest)' || true
           } | tee reports/android-signing.txt
+      - name: Publicar diagnóstico de identidade e assinatura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostico-identidade-assinatura-android
+          path: reports/android-signing.txt
+          if-no-files-found: warn
+          retention-days: 30
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v7
         with:
