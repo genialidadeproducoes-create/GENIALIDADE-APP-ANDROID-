@@ -153,6 +153,9 @@ test("a calculadora permite registrar relações causais com contrafactual e fat
   }
   assert.doesNotMatch(html, /name="agent" required/);
   assert.match(html, /não preencha um nome por suposição/);
+  assert.match(html, /value="GRUPO_INSTITUICAO"/);
+  assert.match(html, /value="NAO_APLICAVEL"/);
+  assert.match(appSource, /Grupo\/instituição documentado/);
   assert.match(appSource, /db\.causes\.push/);
   assert.match(appSource, /validated:false/);
   assert.match(appSource, /COMPLETO_PARA_REVISAO/);
@@ -192,7 +195,7 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v43/);
+  assert.match(serviceWorker, /genialidade-app-shell-v44/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -216,5 +219,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v43/);
+  assert.match(serviceWorker, /genialidade-app-shell-v44/);
 });
