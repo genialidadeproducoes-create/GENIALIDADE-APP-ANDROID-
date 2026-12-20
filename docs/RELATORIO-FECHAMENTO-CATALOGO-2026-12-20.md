@@ -194,6 +194,13 @@ A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuai
 - O relatório de referência U9 está no repositório integrado em `ICEH/REGISTRO_RECONCILIACAO_U9_IND_F_002.md`; matriz e pendência PEND-027 foram atualizadas.
 - Não houve instalação, merge, mudança de permissões ou publicação de produção.
 
+## 7G. Precisão da matriz de componentes a partir da aba Calculadora_ICEH v14.0 (interface 43)
+- A aba `Calculadora_ICEH` confirma que U1/U2 têm definição aprovada no cadastro-mestre, mas a descrição individual não está reproduzida na cópia acessível; U3/U5 têm definição e correspondência aprovadas a preservar do cadastro-mestre.
+- Para U6–U11, a mesma aba informa que a definição formal completa permanece no cadastro-mestre. As séries candidatas da aba `Cobertura_F_2008` são explicitamente não aprovadas para score. U4/U4-R4 exige separar danos físicos, estoque de capital e disponibilidade operacional, ainda sem regra de agregação comprovada.
+- O painel foi ajustado para distinguir “domínio identificado” de “regra formal transcrita/validada”; não apresenta séries candidatas como parâmetros aprovados. A contagem de estados continua 4 definições pendentes de transcrição, 5 regras/definições parciais e 2 séries/proveniências parciais.
+- Motor da planilha permanece com 11 entradas obrigatórias e estado BLOQUEADO; o aplicativo também mantém `finalScoreEnabled=false`. Nenhum peso, valor ou normalização foi alterado.
+- Evidência: workbook de auditoria v14.0, aba `Calculadora_ICEH` e aba `Cobertura_F_2008`; documento DOC-ICEH-006 atualizado no repositório integrado.
+
 ## 8. Critérios objetivos de conclusão
 
 O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
