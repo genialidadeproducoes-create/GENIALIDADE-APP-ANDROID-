@@ -43,6 +43,10 @@ test("aceita conversão rastreável apenas com data real, fonte, método e taxa 
     }
   };
   assert.equal(inspectCurrencyRecord(record).conversionStatus, "CONVERSAO_RASTREAVEL");
+  record.currencyReference.rates = { EUR: 0.9 };
+  assert.equal(inspectCurrencyRecord(record).conversionStatus, "CONVERSAO_PENDENTE",
+    "taxa para EUR sem taxa BRL não conclui a conversão de referência do painel");
+  record.currencyReference.rates = { EUR: 0.9, BRL: 5.1 };
   record.currencyReference.rateDate = "2020-02-30";
   assert.equal(inspectCurrencyRecord(record).conversionStatus, "CONVERSAO_PENDENTE");
 });
