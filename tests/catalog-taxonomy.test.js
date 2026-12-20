@@ -197,3 +197,49 @@ test("registra recapitalizações asiáticas de 1997–1998 separadas do custo f
   }
 });
 
+test("registra variações da pobreza de renda ancorada na crise de 2008 com ressalvas de comparabilidade", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 não encontrado");
+  const expected = [
+    ["Estados Unidos", 0.3], ["Reino Unido", -0.6], ["Islândia", 1.9],
+    ["Irlanda", 3.7], ["Espanha", 5.1], ["Grécia", 5.1],
+    ["Alemanha", -1.1], ["França", 0.4], ["Itália", 2.1],
+    ["Portugal", -1.7], ["Países Baixos", 0.6], ["Bélgica", -0.7],
+    ["Áustria", -0.2], ["Noruega", 0.3], ["Suécia", -0.1],
+    ["Dinamarca", -0.5], ["Finlândia", -0.1], ["Japão", 0.8],
+    ["Canadá", -0.2], ["Austrália", 0.2], ["Nova Zelândia", 0.8],
+    ["México", 2.1], ["Coreia do Sul", -0.4]
+  ];
+  for (const [country, value] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const indicator = indicators.find(item => item.name === "Variação da pobreza de renda ancorada no padrão de 2005");
+    assert.ok(indicator, "indicador social ausente: " + country);
+    assert.equal(indicator.value, value);
+    assert.equal(indicator.unit, "p.p.");
+    assert.equal(indicator.classification, "estimativa");
+    assert.match(indicator.source, /OCDE.*How’s Life\? 2013/);
+    assert.equal(dimensions.social_humano.test(indicator.name), true);
+    assert.match(indicator.limitations, /leituras aproximadas de gráfico/);
+  }
+});
+
+test("registra séries de saúde autorreferida na crise de 2008 sem tratá-las como diagnósticos clínicos", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event);
+  const expected = [
+    ["Grécia", 110], ["Itália", 108], ["França", 110], ["Portugal", 95], ["Irlanda", 120]
+  ];
+  for (const [country, value] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const indicator = indicators.find(item => item.name === "Índice de população que declara saúde ruim (2007=100)");
+    assert.ok(indicator, "série de saúde ausente: " + country);
+    assert.equal(indicator.value, value);
+    assert.equal(indicator.unit, "índice");
+    assert.equal(indicator.period, "2007–2011");
+    assert.equal(indicator.classification, "estimativa");
+    assert.match(indicator.source, /OCDE.*Figure 3\.14/);
+    assert.equal(dimensions.social_humano.test(indicator.name), true);
+    assert.match(indicator.limitations, /não diagnóstico clínico/);
+  }
+});
+
