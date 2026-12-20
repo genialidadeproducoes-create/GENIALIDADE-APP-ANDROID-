@@ -118,7 +118,7 @@ A ausência de correspondência continua como pendência de avaliação. Não pr
 - U6–U11: descritores recuperados em nível descritivo: crédito, liquidez, câmbio, juros/financiamento, mercados financeiros, solvência/risco.
 - A auditoria Fase 2 foi aprovada para consolidação final do acervo com preservação integral das decisões e resultados anteriores.
 
-O mapa detalhado está em `docs/MAPA-RECUPERACAO-DOCUMENTAL-ICEH.md`. Estas confirmações removem a falsa pendência de nova leitura da Tabela 5 e de redefinição de R1/R3/R5; não eliminam a necessidade de recuperar a versão integral do cadastro-mestre para conferir os campos não transcritos.
+O mapa detalhado está em `docs/MAPA-RECUPERACAO-DOCUMENTAL-ICEH.md`. A autoridade metodológica vigente é a **Versão-Mestre ICEH 1.0 — Base Consolidada GENIALIDADE PRODUÇÕES**, adotada em 20/12/2026 no documento `ICEH/VERSAO_MESTRE_1_0_BASE_CONSOLIDADA.md` do repositório integrado (`genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO`, blob SHA-1 `76b9aa0d150b81166726f8e31340f6a9c1428248`). A decisão não afirma que o arquivo histórico antigo foi recuperado: estabelece uma base consolidada com preservação dos artefatos e do histórico. A pendência de autoridade documental PEND-001 está concluída. As lacunas dos componentes passam a ser tratadas como pendências técnicas individualizadas, sem reabrir a busca pelo arquivo antigo como bloqueio geral.
 
 ## 7. Índices e bloqueios metodológicos — ICEH
 
@@ -128,7 +128,7 @@ A estrutura oficial preservada é:
 - F1–F6: 1/12 cada;
 - U1–U5 correspondem a R1–R5; U6–U11 correspondem a F1–F6.
 
-O score final continua bloqueado porque o cadastro-mestre original aprovado não foi recuperado. Ainda são necessárias as definições individuais dos 11 componentes, unidades, direções, limites, escalas e regras de normalização. Não reconstruir essas regras por inferência.
+A autoridade documental da Versão-Mestre 1.0 está adotada e versionada. O score final continua bloqueado, mas por um motivo técnico específico: as regras individuais dos 11 componentes ainda não foram reconciliadas e testadas contra essa base. Para cada R1–R5 e F1–F6 devem ser verificadas, com origem rastreável, a definição operacional, unidade, direção, limites, escala, transformação e regra de normalização. A implementação mantém `RECONCILED_COMPONENT_RULES` vazio e retorna `PENDENTE_REGRAS_COMPONENTE`, sem score, enquanto qualquer regra obrigatória continuar pendente. Não reconstruir parâmetros por inferência nem substituir ausência por zero.
 
 ### Ucrânia 2022
 Os valores preliminares permanecem preservados. A soma parcial de 34,847 não é score final; U9 e U10 continuam incompletos e todos os componentes devem ser conferidos contra o cadastro-mestre.
@@ -149,6 +149,6 @@ O projeto poderá ser marcado como concluído quando cada ficha acontecimento–
 2. estado explícito justificado, com fonte, URL, método, data de revisão, escopo e limitações; ou
 3. pendência residual individualizada, com ação e critério de encerramento, sem ser apresentada como resultado.
 
-O fechamento do ICEH requer a recuperação e reconciliação do cadastro-mestre original e a validação dos 11 componentes. O fechamento da Calculadora e do módulo de dívida requer a conclusão dos registros causais e contratuais correspondentes.
+O fechamento do ICEH requer reconciliar e testar as regras individuais dos 11 componentes sob a autoridade da Versão-Mestre 1.0 adotada; recuperar o arquivo histórico antigo não é pré-requisito geral. O fechamento da Calculadora e do módulo de dívida requer concluir os registros causais e contratuais correspondentes, mantendo evidência, escopo, contrafactual, fatores concorrentes, método de atribuição e controle de sobreposição.
 
 **Estado deste retrato:** auditoria estrutural aprovada; cobertura social/humana e de recuperação de 2008 ampliada; 496 indicadores em 90 fichas; 9 fichas completas e 81 parciais; ICEH final não calculado; nenhuma ausência convertida em zero.
