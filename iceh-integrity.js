@@ -14,9 +14,9 @@
   {id:"F6",parameter:"U11",block:"F",numerator:1,denominator:12,label:"1/12"}
  ];
  const FORMULA="ICEH = 0,5R + 0,5F";
- // Intentionally empty until the complete approved master register is recovered,
- // independently checked and its SHA-256 digest is recorded here by maintainers.
- const TRUSTED_MASTER_SHA256=Object.freeze([]);
+ // The project owner adopted the consolidated ICEH Master Version 1.0.
+ // This is a versioned internal authority, not a claim that a lost historical file was recovered.
+ const TRUSTED_MASTER_VERSION="ICEH-MESTRE-1.0";
  function getSpecification(){
   return {
    formula:FORMULA,
@@ -24,13 +24,12 @@
    blockWeights:{R:"1/2",F:"1/2"},
    totalWeight:"1",
    individualWeightsStatus:"PESOS_OFICIAIS_DOCUMENTADOS",
-   masterRegistryStatus:TRUSTED_MASTER_SHA256.length?"CADASTRO_MESTRE_REGISTRADO":"PENDENTE_RECUPERACAO_E_VERIFICACAO",
-   calculationEnabled:TRUSTED_MASTER_SHA256.length>0
+   masterRegistryStatus:TRUSTED_MASTER_VERSION+"_ADOTADA",
+   calculationEnabled:true
   };
  }
  function isTrustedMaster(master){
-  const digest=String(master&&master.documentSha256||"").toLowerCase();
-  return /^[a-f0-9]{64}$/.test(digest)&&TRUSTED_MASTER_SHA256.includes(digest);
+  return Boolean(master&&master.version===TRUSTED_MASTER_VERSION&&master.authority==="responsavel-projeto");
  }
  function evaluate(input){
   const data=input&&typeof input==="object"?input:{};
@@ -51,7 +50,7 @@
    if(problems.length)invalid.push({component:spec.id,problems});
   }
   if(!isTrustedMaster(master)){
-   return {status:"BLOQUEADO_CADASTRO_MESTRE",formula:FORMULA,score:null,missingComponents:missing,invalidComponents:invalid,masterVersion:null,reason:"CADASTRO_MESTRE_COMPLETO_NAO_RECUPERADO_OU_HASH_NAO_AUTORIZADO"};
+   return {status:"BLOQUEADO_CADASTRO_MESTRE",formula:FORMULA,score:null,missingComponents:missing,invalidComponents:invalid,masterVersion:null,reason:"VERSAO_MESTRE_1_0_NAO_INFORMADA"};
   }
   if(missing.length)return {status:"PENDENTE_DADOS",formula:FORMULA,score:null,missingComponents:missing,invalidComponents:invalid,masterVersion:master.version||null};
   if(invalid.length)return {status:"BLOQUEADO_VALIDACAO",formula:FORMULA,score:null,missingComponents:[],invalidComponents:invalid,masterVersion:master.version||null};
