@@ -7,8 +7,8 @@ function cleanEnvironment(){
    getSpecification(){return {formula:"ICEH = 0,5R + 0,5F",masterRegistryStatus:"VERSAO_MESTRE_1_0_ADOTADA",masterDocumentBlobSha1:"master-hash",masterDocumentUrl:"https://example.org/master",components:["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"].map(id=>({id}))};},
    getTrustedMasterReference(){return {version:"ICEH-MESTRE-1.0",documentBlobSha1:"master-hash",sourceUrl:"https://example.org/master"};},
    evaluate(){return {status:"PENDENTE_REGRAS_COMPONENTE",score:null,pendingRuleComponents:["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"]};}
-  },DimensionStatus:{classifyDimension(){}},EventReference:{findEvent(){},listEventOptions(){}},EVENT_CATALOG:[{id:"event-1"}]};
- const ids=new Set(["appStatus","calcEvent","calcCountry","calcResults","dashboardSummary","projectClosure","icehIntegrity","diagnosticsStatus","diagnosticsLog"]);
+  },ProjectIntegration:{build(_input,services){return {status:"INTEGRACAO_COM_PENDENCIAS",iceh:services.icehIntegrity.evaluate({master:services.icehIntegrity.getTrustedMasterReference(),components:{}}),causality:{validated:false},impacts:{validated:false}};}},DimensionStatus:{classifyDimension(){}},EventReference:{findEvent(){},listEventOptions(){}},EVENT_CATALOG:[{id:"event-1"}]};
+ const ids=new Set(["appStatus","calcEvent","calcCountry","calcResults","dashboardSummary","projectClosure","icehIntegrity","projectIntegration","diagnosticsStatus","diagnosticsLog"]);
  return {root,document:{getElementById(id){return ids.has(id)?{}:null;}}};
 }
 test("registra falha com metadados mínimos sem persistir mensagem, stack ou segredo",()=>{const storage=fakeStorage(),error=new Error("token=segredo-pessoal");error.stack="stack com conteúdo privado";const result=Diagnostics.recordRuntimeFailure(error,"execução",storage);assert.equal(result.persisted,true);const stored=JSON.parse(storage.value);assert.equal(stored.length,1);assert.equal(stored[0].code,"RUNTIME_ERROR");assert.equal(stored[0].errorName,"Error");assert.equal(stored[0].status,"OPEN");assert.doesNotMatch(storage.value,/segredo-pessoal|token=|conteúdo privado|stack/i);});
@@ -37,6 +37,26 @@ test("preserva armazenamento corrompido sem sobrescrevê-lo automaticamente",()=
 test("limita o histórico local sem exceder o tamanho declarado",()=>{const storage=fakeStorage();for(let index=0;index<Diagnostics.MAX_EVENTS+5;index++)Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"application",errorName:"Error"},storage);assert.equal(JSON.parse(storage.value).length,Diagnostics.MAX_EVENTS);assert.equal(Diagnostics.getSnapshot(storage).events.length,20);});
 test("executa verificações somente de leitura e reconhece a camada integrada",()=>{const env=cleanEnvironment(),result=Diagnostics.runReadOnlyChecks(env);assert.equal(result.status,"HEALTHY");assert.equal(result.failedCount,0);assert.ok(result.checks.every(item=>item.ok));assert.equal(Diagnostics.getSnapshot().selfCheck.status,"HEALTHY");});
 test("classifica ausência de dependência como degradada, sem corrigir o componente",()=>{const env=cleanEnvironment();delete env.root.ICEHIntegrity;const result=Diagnostics.runReadOnlyChecks(env);assert.equal(result.status,"DEGRADED");assert.ok(result.checks.some(item=>item.code==="ICEH_INTEGRITY"&&!item.ok));assert.equal(env.root.ICEHIntegrity,undefined);});
+test("o autodiagnóstico exige a camada de integração dos módulos e mantém o ICEH sem score",()=>{
+ const env=cleanEnvironment(),result=Diagnostics.runReadOnlyChecks(env);
+ assert.equal(result.status,"HEALTHY");
+ assert.ok(result.checks.some(item=>item.code==="PROJECT_INTEGRATION"&&item.ok));
+});
+test("o autodiagnóstico identifica a ausência da integração sem tentar reconstruí-la",()=>{
+ const env=cleanEnvironment();delete env.root.ProjectIntegration;
+ const result=Diagnostics.runReadOnlyChecks(env);
+ assert.equal(result.status,"DEGRADED");
+ assert.ok(result.checks.some(item=>item.code==="PROJECT_INTEGRATION"&&!item.ok));
+ assert.equal(env.root.ProjectIntegration,undefined);
+});
+test("o autodiagnóstico rejeita uma integração que publique score ICEH apesar das regras pendentes",()=>{
+ const env=cleanEnvironment();
+ env.root.ProjectIntegration.build=()=>({status:"INTEGRACAO_COM_PENDENCIAS",iceh:{status:"CALCULADO",score:10,pendingRuleComponents:[]},causality:{validated:false},impacts:{validated:false}});
+ const result=Diagnostics.runReadOnlyChecks(env);
+ assert.equal(result.status,"DEGRADED");
+ assert.ok(result.checks.some(item=>item.code==="PROJECT_INTEGRATION"&&!item.ok));
+});
+
 test("o autoteste verifica o contrato sintético da Calculadora sem usar dados reais",()=>{
  const env=cleanEnvironment(),result=Diagnostics.runReadOnlyChecks(env);
  assert.ok(result.checks.some(item=>item.code==="CONSEQUENCE_CALCULATOR"&&item.ok));
