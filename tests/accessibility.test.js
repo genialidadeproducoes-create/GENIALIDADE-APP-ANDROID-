@@ -154,13 +154,13 @@ test("a aba de metodologia apresenta o mapa documental ICEH sem liberar pontuaç
   assert.ok(html.includes("U6 — Crédito") && html.includes("U7 — Liquidez") && html.includes("U11 — Solvência e risco"));
   assert.ok(html.includes("Soma parcial documentada: 34,847 — resultado parcial preservado."));
   assert.ok(html.includes("Não recuperado"));
-  assert.ok(html.includes("cálculos históricos seguem em execução por caso"));
+  assert.ok(html.includes("Os dados históricos podem ser organizados e auditados por componente"));
 });
 
 test("a interface mantém os limites do cadastro-mestre e não apresenta parâmetros U como pesos adicionais", () => {
   const start = html.indexOf('id="iceh-recovery-map"');
   const map = html.slice(start, start + 13000);
-  assert.ok(map.includes("A versão-mestre 1.0 consolida a autoridade interna"));
+  assert.ok(map.includes("A estrutura recuperada é provisória para fins de documentação"));
   assert.ok(map.includes("U é parâmetro operacional, não peso adicional"));
   assert.ok(map.toLowerCase().includes("não redistribuir pesos"));
 });
