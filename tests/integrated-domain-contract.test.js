@@ -114,5 +114,6 @@ test("contrato integrado: falha de metadados na Calculadora não pode alimentar 
   assert.equal(change.status, "PENDENTE");
   assert.equal(result.status, "PENDENTE_REGRAS_COMPONENTE");
   assert.equal(result.score, null);
-  assert.equal(result.missingComponents.length, 10);
+  assert.equal(result.missingComponents.length, 11);
+  assert.ok(result.missingComponents.includes("R1"));
 });
