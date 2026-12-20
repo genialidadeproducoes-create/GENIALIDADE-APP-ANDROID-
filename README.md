@@ -21,7 +21,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
 - **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
-- **GENIALIDADE IA:** assistente integrado para orientar usuários na navegação e no uso das ferramentas, sem alterar registros nem substituir validações metodológicas.
+- **GENIALIDADE IA:** projeto futuro identificado por um cartão informativo; permanece bloqueado, sem chat, áudio, inferência, chamadas externas ou custos.
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
 
@@ -110,14 +110,12 @@ O comando `npx cap add android` é necessário apenas na primeira criação da p
 “Do simples ao mágico, do mágico à própria genialidade.”
 
 
-## GENIALIDADE IA
+## GENIALIDADE IA — projeto futuro bloqueado
 
-A GENIALIDADE IA é um módulo integrado ao mesmo aplicativo web/PWA e ao APK Android. A primeira etapa oferece orientação de navegação e explicação das ferramentas por uma API dedicada no Cloudflare Workers AI. A conversa é enviada somente quando o usuário escolhe enviar uma mensagem; o histórico desta versão permanece em memória durante a sessão e não é salvo no armazenamento local do projeto.
+A GENIALIDADE IA permanece no planejamento do Projeto Integrado GENIALIDADE PRODUÇÕES. O aplicativo exibe apenas um cartão informativo para registrar a existência do projeto e seu estado futuro.
 
-Limites permanentes:
-- Não acessar nem enviar backups, registros locais ou dados pessoais automaticamente.
-- Não criar, alterar ou excluir registros; qualquer futura ação de escrita exigirá confirmação explícita do usuário.
-- Não inventar fontes, valores, datas, unidades ou parâmetros.
-- Não calcular ou publicar pontuação oficial do ICEH enquanto a tabela-mestre e suas regras não estiverem reconciliadas.
-- Preservar a fórmula ICEH, os pesos, os dados originais e as fontes.
-- Respeitar limites de tamanho de mensagem e controle de frequência no serviço de IA.
+**Estado atual:** bloqueado. A interface não oferece conversa ativa nem captura de voz. O cliente de chat não é carregado nem incluído no pacote PWA; o service worker não o pré-carrega. O endpoint de prévia responde com indisponibilidade mesmo que flags ou chaves venham a ser configuradas, sem executar inferência, consumir limites ou chamar provedores externos.
+
+A reavaliação futura depende de orçamento aprovado, avaliação documentada de custos, privacidade e segurança, testes separados e autorização expressa. Nenhum plano pago, crédito ou serviço externo será ativado automaticamente.
+
+O código de referência do futuro módulo é mantido isolado para eventual reavaliação; sua presença no repositório não significa que esteja disponível ou em execução.
