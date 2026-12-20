@@ -25,6 +25,7 @@ test("reconhece termos representativos de cada dimensão", () => {
     ["emprego_renda", "Desempregados registrados"],
     ["comercio", "Termos de troca"],
     ["financeiro", "Reservas internacionais"],
+    ["financeiro", "Valorização das ações da South Sea Company"],
     ["social_humano", "Pessoas desabrigadas"],
     ["social_humano", "Pessoas desaparecidas"],
     ["custos_danos", "Perda patrimonial"],
@@ -288,6 +289,19 @@ test("registra pressão de custos habitacionais como indicador social separado d
     assert.equal(dimensions.social_humano.test(indicator.name), true);
     assert.match(indicator.limitations, /percepção declarada/);
   }
+});
+
+test("classifica a valorização das ações da South Sea Company como indicador financeiro e não como custo", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "bolha-mar-do-sul-1720");
+  assert.ok(event, "evento bolha-mar-do-sul-1720 não encontrado");
+  const indicators = event.countryData["Grã-Bretanha"]?.indicators || [];
+  const indicator = indicators.find(item => item.name === "Valorização das ações da South Sea Company");
+  assert.ok(indicator, "indicador histórico não encontrado");
+  assert.equal(dimensions.financeiro.test(indicator.name), true);
+  assert.equal(dimensions.custos_danos.test(indicator.name), false);
+  assert.equal(indicator.value, 8);
+  assert.equal(indicator.unit, "vezes o valor anterior (aproximação reportada)");
+  assert.match(indicator.limitations, /não mede riqueza líquida criada/);
 });
 
 test("cataloga acontecimentos anteriores a 1900 sem transformar ausência de série em zero", () => {
