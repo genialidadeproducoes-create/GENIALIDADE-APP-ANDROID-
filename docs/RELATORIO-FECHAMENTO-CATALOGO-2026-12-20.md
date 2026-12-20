@@ -165,6 +165,17 @@ A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuai
 - U10 tem sinais/métodos candidatos (FSI 2.0, YTM corporativo, WIG-Ukraine e volatilidade de 30 dias), mas não uma série/fórmula completa aprovada.
 - A matriz não cria parâmetros nem pontuações; o ICEH integral continua bloqueado até cumprir os gates individuais e os dados necessários. Os resultados preliminares Ucrânia 2022 e o inventário descritivo de 2008 permanecem como tais.
 
+## 7D. Validação da interface 42 — matriz dos 11 componentes ICEH (20/12/2026)
+- Commit de código: `6f50bda7f31920b043ddc585e9d5babfeb59d4a5`.
+- Workflow de integridade `50622107809`: **success**, 175 testes aprovados, 0 falhas; relatório de testes artefato `17364870774`.
+- Workflow Android `50622107806`: **success**. Sintaxe, testes de integridade/acessibilidade, auditoria de catálogo, sincronização Capacitor e `assembleDebug` passaram; diagnóstico de identidade/assinatura e upload também concluídos.
+- APK de depuração: artefato GitHub `genialidade-producoes-android-apk`, ID `17364497802`, pacote de artefato SHA-256 `aa2ae266047f5308ff3fc6d3b2f9f9344ccb4c88e84a732c1912c04e0ef0ab43`. Esse digest é do pacote/artefato carregado pelo workflow, não foi apresentado como hash isolado do APK.
+- Certificado do APK: `Android Debug`; SHA-256 do certificado do assinante `1f10b4ecfd25801fb7e4cfaf5e7045bcca171bad3c679b7d1360968ea4607268`. Não é assinatura de distribuição. APK não foi instalado nem testado em dispositivo físico.
+- Cloudflare Pages: check **success**, prévia `https://1318399f.genialidade-producoes-app.pages.dev`; branch preview `https://feat-genialidade-system-in-d.genialidade-producoes-app.pages.dev`.
+- Cloudflare Workers Builds: build `1ba7f71c-1928-4fc5-9f94-8ce367449555`, `status=stopped`, `build_outcome=success`, branch `feat/genialidade-system-in-development`, commit correspondente `6f50bda7f31920b043ddc585e9d5babfeb59d4a5`, comando de deploy configurado/executado `npx wrangler preview`. O resultado da API não forneceu `preview_url`; por isso não se afirma URL pública nem implantação de produção do Worker.
+- A matriz no Painel apresenta os 11 componentes, os pesos oficiais e os estados documentais. A regra `finalScoreEnabled=false` permanece; U1/U2/U3/U5 têm definição individual pendente, U4 precisa de regra de agregação e U6–U11 têm pendências específicas de escala, séries, normalização ou proveniência.
+- PR #16 continua draft/aberta e sem merge. Nenhuma instalação, alteração de permissões ou publicação em produção foi realizada.
+
 ## 8. Critérios objetivos de conclusão
 
 O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
