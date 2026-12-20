@@ -58,3 +58,17 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
 });
+
+test("identificadores HTML estáticos são únicos", () => {
+  const ids = captures(/\\bid=["']([^"']+)["']/g, html);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  assert.deepEqual([...new Set(duplicates)], [],
+    "IDs duplicados podem fazer rótulos, foco e destinos de navegação apontarem para o elemento errado");
+});
+
+test("cada destino da navegação principal aparece uma única vez", () => {
+  const targets = captures(/<button\\b[^>]*data-tab=["']([^"']+)["']/g, html);
+  assert.ok(targets.length > 0, "a navegação principal deve declarar abas");
+  assert.equal(new Set(targets).size, targets.length,
+    "cada destino de aba deve ter exatamente um botão principal");
+});
