@@ -27,6 +27,8 @@ test("as lacunas estão classificadas sem pontuação inventada", () => {
   assert.match(items.find(x => x.parameter === "U9").detail, /SRC-F-018/);
   assert.match(items.find(x => x.parameter === "U9").detail, /SRC-F-003/);
   assert.match(items.find(x => x.parameter === "U1").detail, /Calculadora_ICEH/);
+  assert.match(items.find(x => x.parameter === "U2").detail, /cadastro-mestre/);
+  assert.match(items.find(x => x.parameter === "U5").detail, /cadastro-mestre/);
   assert.match(items.find(x => x.parameter === "U3").detail, /preservadas do cadastro-mestre/);
   for (const parameter of ["U6","U7","U8","U9","U10","U11"]) {
     assert.match(items.find(x => x.parameter === parameter).detail, /definição formal/i);
