@@ -32,6 +32,14 @@ test("cada botão de navegação aponta para uma seção existente", () => {
   }
 });
 
+test("a Calculadora das Consequências e Causalidade tem acesso direto pela navegação principal", () => {
+  const button = [...html.matchAll(/<button\\b([^>]*data-tab="calculadora"[^>]*)>([\\s\\S]*?)<\\/button>/g)];
+  assert.equal(button.length, 1, "deve existir exatamente uma aba direta para a Calculadora");
+  assert.match(button[0][1], /aria-controls="calculadora"/);
+  assert.match(button[0][2], /Análise/);
+  assert.match(html, /<section id="calculadora" class="view"><h1>Calculadora das Consequências e Causalidade<\\/h1>/);
+});
+
 test("somente a página inicial selecionada recebe aria-current no HTML inicial", () => {
   const current = [...html.matchAll(/<button\b[^>]*data-tab="[^"]+"[^>]*aria-current="page"/g)];
   assert.equal(current.length, 1);
