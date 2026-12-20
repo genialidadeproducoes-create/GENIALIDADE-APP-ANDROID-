@@ -4,41 +4,69 @@
 **Organização:** GENIALIDADE PRODUÇÕES  
 **Arquitetura em desenvolvimento:** GENIALIDADE SYSTEM  
 **Data do retrato:** 20/12/2026  
-**Commit auditado:** `324101d824ff35dc6edf3ee7ebf69cb56fdd3593`  
-**Estado:** em conclusão; a cobertura estrutural e a validação dos metadados passaram, mas ainda existem lacunas substantivas documentadas.
+**Commit auditado:** `257f6d512b01ec91d270bada6c48f4b3fdf48eff`  
+**Estado:** validação estrutural aprovada; cobertura substantiva avançou, mas ainda não é conclusão final.
 
 ## 1. Resultado da auditoria estrutural
 
-- 10 eventos e 89 combinações acontecimento–país listadas.
-- 89/89 fichas nacionais existentes e com pelo menos um indicador.
-- 396 indicadores: 222 observados, 136 derivados e 38 estimativas.
+- 10 eventos e 90 combinações acontecimento–país listadas.
+- 90/90 fichas nacionais existentes e com ao menos um indicador.
+- 496 indicadores: 244 observados, 149 derivados e 103 estimativas.
 - Zero metadados obrigatórios ausentes; zero valores não numéricos; zero URLs de fonte inválidas; zero classificações inválidas.
-- Zero fichas com lista de indicadores vazia; zero coleções malformadas; zero países duplicados; zero medições duplicadas; zero chaves nacionais órfãs.
+- Zero fichas com lista vazia; zero coleções malformadas; zero países duplicados; zero medições duplicadas; zero chaves nacionais órfãs; zero avaliações de dimensão inválidas.
 - Zero indicadores sem classificação.
-- 247 dimensões com indicador localizado; 376 dimensões permanecem pendentes de avaliação.
-- 7/89 fichas cobrem nominalmente as sete dimensões; 82/89 ainda têm lacuna em uma ou mais dimensões.
+- 284 dimensões com indicador localizado; 346 dimensões ainda pendentes de avaliação.
+- 9/90 fichas cobrem nominalmente as sete dimensões; 81/90 ainda têm pelo menos uma lacuna.
 
-A auditoria mede consistência estrutural e correspondência nominal dos nomes dos indicadores. Não comprova que uma fonte foi validada cientificamente e não transforma uma ficha parcial em ficha completa.
+A auditoria mede consistência estrutural e correspondência nominal. Não comprova autenticidade, qualidade científica ou completude de cada fonte, nem transforma ficha parcial em ficha completa.
 
 ## 2. Cobertura nominal das sete dimensões
 
 | Dimensão | Fichas com indicador reconhecido | Cobertura |
 |---|---:|---:|
-| Macroeconomia | 71/89 | 79,8% |
-| Emprego e renda | 46/89 | 51,7% |
-| Comércio | 46/89 | 51,7% |
-| Financeiro | 29/89 | 32,6% |
-| Social e humano | 24/89 | 27,0% |
-| Custos e danos | 20/89 | 22,5% |
-| Recuperação | 11/89 | 12,4% |
+| Macroeconomia | 72/90 | 80,0% |
+| Emprego e renda | 46/90 | 51,1% |
+| Comércio | 46/90 | 51,1% |
+| Financeiro | 35/90 | 38,9% |
+| Social e humano | 47/90 | 52,2% |
+| Custos e danos | 23/90 | 25,6% |
+| Recuperação | 15/90 | 16,7% |
 
-Um indicador pode ser útil para mais de uma leitura descritiva, mas não deve ser contado duas vezes no cálculo econômico. A correspondência por nome serve para localizar pendências; não mede intensidade ou causalidade.
+A correspondência nominal serve para localizar pendências; não mede intensidade, causalidade ou valor monetário. Um mesmo indicador pode aparecer em mais de uma leitura, mas não deve ser duplicado no cálculo econômico.
 
-## 3. Entrega adicional documentada — crise de 2008
+## 3. Avanço documentado — crise financeira global de 2008
 
-Foram incorporados oito custos fiscais diretos de reestruturação bancária, reportados na Tabela A1 do FMI:
+### 3.1 Situação da cobertura por evento
 
-| País | Episódio do FMI | Custo fiscal direto |
+Das 33 fichas nacionais do evento:
+- 33 possuem indicadores macroeconômicos;
+- 32 possuem emprego/renda;
+- 32 possuem comércio;
+- 22 possuem finanças;
+- 23 possuem indicadores social/humanos;
+- 10 possuem custos/danos;
+- 4 possuem recuperação;
+- Estados Unidos e Reino Unido cobrem nominalmente as sete dimensões.
+
+Pendências remanescentes: recuperação em 29 fichas; custos/danos em 23; finanças em 11; social/humano em 10; emprego/renda em 1; comércio em 1. A diferença entre cobertura de indicador e ficha completa permanece explícita.
+
+### 3.2 Indicadores sociais e de recuperação adicionados
+
+Foram acrescentados 65 registros com leitura aproximada de figuras publicadas pela OCDE em *How’s Life? 2013*:
+- 23 variações da pobreza de renda ancorada no padrão real de 2005, expressas em pontos percentuais;
+- 5 índices de saúde autorreferida ruim (2007=100), para Grécia, Itália, França, Portugal e Irlanda;
+- 21 leituras anuais de patrimônio financeiro líquido ou patrimônio habitacional, índice 2007=100, para Estados Unidos, Japão, Reino Unido e Países Baixos;
+- 16 observações anuais da população que considera os custos totais de habitação um forte encargo, para Grécia, Espanha, Irlanda e Itália.
+
+**Fontes:** OCDE, *How’s Life? 2013: Measuring Well-being*, Figuras 3.4 (p. 77), 3.5 (p. 78), 3.6 (p. 79) e 3.14 (p. 87): https://www.oecd.org/content/dam/oecd/en/publications/reports/2013/11/how-s-life-2013_g1g2efb0/9789264201392-en.pdf.
+
+**Limitações:** os valores são estimativas de leitura de gráfico, não transcrição de microdados. A série de pobreza ancorada tem ano-base diferente em alguns países (por exemplo, o dado apresentado como 2007 corresponde a 2008 em Estados Unidos, Alemanha, França, Itália, Finlândia, Austrália, Noruega e Suécia; no Japão, 2007 corresponde a 2006 e 2010 corresponde a 2009). Algumas observações europeias de 2010 eram provisórias. Saúde autorreferida não é diagnóstico clínico. Patrimônio financeiro e habitacional são medidas distintas. A percepção de custo habitacional não equivale à sobrecarga objetiva calculada por renda disponível. Não somar essas séries a custos fiscais nem atribuir todas as variações exclusivamente à crise.
+
+### 3.3 Custos fiscais e instrumentos bancários do FMI
+
+A Tabela A1 de Laeven e Valencia, *Systemic Banking Crises Database: 1970–2025*, IMF Working Paper 2026/094 (publicado em 15/05/2026), fundamenta os seguintes custos fiscais diretos de reestruturação bancária:
+
+| País | Episódio | Custo fiscal direto |
 |---|---|---:|
 | Áustria | 2008–2012 | 19,2% do PIB |
 | Dinamarca | 2008–2009 | 5,9% do PIB |
@@ -49,29 +77,28 @@ Foram incorporados oito custos fiscais diretos de reestruturação bancária, re
 | Reino Unido | 2007–2011 | 8,8% do PIB |
 | Estados Unidos | 2007–2011 | 4,5% do PIB |
 
-**Fonte:** Luc Laeven e Fabian Valencia, *Systemic Banking Crises Database: 1970–2025*, IMF Working Paper 2026/094, Tabela A1, publicado em 15/05/2026: https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf
+A Tabela A2 registra recapitalizações bancárias como instrumentos de resposta, separadas dos custos fiscais diretos da Tabela A1: Áustria 3,96%; Bélgica 5,80%; Dinamarca 2,80%; Grécia 25,40%; Islândia 24,30%; Irlanda 37,13%; Rússia 2,30%; Reino Unido 5,00%; Estados Unidos 3,60% do PIB.
 
-**Interpretação e limites:** são saídas fiscais diretamente relacionadas à reestruturação do setor financeiro, normalizadas pelo PIB nominal do ano de desembolso. Não representam o custo total da crise econômica nem a perda de produto. Excluem garantias apenas anunciadas e assistência emergencial de liquidez. Não somar aos compromissos brutos anunciados já registrados, pois compromisso contingente e desembolso realizado são medidas distintas. O episódio bancário nacional e sua janela temporal não isolam toda a contribuição causal da crise financeira global.
+Também foram adicionados picos de liquidez e de inadimplência bancária para nove episódios da Tabela A1, além de uma ficha da Letônia com perda de produto, custo fiscal direto, liquidez e NPL.
 
-### Recapitalizações bancárias registradas separadamente (Tabela A2)
+**Fonte:** FMI — Laeven e Valencia, IMF Working Paper 2026/094, Tabelas A1 e A2: https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf.
 
-| País | Instrumento | Valor informado |
-|---|---|---:|
-| Bélgica | Recapitalização bancária | 5,80% do PIB |
-| Rússia | Recapitalização bancária | 2,30% do PIB |
+**Limites:** a perda de produto é calculada em relação à tendência; custos fiscais diretos excluem garantias sem desembolso e assistência emergencial de liquidez; picos de liquidez e NPL não são custos fiscais; recapitalização é instrumento de resposta. Não somar essas medidas entre si como se fossem uma única perda ou custo total.
 
-Esses valores descrevem instrumentos de resposta de política. Não são custos fiscais diretos totais da Tabela A1 e não devem ser somados a eles.
+## 4. Avanço documentado — crise asiática de 1997
 
-**Fonte:** mesma publicação do FMI, Tabela A2, https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf.
+As sete fichas nacionais existem. A Coreia do Sul recebeu perda de produto em relação à tendência, custo fiscal direto, pico de liquidez e NPL da Tabela A1; Coreia, Indonésia, Malásia e Tailândia receberam recapitalizações separadas da Tabela A2.
 
-Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeconomia, emprego/renda e comércio; 20/32 possuem indicadores financeiros; 8/32 possuem custos fiscais diretos e duas fichas adicionais contêm recapitalização bancária da Tabela A2; nenhuma ficha possui ainda correspondência nominal para social/humano e recuperação.
+Ainda faltam indicadores de emprego/renda, comércio, social/humano e recuperação em várias fichas, além de custos/danos nas fichas sem medida fiscal direta documentada.
 
-## 4. Lacunas por acontecimento
+**Fonte e limites:** mesma publicação do FMI, Tabelas A1/A2. As medidas descrevem episódios bancários e instrumentos de resposta; não equivalem à atribuição causal integral à crise asiática nem a um score ICEH.
+
+## 5. Lacunas por acontecimento
 
 | Acontecimento | Fichas | Fichas com as 7 dimensões |
 |---|---:|---:|
 | Grande Depressão / 1929 | 18 | 6 |
-| Crise financeira / 2008 | 32 | 0 |
+| Crise financeira / 2008 | 33 | 2 |
 | Tsunami / 2004 | 15 | 0 |
 | Crise do petróleo / 1973 | 6 | 0 |
 | Crise asiática / 1997 | 7 | 0 |
@@ -79,42 +106,38 @@ Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeco
 | COVID-19 | 6 | 0 |
 | Ucrânia / 2022 | 2 | 0 |
 | Turquia–Síria / 2023 | 2 | 0 |
-| Crises atuais | 0 | 0 |
 
-A ausência de uma categoria na ficha permanece como pendência de avaliação até que haja pesquisa suficiente para documentar indicador, escopo e fonte ou para justificar formalmente um estado explícito. Não preencher com zero e não declarar “não aplicável” ou “não observado” sem evidência.
+A ausência de correspondência continua como pendência de avaliação. Não preencher com zero nem declarar “não aplicável” ou “não observado” sem evidência específica, fonte, método, escopo, data de revisão e limitações.
 
-## 5. Índices e bloqueios metodológicos — ICEH
+## 6. Índices e bloqueios metodológicos — ICEH
 
 A estrutura oficial preservada é:
-
 - `ICEH = 0,5R + 0,5F`;
 - R1–R5: 10% cada;
 - F1–F6: 1/12 cada;
-- U1–U5 correspondem a R1–R5;
-- U6–U11 correspondem a F1–F6.
+- U1–U5 correspondem a R1–R5; U6–U11 correspondem a F1–F6.
 
-O score final continua bloqueado porque não foi recuperado o cadastro-mestre original aprovado com as definições individuais completas, unidades, direções, limites, escalas e regras de normalização. Uma cópia de recuperação não substitui o documento aprovado. A fórmula, pesos e vínculos não devem ser reconstruídos por inferência.
+O score final continua bloqueado porque o cadastro-mestre original aprovado não foi recuperado. Ainda são necessárias as definições individuais dos 11 componentes, unidades, direções, limites, escalas e regras de normalização. Não reconstruir essas regras por inferência.
 
 ### Ucrânia 2022
+Os valores preliminares permanecem preservados. A soma parcial de 34,847 não é score final; U9 e U10 continuam incompletos e todos os componentes devem ser conferidos contra o cadastro-mestre.
 
-Os valores preliminares recuperados permanecem preservados. A soma parcial de 34,847 não é score final; U9 e U10 ainda não estão completos e os demais componentes precisam ser conferidos contra o cadastro-mestre.
+### Crise de 2008
+Existem 19 séries financeiras e 238 observações brutas para 2007–2010. Estão mapeadas descritivamente, mas não normalizadas pelas regras completas do cadastro-mestre; nenhum score ICEH foi liberado.
 
-### Crise financeira de 2008
+### Moedas
+Os 19 indicadores monetários possuem `currencyCode` consistente. As 19 conversões permanecem pendentes porque ainda não há taxa histórica acompanhada simultaneamente de fonte, data e método rastreáveis. Valores originais preservados.
 
-Existem 19 séries financeiras e 238 observações brutas no período 2007–2010. Elas estão mapeadas descritivamente, mas não normalizadas segundo as regras completas do cadastro-mestre. Não há pontuação ICEH liberada.
+### Calculadora C1–C8 e dívida
+A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuais, distribuição e atribuição ainda exigem evidência individualizada. A reconciliação de dívida precisa distinguir contratos, decisões, desembolsos, juros, amortizações e saldos por credor.
 
-### Calculadora C1–C8 e reconciliação de dívida
+## 7. Critérios objetivos de conclusão
 
-A estrutura de oito campos causais existe e foi aplicada ao piloto de 2008, mas a decomposição de agentes, mecanismos, contrafactuais, distribuição e atribuição ainda exige evidência individualizada. A reconciliação de operações de dívida também precisa distinguir contratos, decisões, desembolsos, juros, amortizações e saldos por credor.
+O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
+1. indicador verificável com fonte, período, unidade, método, classificação e limitações; ou
+2. estado explícito justificado, com fonte, URL, método, data de revisão, escopo e limitações; ou
+3. pendência residual individualizada, com ação e critério de encerramento, sem ser apresentada como resultado.
 
-## 6. Regra de conclusão do trabalho
+O fechamento do ICEH requer a recuperação e reconciliação do cadastro-mestre original e a validação dos 11 componentes. O fechamento da Calculadora e do módulo de dívida requer a conclusão dos registros causais e contratuais correspondentes.
 
-O projeto poderá ser marcado como concluído quando, para cada ficha acontecimento–país e cada uma das sete dimensões:
-
-1. houver indicador verificável com fonte, período, unidade, método, classificação e limitações; ou
-2. houver estado explícito devidamente justificado, com fonte, URL, método, data de revisão, escopo e limitações; ou
-3. a pendência residual estiver individualizada, com responsável/ação e critério de encerramento — sem ser apresentada como resultado.
-
-O fechamento do ICEH exige ainda a recuperação e reconciliação do cadastro-mestre original e a validação dos 11 componentes. O fechamento da Calculadora e do módulo de dívida exige a conclusão dos registros causais e contratuais correspondentes. A evolução visual ou estrutural não substitui essas condições.
-
-**Estado deste retrato:** integridade estrutural aprovada; oito custos fiscais diretos (Tabela A1) e duas recapitalizações bancárias (Tabela A2) de 2008 adicionados separadamente; cobertura substantiva ainda incompleta; ICEH final não calculado; nenhum valor ausente convertido em zero.
+**Estado deste retrato:** auditoria estrutural aprovada; cobertura social/humana e de recuperação de 2008 ampliada; 496 indicadores em 90 fichas; 9 fichas completas e 81 parciais; ICEH final não calculado; nenhuma ausência convertida em zero.
