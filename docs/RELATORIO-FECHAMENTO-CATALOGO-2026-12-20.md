@@ -4,19 +4,20 @@
 **Organização:** GENIALIDADE PRODUÇÕES  
 **Arquitetura em desenvolvimento:** GENIALIDADE SYSTEM  
 **Data do retrato:** 20/12/2026  
-**Commit auditado:** `257f6d512b01ec91d270bada6c48f4b3fdf48eff`  
+**Commit auditado da base documental:** `24bcf1ddd823d209b7c30746e5fd065b8ffbc09e`  
+**Workflow da auditoria de catálogo:** [50619241035](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/actions/runs/50619241035) · execução concluída com sucesso em 20/12/2026.  
 **Estado:** validação estrutural aprovada; cobertura substantiva avançou, mas ainda não é conclusão final.
 
 ## 1. Resultado da auditoria estrutural
 
-- 10 eventos e 90 combinações acontecimento–país listadas.
-- 90/90 fichas nacionais existentes e com ao menos um indicador.
-- 496 indicadores: 244 observados, 149 derivados e 103 estimativas.
-- Zero metadados obrigatórios ausentes; zero valores não numéricos; zero URLs de fonte inválidas; zero classificações inválidas.
-- Zero fichas com lista vazia; zero coleções malformadas; zero países duplicados; zero medições duplicadas; zero chaves nacionais órfãs; zero avaliações de dimensão inválidas.
-- Zero indicadores sem classificação.
-- 284 dimensões com indicador localizado; 346 dimensões ainda pendentes de avaliação.
-- 9/90 fichas cobrem nominalmente as sete dimensões; 81/90 ainda têm pelo menos uma lacuna.
+- 21 eventos no catálogo e 106 combinações evento–país auditadas.
+- 106/106 combinações possuem registro nacional; 14 registros estão explicitamente marcados como inventário sem indicadores, portanto 92/106 têm ao menos um indicador.
+- 500 indicadores: 245 observados, 149 derivados e 106 estimativas; nenhum proxy foi declarado nesta fotografia.
+- Zero metadados obrigatórios ausentes; zero valores numéricos inválidos; zero URLs de fonte inválidas; zero classificações inválidas.
+- Zero coleções inválidas; zero rótulos nacionais duplicados; zero medições duplicadas; zero chaves nacionais órfãs; zero avaliações de dimensão inválidas.
+- Zero indicadores sem classificação e fila de revisão de classificação vazia.
+- 287 dimensões com indicador localizado; 455 dimensões pendentes de avaliação; nenhum estado explícito de ausência foi usado para preencher lacunas.
+- 9/106 registros cobrem nominalmente todas as categorias detectadas; 97/106 ainda têm lacunas de categoria.
 
 A auditoria mede consistência estrutural e correspondência nominal. Não comprova autenticidade, qualidade científica ou completude de cada fonte, nem transforma ficha parcial em ficha completa.
 
@@ -24,15 +25,15 @@ A auditoria mede consistência estrutural e correspondência nominal. Não compr
 
 | Dimensão | Fichas com indicador reconhecido | Cobertura |
 |---|---:|---:|
-| Macroeconomia | 72/90 | 80,0% |
-| Emprego e renda | 46/90 | 51,1% |
-| Comércio | 46/90 | 51,1% |
-| Financeiro | 35/90 | 38,9% |
-| Social e humano | 47/90 | 52,2% |
-| Custos e danos | 23/90 | 25,6% |
-| Recuperação | 15/90 | 16,7% |
+| Macroeconomia | 73/106 | 68,9% |
+| Emprego e renda | 47/106 | 44,3% |
+| Comércio | 46/106 | 43,4% |
+| Financeiro | 36/106 | 34,0% |
+| Social e humano | 47/106 | 44,3% |
+| Custos e danos | 23/106 | 21,7% |
+| Recuperação | 15/106 | 14,2% |
 
-A correspondência nominal serve para localizar pendências; não mede intensidade, causalidade ou valor monetário. Um mesmo indicador pode aparecer em mais de uma leitura, mas não deve ser duplicado no cálculo econômico.
+A auditoria mais recente registrou 106 combinações evento–país e 500 indicadores no commit indicado no cabeçalho. O relatório JSON do workflow é o artefato de referência para a fotografia completa. A correspondência nominal serve para localizar pendências; não mede intensidade, causalidade ou valor monetário. Um mesmo indicador pode aparecer em mais de uma leitura, mas não deve ser duplicado no cálculo econômico.
 
 ## 3. Avanço documentado — crise financeira global de 2008
 
@@ -151,4 +152,4 @@ O projeto poderá ser marcado como concluído quando cada ficha acontecimento–
 
 O fechamento do ICEH requer reconciliar e testar as regras individuais dos 11 componentes sob a autoridade da Versão-Mestre 1.0 adotada; recuperar o arquivo histórico antigo não é pré-requisito geral. O fechamento da Calculadora e do módulo de dívida requer concluir os registros causais e contratuais correspondentes, mantendo evidência, escopo, contrafactual, fatores concorrentes, método de atribuição e controle de sobreposição.
 
-**Estado deste retrato:** auditoria estrutural aprovada; cobertura social/humana e de recuperação de 2008 ampliada; 496 indicadores em 90 fichas; 9 fichas completas e 81 parciais; ICEH final não calculado; nenhuma ausência convertida em zero.
+**Estado da auditoria automatizada mais recente (commit `24bcf1ddd823d209b7c30746e5fd065b8ffbc09e`, workflow `50619241035`):** 21 eventos; 106 combinações evento–país; 500 indicadores; 14 registros de inventário sem indicadores; 92 combinações com ao menos um indicador; zero falhas estruturais listadas acima. O catálogo continua incompleto por dimensão: 97 registros têm lacunas de categoria e 455 dimensões permanecem pendentes de avaliação. O ICEH final não foi calculado; nenhuma ausência foi convertida em zero. Os detalhes por evento devem ser lidos no artefato JSON vinculado ao workflow.
