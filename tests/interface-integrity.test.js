@@ -89,9 +89,21 @@ test("o Painel apresenta prontidão quantitativa, causal e de custos com bloquei
   assert.match(readiness, /validated: 0/);
   assert.match(readiness, /possibleOverlapGroups/);
   assert.match(html, /project-readiness\.js/);
-  assert.match(sw, /genialidade-app-shell-v45/);
+  assert.match(sw, /genialidade-app-shell-v46/);
   assert.match(sw, /\.\/project-readiness\.js/);
   assert.match(packageJson.scripts["build:web"], /project-readiness\.js/);
+});
+
+test("o Painel apresenta a matriz documental dos 11 componentes e preserva os pesos sem liberar score", () => {
+  const status = fs.readFileSync(path.join(root, "iceh-component-status.js"), "utf8");
+  const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  assert.match(html, /iceh-component-status\.js/);
+  assert.match(app, /ICEHComponentStatus/);
+  assert.match(app, /Estado dos 11 componentes ICEH/);
+  assert.match(status, /pendingDefinition: counts\.PENDENTE_DEFINICAO/);
+  assert.match(status, /finalScoreEnabled: false/);
+  assert.match(sw, /\.\/iceh-component-status\.js/);
+  assert.match(packageJson.scripts["build:web"], /iceh-component-status\.js/);
 });
 
 test("a Calculadora aceita, preserva e reapresenta comparações quantitativas rastreáveis", () => {
@@ -225,7 +237,7 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v45/);
+  assert.match(serviceWorker, /genialidade-app-shell-v46/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -249,5 +261,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v45/);
+  assert.match(serviceWorker, /genialidade-app-shell-v46/);
 });
