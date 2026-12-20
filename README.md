@@ -22,6 +22,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
 - **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
 - **GENIALIDADE SYSTEM:** arquitetura de inteligência, segurança e tecnologia em desenvolvimento, apresentada como área informativa; seus recursos operacionais ainda não estão ativos.
+- **Especificação arquitetural:** [GENIALIDADE SYSTEM — arquitetura e salvaguardas](docs/GENIALIDADE-SYSTEM-ARQUITETURA.md).
 - **GENIALIDADE IA:** projeto futuro identificado por um cartão informativo; permanece bloqueado, sem chat, áudio, inferência, chamadas externas ou custos.
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
