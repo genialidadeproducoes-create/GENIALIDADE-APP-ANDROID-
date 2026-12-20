@@ -26,7 +26,9 @@ Os campos investigativos podem permanecer vazios e o registro pode ser salvo com
 
 - **PENDENTE:** falta pelo menos um campo requerido pelo verificador.
 - **COMPLETO_PARA_REVISAO:** todos os campos estão preenchidos e a URL usa HTTP ou HTTPS.
-- **validated: false:** permanece falso até revisão externa explícita. O preenchimento não prova a autenticidade da fonte, não demonstra nexo causal e não estima a parcela atribuível ao evento.
+- **validated: false:** permanece falso até revisão humana autorizada e documentada. O preenchimento não prova a autenticidade da fonte, não demonstra nexo causal e não estima a parcela atribuível ao evento.
+- Registros antigos sem `agentIdentificationStatus` ficam pendentes de classificação manual; o sistema não presume que o texto legado represente agente individual confirmado.
+- Nomes separados por ponto e vírgula são texto descritivo, não substituem a tabela relacional de vínculos evidência–agente nem validam a atribuição.
 
 A classificação de completude é uma verificação estrutural, não um selo científico.
 
