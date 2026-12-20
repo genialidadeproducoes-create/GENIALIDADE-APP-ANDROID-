@@ -103,6 +103,7 @@ for (const event of events) {
     const validIndicatorCollection = Array.isArray(record.indicators);
     if (!validIndicatorCollection) invalidIndicatorCollections++;
     const indicators = validIndicatorCollection ? record.indicators : [];
+    const inventoryOnly = record.dataStatus === "PENDENTE_DE_SERIES" && Boolean(record.pendingReason);
     if (indicators.length === 0) {
       emptyIndicatorRecords++;
       if (record.dataStatus !== "PENDENTE_DE_SERIES" || !record.pendingReason) unmarkedEmptyIndicatorRecords++;
