@@ -78,3 +78,25 @@ test("registra custos fiscais diretos de reestruturação bancária documentados
   }
 });
 
+test("registra recapitalizações bancárias reportadas pelo FMI em Bélgica e Rússia sem confundi-las com custo fiscal total", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 não encontrado");
+  const expected = [
+    ["Bélgica", 5.8],
+    ["Rússia", 2.3]
+  ];
+  for (const [country, value] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const indicator = indicators.find(item => item.name === "Montante de recapitalização dos bancos");
+    assert.ok(indicator, "recapitalização bancária não registrada: " + country);
+    assert.equal(indicator.value, value);
+    assert.equal(indicator.unit, "% do PIB");
+    assert.equal(indicator.period, "2008");
+    assert.equal(indicator.classification, "derivado");
+    assert.match(indicator.source, /FMI.*2026\/094/);
+    assert.equal(dimensions.financeiro.test(indicator.name), true);
+    assert.equal(dimensions.custos_danos.test(indicator.name), false);
+    assert.match(indicator.limitations, /Não somar ao custo fiscal direto da Tabela A1/);
+  }
+});
+
