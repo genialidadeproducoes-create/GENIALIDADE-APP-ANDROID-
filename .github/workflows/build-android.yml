@@ -16,6 +16,7 @@ on:
       - 'currency-audit.js'
       - 'consequence-calculator.js'
       - 'causal-record.js'
+      - 'diagnostics.js'
       - 'impact-cost-integrity.js'
       - 'event-reference.js'
       - 'dimension-status.js'

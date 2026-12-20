@@ -73,7 +73,7 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
-  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js"]) {
+  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js", "diagnostics.js"]) {
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
@@ -161,6 +161,19 @@ test("a calculadora permite registrar relações causais com contrafactual e fat
   assert.match(appSource, /COMPLETO_PARA_REVISAO/);
 });
 
+test("o painel apresenta diagnóstico local de leitura e não promete monitor independente", () => {
+  assert.match(html, /id="diagnosticsPanel"/);
+  assert.match(html, /id="diagnosticsStatus"/);
+  assert.match(html, /id="diagnosticsLog"/);
+  assert.match(html, /não é um log imutável nem um monitor independente/);
+  assert.ok(appSource.includes("recordRuntimeFailure(error,kind)"));
+  assert.match(appSource, /A verificação local falhou/);
+  const diagnosticSource = fs.readFileSync(path.join(root, "diagnostics.js"), "utf8");
+  assert.match(diagnosticSource, /independentMonitor:false/);
+  assert.match(diagnosticSource, /immutableLog:false/);
+  assert.match(diagnosticSource, /runReadOnlyChecks/);
+});
+
 test("a completude causal nunca é apresentada automaticamente como causalidade validada", () => {
   const causalSource = fs.readFileSync(path.join(root, "causal-record.js"), "utf8");
   assert.match(causalSource, /validated:false/);
@@ -195,7 +208,7 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v44/);
+  assert.match(serviceWorker, /genialidade-app-shell-v45/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -219,5 +232,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v44/);
+  assert.match(serviceWorker, /genialidade-app-shell-v45/);
 });
