@@ -42,6 +42,7 @@ test("não confunde ausência de indicador de uma dimensão com impacto inexiste
   assert.equal(dimensions.social_humano.test("PIB real"), false);
   assert.equal(dimensions.custos_danos.test("Taxa de desemprego"), false);
   assert.equal(dimensions.recuperacao.test("Volume de exportações"), false);
+  assert.equal(dimensions.financeiro.test("Ações de ajuda humanitária"), false);
 });
 
 test("mantém compatibilidade dos termos anteriores e remove o fragmento tipográfico inválido", () => {
