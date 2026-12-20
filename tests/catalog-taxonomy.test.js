@@ -155,3 +155,45 @@ test("a ficha da Letônia contém perda de produto e custo fiscal sem somá-los"
   assert.match(fiscalCost.limitations, /Não representa a perda de produto/);
 });
 
+test("registra as quatro métricas de crise bancária da Coreia do Sul em 1997–1998 segundo a Tabela A1", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-asiatica-1997");
+  assert.ok(event, "evento crise-asiatica-1997 não encontrado");
+  const indicators = event.countryData["Coreia do Sul"]?.indicators || [];
+  const expected = [
+    ["Perda acumulada do produto real em relação à tendência", 57.6, "% do PIB tendencial acumulado em quatro anos"],
+    ["Custo fiscal direto de reestruturação do setor financeiro", 31.2, "% do PIB"],
+    ["Pico de liquidez bancária — razão de suporte de liquidez", 27.4, "% dos depósitos e passivos com não residentes"],
+    ["Pico de inadimplência bancária (NPLs)", 17.7, "% do total de empréstimos"]
+  ];
+  for (const [name, value, unit] of expected) {
+    const indicator = indicators.find(item => item.name === name);
+    assert.ok(indicator, "indicador ausente: " + name);
+    assert.equal(indicator.value, value);
+    assert.equal(indicator.unit, unit);
+    assert.match(indicator.source, /FMI.*2026\/094/);
+  }
+});
+
+test("registra recapitalizações asiáticas de 1997–1998 separadas do custo fiscal agregado", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-asiatica-1997");
+  assert.ok(event, "evento crise-asiatica-1997 não encontrado");
+  const expected = [
+    ["Coreia do Sul", 19.31],
+    ["Indonésia", 37.30],
+    ["Malásia", 16.40],
+    ["Tailândia", 18.80]
+  ];
+  for (const [country, value] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const recap = indicators.find(item => item.name === "Montante de recapitalização dos bancos");
+    assert.ok(recap, "recapitalização ausente: " + country);
+    assert.equal(recap.value, value);
+    assert.equal(recap.unit, "% do PIB");
+    assert.equal(recap.period, "1997–1998");
+    assert.equal(recap.classification, "derivado");
+    assert.equal(dimensions.financeiro.test(recap.name), true);
+    assert.equal(dimensions.custos_danos.test(recap.name), false);
+    assert.match(recap.source, /FMI.*2026\/094/);
+  }
+});
+
