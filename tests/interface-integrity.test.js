@@ -128,3 +128,13 @@ test("o registro de custos e impactos exige metadados e sinaliza sobreposição 
   assert.match(appSource, /ImpactCostIntegrity\.analyzeOverlap/);
   assert.match(appSource, /nenhum total foi calculado/i);
 });
+
+test("registros causais e impactos podem referenciar acontecimentos do catálogo histórico sem duplicá-los", () => {
+  assert.match(appSource, /function findEvent\(eventId\)/);
+  assert.match(appSource, /\(window\.EVENT_CATALOG\|\|\[\]\)\.find\(event=>event\?\.id===eventId\)/);
+  assert.match(appSource, /origin:"Catálogo histórico"/);
+  assert.match(appSource, /if\(!findEvent\(x\.eventId\)\)/);
+  assert.match(appSource, /const relatedEvent=findEvent\(x\.eventId\)/);
+  assert.match(appSource, /const event=findEvent\(x\.eventId\)/);
+  assert.match(appSource, /function catalogPeriodFor\(eventId\)/);
+});
