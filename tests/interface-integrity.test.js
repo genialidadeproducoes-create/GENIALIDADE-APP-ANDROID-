@@ -89,7 +89,7 @@ test("o Painel apresenta prontidão quantitativa, causal e de custos com bloquei
   assert.match(readiness, /validated: 0/);
   assert.match(readiness, /possibleOverlapGroups/);
   assert.match(html, /project-readiness\.js/);
-  assert.match(sw, /genialidade-app-shell-v44/);
+  assert.match(sw, /genialidade-app-shell-v45/);
   assert.match(sw, /\.\/project-readiness\.js/);
   assert.match(packageJson.scripts["build:web"], /project-readiness\.js/);
 });
@@ -108,6 +108,14 @@ test("a Calculadora aceita, preserva e reapresenta comparações quantitativas r
   assert.match(backupValidation, /"calculations"/);
   assert.match(backupValidation, /Valor inválido em comparação quantitativa/);
   assert.match(app, /Resultado aritmético reproduzível; não comprova causalidade nem atribuição/);
+});
+
+test("registro causal vincula acontecimento e não força agente singular sem evidência", () => {
+  const causalRecord = fs.readFileSync(path.join(root, "causal-record.js"), "utf8");
+  assert.match(html, /name="eventId" id="causalEvent" required/);
+  assert.match(html, /name="agent" placeholder="Preencha somente quando houver identificação documental/);
+  assert.match(causalRecord, /const REQUIRED=\["eventId","action"/);
+  assert.doesNotMatch(causalRecord, /const REQUIRED=\["eventId","agent"/);
 });
 
 test("identificadores HTML estáticos são únicos", () => {
