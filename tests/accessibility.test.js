@@ -160,7 +160,7 @@ test("a aba de metodologia apresenta o mapa documental ICEH sem liberar pontuaç
 test("a interface mantém os limites do cadastro-mestre e não apresenta parâmetros U como pesos adicionais", () => {
   const start = html.indexOf('id="iceh-recovery-map"');
   const map = html.slice(start, start + 13000);
-  assert.ok(map.includes("A estrutura recuperada é provisória para fins de documentação"));
+  assert.ok(map.includes("A Versão-Mestre 1.0 foi adotada como autoridade documental interna"));
   assert.ok(map.includes("U é parâmetro operacional, não peso adicional"));
   assert.ok(map.toLowerCase().includes("não redistribuir pesos"));
 });
@@ -175,7 +175,7 @@ test("R1, R3 e R5 permanecem aprovados para preservação e não são redefinido
   const start=html.indexOf('id="iceh-recovery-map"');
   const end=html.indexOf("</div>",start);
   const map=html.slice(start,start+7000);
-  assert.ok(map.includes("PRESERVAR — não repetir leitura nem redefinir métrica"));
+  assert.ok(map.includes("PRESERVAR — não repetir leitura nem redefinir resultado"));
   assert.ok(map.includes("R1"));
   assert.ok(map.includes("R3"));
   assert.ok(map.includes("R5"));
