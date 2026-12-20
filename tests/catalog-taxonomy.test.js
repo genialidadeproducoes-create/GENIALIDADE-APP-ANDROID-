@@ -243,3 +243,50 @@ test("registra séries de saúde autorreferida na crise de 2008 sem tratá-las c
   }
 });
 
+test("registra séries de recuperação do patrimônio familiar da OCDE sem convertê-las em custos monetários", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 não encontrado");
+  const expected = [
+    ["Estados Unidos", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", "2008", 73],
+    ["Estados Unidos", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", "2011", 87.5],
+    ["Japão", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", "2010", 104],
+    ["Reino Unido", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", "2011", 92.5],
+    ["Estados Unidos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", "2010", 94],
+    ["Japão", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", "2009", 101.5],
+    ["Países Baixos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", "2010", 114]
+  ];
+  for (const [country, name, period, value] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const indicator = indicators.find(item => item.name === name && item.period === period);
+    assert.ok(indicator, "série patrimonial ausente: " + country + " " + period);
+    assert.equal(indicator.value, value);
+    assert.equal(indicator.unit, "índice (2007=100)");
+    assert.equal(indicator.classification, "estimativa");
+    assert.match(indicator.source, /OCDE.*Figure 3\.5/);
+    assert.equal(dimensions.recuperacao.test(indicator.name), true);
+    assert.match(indicator.limitations, /não conta financeira nominal/);
+  }
+});
+
+test("registra pressão de custos habitacionais como indicador social separado da sobrecarga objetiva de moradia", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 não encontrado");
+  const expected = [
+    ["Grécia", "2007", 28.5], ["Grécia", "2010", 32],
+    ["Espanha", "2007", 49], ["Espanha", "2010", 50.5],
+    ["Irlanda", "2007", 20.5], ["Irlanda", "2010", 31],
+    ["Itália", "2007", 56], ["Itália", "2010", 54]
+  ];
+  for (const [country, period, value] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const indicator = indicators.find(item => item.name === "Habitação — percentual da população que considera os custos um forte encargo" && item.period === period);
+    assert.ok(indicator, "indicador habitacional ausente: " + country + " " + period);
+    assert.equal(indicator.value, value);
+    assert.equal(indicator.unit, "% da população");
+    assert.equal(indicator.classification, "estimativa");
+    assert.match(indicator.source, /OCDE.*Figure 3\.6/);
+    assert.equal(dimensions.social_humano.test(indicator.name), true);
+    assert.match(indicator.limitations, /percepção declarada/);
+  }
+});
+
