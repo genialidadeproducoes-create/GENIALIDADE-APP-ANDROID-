@@ -21,6 +21,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
 - **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
+- **GENIALIDADE IA:** projeto futuro identificado por um cartão informativo; permanece bloqueado, sem chat, áudio, inferência, chamadas externas ou custos.
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
 
@@ -107,3 +108,14 @@ O comando `npx cap add android` é necessário apenas na primeira criação da p
 
 **GENIALIDADE PRODUÇÕES**  
 “Do simples ao mágico, do mágico à própria genialidade.”
+
+
+## GENIALIDADE IA — projeto futuro bloqueado
+
+A GENIALIDADE IA permanece no planejamento do Projeto Integrado GENIALIDADE PRODUÇÕES. O aplicativo exibe apenas um cartão informativo para registrar a existência do projeto e seu estado futuro.
+
+**Estado atual:** bloqueado. A interface não oferece conversa ativa nem captura de voz. O cliente de chat não é carregado nem incluído no pacote PWA; o service worker não o pré-carrega. O endpoint de prévia responde com indisponibilidade mesmo que flags ou chaves venham a ser configuradas, sem executar inferência, consumir limites ou chamar provedores externos.
+
+A reavaliação futura depende de orçamento aprovado, avaliação documentada de custos, privacidade e segurança, testes separados e autorização expressa. Nenhum plano pago, crédito ou serviço externo será ativado automaticamente.
+
+O código de referência do futuro módulo é mantido isolado para eventual reavaliação; sua presença no repositório não significa que esteja disponível ou em execução.

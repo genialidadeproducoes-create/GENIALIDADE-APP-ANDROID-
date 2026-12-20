@@ -24,3 +24,11 @@
 .skip-link:focus{transform:translateY(0);outline:3px solid #c49b48;outline-offset:3px}
 #main-content:focus{outline:none}
 button,.filebtn{min-height:44px}
+
+/* Genialidade IA — cartão informativo de projeto futuro, sem chat ativo. */
+.future-project-action{display:block;width:100%;max-width:340px;margin-top:10px;background:#fff;color:#17243b;border:1px solid #d6b56d}
+.future-project-card{margin-top:14px;padding:20px;border:1px solid #d8dee8;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(20,35,55,.05)}
+.future-project-card h2{margin:10px 0 12px;color:#17243b}
+.future-project-card p{line-height:1.65}
+.future-project-status{display:inline-block;padding:6px 9px;border-radius:6px;background:#eef1f5;color:#455468;font-size:11px;font-weight:800;letter-spacing:.04em}
+.future-project-link{border-style:dashed}
