@@ -37,6 +37,27 @@ function validData() {
   };
 }
 
+test("preserva o estado explícito de identificação do agente em backups", () => {
+  const cause = {
+    id: "cause-attribution-1",
+    eventId: "event-1",
+    agentIdentificationStatus: "NAO_IDENTIFICADO",
+    agent: "",
+    agentRole: "",
+    agentIdentificationNote: "A evidência não individualiza o agente.",
+    validated: false
+  };
+  const result = validateBackupData({
+    events: [{ id: "event-1", title: "Evento de teste" }],
+    causes: [cause]
+  }, catalog);
+  assert.equal(result.causes[0].agentIdentificationStatus, "NAO_IDENTIFICADO");
+  assert.equal(result.causes[0].agentIdentificationNote, cause.agentIdentificationNote);
+  assert.equal(result.causes[0].validated, false);
+  assert.equal(result.causes[0].agent, "");
+  assert.equal(result.causes[0].agentRole, "");
+});
+
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
   for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"]) {

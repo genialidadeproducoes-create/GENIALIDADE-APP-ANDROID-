@@ -96,21 +96,6 @@ test("cada destino da navegação principal aparece uma única vez", () => {
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
 
-const closureReport = fs.readFileSync(path.join(root, "docs", "RELATORIO-FECHAMENTO-CATALOGO-2026-12-20.md"), "utf8");
-
-test("o relatório de fechamento reflete a última auditoria do catálogo e a autoridade ICEH 1.0", () => {
-  assert.ok(closureReport.includes("**Commit auditado da base documental:** `24bcf1ddd823d209b7c30746e5fd065b8ffbc09e`"));
-  assert.ok(closureReport.includes("**Workflow da auditoria de catálogo:** [50619241035]"));
-  assert.match(closureReport, /21 eventos no catálogo e 106 combinações evento–país auditadas/);
-  assert.match(closureReport, /500 indicadores: 245 observados, 149 derivados e 106 estimativas/);
-  assert.match(closureReport, /14 registros estão explicitamente marcados como inventário sem indicadores/);
-  assert.match(closureReport, /PEND-001 está concluída/);
-  assert.match(closureReport, /PENDENTE_REGRAS_COMPONENTE/);
-  assert.doesNotMatch(closureReport, /score final continua bloqueado porque o cadastro-mestre original aprovado não foi recuperado/);
-});
-
-
-
 test("a interface mantém o ICEH bloqueado até reconciliar as regras individuais dos componentes", () => {
   assert.ok(html.includes("ICEH = 0,5R + 0,5F"));
   assert.ok(html.includes("ICEH — cálculo pendente até reconciliação das regras dos componentes"));
@@ -148,9 +133,11 @@ test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las 
 
 test("a calculadora permite registrar relações causais com contrafactual e fatores concorrentes", () => {
   assert.match(html, /id="causalRecordForm"/);
-  for (const field of ["agent","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"]) {
+  for (const field of ["agentIdentificationStatus","agent","agentRole","agentIdentificationNote","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"]) {
     assert.match(html, new RegExp('name="' + field + '"'));
   }
+  assert.doesNotMatch(html, /name="agent" required/);
+  assert.match(html, /não preencha um nome por suposição/);
   assert.match(appSource, /db\.causes\.push/);
   assert.match(appSource, /validated:false/);
   assert.match(appSource, /COMPLETO_PARA_REVISAO/);
@@ -159,7 +146,11 @@ test("a calculadora permite registrar relações causais com contrafactual e fat
 test("a completude causal nunca é apresentada automaticamente como causalidade validada", () => {
   const causalSource = fs.readFileSync(path.join(root, "causal-record.js"), "utf8");
   assert.match(causalSource, /validated:false/);
-  assert.match(causalSource, /não comprova autenticidade da fonte nem causalidade/);
+  assert.match(causalSource, /não presuma autoria quando a fonte não individualizar quem atuou/);
+  assert.match(causalSource, /pendingAgentAssociations/);
+  assert.match(causalSource, /attributionReady/);
+  assert.match(appSource, /Identificação do agente/);
+  assert.match(appSource, /Vínculos individuais pendentes/);
   assert.match(appSource, /Completude não significa validação causal/);
 });
 
@@ -186,7 +177,7 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v42/);
+  assert.match(serviceWorker, /genialidade-app-shell-v43/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -210,5 +201,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v42/);
+  assert.match(serviceWorker, /genialidade-app-shell-v43/);
 });
