@@ -227,7 +227,18 @@ function catalogPeriodFor(eventId){
  const source=(window.EVENT_CATALOG||[]).find(item=>item.id===eventId||item.id===ev.catalogId);
  return source?.period||[ev.start,ev.end].filter(Boolean).join("–")||"";
 }
-function syncEventPeriod(selectId,inputId){const select=document.getElementById(selectId),input=document.getElementById(inputId);if(!select||!input)return;const update=()=>{const p=catalogPeriodFor(select.value);if(p){input.value=p;input.dataset.autofilled="true"}else if(input.dataset.autofilled==="true"){input.value="";delete input.dataset.autofilled}};select.addEventListener("change",update);update()}
+function syncEventPeriod(selectId,inputId){
+ const select=document.getElementById(selectId),input=document.getElementById(inputId);if(!select||!input)return;
+ const update=()=>{
+  const period=catalogPeriodFor(select.value);
+  const autoValue=input.dataset.autofilledValue;
+  const canAutofill=!input.value.trim()||(input.dataset.autofilled==="true"&&input.value===autoValue);
+  if(period&&canAutofill){input.value=period;input.dataset.autofilled="true";input.dataset.autofilledValue=period;}
+  else if(!period&&input.dataset.autofilled==="true"&&input.value===autoValue){input.value="";delete input.dataset.autofilled;delete input.dataset.autofilledValue;}
+ };
+ input.addEventListener("input",()=>{if(input.value!==input.dataset.autofilledValue){delete input.dataset.autofilled;delete input.dataset.autofilledValue;}});
+ select.addEventListener("change",update);update();
+}
 syncEventPeriod("impactEvent","impactPeriod");
 syncEventPeriod("causalEvent","causalPeriod");
 syncEventPeriod("assessmentEvent","assessmentPeriod");
