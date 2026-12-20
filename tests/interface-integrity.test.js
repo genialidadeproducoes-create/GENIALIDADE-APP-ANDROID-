@@ -230,7 +230,7 @@ test("o Painel exibe o estado integrado dos módulos sem liberar score ou valida
   assert.ok(html.includes("Integração dos módulos do projeto"));
   assert.match(appSource,/function renderProjectIntegration\(\)/);
   assert.match(appSource,/ProjectIntegration\.build\(/);
-  assert.match(appSource,/Score: não calculado/);
+  assert.match(appSource,/iceh\.score===null\?"não calculado":esc\(iceh\.score\)/);
   assert.match(integration,/PENDENTE_REGRAS_COMPONENTE/);
   assert.match(integration,/validated:false/);
   assert.match(integration,/possibleOverlapGroupCount/);
