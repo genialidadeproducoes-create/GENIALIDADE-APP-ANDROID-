@@ -72,3 +72,24 @@ test("cada destino da navegação principal aparece uma única vez", () => {
   assert.equal(new Set(targets).size, targets.length,
     "cada destino de aba deve ter exatamente um botão principal");
 });
+
+const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
+const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
+
+test("a interface do ICEH expõe o bloqueio do cadastro-mestre sem apresentar score", () => {
+  assert.match(html, /ICEH = 0,5R \+ 0,5F|ICEH = 0,5R \+ 0,5F/);
+  assert.match(html, /Não calculado — validação da tabela-mestre pendente/);
+  assert.match(appSource, /initIcehIntegrity\(\)/);
+  assert.match(appSource, /master:\{validated:false\}/);
+  assert.match(appSource, /Estado do motor:/);
+  assert.match(appSource, /spec\.masterRegistryStatus/);
+  assert.match(icehSource, /calculationEnabled:TRUSTED_MASTER_SHA256\.length>0/);
+  assert.match(icehSource, /score:null/);
+});
+
+test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
+  assert.match(html, /Causas e relações causais documentadas/);
+  assert.match(html, /Custos, danos diretos, perda de produção, despesas de resposta e reconstrução são categorias diferentes/);
+  assert.match(appSource, /Como os efeitos se espalharam/);
+  assert.match(appSource, /Consequências investigadas/);
+});
