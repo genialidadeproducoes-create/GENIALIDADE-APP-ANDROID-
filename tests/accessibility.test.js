@@ -181,3 +181,28 @@ test("R1, R3 e R5 permanecem aprovados para preservação e não são redefinido
   assert.ok(map.includes("R5"));
 });
 
+
+test("a especificação GENIALIDADE SYSTEM documenta diagnóstico independente, evidência autorizada e recuperação verificável", () => {
+  const architecturePath = path.join(root, "docs", "GENIALIDADE-SYSTEM-ARQUITETURA.md");
+  assert.ok(fs.existsSync(architecturePath), "especificação arquitetural não encontrada");
+  const architecture = fs.readFileSync(architecturePath, "utf8");
+  for (const requirement of [
+    "independente da funcionalidade",
+    "Detectar:",
+    "Registrar:",
+    "Classificar:",
+    "Conter:",
+    "Preservar:",
+    "Autorizar:",
+    "Recuperar:",
+    "Verificar:",
+    "Encaminhar:",
+    "evidence_ref",
+    "correlation_id",
+    "menor privilégio necessário",
+    "Nenhuma automação poderá apagar, substituir ou reclassificar dado histórico",
+    "não operacional"
+  ]) {
+    assert.ok(architecture.includes(requirement), "requisito arquitetural ausente: " + requirement);
+  }
+});
