@@ -1,0 +1,135 @@
+"use strict";
+(function(root){
+ function list(value){return Array.isArray(value)?value:[];}
+ function isObject(value){return Boolean(value&&typeof value==="object"&&!Array.isArray(value));}
+ function hasExplicitBaseline(indicator){
+  return isObject(indicator)&&Object.prototype.hasOwnProperty.call(indicator,"baselineValue")&&indicator.baselineValue!==null&&indicator.baselineValue!==undefined&&indicator.baselineValue!=="";
+ }
+ function build(input,services){
+  const data=isObject(input)?input:{};
+  const deps=isObject(services)?services:{};
+  const calculator=deps.calculator;
+  const impactIntegrity=deps.impactIntegrity;
+  const causalIntegrity=deps.causalIntegrity;
+  const icehIntegrity=deps.icehIntegrity;
+  const requiredServices=[
+   ["CALCULATOR",typeof calculator?.calculateChange==="function"],
+   ["IMPACT_COST_INTEGRITY",typeof impactIntegrity?.assess==="function"&&typeof impactIntegrity?.analyzeOverlap==="function"],
+   ["CAUSAL_RECORD_INTEGRITY",typeof causalIntegrity?.assess==="function"],
+   ["ICEH_INTEGRITY",typeof icehIntegrity?.evaluate==="function"&&typeof icehIntegrity?.getTrustedMasterReference==="function"]
+  ];
+  const missingServices=requiredServices.filter(([,ok])=>!ok).map(([name])=>name);
+  if(missingServices.length){
+   return {status:"BLOQUEADO_SERVICOS_AUSENTES",missingServices,score:null};
+  }
+
+  const catalog=list(data.catalog);
+  const catalogIndicators=[];
+  let catalogCountryCount=0;
+  for(const event of catalog){
+   if(!isObject(event)||!isObject(event.countryData))continue;
+   for(const [country,countryRecord] of Object.entries(event.countryData)){
+    catalogCountryCount++;
+    for(const indicator of list(countryRecord?.indicators)){
+     catalogIndicators.push({eventId:event.id||null,country,indicator});
+    }
+   }
+  }
+
+  const comparisons=[];
+  let indicatorsWithoutBaseline=0;
+  for(const entry of catalogIndicators){
+   const indicator=entry.indicator;
+   if(!hasExplicitBaseline(indicator)){
+    indicatorsWithoutBaseline++;
+    continue;
+   }
+   const result=calculator.calculateChange({
+    baseline:indicator.baselineValue,
+    observed:indicator.value,
+    unit:indicator.unit,
+    baselinePeriod:indicator.baselinePeriod,
+    observedPeriod:indicator.period,
+    source:indicator.source,
+    sourceUrl:indicator.url,
+    method:indicator.method,
+    limitations:indicator.limitations
+   });
+   comparisons.push({eventId:entry.eventId,country:entry.country,status:result.status,missing:list(result.missing)});
+  }
+  const calculatedComparisons=comparisons.filter(item=>item.status==="CALCULADO").length;
+  const pendingComparisons=comparisons.length-calculatedComparisons;
+
+  const impacts=list(data.impacts);
+  const impactReviews=impacts.map(record=>impactIntegrity.assess(record));
+  const impactReady=impactReviews.filter(result=>result.status==="COMPLETO_PARA_REVISAO").length;
+  const impactOverlaps=list(impactIntegrity.analyzeOverlap(impacts));
+
+  const causes=list(data.causes);
+  const causalReviews=causes.map(record=>causalIntegrity.assess(record));
+  const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
+
+  const master=data.master||icehIntegrity.getTrustedMasterReference();
+  const icehResult=icehIntegrity.evaluate({
+   master,
+   components:isObject(data.icehComponents)?data.icehComponents:{}
+  });
+  const pendingIceh=list(icehResult.pendingRuleComponents);
+  const missingIceh=list(icehResult.missingComponents);
+
+  const events=list(data.events);
+  const evidences=list(data.evidences);
+  const countryStudies=list(data.countryStudies);
+  const studyIndicators=countryStudies.reduce((sum,study)=>sum+list(study?.indicatorData).length,0);
+
+  return {
+   status:"INTEGRACAO_COM_PENDENCIAS",
+   calculator:{
+    status:comparisons.length===0?"SEM_LINHA_BASE_EXPLICITA":pendingComparisons===0?"COMPARACOES_CALCULADAS":"COMPARACOES_PARCIAIS",
+    catalogCountryCount,
+    catalogIndicatorCount:catalogIndicators.length,
+    explicitBaselineCount:comparisons.length,
+    calculatedCount:calculatedComparisons,
+    pendingCount:pendingComparisons,
+    withoutBaselineCount:indicatorsWithoutBaseline
+   },
+   causality:{
+    status:causalReady===causes.length&&causes.length>0?"COMPLETO_PARA_REVISAO":"PENDENTE_REVISAO",
+    recordCount:causes.length,
+    completeForReviewCount:causalReady,
+    pendingCount:causes.length-causalReady,
+    validated:false
+   },
+   impacts:{
+    status:impactReady===impacts.length&&impacts.length>0?"COMPLETO_PARA_REVISAO":"PENDENTE_REVISAO",
+    recordCount:impacts.length,
+    completeForReviewCount:impactReady,
+    pendingCount:impacts.length-impactReady,
+    possibleOverlapGroupCount:impactOverlaps.length,
+    validated:false
+   },
+   iceh:{
+    status:icehResult.status,
+    score:null,
+    pendingRuleComponents:pendingIceh,
+    missingComponents:missingIceh,
+    masterVersion:icehResult.masterVersion||null
+   },
+   panel:{
+    eventCount:events.length,
+    evidenceCount:evidences.length,
+    countryStudyCount:countryStudies.length,
+    countryStudyIndicatorCount:studyIndicators
+   },
+   limitations:[
+    "Comparações usam somente indicadores com linha de base explícita; ausência de linha de base não é convertida em zero.",
+    "Registros causais e de custos completos ficam disponíveis para revisão humana, não são automaticamente validados.",
+    "Grupos de possível sobreposição são sinalizados e não são somados.",
+    "Nenhum indicador é associado a R1–R5 ou F1–F6 sem regra metodológica e evidência aprovadas.",
+    "O ICEH permanece sem score enquanto houver regra de componente, dado ou validação pendente."
+   ]
+  };
+ }
+ root.ProjectIntegration={build,hasExplicitBaseline};
+ if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
+})(typeof window!=="undefined"?window:globalThis);
