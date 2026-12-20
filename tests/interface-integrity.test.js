@@ -97,6 +97,7 @@ test("o Painel apresenta prontidão quantitativa, causal e de custos com bloquei
 test("o Painel apresenta a matriz documental dos 11 componentes e preserva os pesos sem liberar score", () => {
   const status = fs.readFileSync(path.join(root, "iceh-component-status.js"), "utf8");
   const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
   assert.match(html, /iceh-component-status\.js/);
   assert.match(app, /ICEHComponentStatus/);
   assert.match(app, /Estado dos 11 componentes ICEH/);
