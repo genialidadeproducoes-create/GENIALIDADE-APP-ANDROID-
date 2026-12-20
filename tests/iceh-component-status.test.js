@@ -22,6 +22,9 @@ test("as lacunas estão classificadas sem pontuação inventada", () => {
   assert.equal(summary.finalScoreEnabled, false);
   assert.match(summary.sourceDocument, /DOC-ICEH-006/);
   assert.match(summary.sourceUrl, /^https:\/\//);
+  assert.match(items.find(x => x.parameter === "U9").detail, /DOC-ICEH-007/);
+  assert.match(items.find(x => x.parameter === "U9").detail, /SRC-F-018/);
+  assert.match(items.find(x => x.parameter === "U9").detail, /SRC-F-003/);
 });
 
 test("a lista devolvida não permite alterar o registro interno", () => {
