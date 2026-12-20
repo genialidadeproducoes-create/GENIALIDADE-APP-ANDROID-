@@ -16,7 +16,7 @@ on:
       - "docs/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main]
+    branches: [main, fix/explicit-agent-attribution-state-v2]
     paths:
       - "*.js"
       - "index.html"
