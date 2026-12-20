@@ -21,6 +21,11 @@ test("converte moeda original para USD, EUR e BRL usando taxas fornecidas", () =
   assert.deepEqual(result.map(x => x.value), [12, 9, 20]);
 });
 
+test("não apresenta conversões parciais quando falta a referência obrigatória em reais", () => {
+  const metadata = { ...valid.currencyReference, rates: { EUR: 0.009, USD: 0.012 } };
+  assert.deepEqual(convertCurrencyReference({ ...valid, currencyReference: metadata }), []);
+});
+
 test("não apresenta a moeda de origem como conversão redundante", () => {
   const result = convertCurrencyReference({ ...valid, currencyCode: "USD" });
   assert.deepEqual(result.map(x => x.currency), ["EUR", "BRL"]);

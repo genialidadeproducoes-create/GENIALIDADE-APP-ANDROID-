@@ -1,31 +1,35 @@
 name: Testes de integridade do aplicativo
 on:
   push:
-    branches: [main, "tests/**"]
     paths:
-      - "app.js"
-      - "backup-validation.js"
-      - "backup-format.js"
-      - "storage-safety.js"
+      - "*.js"
       - "index.html"
-      - "package.json"
-      - "sw.js"
       - "style.css"
+      - "package.json"
+      - "package-lock.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "capacitor.config.json"
+      - "workers/**"
+      - "scripts/**"
       - "tests/**"
-      - ".github/workflows/test-integrity.yml"
+      - "docs/**"
+      - ".github/workflows/**"
   pull_request:
     branches: [main]
     paths:
-      - "app.js"
-      - "backup-validation.js"
-      - "backup-format.js"
-      - "storage-safety.js"
+      - "*.js"
       - "index.html"
-      - "package.json"
-      - "sw.js"
       - "style.css"
+      - "package.json"
+      - "package-lock.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "capacitor.config.json"
+      - "workers/**"
+      - "scripts/**"
       - "tests/**"
-      - ".github/workflows/test-integrity.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
@@ -36,9 +40,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Preparar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Verificar sintaxe
@@ -50,7 +54,7 @@ jobs:
           npm run test:unit 2>&1 | tee reports/testes-integridade.tap
       - name: Publicar relatório de testes
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: relatorio-testes-integridade
           path: reports/testes-integridade.tap

@@ -19,6 +19,10 @@
     if (!validCalendarDate(metadata.rateDate)) return [];
     if (!String(metadata.rateSource || "").trim() || !String(metadata.rateMethod || "").trim()) return [];
     if (!metadata.rates || typeof metadata.rates !== "object" || Array.isArray(metadata.rates)) return [];
+    // O equivalente em reais é obrigatório para a referência monetária do painel.
+    const brlRate = metadata.rates.BRL;
+    if (sourceCurrency !== "BRL" &&
+        (typeof brlRate !== "number" || !Number.isFinite(brlRate) || brlRate <= 0)) return [];
     return TARGETS.filter(code => code !== sourceCurrency).flatMap(code => {
       const rate = metadata.rates[code];
       if (typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0) return [];

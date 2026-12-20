@@ -32,3 +32,62 @@ button,.filebtn{min-height:44px}
 .future-project-card p{line-height:1.65}
 .future-project-status{display:inline-block;padding:6px 9px;border-radius:6px;background:#eef1f5;color:#455468;font-size:11px;font-weight:800;letter-spacing:.04em}
 .future-project-link{border-style:dashed}
+
+
+/* GENIALIDADE SYSTEM — apresentação estática de arquitetura em desenvolvimento. */
+.system-development-action{display:block;width:100%;max-width:340px;margin-top:9px;background:#17243b;color:#f4dfad;border:1px solid #c49b48}
+.system-development-link{border-color:#c49b48;background:#fbfaf6}
+.system-development-panel{margin-top:14px;padding:18px;border:1px solid #d9c394;border-radius:14px;background:#fff}
+.system-development-panel h2{margin:22px 0 9px;color:#17243b;font-size:17px}
+.system-development-panel>p{font-size:13px;line-height:1.6;color:#526078}
+.system-development-status{display:inline-block;padding:6px 10px;border:1px solid #c49b48;border-radius:6px;background:#fbf6e9;color:#6b531d;font-size:11px;font-weight:850;letter-spacing:.06em}
+.system-phase{margin:15px 0;padding:13px;border-left:3px solid #c49b48;background:#f8f7f3;border-radius:0 10px 10px 0}
+.system-phase p{margin:6px 0 0;color:#526078;font-size:13px;line-height:1.55}
+.system-pillars{display:grid;grid-template-columns:1fr;gap:9px}
+.system-pillars article{border:1px solid #e3e7ed;border-radius:11px;padding:13px;background:#fbfcfe}
+.system-pillars article b{color:#17243b;font-size:14px}
+.system-pillars article p{margin:6px 0 9px;color:#596579;font-size:12px;line-height:1.5}
+.system-pillars article span{font-size:9px;font-weight:850;letter-spacing:.07em;color:#697586}
+.system-guidelines{padding-left:20px}
+.system-guidelines li{margin:8px 0;color:#526078;font-size:13px;line-height:1.5}
+@media(min-width:560px){.system-pillars{grid-template-columns:1fr 1fr}}
+
+
+/* Mapa documental ICEH — leitura técnica, sem score calculado. */
+.iceh-recovery-panel{margin-top:18px;padding:15px;background:#fff;border:1px solid #d8dee8;border-radius:14px}
+.iceh-recovery-panel h2{margin:6px 0 9px;color:#17243b;font-size:18px}
+.iceh-recovery-panel h3{margin:23px 0 9px;color:#17243b;font-size:15px}
+.iceh-status{display:inline-block;padding:6px 9px;border:1px solid #c49b48;border-radius:6px;background:#fbf6e9;color:#6b531d;font-size:10px;font-weight:850;letter-spacing:.04em}
+.table-scroll{overflow-x:auto;max-width:100%;margin:10px 0 14px;border:1px solid #e3e7ed;border-radius:10px}
+.iceh-table{width:100%;min-width:760px;border-collapse:collapse;font-size:12px;background:#fff}
+.iceh-table th,.iceh-table td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #edf0f4;line-height:1.45}
+.iceh-table th{background:#f3f5f8;color:#344054;font-size:11px;position:sticky;top:0}
+.iceh-table td:first-child,.iceh-table td:nth-child(2),.iceh-table td:nth-child(3){white-space:nowrap;font-weight:650;color:#344054}
+.iceh-table tr:last-child td{border-bottom:0}
+@media(max-width:560px){.iceh-recovery-panel{padding:12px}.iceh-recovery-panel h2{font-size:17px}}
+
+/* Navegação superior: abas acessíveis, roláveis e com área de toque confortável. */
+nav{
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+  scroll-padding-inline:8px;
+}
+nav button{
+  flex:0 0 auto;
+  min-height:44px;
+  touch-action:manipulation;
+}
+nav button:focus-visible{
+  outline:3px solid #c49b48;
+  outline-offset:2px;
+  position:relative;
+  z-index:1;
+}
+nav button.active{
+  box-shadow:inset 0 0 0 1px #17243b;
+}
+@media(prefers-reduced-motion:reduce){
+  nav{scroll-behavior:auto}
+}

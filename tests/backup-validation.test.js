@@ -13,7 +13,35 @@ function validData() {
     events: [{ id: "event-1", title: "Evento de teste" }],
     evidences: [{ id: "evidence-1", eventId: "event-1" }],
     causes: [{ id: "cause-1", eventId: "event-1" }],
-    impacts: [{ id: "impact-1", eventId: "event-1" }],
+    impacts: [{
+      id: "impact-1",
+      eventId: "event-1",
+      category: "PERDA_DE_PRODUCAO",
+      description: "Perda documentada",
+      value: 10,
+      unit: "R$",
+      period: "2020",
+      scope: "Nacional",
+      source: "Instituição de teste",
+      sourceUrl: "https://example.org/fonte",
+      method: "Comparação documental",
+      limitations: "Estimativa sujeita a revisão",
+      overlapGroup: "grupo-teste"
+    }],
+    calculations: [{
+      id: "calculation-1",
+      eventId: "event-1",
+      indicator: "Índice de produção",
+      baseline: 100,
+      observed: 120,
+      unit: "índice",
+      baselinePeriod: "2007",
+      observedPeriod: "2009",
+      source: "Instituição de teste",
+      sourceUrl: "https://example.org/series",
+      method: "Comparação direta",
+      limitations: "Não demonstra causalidade isoladamente."
+    }],
     assessments: [{ id: "assessment-1", eventId: "event-1" }],
     countryStudies: [{
       id: "study-1",
@@ -25,7 +53,7 @@ function validData() {
 
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
-  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"]) {
+  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "calculations"]) {
     assert.deepEqual(result[key], []);
   }
   assert.equal(Object.hasOwn(result, "icehScore"), false);
@@ -83,6 +111,49 @@ test("rejeita referências a acontecimentos inexistentes em todas as coleções 
   }
 });
 
+
+test("rejeita impacto com evento vazio, categoria desconhecida, valor inválido ou metadados ausentes", () => {
+  const valid = validData().impacts[0];
+  const cases = [
+    [{ ...valid, eventId: "" }, /sem acontecimento identificado/],
+    [{ ...valid, category: "CATEGORIA_INVENTADA" }, /Categoria inválida/],
+    [{ ...valid, value: -1 }, /Valor inválido/],
+    [{ ...valid, value: "10" }, /Valor inválido/],
+    [{ ...valid, sourceUrl: "javascript:alert(1)" }, /URL inválida/],
+    [{ ...valid, method: " " }, /Campo obrigatório ausente.*method/]
+  ];
+  for (const [impact, expected] of cases) {
+    assert.throws(
+      () => validateBackupData({ events: [{ id: "event-1" }], impacts: [impact] }, catalog),
+      expected
+    );
+  }
+});
+
+test("aceita e preserva comparação quantitativa com metadados rastreáveis", () => {
+  const result = validateBackupData(validData(), catalog);
+  assert.equal(result.calculations.length, 1);
+  assert.equal(result.calculations[0].baseline, 100);
+  assert.equal(result.calculations[0].observed, 120);
+});
+
+test("rejeita comparação quantitativa sem base numérica, período, fonte ou URL HTTP(S)", () => {
+  const valid = validData().calculations[0];
+  const cases = [
+    [{ ...valid, baseline: NaN }, /Valor inválido.*baseline/],
+    [{ ...valid, observed: Infinity }, /Valor inválido.*observed/],
+    [{ ...valid, sourceUrl: "javascript:alert(1)" }, /URL inválida em comparação quantitativa/],
+    [{ ...valid, baselinePeriod: " " }, /Campo obrigatório ausente.*baselinePeriod/],
+    [{ ...valid, eventId: "" }, /sem acontecimento identificado/]
+  ];
+  for (const [calculation, expected] of cases) {
+    assert.throws(() => validateBackupData({
+      events: [{ id: "event-1" }],
+      calculations: [calculation]
+    }, catalog), expected);
+  }
+});
+
 test("rejeita ficha nacional sem vínculo de catálogo reconhecido", () => {
   assert.throws(
     () => validateBackupData({
@@ -111,4 +182,16 @@ test("rejeita ficha nacional duplicada para o mesmo acontecimento e país", () =
     }, catalog),
     /Ficha nacional duplicada/
   );
+});
+
+test("aceita vínculos de evidência, causalidade e impacto diretamente a eventos do catálogo", () => {
+  const data = validData();
+  data.evidences[0].eventId = "catalog-event-1";
+  data.causes[0].eventId = "catalog-event-1";
+  data.impacts[0].eventId = "catalog-event-1";
+  data.assessments[0].eventId = "catalog-event-1";
+  const result = validateBackupData(data, catalog);
+  for (const collection of ["evidences","causes","impacts","assessments"]) {
+    assert.equal(result[collection][0].eventId, "catalog-event-1");
+  }
 });

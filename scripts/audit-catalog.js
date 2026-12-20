@@ -74,6 +74,7 @@ let invalidNumericValues = 0;
 let invalidSourceUrls = 0;
 let invalidClassifications = 0;
 let emptyIndicatorRecords = 0;
+let unmarkedEmptyIndicatorRecords = 0;
 let invalidIndicatorCollections = 0;
 let duplicateCountryLabels = 0;
 let duplicateIndicatorMeasurements = 0;
@@ -102,7 +103,11 @@ for (const event of events) {
     const validIndicatorCollection = Array.isArray(record.indicators);
     if (!validIndicatorCollection) invalidIndicatorCollections++;
     const indicators = validIndicatorCollection ? record.indicators : [];
-    if (indicators.length === 0) emptyIndicatorRecords++;
+    const inventoryOnly = record.dataStatus === "PENDENTE_DE_SERIES" && Boolean(record.pendingReason);
+    if (indicators.length === 0) {
+      emptyIndicatorRecords++;
+      if (record.dataStatus !== "PENDENTE_DE_SERIES" || !record.pendingReason) unmarkedEmptyIndicatorRecords++;
+    }
     const unclassifiedIndicators = indicators.filter(item => !Object.values(categories).some(pattern => {
       pattern.lastIndex = 0;
       return pattern.test(String(item.name || ""));
@@ -159,6 +164,8 @@ for (const event of events) {
       country,
       status: missing.length ? "FICHA_PARCIAL" : "COBERTURA_CATEGORIAS_PRESENTE",
       indicators: indicators.length,
+      recordStatus: record.recordStatus || (indicators.length ? "indicadores_cadastrados" : "status_nao_declarado"),
+      inventoryOnly: inventoryOnly && indicators.length === 0,
       duplicateIndicators: duplicateIndicatorNames,
       unclassifiedIndicators,
       dimensionStates,
@@ -175,7 +182,8 @@ for (const event of events) {
     catalogCountryDataKeys: Object.keys(data),
     orphanCountryDataKeys: Object.keys(data).filter(country => !countries.includes(country)),
     duplicateCountryLabels: [...new Set(duplicateLabels)],
-    emptyIndicatorRecords: rows.filter(row => row.indicators === 0 && row.status !== "SEM_FICHA_NACIONAL").map(row => row.country),
+    emptyIndicatorRecords: rows.filter(row => row.indicators === 0 && row.status !== "SEM_FICHA_NACIONAL" && !row.inventoryOnly).map(row => row.country),
+    inventoryOnlyRecords: rows.filter(row => row.inventoryOnly).map(row => row.country),
     excludedLabels,
     rows
   });
@@ -210,6 +218,8 @@ const summary = {
   indicatorSourceUrlsInvalid: invalidSourceUrls,
   indicatorClassificationsInvalid: invalidClassifications,
   countryRecordsWithEmptyIndicatorLists: emptyIndicatorRecords,
+  countryRecordsExplicitlyInventoryOnly: report.reduce((n, event) => n + event.rows.filter(row => row.inventoryOnly).length, 0),
+  countryRecordsWithUnmarkedEmptyIndicatorLists: unmarkedEmptyIndicatorRecords,
   invalidIndicatorCollections,
   duplicateCountryLabels,
   duplicateIndicatorMeasurements,
@@ -225,7 +235,7 @@ const summary = {
   unclassifiedIndicatorReviewQueue: report.flatMap(event => event.rows.filter(row => row.unclassifiedIndicators?.length).map(row => ({ eventId: event.eventId, eventName: event.eventName, country: row.country, indicators: row.unclassifiedIndicators }))),
   categoryCoverage,
   orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, inventoryOnlyRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, inventoryOnlyRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
   report
 };
 
@@ -244,6 +254,8 @@ console.log(JSON.stringify({
   indicatorSourceUrlsInvalid: summary.indicatorSourceUrlsInvalid,
   indicatorClassificationsInvalid: summary.indicatorClassificationsInvalid,
   countryRecordsWithEmptyIndicatorLists: summary.countryRecordsWithEmptyIndicatorLists,
+  countryRecordsExplicitlyInventoryOnly: summary.countryRecordsExplicitlyInventoryOnly,
+  countryRecordsWithUnmarkedEmptyIndicatorLists: summary.countryRecordsWithUnmarkedEmptyIndicatorLists,
   invalidIndicatorCollections: summary.invalidIndicatorCollections,
   duplicateCountryLabels: summary.duplicateCountryLabels,
   duplicateIndicatorMeasurements: summary.duplicateIndicatorMeasurements,
@@ -262,6 +274,6 @@ console.log(JSON.stringify({
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
-if (process.env.AUDIT_STRICT === "1" && (invalidDimensionAssessments > 0 || missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
+if (process.env.AUDIT_STRICT === "1" && (invalidDimensionAssessments > 0 || missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || unmarkedEmptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
   process.exitCode = 1;
 }

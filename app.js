@@ -1,6 +1,6 @@
 // Interface v33: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
-const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
+const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],calculations:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
 let loadIssue=null,loadIssueRaw=null,persistedSnapshot=null;
 let db=load();
@@ -41,20 +41,49 @@ function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Ma
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeHref(value){try{const url=new URL(String(value||""));return url.protocol==="https:"||url.protocol==="http:"?url.href:""}catch{return ""}}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
-function options(){return '<option value="">Selecione</option>'+db.events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title)+'</option>').join("")}
+function findEvent(eventId){
+ return window.EventReference.findEvent(eventId,db.events,window.EVENT_CATALOG||[]);
+}
+function options(){
+ return '<option value="">Selecione</option>'+window.EventReference.listEventOptions(db.events,window.EVENT_CATALOG||[]).map(event=>'<option value="'+esc(event.id)+'">'+esc(event.title)+' · '+esc(event.origin)+'</option>').join("");
+}
 function render(){
  const put=(sel,val)=>{const el=document.querySelector(sel);if(el)el.textContent=val};
  put("#nEventos",db.events.length);put("#nEvidencias",db.evidences.length);put("#nFontes",db.evidences.filter(x=>x.kind!=="Registro / evidência").length);put("#nCausas",db.causes.length);
  put("#nPendentes",[...db.events,...db.causes].filter(x=>/pendente|hipótese|investigação|parcial/i.test(x.status||"")).length);
- ["eventSelect","causeEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
+ ["eventSelect","causeEvent","calculationEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
  const eventList=document.querySelector("#eventList");if(eventList)eventList.innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
- const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.url,e.notes].filter(Boolean).join(" · "),db.events.find(x=>x.id===e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
+ const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.url,e.notes].filter(Boolean).join(" · "),findEvent(e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
  const causeList=document.querySelector("#causeList");if(causeList)causeList.innerHTML=db.causes.slice().reverse().map(x=>card(x.mechanism,[x.impact,x.evidence,x.limits].filter(Boolean).join(" · "),x.status,"cause",x.id)).join("");
+ const causalEvent=document.querySelector("#causalEvent");if(causalEvent){const old=causalEvent.value;causalEvent.innerHTML=options();causalEvent.value=old;}
+ const causalRecords=document.querySelector("#causalRecords"),causalStatus=document.querySelector("#causalRecordStatus");
+ const impactEvent=document.querySelector("#impactEvent");if(impactEvent){const old=impactEvent.value;impactEvent.innerHTML=options();impactEvent.value=old;}
+ const impactRecords=document.querySelector("#impactRecords"),impactStatus=document.querySelector("#impactRecordStatus");
+ if(impactRecords){const rows=db.impacts||[];const overlaps=window.ImpactCostIntegrity&&typeof window.ImpactCostIntegrity.analyzeOverlap==="function"?window.ImpactCostIntegrity.analyzeOverlap(rows):[];const overlapIds=new Set(overlaps.flatMap(group=>group.records));impactRecords.innerHTML=rows.slice().reverse().map(x=>{const check=window.ImpactCostIntegrity?.assess(x)||{missing:[]};const href=safeHref(x.sourceUrl);const event=findEvent(x.eventId);const warning=overlapIds.has(x.id)?'<p class="notice">Possível sobreposição no grupo '+esc(x.overlapGroup)+'. Revisão manual necessária antes de agregar.</p>':'';return '<article class="record"><b>'+esc(x.description||"Impacto sem descrição")+'</b><p><b>Acontecimento:</b> '+esc(event?.title||"Não localizado")+' · <b>Categoria:</b> '+esc(x.category||"Não classificada")+'</p><p><b>Valor:</b> '+esc(x.value)+' '+esc(x.unit||"unidade não informada")+' · <b>Período:</b> '+esc(x.period||"não informado")+'</p><p><b>Escopo:</b> '+esc(x.scope||"não informado")+'</p><p><b>Fonte:</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':"URL não validada")+' · '+esc(x.source||"")+'</p><p><b>Método:</b> '+esc(x.method||"não informado")+'</p><p><b>Limitações:</b> '+esc(x.limitations||"não informadas")+'</p><p><b>Estado:</b> '+(check.status==="COMPLETO_PARA_REVISAO"?"Completo para revisão":"Pendente — "+esc(check.missing.join(", ")))+'</p>'+warning+'<p class="muted">Completude não valida valor nem ausência de dupla contagem.</p><button type="button" data-delete="impact" data-id="'+esc(x.id)+'">Excluir registro</button></article>';}).join("")||'<p class="muted">Nenhum registro de custo ou impacto foi informado.</p>';if(impactStatus)impactStatus.textContent=rows.length+" registro(s). "+overlaps.length+" grupo(s) com possível sobreposição; nenhum total foi calculado.";}
+
+ const calculationRecords=document.querySelector("#calculationRecords"),calculationStatus=document.querySelector("#calculationStatus");
+ if(calculationRecords){
+  const rows=db.calculations||[];
+  const fmt=value=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:4}).format(value);
+  calculationRecords.innerHTML=rows.slice().reverse().map(x=>{
+   const result=window.ConsequenceCalculator.calculateChange(x);
+   const relatedEvent=findEvent(x.eventId);
+   const href=safeHref(x.sourceUrl);
+   const status=result.status==="CALCULADO"
+    ?'<p><b>Variação absoluta:</b> '+fmt(result.absoluteChange)+' '+esc(x.unit)+'</p><p><b>Variação percentual:</b> '+(result.percentChange===null?"Não calculável porque a linha de base é zero.":fmt(result.percentChange)+"%")+'</p>'
+    :'<p><b>Estado:</b> Pendente — '+esc(result.reason||"metadados insuficientes")+'</p>';
+   return '<article class="record"><b>'+esc(x.indicator)+'</b><p><b>Acontecimento:</b> '+esc(relatedEvent?.title||"Não localizado")+'</p><p><b>Referência:</b> '+fmt(x.baseline)+' '+esc(x.unit)+' ('+esc(x.baselinePeriod)+') · <b>Observado:</b> '+fmt(x.observed)+' '+esc(x.unit)+' ('+esc(x.observedPeriod)+')</p>'+status+'<p><b>Fonte:</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':"URL não validada")+' · '+esc(x.source)+'</p><p><b>Método:</b> '+esc(x.method)+'</p><p><b>Limitações:</b> '+esc(x.limitations)+'</p><p class="muted">Resultado aritmético reproduzível; não comprova causalidade nem atribuição.</p><button type="button" data-delete="calculation" data-id="'+esc(x.id)+'">Excluir comparação</button></article>';
+  }).join("")||'<p class="muted">Nenhuma comparação quantitativa salva. Informe a linha de base e o valor observado com fonte e período.</p>';
+  if(calculationStatus)calculationStatus.textContent=rows.length+" comparação(ões) salva(s); resultados recalculados a partir dos dados originais registrados."; 
+ }
+ if(causalRecords){causalRecords.innerHTML=db.causes.slice().reverse().map(x=>{const check=window.CausalRecordIntegrity?.assess(x)||{missing:[]};const href=safeHref(x.sourceUrl);const relatedEvent=findEvent(x.eventId);return '<article class="record"><b>'+esc(x.action||"Ação não descrita")+'</b><p><b>Acontecimento relacionado:</b> '+esc(relatedEvent?.title||relatedEvent?.name||"Registro de evento não localizado")+'</p><p><b>Agente:</b> '+esc(x.agent||"Não informado")+' · <b>Mecanismo:</b> '+esc(x.mechanism||"Não informado")+'</p><p><b>Estado dos campos:</b> '+(check.readyForReview?"Completo para revisão":"Pendente — "+esc(check.missing.join(", ")))+'</p><p><b>Contrafactual:</b> '+esc(x.counterfactual||"Pendente")+'</p><p><b>Fatores concorrentes:</b> '+esc(x.competingFactors||"Pendente")+'</p><p><b>Atribuição:</b> '+esc(x.attributionMethod||"Pendente")+'</p><p><b>Fonte:</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir evidência</a>':"URL não validada")+' · '+esc(x.period||"Período não informado")+'</p><p><b>Limitações:</b> '+esc(x.limitations||"Não informadas")+'</p><p class="muted">'+esc(check.note||"")+'</p><button type="button" data-delete="cause" data-id="'+esc(x.id)+'">Excluir registro</button></article>';}).join("")||'<p class="muted">Nenhuma relação causal estruturada foi registrada.</p>';}
+ if(causalStatus)causalStatus.textContent=db.causes.length+" registro(s) causal(is) salvo(s). Completude não significa validação causal.";
+
  renderDashboard();
 }
 function renderDashboard(){
  const studies=db.countryStudies||[],summary=document.querySelector("#dashboardSummary"),list=document.querySelector("#dashboardStudies"),quality=document.querySelector("#dashboardQuality");
- if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
+ if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["COMPARAÇÕES QUANTITATIVAS",(db.calculations||[]).length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
  if(list)list.innerHTML=studies.length?studies.slice().reverse().map(x=>card(x.eventTitle+" — "+x.country,[x.periodLabel||[x.startDate,x.endDate].filter(Boolean).join(" a ")||"período não definido",(x.indicatorData||[]).map(v=>v.name+": "+v.value+" "+v.unit).join(" | "),x.durationText||"duração cronológica não consolidada",x.status].join(" · "),x.status||"Em investigação","study",x.id)).join(""):'<p class="muted">Nenhuma investigação nacional salva. Abra um acontecimento no catálogo e escolha um país.</p>';
  if(quality){
   const fields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
@@ -86,7 +115,25 @@ function renderDashboard(){
   }));
   const dimensionStateLabels=window.DimensionStatus.LABELS;
   const dimensionStatesHtml='<ul>'+Object.entries(dimensionStateCounts).map(([key,count])=>'<li>'+esc(dimensionStateLabels[key])+': '+count+'</li>').join("")+'</ul>';
-  quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'<p><b>Estado metodológico das dimensões (país-evento × dimensão):</b></p>'+dimensionStatesHtml+'</div><p class="muted">Os estados explícitos “não aplicável”, “não observado”, “não localizado” e “pendente de classificação” só são aceitos com justificativa, fonte, URL, método, data de revisão, escopo e limitações. Sem avaliação documentada, o estado permanece pendente; ausência de indicador não é tratada como zero nem como prova de inexistência do impacto.</p><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
+   const readiness=window.ProjectReadiness?.summarize({
+    indicators:catalogIndicators,
+    causes:db.causes||[],
+    impacts:db.impacts||[],
+    calculator:window.ConsequenceCalculator,
+    causalIntegrity:window.CausalRecordIntegrity,
+    impactIntegrity:window.ImpactCostIntegrity
+   });
+   const readinessHtml=readiness
+    ?'<section class="readiness-summary" aria-label="Prontidão da análise integrada"><h3>Prontidão dos módulos</h3><p><b>Comparações derivadas do catálogo:</b> '+readiness.comparisons.calculable+' de '+readiness.comparisons.total+' calculáveis; '+readiness.comparisons.baselineMissing+' sem linha de base válida; '+readiness.comparisons.metadataPending+' com base, mas metadados pendentes.</p><p><b>Relações causais:</b> '+readiness.causalRecords.completeForReview+' completas para revisão humana e '+readiness.causalRecords.pending+' pendentes. Nenhuma é validada automaticamente.</p><p><b>Custos e impactos:</b> '+readiness.impactRecords.completeForReview+' completos para revisão e '+readiness.impactRecords.pending+' pendentes; '+readiness.impactRecords.possibleOverlapGroups+' grupo(s) com possível sobreposição.</p><p class="muted">'+esc(readiness.note)+'</p></section>'
+    :'<p class="muted">Resumo de prontidão indisponível nesta sessão.</p>';
+  const componentStatus=window.ICEHComponentStatus;
+  const componentItems=componentStatus?.list?.()||[];
+  const componentSummary=componentStatus?.summarize?.();
+  const componentRowsHtml=componentItems.map(item=>'<tr><td>'+esc(item.component)+'</td><td>'+esc(item.parameter)+'</td><td>'+esc(item.weight)+'</td><td>'+esc(item.label)+'</td><td>'+esc(item.detail)+'</td></tr>').join("");
+  const icehComponentsHtml=componentSummary
+   ?'<section class="iceh-component-status" aria-label="Estado documental dos onze componentes ICEH"><h3>Estado dos 11 componentes ICEH</h3><p><b>Definições individuais pendentes:</b> '+componentSummary.pendingDefinition+' · <b>Regras parciais:</b> '+componentSummary.partialRule+' · <b>Séries/proveniência parciais:</b> '+componentSummary.partialSeries+'</p><div class="table-scroll" role="region" aria-label="Matriz de componentes ICEH" tabindex="0"><table class="iceh-table"><thead><tr><th>Dimensão</th><th>Parâmetro</th><th>Peso oficial</th><th>Estado</th><th>Controle pendente</th></tr></thead><tbody>'+componentRowsHtml+'</tbody></table></div><p><a href="'+esc(componentSummary.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir matriz documental DOC-ICEH-006</a></p><p class="muted">A soma dos pesos é preservada, mas não existe score integral habilitado. Descritor recuperado não equivale a regra operacional validada; nenhum parâmetro é preenchido por inferência.</p></section>'
+   :'<p class="muted">Matriz de componentes ICEH indisponível nesta sessão.</p>';
+  quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'<p><b>Estado metodológico das dimensões (país-evento × dimensão):</b></p>'+dimensionStatesHtml+readinessHtml+icehComponentsHtml+'</div><p class="muted">Os estados explícitos “não aplicável”, “não observado”, “não localizado” e “pendente de classificação” só são aceitos com justificativa, fonte, URL, método, data de revisão, escopo e limitações. Sem avaliação documentada, o estado permanece pendente; ausência de indicador não é tratada como zero nem como prova de inexistência do impacto.</p><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
  }
 }
 function currencyReferenceHtml(indicator){
@@ -97,6 +144,31 @@ function currencyReferenceHtml(indicator){
  const values=converted.map(item=>'<li><b>'+item.currency+':</b> '+new Intl.NumberFormat("pt-BR",{style:"currency",currency:item.currency,maximumFractionDigits:2}).format(item.value)+'</li>').join("");
  return '<div class="currency-reference"><b>Equivalentes monetários de referência</b><ul>'+values+'</ul><p class="muted">Taxa de referência: '+esc(meta.rateDate)+' · '+esc(meta.rateSource)+' · '+esc(meta.rateMethod)+'. O valor original em '+esc(indicator.currencyCode)+' permanece preservado.</p></div>';
 }
+function consequenceComparisonHtml(indicator){
+ if(!window.ConsequenceCalculator)return '<p class="muted">Motor de comparação indisponível.</p>';
+ const hasBaseline=indicator&&Object.prototype.hasOwnProperty.call(indicator,"baselineValue");
+ if(!hasBaseline)return '<div class="notice"><b>Comparação quantitativa:</b> não calculada. O cadastro ainda não fornece uma linha de base explícita para este indicador.</div>';
+ const result=window.ConsequenceCalculator.calculateChange({
+  baseline:indicator.baselineValue,
+  observed:indicator.value,
+  unit:indicator.unit,
+  baselinePeriod:indicator.baselinePeriod,
+  observedPeriod:indicator.period,
+  source:indicator.source,
+  sourceUrl:indicator.url,
+  method:indicator.method,
+  limitations:indicator.limitations
+ });
+ if(result.status!=="CALCULADO")return '<div class="notice"><b>Comparação quantitativa:</b> pendente — '+esc(result.reason)+' . Nenhum valor foi estimado.</div>';
+ const fmt=value=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:4}).format(value);
+ const pct=result.percentChange===null?"não calculável (base zero)":fmt(result.percentChange)+"%";
+ return '<div class="notice"><b>Variação documentada</b><p>Variação absoluta: '+fmt(result.absoluteChange)+' '+esc(result.unit)+'</p><p>Variação percentual: '+pct+'</p><p>Base: '+esc(result.baselinePeriod)+' · Observação: '+esc(result.observedPeriod)+'</p><p class="muted">Cálculo: observado − base; variação percentual = (observado − base) ÷ base × 100. Não é atribuição causal nem custo total.</p></div>';
+}
+function catalogDataStatusHtml(data){
+ if(!data?.dataStatus)return "";
+ const labels={PENDENTE_DE_SERIES:"Série quantitativa pendente",SERIES_PARCIAIS:"Séries parciais — complementação em andamento",INDICADORES_INICIAIS:"Indicadores iniciais — cobertura parcial"};
+ return '<div class="notice"><b>Estado da série:</b> '+esc(labels[data.dataStatus]||data.dataStatus)+'<p>'+esc(data.pendingReason||"A cobertura quantitativa ainda está em complementação.")+'</p></div>';
+}
 function initCalculator(){
  const event=document.querySelector("#calcEvent"),country=document.querySelector("#calcCountry"),results=document.querySelector("#calcResults");if(!event||!country||!results)return;
  const items=window.EVENT_CATALOG||[];event.innerHTML='<option value="">Selecione um acontecimento</option>'+items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
@@ -105,8 +177,8 @@ function initCalculator(){
  function draw(){const x=items.find(z=>z.id===event.value),countries=countryList(x);country.innerHTML='<option value="">Selecione um país</option>'+countries.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");results.innerHTML=x?'<div class="result-intro"><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"Consulte as informações registradas para este acontecimento.")+'</p><div class="result-period">Agora escolha o país para ver as consequências documentadas.</div></div>':'<div class="result-intro"><h3>Vamos começar</h3><p>Escolha um acontecimento na primeira lista. Depois, selecione o país que deseja conhecer.</p></div>';const causal=document.querySelector("#causeCatalogResults");if(causal)causal.innerHTML=x?'<article class="record"><h3>'+esc(x.title)+'</h3><h4>Causas documentadas</h4>'+bullets(x.causes)+'<h4>Como os efeitos se espalharam</h4>'+bullets(x.sequence)+'<h4>Consequências investigadas</h4>'+bullets(x.impacts)+'</article>':'<p class="muted">Selecione um acontecimento.</p>';}
  function show(){const x=items.find(z=>z.id===event.value),name=country.value;if(!x||!name){draw();return;}const d=x.countryData?.[name],indicators=d?.indicators||[];const fmt=n=>typeof n==="number"?new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1}).format(n):esc(n);
  const cards=indicators.map(i=>'<article class="indicator-card"><span>'+esc(i.name)+'</span><strong>'+(typeof i.value==="number"&&i.value<0?"−":"")+fmt(typeof i.value==="number"?Math.abs(i.value):i.value)+esc(i.unit)+'</strong><small>'+esc(i.period||"Período não informado")+'</small></article>').join("");
- const details=indicators.map((i,index)=>{const slug=String(i.name||"indicador").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const traceId="IND-"+x.id+"-"+slug+"-"+(index+1);const href=safeHref(i.url);const sourceLink=href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.source||"Abrir referência")+'</a>':esc(i.source||"Fonte não informada");return '<article class="record trace-record"><h4>'+esc(i.name)+'</h4><p><b>ID do indicador:</b> <code>'+esc(traceId)+'</code></p><p><b>Valor original registrado:</b> '+(typeof i.value==="number"?fmt(i.value):esc(i.value))+esc(i.unit)+'</p>'+currencyReferenceHtml(i)+'<p><b>País:</b> '+esc(name)+'</p><p><b>Período:</b> '+esc(i.period||"Não informado")+'</p><p><b>Como interpretar:</b> '+esc(i.method||"Método não documentado")+'</p><p><b>Classificação do dado:</b> '+esc(i.classification||"Não declarada no cadastro")+'</p><p><b>Limitações e ressalvas:</b> '+esc(i.limitations||"Limitações específicas ainda não documentadas.")+'</p><p><b>Fonte de referência cadastrada:</b> '+sourceLink+'</p><p><b>Estado da rastreabilidade:</b> Referência cadastrada; transformação detalhada e linhagem documental ainda não registradas neste indicador.</p><p class="muted">A presença de um link identifica uma referência indicada no catálogo; não comprova, por si só, acesso, autenticidade, independência ou validação do conteúdo.</p></article>';}).join("");
- results.innerHTML='<div class="result-intro"><h3>'+esc(x.title)+' — '+esc(name)+'</h3><p>'+esc(x.summary||"Este acontecimento tem informações registradas no catálogo.")+'</p><div class="result-period"><b>Período nacional:</b> '+esc(d?.period||"Período específico deste país ainda não consolidado")+'</div></div>'+(indicators.length?'<h4>O que os dados mostram</h4><div class="indicator-grid">'+cards+'</div><p class="muted">Os números representam indicadores específicos. Eles não são, por si só, o custo total do acontecimento.</p>':'<div class="no-data"><b>Os dados deste país ainda estão sendo completados.</b><br>Já temos o contexto do acontecimento, mas ainda não há indicadores nacionais validados nesta ficha. Nenhum valor será inventado ou preenchido como zero.</div>')+'<details class="advanced-analysis"><summary>Ver causas, impactos, fontes e detalhes</summary><h4>O que levou ao acontecimento?</h4>'+bullets(x.causes)+'<h4>Como as consequências se espalharam?</h4>'+bullets(x.sequence)+'<h4>Quais áreas foram afetadas?</h4>'+bullets(x.impacts)+'<h4>Dados e fontes utilizados</h4>'+(details||'<p class="muted">Não há série estatística nacional validada nesta ficha.</p>')+'<h4>Contexto e cronologia geral</h4><ol class="event-timeline">'+(x.timeline||[]).map(t=>'<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>').join("")+'</ol><p class="muted">O período mundial não é automaticamente atribuído ao país. Duração, contração e recuperação nacionais exigem séries próprias. Dados ausentes permanecem identificados como pendentes.</p></details>';}
+ const details=indicators.map((i,index)=>{const slug=String(i.name||"indicador").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const traceId="IND-"+x.id+"-"+slug+"-"+(index+1);const href=safeHref(i.url);const sourceLink=href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.source||"Abrir referência")+'</a>':esc(i.source||"Fonte não informada");return '<article class="record trace-record"><h4>'+esc(i.name)+'</h4><p><b>ID do indicador:</b> <code>'+esc(traceId)+'</code></p><p><b>Valor original registrado:</b> '+(typeof i.value==="number"?fmt(i.value):esc(i.value))+esc(i.unit)+'</p>'+currencyReferenceHtml(i)+consequenceComparisonHtml(i)+'<p><b>País:</b> '+esc(name)+'</p><p><b>Período:</b> '+esc(i.period||"Não informado")+'</p><p><b>Como interpretar:</b> '+esc(i.method||"Método não documentado")+'</p><p><b>Classificação do dado:</b> '+esc(i.classification||"Não declarada no cadastro")+'</p><p><b>Limitações e ressalvas:</b> '+esc(i.limitations||"Limitações específicas ainda não documentadas.")+'</p><p><b>Fonte de referência cadastrada:</b> '+sourceLink+'</p><p><b>Estado da rastreabilidade:</b> Referência cadastrada; transformação detalhada e linhagem documental ainda não registradas neste indicador.</p><p class="muted">A presença de um link identifica uma referência indicada no catálogo; não comprova, por si só, acesso, autenticidade, independência ou validação do conteúdo.</p></article>';}).join("");
+ results.innerHTML='<div class="result-intro"><h3>'+esc(x.title)+' — '+esc(name)+'</h3><p>'+esc(x.summary||"Este acontecimento tem informações registradas no catálogo.")+'</p><div class="result-period"><b>Período nacional:</b> '+esc(d?.period||"Período específico deste país ainda não consolidado")+'</div></div>'+catalogDataStatusHtml(d)+(indicators.length?'<h4>O que os dados mostram</h4><div class="indicator-grid">'+cards+'</div><p class="muted">Os números representam indicadores específicos. Eles não são, por si só, o custo total do acontecimento.</p>':'<div class="no-data"><b>Os dados deste país ainda estão sendo completados.</b><br>Já temos o contexto do acontecimento, mas ainda não há indicadores nacionais validados nesta ficha. Nenhum valor será inventado ou preenchido como zero.</div>')+'<details class="advanced-analysis"><summary>Ver causas, impactos, fontes e detalhes</summary><h4>O que levou ao acontecimento?</h4>'+bullets(x.causes)+'<h4>Como as consequências se espalharam?</h4>'+bullets(x.sequence)+'<h4>Quais áreas foram afetadas?</h4>'+bullets(x.impacts)+'<h4>Dados e fontes utilizados</h4>'+(details||'<p class="muted">Não há série estatística nacional validada nesta ficha.</p>')+'<h4>Contexto e cronologia geral</h4><ol class="event-timeline">'+(x.timeline||[]).map(t=>'<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>').join("")+'</ol><p class="muted">O período mundial não é automaticamente atribuído ao país. Duração, contração e recuperação nacionais exigem séries próprias. Dados ausentes permanecem identificados como pendentes.</p></details>';}
  event.addEventListener("change",draw);country.addEventListener("change",show);draw();
 }
 function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
@@ -132,8 +204,41 @@ document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener(
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
 document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
+ const calculationForm=document.querySelector("#calculationForm");
+ if(calculationForm)calculationForm.addEventListener("submit",e=>{
+  e.preventDefault();if(!canMutate())return;
+  const form=e.currentTarget,x=formData(form);
+  if(!findEvent(x.eventId)){alert("Selecione um acontecimento do catálogo ou um acontecimento salvo.");return;}
+  x.baseline=x.baseline===""?NaN:Number(x.baseline);
+  x.observed=x.observed===""?NaN:Number(x.observed);
+  const result=window.ConsequenceCalculator.calculateChange(x);
+  if(result.status!=="CALCULADO"){alert("Comparação não calculada: "+(result.reason||"verifique os valores, períodos, unidade, fonte, método e limitações."));return;}
+  db.calculations.push({...x,id:id(),createdAt:new Date().toISOString(),validated:false});
+  if(save()){form.reset();const status=document.querySelector("#calculationStatus");if(status)status.textContent="Comparação calculada e salva. O resultado é aritmético e permanece sujeito à revisão da fonte e da comparabilidade dos períodos.";}
+ });
+ const impactForm=document.querySelector("#impactRecordForm");
+ if(impactForm)impactForm.addEventListener("submit",e=>{
+  e.preventDefault();if(!canMutate())return;
+  const form=e.currentTarget,x=formData(form);
+  if(!findEvent(x.eventId)){alert("Selecione um acontecimento do catálogo ou um acontecimento salvo.");return;}
+  x.value=x.value===""?NaN:Number(x.value);
+  const check=window.ImpactCostIntegrity.assess(x);
+  if(check.status!=="COMPLETO_PARA_REVISAO"){alert("Registro não aceito: confira valor, categoria, fonte e campos obrigatórios.");return;}
+  db.impacts.push({...x,id:id(),createdAt:new Date().toISOString(),validated:false});
+  if(save()){form.reset();const status=document.querySelector("#impactRecordStatus");if(status)status.textContent="Registro salvo para revisão documental. Nenhum total foi calculado.";}
+ });
+ const causalForm=document.querySelector("#causalRecordForm");
+ if(causalForm)causalForm.addEventListener("submit",e=>{
+  e.preventDefault();if(!canMutate())return;
+  const form=e.currentTarget,x=formData(form);
+  if(!findEvent(x.eventId)){alert("Selecione um acontecimento do catálogo ou um acontecimento salvo antes de registrar a relação causal.");return;}
+  const check=window.CausalRecordIntegrity.assess(x);
+  db.causes.push({...x,status:check.status==="COMPLETO_PARA_REVISAO"?"Completo para revisão":"Pendente de evidências",id:id(),createdAt:new Date().toISOString(),validated:false});
+  if(save()){form.reset();const status=document.querySelector("#causalRecordStatus");if(status)status.textContent="Registro salvo. "+(check.readyForReview?"Campos completos para revisão humana; ainda não validado.":"Registro salvo como pendente. Complete os campos faltantes em uma nova revisão.");}
+ });
 
-document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",calculation:"calculations",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.calculations||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 const recoveryBtn=document.querySelector("#exportRecoveryBtn");
 const normalExportBtn=document.querySelector("#exportBtn");
 if(normalExportBtn)normalExportBtn.disabled=!!loadIssue;
@@ -167,15 +272,32 @@ document.querySelector("#importFile").addEventListener("change",async e=>{
  e.target.value="";
 });
 
-function catalogPeriodFor(eventId){const ev=db.events.find(e=>e.id===eventId);if(!ev)return "";const source=window.EVENT_CATALOG?.find(x=>x.id===ev.catalogId);return source?.period||[ev.start,ev.end].filter(Boolean).join("–")||""}
-function syncEventPeriod(selectId,inputId){const select=document.getElementById(selectId),input=document.getElementById(inputId);if(!select||!input)return;const update=()=>{const p=catalogPeriodFor(select.value);if(p){input.value=p;input.dataset.autofilled="true"}else if(input.dataset.autofilled==="true"){input.value="";delete input.dataset.autofilled}};select.addEventListener("change",update);update()}
+function catalogPeriodFor(eventId){
+ const ev=findEvent(eventId);if(!ev)return "";
+ const source=(window.EVENT_CATALOG||[]).find(item=>item.id===eventId||item.id===ev.catalogId);
+ return source?.period||[ev.start,ev.end].filter(Boolean).join("–")||"";
+}
+function syncEventPeriod(selectId,inputId){
+ const select=document.getElementById(selectId),input=document.getElementById(inputId);if(!select||!input)return;
+ const update=()=>{
+  const period=catalogPeriodFor(select.value);
+  const autoValue=input.dataset.autofilledValue;
+  const canAutofill=!input.value.trim()||(input.dataset.autofilled==="true"&&input.value===autoValue);
+  if(period&&canAutofill){input.value=period;input.dataset.autofilled="true";input.dataset.autofilledValue=period;}
+  else if(!period&&input.dataset.autofilled==="true"&&input.value===autoValue){input.value="";delete input.dataset.autofilled;delete input.dataset.autofilledValue;}
+ };
+ input.addEventListener("input",()=>{if(input.value!==input.dataset.autofilledValue){delete input.dataset.autofilled;delete input.dataset.autofilledValue;}});
+ select.addEventListener("change",update);update();
+}
 syncEventPeriod("impactEvent","impactPeriod");
+syncEventPeriod("causalEvent","causalPeriod");
 syncEventPeriod("assessmentEvent","assessmentPeriod");
 const WORLD_COUNTRIES=["Afeganistão","África do Sul","Albânia","Alemanha","Andorra","Angola","Antígua e Barbuda","Arábia Saudita","Argélia","Argentina","Armênia","Austrália","Áustria","Azerbaijão","Bahamas","Bangladesh","Barbados","Barein","Belarus","Bélgica","Belize","Benim","Bolívia","Bósnia e Herzegovina","Botsuana","Brasil","Brunei","Bulgária","Burkina Faso","Burundi","Butão","Cabo Verde","Camarões","Camboja","Canadá","Catar","Cazaquistão","Chade","Chile","China","Chipre","Colômbia","Comores","Congo","Coreia do Norte","Coreia do Sul","Costa do Marfim","Costa Rica","Croácia","Cuba","Dinamarca","Djibuti","Dominica","Egito","El Salvador","Emirados Árabes Unidos","Equador","Eritreia","Eslováquia","Eslovênia","Espanha","Estados Unidos","Estônia","Eswatini","Etiópia","Fiji","Filipinas","Finlândia","França","Gabão","Gâmbia","Gana","Geórgia","Granada","Grécia","Guatemala","Guiana","Guiné","Guiné-Bissau","Guiné Equatorial","Haiti","Honduras","Hungria","Iêmen","Ilhas Marshall","Ilhas Salomão","Índia","Indonésia","Irã","Iraque","Irlanda","Islândia","Israel","Itália","Jamaica","Japão","Jordânia","Kiribati","Kosovo","Kuwait","Laos","Lesoto","Letônia","Líbano","Libéria","Líbia","Liechtenstein","Lituânia","Luxemburgo","Macedônia do Norte","Madagascar","Malásia","Malaui","Maldivas","Mali","Malta","Marrocos","Maurício","Mauritânia","México","Micronésia","Moçambique","Moldávia","Mônaco","Mongólia","Montenegro","Myanmar","Namíbia","Nauru","Nepal","Nicarágua","Níger","Nigéria","Noruega","Nova Zelândia","Omã","Países Baixos","Palau","Palestina","Panamá","Papua-Nova Guiné","Paquistão","Paraguai","Peru","Polônia","Portugal","Quênia","Quirguistão","Reino Unido","República Centro-Africana","República Democrática do Congo","República Dominicana","República Tcheca","Romênia","Ruanda","Rússia","Samoa","San Marino","Santa Lúcia","São Cristóvão e Névis","São Tomé e Príncipe","São Vicente e Granadinas","Senegal","Serra Leoa","Sérvia","Seicheles","Singapura","Síria","Somália","Sri Lanka","Sudão","Sudão do Sul","Suécia","Suíça","Suriname","Tailândia","Taiwan","Tajiquistão","Tanzânia","Timor-Leste","Togo","Tonga","Trinidad e Tobago","Tunísia","Turcomenistão","Turquia","Tuvalu","Ucrânia","Uganda","Uruguai","Uzbequistão","Vanuatu","Vaticano","Venezuela","Vietnã","Zâmbia","Zimbábue"];
 function initCatalog(){
  const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory"),country=document.querySelector("#catalogCountry"),period=document.querySelector("#catalogPeriod"),count=document.querySelector("#catalogCount");
  if(!list||!window.EVENT_CATALOG)return;
- const allCountries=WORLD_COUNTRIES;
+ const catalogHistoricalLabels=EVENT_CATALOG.flatMap(x=>(x.countries||[]).filter(window.isCatalogCountryLabel));
+ const allCountries=[...new Set([...WORLD_COUNTRIES,...catalogHistoricalLabels])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
  country.innerHTML='<option value="">Todos os países e regiões</option>'+allCountries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
  const categories=[...new Set(EVENT_CATALOG.map(x=>x.category))].sort();
  category.innerHTML='<option value="">Todas as categorias</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
@@ -238,7 +360,7 @@ function initCatalog(){
    const visibleAreas=Object.keys(coverageLabels).filter(key=>coverageEntries.some(([k])=>k===key));
    const coverageHtml='<h4>Auditoria de cobertura desta ficha</h4><p class="muted">'+coveredAreas.length+' de '+visibleAreas.length+' áreas identificadas pelos nomes dos indicadores.</p><ul>'+visibleAreas.map(key=>'<li>'+esc(coverageLabels[key])+' — <b>'+(coveredAreas.includes(key)?'indicador localizado':'não identificado na ficha')+'</b></li>').join("")+'</ul><p class="muted">“Não identificado” significa que ainda não há indicador reconhecido nesta categoria pelo catálogo; não significa resultado zero. A classificação é uma triagem automática pelo nome e exige conferência documental.</p>';
 
-   studyBox.innerHTML='<h4>'+esc(x.title)+' — '+esc(countryName)+'</h4><div class="dossier-grid"><div><span>PAÍS</span><b>'+esc(countryName)+'</b></div><div><span>PERÍODO NACIONAL</span><b>'+esc(data?.period||"Não consolidado") +'</b></div><div><span>INÍCIO NACIONAL</span><b>'+esc(data?.startYear||"Não consolidado")+'</b></div><div><span>FIM NACIONAL</span><b>'+esc(data?.endYear||"Não consolidado")+'</b></div></div><h4>Contexto e cronologia geral do acontecimento (não equivale à cronologia nacional)</h4><ol class="event-timeline">'+timelineHtml+'</ol><h4>Causas já registradas</h4>'+bullet(x.causes)+'<h4>Propagação das consequências</h4>'+bullet(x.sequence)+'<h4>Impactos a verificar neste país</h4>'+bullet(x.impacts)+coverageHtml+'<h4>Indicadores nacionais disponíveis</h4>'+indicatorsHtml+'<p class="muted">Ficha salva no Painel Integrado. O período mundial é apenas referência: a duração nacional, a contração e a recuperação serão preenchidas pelo sistema quando as séries específicas forem documentadas. Não se confunde indicador com custo total nem com ICEH.</p>';
+   studyBox.innerHTML='<h4>'+esc(x.title)+' — '+esc(countryName)+'</h4><div class="dossier-grid"><div><span>PAÍS</span><b>'+esc(countryName)+'</b></div><div><span>PERÍODO NACIONAL</span><b>'+esc(data?.period||"Não consolidado") +'</b></div><div><span>INÍCIO NACIONAL</span><b>'+esc(data?.startYear||"Não consolidado")+'</b></div><div><span>FIM NACIONAL</span><b>'+esc(data?.endYear||"Não consolidado")+'</b></div></div>'+catalogDataStatusHtml(data)+'<h4>Contexto e cronologia geral do acontecimento (não equivale à cronologia nacional)</h4><ol class="event-timeline">'+timelineHtml+'</ol><h4>Causas já registradas</h4>'+bullet(x.causes)+'<h4>Propagação das consequências</h4>'+bullet(x.sequence)+'<h4>Impactos a verificar neste país</h4>'+bullet(x.impacts)+coverageHtml+'<h4>Indicadores nacionais disponíveis</h4>'+indicatorsHtml+'<p class="muted">Ficha salva no Painel Integrado. O período mundial é apenas referência: a duração nacional, a contração e a recuperação serão preenchidas pelo sistema quando as séries específicas forem documentadas. Não se confunde indicador com custo total nem com ICEH.</p>';
   }
   document.querySelector("#openCountryStudy").addEventListener("click",showStudyForm);
   drawStudyHistory();
@@ -285,9 +407,10 @@ function initIcehIntegrity(){
  const panel=document.querySelector("#icehIntegrity");
  if(!panel||!window.ICEHIntegrity)return;
  const spec=window.ICEHIntegrity.getSpecification();
- const audit=window.ICEHIntegrity.evaluate({master:{validated:false},components:{}});
+ const master=window.ICEHIntegrity.getTrustedMasterReference();
+ const audit=window.ICEHIntegrity.evaluate({master,components:{}});
  const rows=spec.components.map(item=>'<li><b>'+esc(item.id)+' / '+esc(item.parameter)+'</b> — bloco '+esc(item.block)+' — peso '+esc(item.label)+'</li>').join("");
- panel.innerHTML='<h3>Integridade metodológica do ICEH</h3><p><b>'+esc(spec.formula)+'</b></p><p>Bloco R: 50% · Bloco F: 50% · Total: 100%.</p><ul>'+rows+'</ul><p><b>Pesos:</b> '+esc(spec.individualWeightsStatus)+'</p><p><b>Cadastro-mestre:</b> '+esc(spec.masterRegistryStatus)+'</p><p><b>Estado do motor:</b> '+esc(audit.status)+'</p><p class="muted">O cálculo permanece bloqueado até recuperar o cadastro-mestre completo, conferir suas regras individuais e registrar a impressão digital SHA-256 do artefato aprovado. Cada um dos 11 valores deverá estar normalizado pela regra oficial, validado e vinculado à evidência. Dados ausentes não são convertidos em zero; pesos não são redistribuídos.</p>';
+ panel.innerHTML='<h3>Integridade metodológica do ICEH</h3><p><b>'+esc(spec.formula)+'</b></p><p>Bloco R: 50% · Bloco F: 50% · Total: 100%.</p><ul>'+rows+'</ul><p><b>Pesos:</b> '+esc(spec.individualWeightsStatus)+'</p><p><b>Cadastro-mestre:</b> '+esc(spec.masterRegistryStatus)+'</p><p><b>Estado do motor:</b> '+esc(audit.status)+'</p><p class="muted">Versão-Mestre ICEH 1.0 adotada e identificada por referência documental fixada. A autoridade metodológica está estabelecida; o cálculo permanece pendente porque as definições, unidades, direções, limites, escalas e regras de normalização dos 11 componentes ainda precisam ser reconciliadas e testadas. Dados ausentes não viram zero e pesos não são redistribuídos.</p>';
 }
 function initTemporalIndex(){
  const cadence=document.querySelector("#icehCadence");
@@ -311,6 +434,21 @@ function initTemporalIndex(){
  draw();
 }
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+function reportRuntimeFailure(error,kind="execução"){
+ const status=document.querySelector("#appStatus");
+ const raw=error&&typeof error.message==="string"?error.message:String(error||"erro não identificado");
+ const detail=raw.replace(/\\s+/g," ").slice(0,180);
+ if(status)status.textContent="Falha na "+kind+": "+detail+". O diagnóstico não altera os dados locais.";
+ console.error("Falha GENIALIDADE ("+kind+"):",error);
+}
+window.addEventListener("error",event=>{
+ const message=event.message||("Falha ao carregar "+(event.target?.src||event.target?.href||"um recurso"));
+ reportRuntimeFailure(event.error||message,"execução ou carregamento");
+},true);
+window.addEventListener("unhandledrejection",event=>{
+ reportRuntimeFailure(event.reason,"operação assíncrona");
+});
 try{
  render();
  initCatalog();
@@ -324,7 +462,5 @@ try{
     :"ATENÇÃO: o armazenamento local não pôde ser lido. Nenhuma gravação foi feita e não há cópia bruta disponível; verifique o acesso ao armazenamento ou importe um backup válido.")
   :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
 }catch(error){
- console.error("Falha ao iniciar o aplicativo GENIALIDADE:",error);
- const status=document.querySelector("#appStatus");
- if(status)status.textContent="Falha ao carregar uma função. Atualize a página; se persistir, envie esta mensagem ao suporte.";
+ reportRuntimeFailure(error,"inicialização");
 }
