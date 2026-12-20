@@ -163,6 +163,8 @@ for (const event of events) {
       country,
       status: missing.length ? "FICHA_PARCIAL" : "COBERTURA_CATEGORIAS_PRESENTE",
       indicators: indicators.length,
+      recordStatus: record.recordStatus || (indicators.length ? "indicadores_cadastrados" : "status_nao_declarado"),
+      inventoryOnly: inventoryOnly && indicators.length === 0,
       duplicateIndicators: duplicateIndicatorNames,
       unclassifiedIndicators,
       dimensionStates,
@@ -179,7 +181,8 @@ for (const event of events) {
     catalogCountryDataKeys: Object.keys(data),
     orphanCountryDataKeys: Object.keys(data).filter(country => !countries.includes(country)),
     duplicateCountryLabels: [...new Set(duplicateLabels)],
-    emptyIndicatorRecords: rows.filter(row => row.indicators === 0 && row.status !== "SEM_FICHA_NACIONAL").map(row => row.country),
+    emptyIndicatorRecords: rows.filter(row => row.indicators === 0 && row.status !== "SEM_FICHA_NACIONAL" && !row.inventoryOnly).map(row => row.country),
+    inventoryOnlyRecords: rows.filter(row => row.inventoryOnly).map(row => row.country),
     excludedLabels,
     rows
   });
@@ -214,6 +217,7 @@ const summary = {
   indicatorSourceUrlsInvalid: invalidSourceUrls,
   indicatorClassificationsInvalid: invalidClassifications,
   countryRecordsWithEmptyIndicatorLists: emptyIndicatorRecords,
+  countryRecordsExplicitlyInventoryOnly: report.reduce((n, event) => n + event.rows.filter(row => row.inventoryOnly).length, 0),
   countryRecordsWithUnmarkedEmptyIndicatorLists: unmarkedEmptyIndicatorRecords,
   invalidIndicatorCollections,
   duplicateCountryLabels,
@@ -230,7 +234,7 @@ const summary = {
   unclassifiedIndicatorReviewQueue: report.flatMap(event => event.rows.filter(row => row.unclassifiedIndicators?.length).map(row => ({ eventId: event.eventId, eventName: event.eventName, country: row.country, indicators: row.unclassifiedIndicators }))),
   categoryCoverage,
   orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, inventoryOnlyRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, inventoryOnlyRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
   report
 };
 
@@ -249,6 +253,7 @@ console.log(JSON.stringify({
   indicatorSourceUrlsInvalid: summary.indicatorSourceUrlsInvalid,
   indicatorClassificationsInvalid: summary.indicatorClassificationsInvalid,
   countryRecordsWithEmptyIndicatorLists: summary.countryRecordsWithEmptyIndicatorLists,
+  countryRecordsExplicitlyInventoryOnly: summary.countryRecordsExplicitlyInventoryOnly,
   countryRecordsWithUnmarkedEmptyIndicatorLists: summary.countryRecordsWithUnmarkedEmptyIndicatorLists,
   invalidIndicatorCollections: summary.invalidIndicatorCollections,
   duplicateCountryLabels: summary.duplicateCountryLabels,
