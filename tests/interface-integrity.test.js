@@ -128,6 +128,14 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
   assert.ok(icehSource.includes("score:null"));
 });
 
+test("o ICEH exibe resultados preliminares e lacunas por componente sem promovê-los ao score",()=>{
+ assert.ok(appSource.includes("Resultados preliminares recuperados — não validados"));
+ assert.ok(appSource.includes("não entram na fórmula nesta etapa"));
+ assert.ok(appSource.includes("Componentes com regra/dados ainda pendentes"));
+ assert.ok(icehSource.includes("PRELIMINARY_RESULTS"));
+ assert.ok(icehSource.includes("PRELIMINAR_NAO_VALIDADO"));
+ assert.ok(icehSource.includes("PENDING_COMPONENTS"));
+});
 test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
   assert.match(html, /Causas e relações causais documentadas/);
   assert.match(html, /Custos, danos diretos, perda de produção, despesas de resposta e reconstrução são categorias diferentes/);

@@ -76,3 +76,18 @@ test("registra entradas incompletas sem promovê-las a dados válidos",()=>{
  assert.ok(invalid.problems.includes("UNIDADE_AUSENTE"));
  assert.ok(invalid.problems.includes("CLASSIFICACAO_NAO_ADMITIDA"));
 });
+
+test("separa os cinco resultados preliminares recuperados das seis lacunas sem alimentar o score",()=>{
+ const spec=ICEH.getSpecification();
+ assert.equal(spec.preliminaryResults.length,5);
+ assert.equal(spec.pendingComponents.length,6);
+ assert.ok(spec.preliminaryResults.every(item=>item.status==="PRELIMINAR_NAO_VALIDADO"));
+ assert.ok(spec.preliminaryResults.every(item=>typeof item.displayValue==="string"));
+ assert.deepEqual(spec.preliminaryResults.map(item=>item.parameter),["U4","U6","U7","U8","U11"]);
+ assert.deepEqual(spec.pendingComponents.map(item=>item.parameter),["U1","U2","U3","U5","U9","U10"]);
+ assert.equal(spec.preliminarySource.id,"DOC-ICEH-003");
+ const result=ICEH.evaluate({master,components:allComponents()});
+ assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
+ assert.equal(result.score,null);
+ assert.equal(result.pendingRuleComponents.length,11);
+});
