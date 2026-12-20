@@ -145,3 +145,15 @@ test("rejeita ficha nacional duplicada para o mesmo acontecimento e país", () =
     /Ficha nacional duplicada/
   );
 });
+
+test("aceita vínculos de evidência, causalidade e impacto diretamente a eventos do catálogo", () => {
+  const data = validData();
+  data.evidences[0].eventId = "catalog-event-1";
+  data.causes[0].eventId = "catalog-event-1";
+  data.impacts[0].eventId = "catalog-event-1";
+  data.assessments[0].eventId = "catalog-event-1";
+  const result = validateBackupData(data, catalog);
+  for (const collection of ["evidences","causes","impacts","assessments"]) {
+    assert.equal(result[collection][0].eventId, "catalog-event-1");
+  }
+});
