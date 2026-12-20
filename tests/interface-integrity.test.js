@@ -118,3 +118,13 @@ test("a completude causal nunca é apresentada automaticamente como causalidade 
   assert.match(causalSource, /não comprova autenticidade da fonte nem causalidade/);
   assert.match(appSource, /Completude não significa validação causal/);
 });
+
+test("o registro de custos e impactos exige metadados e sinaliza sobreposição sem somar", () => {
+  assert.match(html, /id="impactRecordForm"/);
+  for (const field of ["eventId","category","description","value","unit","period","scope","source","sourceUrl","method","limitations","overlapGroup"]) {
+    assert.match(html, new RegExp('name="' + field + '"'));
+  }
+  assert.match(appSource, /db\.impacts\.push/);
+  assert.match(appSource, /ImpactCostIntegrity\.analyzeOverlap/);
+  assert.match(appSource, /nenhum total foi calculado/i);
+});
