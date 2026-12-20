@@ -202,3 +202,9 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   }
   assert.match(serviceWorker, /genialidade-app-shell-v42/);
 });
+
+test("o Painel identifica o contador como fichas de país pendentes, não como pendências globais", () => {
+  assert.match(appSource, /FICHAS DE PAÍS PENDENTES/);
+  assert.doesNotMatch(appSource, /\["PENDÊNCIAS",studies\.filter/);
+  assert.match(appSource, /studies\.filter\(x=>x\.status!==\\"Validado\\"\)\.length/);
+});
