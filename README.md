@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 40
+**Versão da interface:** 41
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -17,7 +17,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 ## Módulos
 
 - **Catálogo histórico:** consulta de acontecimentos e informações documentais disponíveis.
-- **Calculadora das Consequências e Causalidade:** organização de acontecimentos, causas, impactos e evidências; comparação quantitativa entre linha de base e valor observado, com fonte, períodos, unidade, método e limitações obrigatórios.
+- **Calculadora das Consequências e Causalidade:** organização de acontecimentos, causas, impactos e evidências; comparação quantitativa entre linha de base e valor observado, com fonte, períodos, unidade, método e limitações obrigatórios. O agente singular é opcional quando não estiver identificado documentalmente; o vínculo com o acontecimento permanece obrigatório.
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
 - **Prontidão dos módulos:** o Painel apresenta comparações quantitativas com linha de base, completude causal para revisão, registros de custo/impacto e alertas de possível sobreposição, sem confundir prontidão com validação.
