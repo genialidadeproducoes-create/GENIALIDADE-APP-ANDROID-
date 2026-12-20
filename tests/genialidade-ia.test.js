@@ -201,6 +201,19 @@ test("interface da Genialidade IA fica apenas como projeto futuro e não carrega
   assert.doesNotMatch(serviceWorker, /genialidade-ia\.js/);
 });
 
+test("health informa que a Genialidade IA está planejada e bloqueada", async () => {
+  const { default: worker } = await import(workerUrl);
+  const request = new Request("https://example.workers.dev/health", {
+    headers: { Origin: "https://genialidade-producoes-app.pages.dev" }
+  });
+  const response = await worker.fetch(request, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.status, "planned");
+  assert.equal(body.locked, true);
+  assert.match(body.message, /Projeto futuro bloqueado/);
+});
+
 test("Worker permanece bloqueado mesmo com flags, chave e bindings de provedores ativados", async () => {
   const { default: worker, IA_PROJECT_LOCKED } = await import(workerUrl);
   assert.equal(IA_PROJECT_LOCKED, true);
