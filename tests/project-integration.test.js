@@ -107,7 +107,7 @@ test("entradas ausentes ou malformadas produzem contagens seguras, nunca exceç�
 
 test("a violação do bloqueio ICEH é exposta como falha e nunca propaga score",()=>{
  const unsafeIceh={...icehIntegrity,
-  evaluate(){return {status:"CALCULADO",score:75,pendingRuleComponents:[]};}
+  evaluate(){return {status:"CALCULADO",score:75,pendingRuleComponents:[],missingComponents:[],invalidComponents:[]};}
  };
  const result=build({master:icehIntegrity.getTrustedMasterReference()},{
   ...services,icehIntegrity:unsafeIceh
@@ -129,6 +129,7 @@ test("regra reconciliada com dados ausentes mantém o ICEH bloqueado sem score",
 });
 test("score ICEH só atravessa a integração quando o motor declara cálculo válido e nenhuma pendência",()=>{
  const calculatedIceh={...icehIntegrity,
+  getSpecification(){return {...icehIntegrity.getSpecification(),calculationEnabled:true};},
   evaluate(){return {status:"CALCULADO",score:65.5,pendingRuleComponents:[],missingComponents:[],invalidComponents:[]};}
  };
  const result=build({}, {...services,icehIntegrity:calculatedIceh});
