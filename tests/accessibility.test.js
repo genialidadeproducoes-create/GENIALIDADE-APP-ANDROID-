@@ -98,3 +98,38 @@ test("link de salto permite pular a navegação e focar o conteúdo principal", 
 test("botões e controles de arquivo têm área de toque mínima de 44 pixels", () => {
   assert.ok(css.includes("button,.filebtn{min-height:44px}"));
 });
+
+test("GENIALIDADE SYSTEM é identificada como arquitetura em desenvolvimento", () => {
+  const match = html.match(/<section id="genialidadeSystem"[^>]*>[\\s\\S]*?<\\/section>/);
+  assert.ok(match, "seção GENIALIDADE SYSTEM não encontrada");
+  const section = match[0];
+  assert.match(section, /<h1>GENIALIDADE SYSTEM<\\/h1>/);
+  assert.match(section, /EM DESENVOLVIMENTO/);
+  assert.match(section, /System of Intelligence, Security &amp; Technology/);
+});
+
+test("os cinco pilares da GENIALIDADE SYSTEM permanecem identificados", () => {
+  const section = html.match(/<section id="genialidadeSystem"[^>]*>[\\s\\S]*?<\\/section>/)?.[0] || "";
+  for (const pillar of [
+    "Machine Learning",
+    "Intelligent Data Analysis",
+    "Advanced Decision-Making",
+    "Intelligent Automation",
+    "Research &amp; Innovation"
+  ]) {
+    assert.ok(section.includes(pillar), "pilar ausente: " + pillar);
+  }
+});
+
+test("a apresentação GENIALIDADE SYSTEM não ativa controles ou execução operacional", () => {
+  const section = html.match(/<section id="genialidadeSystem"[^>]*>[\\s\\S]*?<\\/section>/)?.[0] || "";
+  assert.doesNotMatch(section, /<(?:form|button|input|select|textarea)\\b/i);
+  assert.equal((section.match(/<span>NÃO ATIVO<\\/span>/g) || []).length, 5);
+  assert.match(section, /nenhum serviço pago ou consumo de créditos será iniciado automaticamente/i);
+});
+
+test("GENIALIDADE SYSTEM pode ser aberta pelas áreas de navegação", () => {
+  const links = [...html.matchAll(/data-open-view="genialidadeSystem"/g)];
+  assert.ok(links.length >= 2, "esperados atalhos em Início e Mais");
+});
+
