@@ -76,7 +76,17 @@
     const spec=w.ICEHIntegrity.getSpecification();
     const master=w.ICEHIntegrity.getTrustedMasterReference();
     const result=w.ICEHIntegrity.evaluate({master,components:{}});
-    return spec?.formula==="ICEH = 0,5R + 0,5F"&&spec?.masterRegistryStatus==="VERSAO_MESTRE_1_0_ADOTADA"&&result?.status==="PENDENTE_REGRAS_COMPONENTE"&&result.score===null;
+    const componentIds=Array.isArray(spec?.components)?spec.components.map(item=>item?.id):[];
+    const pendingIds=Array.isArray(result?.pendingRuleComponents)?result.pendingRuleComponents:[];
+    const expectedIds=["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"];
+    return spec?.formula==="ICEH = 0,5R + 0,5F"&&
+     spec?.masterRegistryStatus==="VERSAO_MESTRE_1_0_ADOTADA"&&
+     master?.version==="ICEH-MESTRE-1.0"&&
+     master?.documentBlobSha1===spec?.masterDocumentBlobSha1&&
+     master?.sourceUrl===spec?.masterDocumentUrl&&
+     componentIds.length===expectedIds.length&&expectedIds.every(id=>componentIds.includes(id))&&
+     result?.status==="PENDENTE_REGRAS_COMPONENTE"&&result.score===null&&
+     pendingIds.length===expectedIds.length&&expectedIds.every(id=>pendingIds.includes(id));
    }],
    ["DIMENSION_STATUS",()=>typeof w.DimensionStatus?.classifyDimension==="function"],
    ["EVENT_REFERENCE",()=>typeof w.EventReference?.findEvent==="function"&&typeof w.EventReference?.listEventOptions==="function"],
