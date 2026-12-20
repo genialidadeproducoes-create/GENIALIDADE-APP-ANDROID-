@@ -80,6 +80,25 @@
 </form>
 <div id="causalRecordStatus" class="notice" role="status" aria-live="polite">Nenhum registro causal salvo nesta sessão do projeto.</div>
 <div id="causalRecords" class="records"></div>
+<h2>Registro estruturado de custos e impactos</h2>
+<p class="muted">Registre cada valor separadamente, com unidade, período, escopo, método e fonte. O sistema sinaliza possíveis sobreposições; não soma nem valida valores automaticamente.</p>
+<form id="impactRecordForm" class="module">
+<label>Acontecimento relacionado<select name="eventId" id="impactEvent" required><option value="">Selecione um acontecimento salvo</option></select></label>
+<label>Categoria<select name="category" required><option value="">Selecione</option><option value="DANO_FISICO_DIRETO">Dano físico direto</option><option value="PERDA_DE_PRODUCAO">Perda de produção</option><option value="DESPESA_DE_RESPOSTA">Despesa de resposta</option><option value="CUSTO_FISCAL">Custo fiscal</option><option value="RECONSTRUCAO">Reconstrução</option><option value="TRANSFERENCIA_DE_CUSTO">Transferência de custo</option><option value="OUTRO">Outro</option></select></label>
+<label>Descrição<input name="description" required placeholder="O que o valor representa?"></label>
+<label>Valor (número, sem separador de milhar)<input name="value" type="number" min="0" step="any" required></label>
+<label>Unidade e moeda<input name="unit" required placeholder="Ex.: milhões de USD correntes; pessoas; unidades físicas"></label>
+<label>Período<input name="period" required placeholder="Ex.: 2022 ou 2022–2024"></label>
+<label>Escopo geográfico, institucional ou populacional<textarea name="scope" rows="2" required></textarea></label>
+<label>Fonte / documento<input name="source" required></label>
+<label>URL da fonte<input name="sourceUrl" type="url" required placeholder="https://"></label>
+<label>Método de mensuração<textarea name="method" rows="2" required></textarea></label>
+<label>Limitações e incertezas<textarea name="limitations" rows="2" required></textarea></label>
+<label>Grupo de possível sobreposição<input name="overlapGroup" required placeholder="Chave comum para itens que podem representar o mesmo fluxo ou dano"></label>
+<button class="primary" type="submit">Salvar registro de impacto</button>
+</form>
+<div id="impactRecordStatus" class="notice" role="status" aria-live="polite">Nenhum registro de impacto informado nesta sessão.</div>
+<div id="impactRecords" class="records"></div>
 <div class="notice"><b>Custos e perdas</b><p>Custos, danos diretos, perda de produção, despesas de resposta e reconstrução são categorias diferentes. Só serão apresentados montantes quando houver documentação suficiente para identificá-los sem dupla contagem.</p></div><div class="notice"><b>ICEH — Índice de Consequências Econômicas Humanas</b><p>O cálculo final permanece bloqueado até recuperar e reconciliar a tabela-mestre oficial. A consulta histórica não será confundida com uma pontuação ICEH.</p></div><div id="iceh-recovery-map" class="iceh-recovery-panel" aria-labelledby="iceh-recovery-title">
 <h2 id="iceh-recovery-title">ICEH — estrutura recuperada e lacunas oficiais</h2>
 <span class="iceh-status">RECUPERAÇÃO DOCUMENTAL PARCIAL · SEM SCORE FINAL</span>
