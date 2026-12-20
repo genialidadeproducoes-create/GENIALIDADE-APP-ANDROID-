@@ -13,6 +13,7 @@ on:
       - "workers/**"
       - "scripts/**"
       - "tests/**"
+      - "docs/**"
       - ".github/workflows/**"
   pull_request:
     branches: [main]
