@@ -4,7 +4,7 @@
 **Responsável / organização:** GENIALIDADE PRODUÇÕES  
 **Arquitetura:** GENIALIDADE SYSTEM  
 **Data de registro:** 20/12/2026  
-**Estado:** recuperação documental parcial confirmada; cadastro-mestre original integral ainda não sincronizado.
+**Estado:** Versão-Mestre ICEH 1.0 adotada; reconciliação das regras individuais dos componentes ainda em andamento.
 
 ## 1. Fontes examinadas e hierarquia
 
@@ -72,3 +72,16 @@ O mapeamento recuperado contém 19 séries e 238 observações brutas (2007–20
 5. Até essa reconciliação, manter qualquer valor U como preliminar e nunca liberar ICEH/ICEH* final por inferência.
 
 **Conclusão documental:** a leitura IBGE está concluída; R1/R3/R5 estão aprovados para preservação; R4/U4 e os vínculos U↔R/F estão recuperados; descritores F1–F6 foram recuperados em nível descritivo. O cadastro-mestre integral continua necessário para a validação final dos parâmetros e dos scores.
+
+
+## 8. Atualização de autoridade metodológica — 20/12/2026
+
+A documentação principal do Projeto Integrado registra a decisão do responsável de adotar a **Versão-Mestre ICEH 1.0 — Base Consolidada GENIALIDADE PRODUÇÕES**. A decisão está em `ICEH/VERSAO_MESTRE_1_0_BASE_CONSOLIDADA.md`, no repositório `GENIALIDADE-PROJETO-INTEGRADO`, e encerra a exigência de recuperar um arquivo histórico específico como condição para avançar. Isso não significa que o arquivo antigo tenha sido recuperado.
+
+Referência documental fixada para a implementação: Git blob SHA-1 `76b9aa0d150b81166726f8e31340f6a9c1428248`; [documento de adoção da Versão-Mestre 1.0](https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/main/ICEH/VERSAO_MESTRE_1_0_BASE_CONSOLIDADA.md). A referência identifica o conteúdo aprovado usado nesta revisão do aplicativo. Alterações futuras no documento exigem nova revisão e atualização controlada da referência no código.
+
+A adoção da Versão-Mestre 1.0 conclui a **PEND-001 — estabelecimento da autoridade documental**. Ela não conclui a normalização de todos os componentes. Permanecem pendentes, no mínimo, as definições individuais ainda não transcritas, as direções, unidades, limites, escalas e regras de transformação/normalização. R1, R3 e R5 devem preservar as correspondências/resultados aprovados; R4/U4 e os descritores F1–F6 permanecem com as limitações documentadas. Os valores preliminares da Ucrânia 2022 e as séries brutas de 2008 não devem ser apresentados como scores finais.
+
+**Regra operacional atualizada:** o motor reconhece a Versão-Mestre 1.0 como autoridade documental, mas mantém `score = null` e o estado `PENDENTE_REGRAS_COMPONENTE` enquanto qualquer regra individual obrigatória não estiver reconciliada e coberta por testes reproduzíveis. Depois dessa etapa, cada entrada ainda deverá conter valor, unidade, período, fonte, URL, método, classificação, evidência, regra de normalização e limitações. Ausência nunca é zero; pesos não são redistribuídos.
+
+**Substituição de orientação histórica:** as referências anteriores deste mapa à recuperação obrigatória do cadastro-mestre original descrevem o estado anterior à adoção da Versão-Mestre 1.0. Para o estado atual, prevalece esta atualização e o registro DOC-ICEH-005 do repositório documental integrado.
