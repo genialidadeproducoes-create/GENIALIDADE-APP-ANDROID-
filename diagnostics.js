@@ -73,9 +73,11 @@
    ["IMPACT_COST_INTEGRITY",()=>typeof w.ImpactCostIntegrity?.assess==="function"&&typeof w.ImpactCostIntegrity?.analyzeOverlap==="function"],
    ["ICEH_INTEGRITY",()=>{
     if(typeof w.ICEHIntegrity?.evaluate!=="function"||typeof w.ICEHIntegrity?.getTrustedMasterReference!=="function"||typeof w.ICEHIntegrity?.getSpecification!=="function")return false;
+    if(typeof w.ICEHIntegrity.isTrustedMaster!=="function")return false;
     const spec=w.ICEHIntegrity.getSpecification();
     const master=w.ICEHIntegrity.getTrustedMasterReference();
     const result=w.ICEHIntegrity.evaluate({master,components:{}});
+    if(w.ICEHIntegrity.isTrustedMaster(master)!==true)return false;
     const componentIds=Array.isArray(spec?.components)?spec.components.map(item=>item?.id):[];
     const pendingIds=Array.isArray(result?.pendingRuleComponents)?result.pendingRuleComponents:[];
     const missingIds=Array.isArray(result?.missingComponents)?result.missingComponents:[];
@@ -102,6 +104,7 @@
     return result?.status==="INTEGRACAO_COM_PENDENCIAS"&&
      blockedStatuses.includes(result?.iceh?.status)&&
      result?.iceh?.score===null&&result?.iceh?.gatePreserved===true&&
+     result?.iceh?.masterTrusted===true&&result?.iceh?.specificationMatchesMaster===true&&
      result?.causality?.validated===false&&
      result?.impacts?.validated===false;
    }],
