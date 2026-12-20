@@ -12,6 +12,7 @@ test("a matriz contém os onze componentes e preserva os pesos oficiais", () => 
 });
 
 test("as lacunas estão classificadas sem pontuação inventada", () => {
+  const items = status.list();
   const summary = status.summarize();
   assert.deepEqual({
     total: summary.total,
