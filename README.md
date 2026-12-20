@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 33  
+**Versão da interface:** 36  
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -21,6 +21,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
 - **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
+- **GENIALIDADE SYSTEM:** arquitetura de inteligência, segurança e tecnologia em desenvolvimento, apresentada como área informativa; seus recursos operacionais ainda não estão ativos.
 - **GENIALIDADE IA:** projeto futuro identificado por um cartão informativo; permanece bloqueado, sem chat, áudio, inferência, chamadas externas ou custos.
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
@@ -119,3 +120,30 @@ A GENIALIDADE IA permanece no planejamento do Projeto Integrado GENIALIDADE PROD
 A reavaliação futura depende de orçamento aprovado, avaliação documentada de custos, privacidade e segurança, testes separados e autorização expressa. Nenhum plano pago, crédito ou serviço externo será ativado automaticamente.
 
 O código de referência do futuro módulo é mantido isolado para eventual reavaliação; sua presença no repositório não significa que esteja disponível ou em execução.
+
+
+## GENIALIDADE SYSTEM — arquitetura em desenvolvimento
+
+**Identificação:** GENIALIDADE SYSTEM — *System of Intelligence, Security & Technology*.  
+**Diretriz:** *Advanced Intelligent Security Architecture*.  
+**Marca institucional:** GENIALIDADE PRODUÇÕES permanece como marca mãe e organização do aplicativo.
+
+O aplicativo apresenta uma área informativa para registrar o trabalho em desenvolvimento. A página descreve as frentes arquiteturais abaixo, mas não ativa funcionalidades, não executa modelos, não inicia automações e não chama serviços externos.
+
+Frentes em estudo e planejamento:
+- **Machine Learning:** arquitetura, governança dos dados e critérios de validação.
+- **Intelligent Data Analysis:** análise de dados, evidências, rastreabilidade e lacunas.
+- **Advanced Decision-Making:** apoio à decisão com critérios transparentes e revisão humana.
+- **Intelligent Automation:** mapeamento de automações futuras, sempre sujeitas a permissões e autorização.
+- **Research & Innovation:** pesquisa e experimentação controlada.
+
+Diretrizes permanentes de segurança e continuidade:
+- autodiagnóstico independente, detecção de falhas e registros técnicos;
+- captura de evidências somente mediante autorização, com controle de acesso e privacidade;
+- classificação de incidentes e recuperação segura, sem sobrescrever dados originais;
+- encaminhamento de incidentes e verificação da correção;
+- preservação da continuidade do projeto e da integridade dos registros.
+
+**Estado:** em desenvolvimento arquitetural. Recursos operacionais e serviços externos dependem de orçamento/investimento aprovado, análise de segurança e privacidade, testes e autorização expressa. Nenhum serviço pago, crédito ou execução automática será iniciado nesta etapa.
+
+A **GENIALIDADE IA** continua como projeto futuro separado e bloqueado; não é sinônimo da arquitetura GENIALIDADE SYSTEM.
