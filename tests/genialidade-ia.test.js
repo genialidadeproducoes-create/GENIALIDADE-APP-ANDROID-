@@ -76,7 +76,7 @@ test("Worker permanece fechado sem ativação explícita e não consome inferên
       IA_RATE_LIMITER: { limit: async () => ({ success: true }) }
     });
     assert.equal(response.status, 503);
-    assert.match((await response.json()).error, /Nenhum plano pago será ativado/);
+    assert.match((await response.json()).error, /projeto futuro.*bloqueada|bloqueada.*Nenhuma inferência/);
   }
   assert.equal(calls, 0);
 });
@@ -187,88 +187,31 @@ test("cliente descarta resposta atrasada quando uma nova ficha é selecionada", 
 });
 
 
-test("cliente apresenta aviso claro quando a IA retorna HTTP 503", async () => {
+
+test("interface da Genialidade IA fica apenas como projeto futuro e não carrega cliente de chat", () => {
   const fs = require("node:fs");
-  const vm = require("node:vm");
-  const frontend = fs.readFileSync(path.join(__dirname, "..", "genialidade-ia.js"), "utf8");
-
-  class FakeElement {
-    constructor() {
-      this.children = [];
-      this.listeners = {};
-      this.value = "";
-      this.disabled = false;
-      this.textContent = "";
-      this.dataset = {};
-    }
-    addEventListener(type, callback) { this.listeners[type] = callback; }
-    append(...items) { this.children.push(...items); }
-    appendChild(item) { this.children.push(item); return item; }
-    replaceChildren() { this.children = []; }
-    focus() {}
-  }
-
-  const elements = {
-    genialidadeIaForm: new FakeElement(),
-    genialidadeIaInput: new FakeElement(),
-    genialidadeIaMessages: new FakeElement(),
-    genialidadeIaStatus: new FakeElement(),
-    genialidadeIaSend: new FakeElement(),
-    genialidadeIaClear: new FakeElement()
-  };
-  const document = {
-    getElementById: (id) => elements[id] || null,
-    createElement: () => new FakeElement(),
-    querySelectorAll: () => []
-  };
-  let fetchCalls = 0;
-  const fetch = async () => {
-    fetchCalls++;
-    return {
-      ok: false,
-      status: 503,
-      json: async () => ({ error: "IA desativada" })
-    };
-  };
-
-  vm.runInNewContext(frontend, {
-    document,
-    window: { addEventListener() {} },
-    fetch,
-    AbortController
-  });
-
-  const input = elements.genialidadeIaInput;
-  input.value = "Oi";
-  await elements.genialidadeIaForm.listeners.submit({ preventDefault() {} });
-
-  const listText = elements.genialidadeIaMessages.children
-    .flatMap((item) => [item.textContent, ...item.children.map((child) => child.textContent)])
-    .join(" ");
-  assert.match(elements.genialidadeIaStatus.textContent, /temporariamente desativada para proteger a cota gratuita/);
-  assert.match(listText, /temporariamente desativada para proteger a cota gratuita/);
-  assert.equal(fetchCalls, 1);
-  assert.equal(elements.genialidadeIaSend.disabled, false);
-  assert.equal(input.disabled, false);
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8"));
+  const serviceWorker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+  assert.match(html, /PROJETO FUTURO · BLOQUEADO/);
+  assert.match(html, /nenhuma inferência será executada|Nenhuma inferência será executada/);
+  assert.doesNotMatch(html, /genialidadeIaForm|genialidadeIaInput|genialidade-ia\.js/);
+  assert.doesNotMatch(html, /data-tab="genialidadeIA"/);
+  assert.doesNotMatch(packageJson.scripts["build:web"], /genialidade-ia\.js/);
+  assert.doesNotMatch(serviceWorker, /genialidade-ia\.js/);
 });
 
-
-test("Worker usa OpenRouter somente como fallback explicitamente habilitado", async () => {
-  const { default: worker, OPENROUTER_MODEL } = await import(workerUrl);
-  const originalFetch = globalThis.fetch;
+test("Worker permanece bloqueado mesmo com flags, chave e bindings de provedores ativados", async () => {
+  const { default: worker, IA_PROJECT_LOCKED } = await import(workerUrl);
+  assert.equal(IA_PROJECT_LOCKED, true);
+  let primaryCalls = 0;
+  let rateLimitCalls = 0;
   let fallbackCalls = 0;
-  globalThis.fetch = async (url, options) => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
     fallbackCalls++;
-    assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
-    assert.equal(options.headers.Authorization, "Bearer test-secret");
-    const body = JSON.parse(options.body);
-    assert.equal(body.model, OPENROUTER_MODEL);
-    assert.match(body.messages[0].content, /0,5R_t \+ 0,5F_t/);
-    return new Response(JSON.stringify({
-      choices: [{ message: { content: "Resposta alternativa de teste." } }]
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    throw new Error("nenhum provedor externo pode ser chamado");
   };
-
   const request = new Request("https://example.workers.dev/v1/chat", {
     method: "POST",
     headers: {
@@ -277,47 +220,18 @@ test("Worker usa OpenRouter somente como fallback explicitamente habilitado", as
     },
     body: JSON.stringify({ messages: [{ role: "user", content: "Teste" }] })
   });
-
   try {
     const response = await worker.fetch(request, {
       IA_ENABLED: "true",
       IA_FALLBACK_ENABLED: "true",
       OPENROUTER_API_KEY: "test-secret",
-      AI: { run: async () => { throw new Error("provedor principal indisponível"); } },
-      IA_RATE_LIMITER: { limit: async () => ({ success: true }) }
+      AI: { run: async () => { primaryCalls++; return { response: "não deveria executar" }; } },
+      IA_RATE_LIMITER: { limit: async () => { rateLimitCalls++; return { success: true }; } }
     });
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).reply, "Resposta alternativa de teste.");
-    assert.equal(fallbackCalls, 1);
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-});
-
-test("Worker não chama OpenRouter quando fallback não está explicitamente habilitado", async () => {
-  const { default: worker } = await import(workerUrl);
-  const originalFetch = globalThis.fetch;
-  let fallbackCalls = 0;
-  globalThis.fetch = async () => {
-    fallbackCalls++;
-    throw new Error("não deveria chamar rede");
-  };
-  const request = new Request("https://example.workers.dev/v1/chat", {
-    method: "POST",
-    headers: {
-      Origin: "https://genialidade-producoes-app.pages.dev",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ messages: [{ role: "user", content: "Teste" }] })
-  });
-  try {
-    const response = await worker.fetch(request, {
-      IA_ENABLED: "true",
-      OPENROUTER_API_KEY: "test-secret",
-      AI: { run: async () => { throw new Error("provedor principal indisponível"); } },
-      IA_RATE_LIMITER: { limit: async () => ({ success: true }) }
-    });
-    assert.equal(response.status, 502);
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error, /projeto futuro.*bloqueada/i);
+    assert.equal(primaryCalls, 0);
+    assert.equal(rateLimitCalls, 0);
     assert.equal(fallbackCalls, 0);
   } finally {
     globalThis.fetch = originalFetch;
