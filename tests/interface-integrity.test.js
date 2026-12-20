@@ -53,7 +53,7 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
-  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js"]) {
+  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js"]) {
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
@@ -130,9 +130,10 @@ test("o registro de custos e impactos exige metadados e sinaliza sobreposição 
 });
 
 test("registros causais e impactos podem referenciar acontecimentos do catálogo histórico sem duplicá-los", () => {
-  assert.match(appSource, /function findEvent\(eventId\)/);
-  assert.match(appSource, /\(window\.EVENT_CATALOG\|\|\[\]\)\.find\(event=>event\?\.id===eventId\)/);
-  assert.match(appSource, /origin:"Catálogo histórico"/);
+  const eventReferenceSource = fs.readFileSync(path.join(root, "event-reference.js"), "utf8");
+  assert.match(appSource, /window\.EventReference\.findEvent/);
+  assert.match(appSource, /window\.EventReference\.listEventOptions/);
+  assert.match(eventReferenceSource, /origin:"Catálogo histórico"/);
   assert.match(appSource, /if\(!findEvent\(x\.eventId\)\)/);
   assert.match(appSource, /const relatedEvent=findEvent\(x\.eventId\)/);
   assert.match(appSource, /const event=findEvent\(x\.eventId\)/);
