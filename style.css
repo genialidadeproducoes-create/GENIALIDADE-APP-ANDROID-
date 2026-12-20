@@ -25,23 +25,10 @@
 #main-content:focus{outline:none}
 button,.filebtn{min-height:44px}
 
-/* GENIALIDADE IA — interface de conversa integrada */
-.hero-ia-action{display:block;width:100%;max-width:320px;margin-top:10px;background:#fff;color:#17243b;border:1px solid #d6b56d}
-.ia-intro{margin-top:12px}
-.ia-messages{display:grid;gap:10px;margin:14px 0;max-height:52vh;overflow:auto;overscroll-behavior:contain;padding:2px}
-.ia-message{max-width:94%;padding:12px 14px;border-radius:13px;background:#fff;border:1px solid #e3e7ed}
-.ia-message.user{justify-self:end;background:#17243b;color:#fff;border-color:#17243b}
-.ia-message.assistant{justify-self:start}
-.ia-message b{display:block;font-size:11px;letter-spacing:.03em;margin-bottom:5px}
-.ia-message p{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.ia-form{margin-top:10px}
-.ia-form label{margin-top:0}
-.ia-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.ia-actions .primary{width:auto;flex:1;min-width:150px}
-.ia-clear{background:#edf1f6;color:#344054}
-.ia-quick-prompts{display:grid;gap:8px;margin:14px 0}
-.ia-quick-prompts b{font-size:12px;color:#344054}
-.ia-quick-prompts button{text-align:left;background:#fff;border:1px solid #dce2ea;color:#344054;font-size:12px}
-.ia-privacy{font-size:11px;color:#6b7483;line-height:1.5;margin:14px 2px}
-#genialidadeIaStatus{min-height:20px}
-@media(min-width:600px){.ia-messages{max-height:560px}.ia-quick-prompts{grid-template-columns:1fr 1fr}}
+/* Genialidade IA — cartão informativo de projeto futuro, sem chat ativo. */
+.future-project-action{display:block;width:100%;max-width:340px;margin-top:10px;background:#fff;color:#17243b;border:1px solid #d6b56d}
+.future-project-card{margin-top:14px;padding:20px;border:1px solid #d8dee8;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(20,35,55,.05)}
+.future-project-card h2{margin:10px 0 12px;color:#17243b}
+.future-project-card p{line-height:1.65}
+.future-project-status{display:inline-block;padding:6px 9px;border-radius:6px;background:#eef1f5;color:#455468;font-size:11px;font-weight:800;letter-spacing:.04em}
+.future-project-link{border-style:dashed}
