@@ -53,7 +53,7 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
-  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "iceh-integrity.js"]) {
+  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js"]) {
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
