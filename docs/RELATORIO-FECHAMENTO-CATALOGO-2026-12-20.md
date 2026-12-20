@@ -176,6 +176,14 @@ A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuai
 - A matriz no Painel apresenta os 11 componentes, os pesos oficiais e os estados documentais. A regra `finalScoreEnabled=false` permanece; U1/U2/U3/U5 têm definição individual pendente, U4 precisa de regra de agregação e U6–U11 têm pendências específicas de escala, séries, normalização ou proveniência.
 - PR #16 continua draft/aberta e sem merge. Nenhuma instalação, alteração de permissões ou publicação em produção foi realizada.
 
+## 7E. U9 — inconsistência de proveniência do IND-F-002 (DOC-ICEH-007)
+- Na cópia de auditoria v14.0, `EVD-F-002` e `Validacao_F_Series` apontam para `SRC-F-018` (visualizador secundário), enquanto as 16 observações `OBS-F-0017`–`OBS-F-0032` apontam para `SRC-F-003` (página BIS `Q.US.P`). A divergência está documentada em `ICEH/REGISTRO_RECONCILIACAO_U9_IND_F_002.md` (DOC-ICEH-007).
+- Os valores trimestrais da planilha coincidem com os valores exibidos pelo visualizador secundário para 2007-Q1 a 2010-Q4; isso confirma coerência de transcrição com a página secundária, mas não prova extração direta da base BIS nem confirma o vintage do arquivo.
+- O registro `OK` na tabela de validação confirma vínculo estrutural de identificadores, não validade econômica ou metodológica. O cadastro `SRC-F-003` também exige extração e validação dos dados históricos antes de pontuar.
+- A série oficial BIS `Q.US.P` é trimestral, em percentual, e o portal atualmente exibe cobertura 1999-Q1 a 2026-Q2. A página secundária mostra histórico 2000-Q1 a 2026-Q2. O perímetro é setor privado não financeiro agregado, não apenas famílias ou apenas empresas.
+- DSR mede serviço da dívida (juros + amortizações) em proporção da renda; depende de hipóteses simplificadoras de maturidade média. É mais adequado comparar a evolução dentro da mesma economia do que níveis absolutos entre países. U9 permanece parcial até exportação direta BIS, comparação 1:1 de 16 períodos, reconciliação dos metadados e aprovação da normalização.
+- Referências: BIS série `Q.US.P`; BIS FAQ e documentação DSR; visualizador secundário preservado apenas como conferência. Nenhum valor, vínculo histórico ou status foi silenciosamente sobrescrito.
+
 ## 8. Critérios objetivos de conclusão
 
 O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
