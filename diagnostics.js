@@ -33,7 +33,7 @@
  function appendIncident(input,source){
   const item=input&&typeof input==="object"?input:{};
   const event={id:makeId(),detectedAt:new Date().toISOString(),severity:item.severity==="WARNING"?"WARNING":"ERROR",code:SAFE_CODES.has(item.code)?item.code:"UNCLASSIFIED_ERROR",component:SAFE_COMPONENTS.has(item.component)?item.component:"unknown",errorName:safeToken(item.errorName,"UnknownError",48),status:"OPEN",detailsCount:Number.isInteger(item.detailsCount)&&item.detailsCount>=0?Math.min(item.detailsCount,1000):0};
-  const journal=readJournal(source),events=[...journal.events,...transientEvents,event].slice(-MAX_EVENTS);
+  const journal=readJournal(source),baseEvents=transientEvents.length?transientEvents:journal.events,events=[...baseEvents,event].slice(-MAX_EVENTS);
   if(journal.status==="AVAILABLE"&&journal.storage){
    try{journal.storage.setItem(STORAGE_KEY,JSON.stringify(events));transientEvents=[];return {event,persisted:true,storageStatus:"LOCAL_DEVICE_ONLY"};}
    catch(_){transientEvents=events;return {event,persisted:false,storageStatus:"MEMORY_ONLY"};}
@@ -50,7 +50,8 @@
  function recordSelfCheckFailure(result,source){const checks=Array.isArray(result?.checks)?result.checks:[],failed=checks.filter(item=>item&&item.ok===false);return appendIncident({code:"SELF_CHECK_FAILED",component:"application",errorName:"SelfCheckFailure",detailsCount:failed.length},source);}
  function getSnapshot(source){
   const journal=readJournal(source);
-  const events=[...journal.events,...transientEvents].slice(-MAX_EVENTS);
+  const baseEvents=transientEvents.length?transientEvents:journal.events;
+  const events=baseEvents.slice(-MAX_EVENTS);
   const storageStatus=journal.status==="CORRUPT"?"CORRUPT_PRESERVED":journal.status!=="AVAILABLE"||transientEvents.length?"MEMORY_ONLY":"LOCAL_DEVICE_ONLY";
   return {events:events.slice(-20).reverse(),storageStatus,selfCheck:lastSelfCheck?{status:lastSelfCheck.status,checkedAt:lastSelfCheck.checkedAt,failedCount:lastSelfCheck.failedCount}:null,maxEvents:MAX_EVENTS,independentMonitor:false,immutableLog:false};
  }
