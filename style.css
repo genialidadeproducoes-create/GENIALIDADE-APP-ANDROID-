@@ -51,3 +51,17 @@ button,.filebtn{min-height:44px}
 .system-guidelines{padding-left:20px}
 .system-guidelines li{margin:8px 0;color:#526078;font-size:13px;line-height:1.5}
 @media(min-width:560px){.system-pillars{grid-template-columns:1fr 1fr}}
+
+
+/* Mapa documental ICEH — leitura técnica, sem score calculado. */
+.iceh-recovery-panel{margin-top:18px;padding:15px;background:#fff;border:1px solid #d8dee8;border-radius:14px}
+.iceh-recovery-panel h2{margin:6px 0 9px;color:#17243b;font-size:18px}
+.iceh-recovery-panel h3{margin:23px 0 9px;color:#17243b;font-size:15px}
+.iceh-status{display:inline-block;padding:6px 9px;border:1px solid #c49b48;border-radius:6px;background:#fbf6e9;color:#6b531d;font-size:10px;font-weight:850;letter-spacing:.04em}
+.table-scroll{overflow-x:auto;max-width:100%;margin:10px 0 14px;border:1px solid #e3e7ed;border-radius:10px}
+.iceh-table{width:100%;min-width:760px;border-collapse:collapse;font-size:12px;background:#fff}
+.iceh-table th,.iceh-table td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #edf0f4;line-height:1.45}
+.iceh-table th{background:#f3f5f8;color:#344054;font-size:11px;position:sticky;top:0}
+.iceh-table td:first-child,.iceh-table td:nth-child(2),.iceh-table td:nth-child(3){white-space:nowrap;font-weight:650;color:#344054}
+.iceh-table tr:last-child td{border-bottom:0}
+@media(max-width:560px){.iceh-recovery-panel{padding:12px}.iceh-recovery-panel h2{font-size:17px}}
