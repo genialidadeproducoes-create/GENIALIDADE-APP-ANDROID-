@@ -128,6 +128,15 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
   assert.ok(icehSource.includes("score:null"));
 });
 
+test("o ICEH apresenta a cobertura financeira bruta de 2008 sem classificá-la como score",()=>{
+ assert.ok(appSource.includes("Cobertura financeira bruta — caso 2008"));
+ assert.ok(appSource.includes("238"));
+ assert.ok(appSource.includes("19"));
+ assert.ok(appSource.includes("Pontuações oficiais F1–F6 calculadas"));
+ assert.ok(appSource.includes("Dados brutos organizados não são scores"));
+ assert.ok(icehSource.includes("HISTORICAL_2008_COVERAGE"));
+ assert.ok(icehSource.includes("DADOS_BRUTOS_ESTRUTURALMENTE_INVENTARIADOS_NAO_SCORE"));
+});
 test("o ICEH exibe resultados preliminares e lacunas por componente sem promovê-los ao score",()=>{
  assert.ok(appSource.includes("Resultados preliminares recuperados — não validados"));
  assert.ok(appSource.includes("não entram na fórmula nesta etapa"));
@@ -216,7 +225,7 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v45/);
+  assert.match(serviceWorker, /genialidade-app-shell-v46/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -240,5 +249,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v45/);
+  assert.match(serviceWorker, /genialidade-app-shell-v46/);
 });
