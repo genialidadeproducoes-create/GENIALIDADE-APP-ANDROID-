@@ -2,8 +2,13 @@
 const test=require("node:test"),assert=require("node:assert/strict"),Diagnostics=require("../diagnostics.js");
 function fakeStorage(initial=null,options={}){return {value:initial,writes:0,getItem(){if(options.failRead)throw new Error("read blocked");return this.value;},setItem(_key,value){this.writes++;if(options.failWrite)throw new Error("write blocked");this.value=String(value);}};}
 function cleanEnvironment(){
- const root={StorageSafety:{readValidatedData(){},writeSnapshot(){}},ConsequenceCalculator:{calculateChange(){}},CausalRecordIntegrity:{assess(){}},ImpactCostIntegrity:{assess(){},analyzeOverlap(){}},ICEHIntegrity:{evaluate(){},getTrustedMasterReference(){}},DimensionStatus:{classifyDimension(){}},EventReference:{findEvent(){},listEventOptions(){}},EVENT_CATALOG:[{id:"event-1"}]};
- const ids=new Set(["appStatus","dashboardSummary","projectClosure","icehIntegrity","diagnosticsStatus","diagnosticsLog"]);
+ const root={StorageSafety:{readValidatedData(){},writeSnapshot(){}},
+  ConsequenceCalculator:{calculateChange(){return {status:"CALCULADO",absoluteChange:1,percentChange:50};}},CausalRecordIntegrity:{assess(){}},ImpactCostIntegrity:{assess(){},analyzeOverlap(){}},ICEHIntegrity:{
+   getSpecification(){return {formula:"ICEH = 0,5R + 0,5F",masterRegistryStatus:"VERSAO_MESTRE_1_0_ADOTADA"};},
+   getTrustedMasterReference(){return {version:"ICEH-MESTRE-1.0"};},
+   evaluate(){return {status:"PENDENTE_REGRAS_COMPONENTE",score:null};}
+  },DimensionStatus:{classifyDimension(){}},EventReference:{findEvent(){},listEventOptions(){}},EVENT_CATALOG:[{id:"event-1"}]};
+ const ids=new Set(["appStatus","calcEvent","calcCountry","calcResults","dashboardSummary","projectClosure","icehIntegrity","diagnosticsStatus","diagnosticsLog"]);
  return {root,document:{getElementById(id){return ids.has(id)?{}:null;}}};
 }
 test("registra falha com metadados mínimos sem persistir mensagem, stack ou segredo",()=>{const storage=fakeStorage(),error=new Error("token=segredo-pessoal");error.stack="stack com conteúdo privado";const result=Diagnostics.recordRuntimeFailure(error,"execução",storage);assert.equal(result.persisted,true);const stored=JSON.parse(storage.value);assert.equal(stored.length,1);assert.equal(stored[0].code,"RUNTIME_ERROR");assert.equal(stored[0].errorName,"Error");assert.equal(stored[0].status,"OPEN");assert.doesNotMatch(storage.value,/segredo-pessoal|token=|conteúdo privado|stack/i);});
@@ -12,4 +17,15 @@ test("preserva armazenamento corrompido sem sobrescrevê-lo automaticamente",()=
 test("limita o histórico local sem exceder o tamanho declarado",()=>{const storage=fakeStorage();for(let index=0;index<Diagnostics.MAX_EVENTS+5;index++)Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"application",errorName:"Error"},storage);assert.equal(JSON.parse(storage.value).length,Diagnostics.MAX_EVENTS);assert.equal(Diagnostics.getSnapshot(storage).events.length,20);});
 test("executa verificações somente de leitura e reconhece a camada integrada",()=>{const env=cleanEnvironment(),result=Diagnostics.runReadOnlyChecks(env);assert.equal(result.status,"HEALTHY");assert.equal(result.failedCount,0);assert.ok(result.checks.every(item=>item.ok));assert.equal(Diagnostics.getSnapshot().selfCheck.status,"HEALTHY");});
 test("classifica ausência de dependência como degradada, sem corrigir o componente",()=>{const env=cleanEnvironment();delete env.root.ICEHIntegrity;const result=Diagnostics.runReadOnlyChecks(env);assert.equal(result.status,"DEGRADED");assert.ok(result.checks.some(item=>item.code==="ICEH_INTEGRITY"&&!item.ok));assert.equal(env.root.ICEHIntegrity,undefined);});
+test("o autoteste verifica o contrato sintético da Calculadora sem usar dados reais",()=>{
+ const env=cleanEnvironment(),result=Diagnostics.runReadOnlyChecks(env);
+ assert.ok(result.checks.some(item=>item.code==="CONSEQUENCE_CALCULATOR"&&item.ok));
+});
+test("o autoteste exige que o ICEH preserve o bloqueio metodológico enquanto regras estiverem pendentes",()=>{
+ const env=cleanEnvironment();
+ env.root.ICEHIntegrity.evaluate=()=>({status:"CALCULADO",score:0});
+ const result=Diagnostics.runReadOnlyChecks(env);
+ assert.equal(result.status,"DEGRADED");
+ assert.ok(result.checks.some(item=>item.code==="ICEH_INTEGRITY"&&!item.ok));
+});
 test("o snapshot declara explicitamente que log local não é imutável nem monitor independente",()=>{const snapshot=Diagnostics.getSnapshot();assert.equal(snapshot.independentMonitor,false);assert.equal(snapshot.immutableLog,false);assert.ok(["LOCAL_DEVICE_ONLY","MEMORY_ONLY","CORRUPT_PRESERVED"].includes(snapshot.storageStatus));});

@@ -58,16 +58,31 @@
   const env=environment&&typeof environment==="object"?environment:{},w=env.root||root,d=env.document||(w&&w.document)||null,checks=[];
   const moduleChecks=[
    ["STORAGE_SAFETY",()=>typeof w.StorageSafety?.readValidatedData==="function"&&typeof w.StorageSafety?.writeSnapshot==="function"],
-   ["CONSEQUENCE_CALCULATOR",()=>typeof w.ConsequenceCalculator?.calculateChange==="function"],
+   ["CONSEQUENCE_CALCULATOR",()=>{
+    if(typeof w.ConsequenceCalculator?.calculateChange!=="function")return false;
+    const result=w.ConsequenceCalculator.calculateChange({
+     baseline:2,observed:3,unit:"unidade_sintetica",
+     baselinePeriod:"periodo_base_sintetico",observedPeriod:"periodo_observado_sintetico",
+     source:"Autoteste local",sourceUrl:"https://example.invalid/diagnostico",
+     method:"Contrato sintético de leitura",limitations:"Valores sintéticos; não são dados empíricos."
+    });
+    return result?.status==="CALCULADO"&&result.absoluteChange===1&&result.percentChange===50;
+   }],
    ["CAUSAL_RECORD_INTEGRITY",()=>typeof w.CausalRecordIntegrity?.assess==="function"],
    ["IMPACT_COST_INTEGRITY",()=>typeof w.ImpactCostIntegrity?.assess==="function"&&typeof w.ImpactCostIntegrity?.analyzeOverlap==="function"],
-   ["ICEH_INTEGRITY",()=>typeof w.ICEHIntegrity?.evaluate==="function"&&typeof w.ICEHIntegrity?.getTrustedMasterReference==="function"],
+   ["ICEH_INTEGRITY",()=>{
+    if(typeof w.ICEHIntegrity?.evaluate!=="function"||typeof w.ICEHIntegrity?.getTrustedMasterReference!=="function"||typeof w.ICEHIntegrity?.getSpecification!=="function")return false;
+    const spec=w.ICEHIntegrity.getSpecification();
+    const master=w.ICEHIntegrity.getTrustedMasterReference();
+    const result=w.ICEHIntegrity.evaluate({master,components:{}});
+    return spec?.formula==="ICEH = 0,5R + 0,5F"&&spec?.masterRegistryStatus==="VERSAO_MESTRE_1_0_ADOTADA"&&result?.status==="PENDENTE_REGRAS_COMPONENTE"&&result.score===null;
+   }],
    ["DIMENSION_STATUS",()=>typeof w.DimensionStatus?.classifyDimension==="function"],
    ["EVENT_REFERENCE",()=>typeof w.EventReference?.findEvent==="function"&&typeof w.EventReference?.listEventOptions==="function"],
    ["EVENT_CATALOG",()=>Array.isArray(w.EVENT_CATALOG)&&w.EVENT_CATALOG.length>0]
   ];
   for(const [code,check] of moduleChecks){let ok=false;try{ok=Boolean(check());}catch(_){ok=false;}checks.push({code,ok});}
-  for(const id of ["appStatus","dashboardSummary","projectClosure","icehIntegrity","diagnosticsStatus","diagnosticsLog"]){let ok=false;try{ok=Boolean(d&&typeof d.getElementById==="function"&&d.getElementById(id));}catch(_){ok=false;}checks.push({code:"DOM_"+id.replace(/[^a-zA-Z0-9]/g,"_").toUpperCase(),ok});}
+  for(const id of ["appStatus","calcEvent","calcCountry","calcResults","dashboardSummary","projectClosure","icehIntegrity","diagnosticsStatus","diagnosticsLog"]){let ok=false;try{ok=Boolean(d&&typeof d.getElementById==="function"&&d.getElementById(id));}catch(_){ok=false;}checks.push({code:"DOM_"+id.replace(/[^a-zA-Z0-9]/g,"_").toUpperCase(),ok});}
   const failedCount=checks.filter(item=>!item.ok).length;lastSelfCheck={status:failedCount===0?"HEALTHY":"DEGRADED",checkedAt:new Date().toISOString(),failedCount};
   return {status:lastSelfCheck.status,checkedAt:lastSelfCheck.checkedAt,failedCount,checks};
  }
