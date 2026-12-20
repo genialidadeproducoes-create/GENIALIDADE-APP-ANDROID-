@@ -93,3 +93,11 @@ test("a calculadora distingue causas, propagação, impactos e categorias de per
   assert.match(appSource, /Como os efeitos se espalharam/);
   assert.match(appSource, /Consequências investigadas/);
 });
+
+test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las como pontuação", () => {
+  assert.match(html, /id="projectClosure"/);
+  for (const id of ["PEND-001","PEND-002","PEND-003","PEND-004","PEND-005","PEND-006"]) {
+    assert.ok(html.includes(id), "pendência ausente do roteiro do Painel: " + id);
+  }
+  assert.match(html, /Nenhuma pendência será encerrada por estimativa sem fonte/);
+});
