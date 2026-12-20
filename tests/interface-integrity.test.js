@@ -99,7 +99,7 @@ const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8")
 const closureReport = fs.readFileSync(path.join(root, "docs", "RELATORIO-FECHAMENTO-CATALOGO-2026-12-20.md"), "utf8");
 
 test("o relatório de fechamento reflete a última auditoria do catálogo e a autoridade ICEH 1.0", () => {
-  assert.match(closureReport, /Commit auditado da base documental:\`24bcf1ddd823d209b7c30746e5fd065b8ffbc09e\`/);
+  assert.ok(closureReport.includes("Commit auditado da base documental: `24bcf1ddd823d209b7c30746e5fd065b8ffbc09e`"));
   assert.match(closureReport, /Workflow da auditoria de catálogo:\s*\[50619241035\]/);
   assert.match(closureReport, /21 eventos no catálogo e 106 combinações evento–país auditadas/);
   assert.match(closureReport, /500 indicadores: 245 observados, 149 derivados e 106 estimativas/);
