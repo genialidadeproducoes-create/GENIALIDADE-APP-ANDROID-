@@ -145,3 +145,10 @@ test("o novo módulo de referências de eventos é incluído no cache offline e 
   assert.match(serviceWorker, /genialidade-app-shell-v40/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
+
+test("períodos de relações causais e impactos recebem a janela do acontecimento selecionado", () => {
+  assert.match(html, /id="causalPeriod" name="period"/);
+  assert.match(html, /id="impactPeriod" name="period"/);
+  assert.match(appSource, /syncEventPeriod\("causalEvent","causalPeriod"\)/);
+  assert.match(appSource, /syncEventPeriod\("impactEvent","impactPeriod"\)/);
+});
