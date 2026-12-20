@@ -387,7 +387,7 @@ function reportRuntimeFailure(error,kind="execução"){
  const status=document.querySelector("#appStatus");
  const raw=error&&typeof error.message==="string"?error.message:String(error||"erro não identificado");
  const detail=raw.replace(/\\s+/g," ").slice(0,180);
- if(status)status.textContent="Falha na "+kind+": "+detail+". Os dados locais não foram alterados automaticamente.";
+ if(status)status.textContent="Falha na "+kind+": "+detail+". O diagnóstico não altera os dados locais.";
  console.error("Falha GENIALIDADE ("+kind+"):",error);
 }
 window.addEventListener("error",event=>{
