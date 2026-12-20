@@ -152,3 +152,8 @@ test("períodos de relações causais e impactos recebem a janela do acontecimen
   assert.match(appSource, /syncEventPeriod\("causalEvent","causalPeriod"\)/);
   assert.match(appSource, /syncEventPeriod\("impactEvent","impactPeriod"\)/);
 });
+
+test("o preenchimento automático não sobrescreve um período editado manualmente", () => {
+  assert.match(appSource, /const canAutofill=!input\.value\.trim\(\)\|\|\(input\.dataset\.autofilled==="true"&&input\.value===autoValue\)/);
+  assert.match(appSource, /input\.addEventListener\("input",\(\)=>\{if\(input\.value!==input\.dataset\.autofilledValue\)/);
+});
