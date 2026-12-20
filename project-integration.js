@@ -16,7 +16,7 @@
    ["CALCULATOR",typeof calculator?.calculateChange==="function"],
    ["IMPACT_COST_INTEGRITY",typeof impactIntegrity?.assess==="function"&&typeof impactIntegrity?.analyzeOverlap==="function"],
    ["CAUSAL_RECORD_INTEGRITY",typeof causalIntegrity?.assess==="function"],
-   ["ICEH_INTEGRITY",typeof icehIntegrity?.evaluate==="function"&&typeof icehIntegrity?.getTrustedMasterReference==="function"]
+   ["ICEH_INTEGRITY",typeof icehIntegrity?.evaluate==="function"&&typeof icehIntegrity?.getTrustedMasterReference==="function"&&typeof icehIntegrity?.getSpecification==="function"&&typeof icehIntegrity?.isTrustedMaster==="function"]
   ];
   const missingServices=requiredServices.filter(([,ok])=>!ok).map(([name])=>name);
   if(missingServices.length){
@@ -75,8 +75,12 @@
    components:isObject(data.icehComponents)?data.icehComponents:{}
   });
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
-  const icehSpecification=typeof icehIntegrity.getSpecification==="function"?icehIntegrity.getSpecification():{};
-  const methodologyReady=icehSpecification.calculationEnabled===true;
+  const icehSpecification=icehIntegrity.getSpecification();
+  const masterTrusted=icehIntegrity.isTrustedMaster(master)===true;
+  const specMatchesMaster=icehSpecification.masterRegistryStatus==="VERSAO_MESTRE_1_0_ADOTADA"&&
+   master?.documentBlobSha1===icehSpecification.masterDocumentBlobSha1&&
+   master?.sourceUrl===icehSpecification.masterDocumentUrl;
+  const methodologyReady=icehSpecification.calculationEnabled===true&&masterTrusted&&specMatchesMaster;
   const pendingIceh=list(icehResult.pendingRuleComponents);
   const missingIceh=list(icehResult.missingComponents);
   const invalidIceh=list(icehResult.invalidComponents);
@@ -122,6 +126,8 @@
     status:exposedIcehStatus,
     score:exposedIcehScore,
     gatePreserved:icehGatePreserved,
+    masterTrusted,
+    specificationMatchesMaster:specMatchesMaster,
     pendingRuleComponents:pendingIceh,
     missingComponents:missingIceh,
     invalidComponents:invalidIceh,
