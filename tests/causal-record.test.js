@@ -67,8 +67,8 @@ test("não aceita nome ou papel de agente junto de estado explicitamente não in
   agentIdentificationNote:"A fonte não permite individualizar o agente."
  });
  assert.equal(result.status,"PENDENTE");
- assert.ok(result.missing.includes("agent_conflita_com_estado_nao_individualizado"));
- assert.ok(result.missing.includes("agentRole_conflita_com_estado_nao_individualizado"));
+ assert.ok(result.missing.includes("agent_conflita_com_estado_sem_entidade_identificada"));
+ assert.ok(result.missing.includes("agentRole_conflita_com_estado_sem_entidade_identificada"));
 });
 test("exige estado explícito e nota quando o agente está em apuração",()=>{
  const missingState=assess({...complete,agentIdentificationStatus:"",agent:"",agentRole:""});
