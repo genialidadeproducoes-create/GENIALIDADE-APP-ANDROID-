@@ -116,3 +116,23 @@ test("a violação do bloqueio ICEH é exposta como falha e nunca propaga score"
  assert.equal(result.iceh.gatePreserved,false);
  assert.equal(result.iceh.score,null);
 });
+
+test("regra reconciliada com dados ausentes mantém o ICEH bloqueado sem score",()=>{
+ const pendingDataIceh={...icehIntegrity,
+  evaluate(){return {status:"PENDENTE_DADOS",score:null,pendingRuleComponents:[],missingComponents:["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"],invalidComponents:[]};}
+ };
+ const result=build({}, {...services,icehIntegrity:pendingDataIceh});
+ assert.equal(result.iceh.status,"PENDENTE_DADOS");
+ assert.equal(result.iceh.gatePreserved,true);
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.missingComponents.length,11);
+});
+test("score ICEH só atravessa a integração quando o motor declara cálculo válido e nenhuma pendência",()=>{
+ const calculatedIceh={...icehIntegrity,
+  evaluate(){return {status:"CALCULADO",score:65.5,pendingRuleComponents:[],missingComponents:[],invalidComponents:[]};}
+ };
+ const result=build({}, {...services,icehIntegrity:calculatedIceh});
+ assert.equal(result.iceh.status,"CALCULADO");
+ assert.equal(result.iceh.gatePreserved,true);
+ assert.equal(result.iceh.score,65.5);
+});
