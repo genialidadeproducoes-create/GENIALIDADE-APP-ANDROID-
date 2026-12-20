@@ -52,7 +52,11 @@
     }
 
     const events = data.events || [];
-    const eventIds = new Set(events.map(row => row.id));
+    const catalogEvents = Array.isArray(catalog) ? catalog : [];
+    const eventIds = new Set([
+      ...events.map(row => row.id),
+      ...catalogEvents.map(event => event && event.id).filter(id => typeof id === "string" && id.trim())
+    ]);
     for (const collection of EVENT_LINKED_COLLECTIONS) {
       for (const record of data[collection] || []) {
         if (record.eventId && !eventIds.has(record.eventId)) {
@@ -100,7 +104,6 @@
     }
   }
 
-  const catalogEvents = Array.isArray(catalog) ? catalog : [];
     const catalogById = new Map(catalogEvents.map(event => [event.id, event]));
     const studyKeys = new Set();
 
