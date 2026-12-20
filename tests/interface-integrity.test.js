@@ -130,8 +130,8 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
 
 test("o ICEH apresenta a cobertura financeira bruta de 2008 sem classificá-la como score",()=>{
  assert.ok(appSource.includes("Cobertura financeira bruta — caso 2008"));
- assert.ok(appSource.includes("238"));
- assert.ok(appSource.includes("19"));
+ assert.ok(icehSource.includes("observationCount:238"));
+ assert.ok(icehSource.includes("indicatorCount:19"));
  assert.ok(appSource.includes("Pontuações oficiais F1–F6 calculadas"));
  assert.ok(appSource.includes("Dados brutos organizados não são scores"));
  assert.ok(icehSource.includes("HISTORICAL_2008_COVERAGE"));
