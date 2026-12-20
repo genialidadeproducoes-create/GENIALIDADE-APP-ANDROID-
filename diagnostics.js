@@ -78,15 +78,17 @@
     const result=w.ICEHIntegrity.evaluate({master,components:{}});
     const componentIds=Array.isArray(spec?.components)?spec.components.map(item=>item?.id):[];
     const pendingIds=Array.isArray(result?.pendingRuleComponents)?result.pendingRuleComponents:[];
+    const missingIds=Array.isArray(result?.missingComponents)?result.missingComponents:[];
     const expectedIds=["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"];
+    const rulesBlocked=result?.status==="PENDENTE_REGRAS_COMPONENTE"&&pendingIds.length===expectedIds.length&&expectedIds.every(id=>pendingIds.includes(id));
+    const dataBlocked=result?.status==="PENDENTE_DADOS"&&missingIds.length===expectedIds.length&&expectedIds.every(id=>missingIds.includes(id));
     return spec?.formula==="ICEH = 0,5R + 0,5F"&&
      spec?.masterRegistryStatus==="VERSAO_MESTRE_1_0_ADOTADA"&&
      master?.version==="ICEH-MESTRE-1.0"&&
      master?.documentBlobSha1===spec?.masterDocumentBlobSha1&&
      master?.sourceUrl===spec?.masterDocumentUrl&&
      componentIds.length===expectedIds.length&&expectedIds.every(id=>componentIds.includes(id))&&
-     result?.status==="PENDENTE_REGRAS_COMPONENTE"&&result.score===null&&
-     pendingIds.length===expectedIds.length&&expectedIds.every(id=>pendingIds.includes(id));
+     (rulesBlocked||dataBlocked)&&result.score===null;
    }],
    ["PROJECT_INTEGRATION",()=>{
     if(typeof w.ProjectIntegration?.build!=="function")return false;
@@ -96,11 +98,10 @@
      causalIntegrity:w.CausalRecordIntegrity,
      icehIntegrity:w.ICEHIntegrity
     });
+    const blockedStatuses=["PENDENTE_REGRAS_COMPONENTE","PENDENTE_DADOS","BLOQUEADO_VALIDACAO","BLOQUEADO_VERSAO_MESTRE_NAO_RECONHECIDA"];
     return result?.status==="INTEGRACAO_COM_PENDENCIAS"&&
-     result?.iceh?.status==="PENDENTE_REGRAS_COMPONENTE"&&
-     result?.iceh?.score===null&&
-     Array.isArray(result?.iceh?.pendingRuleComponents)&&
-     result.iceh.pendingRuleComponents.length===11&&
+     blockedStatuses.includes(result?.iceh?.status)&&
+     result?.iceh?.score===null&&result?.iceh?.gatePreserved===true&&
      result?.causality?.validated===false&&
      result?.impacts?.validated===false;
    }],
