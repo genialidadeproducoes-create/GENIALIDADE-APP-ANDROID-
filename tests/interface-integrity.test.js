@@ -16,6 +16,15 @@ function captures(pattern, source, group = 1) {
 
 const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
 
+test("falhas ao abrir o aplicativo exibem diagnóstico útil sem alterar os dados locais", () => {
+  const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  assert.match(app, /function reportRuntimeFailure\(error,kind="execução"\)/);
+  assert.match(app, /addEventListener\("error",event=>/);
+  assert.match(app, /addEventListener\("unhandledrejection",event=>/);
+  assert.match(app, /reportRuntimeFailure\(error,"inicialização"\)/);
+  assert.match(app, /Os dados locais não foram alterados automaticamente/);
+});
+
 test("a navegação superior oferece rolagem horizontal, foco visível e área de toque acessível", () => {
   assert.match(html, /<nav id="tabs"[^>]*aria-label="Navegação principal"/);
   assert.match(css, /nav\s*\{[^}]*overflow-x:\s*auto/s);
