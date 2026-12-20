@@ -13,6 +13,17 @@ function captures(pattern, source, group = 1) {
   return [...source.matchAll(pattern)].map(match => match[group]);
 }
 
+
+const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
+
+test("a navegação superior oferece rolagem horizontal, foco visível e área de toque acessível", () => {
+  assert.match(html, /<nav id="tabs"[^>]*aria-label="Navegação principal"/);
+  assert.match(css, /nav\s*\{[^}]*overflow-x:\s*auto/s);
+  assert.match(css, /nav button\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(css, /nav button:focus-visible\s*\{[^}]*outline:\s*3px/s);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
 const sectionIds = new Set(captures(/<section\b[^>]*\bid=["']([^"']+)["']/g, html));
 
 test("cada aba principal aponta para uma seção existente", () => {
