@@ -225,7 +225,7 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v44/);
+  assert.match(serviceWorker, /genialidade-app-shell-v45/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -249,5 +249,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v44/);
+  assert.match(serviceWorker, /genialidade-app-shell-v45/);
 });
