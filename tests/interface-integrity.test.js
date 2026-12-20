@@ -139,3 +139,9 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
   assert.match(appSource, /const event=findEvent\(x\.eventId\)/);
   assert.match(appSource, /function catalogPeriodFor\(eventId\)/);
 });
+
+test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
+  const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  assert.match(serviceWorker, /genialidade-app-shell-v40/);
+  assert.match(serviceWorker, /"\.\/event-reference\.js"/);
+});
