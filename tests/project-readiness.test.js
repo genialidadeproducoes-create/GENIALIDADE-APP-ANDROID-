@@ -20,6 +20,7 @@ const indicator = {
 };
 
 const causal = {
+  eventId: "event-1",
   agent: "Instituição",
   action: "Decisão documentada",
   mechanism: "Canal de transmissão",
