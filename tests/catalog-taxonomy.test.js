@@ -103,7 +103,7 @@ test("registra as nove recapitalizações bancárias informadas na Tabela A2 sem
     assert.match(indicator.source, /FMI.*2026\/094/);
     assert.equal(dimensions.financeiro.test(indicator.name), true);
     assert.equal(dimensions.custos_danos.test(indicator.name), false);
-    assert.match(indicator.limitations, /Não deve ser interpretado automaticamente como custo fiscal líquido total/);
+    assert.match(indicator.limitations, /não deve ser interpretado automaticamente como custo fiscal líquido total/i);
   }
 });
 
