@@ -7,20 +7,20 @@
 
 Cada relação causal está vinculada a um acontecimento salvo e pode registrar:
 
-1. Estado da identificação de agente(s): identificado, grupo/instituição, não individualizado, em investigação ou não aplicável.
-2. Agente(s), grupo(s) ou instituição(ões), quando a fonte os identifica; o campo é opcional conforme o estado declarado.
+1. Estado da identificação de agente(s): identificado, grupo/instituição, não individualizado, em investigação ou não aplicável. Esse estado é obrigatório para impedir que a ausência de identificação seja confundida com uma omissão acidental.
+2. Agente(s), grupo(s) ou instituição(ões), quando a fonte os identifica. O campo é opcional para os estados “não individualizado”, “em investigação” e “não aplicável”; nomes múltiplos podem ser separados por ponto e vírgula, sem que isso crie vínculos cadastrais individuais.
 3. Decisão ou ação.
-3. Mecanismo de transmissão.
-4. Sequência temporal e geográfica.
-5. População, setor ou território afetado.
-6. Contrafactual considerado.
-7. Fatores concorrentes.
-8. Método de atribuição.
-9. Evidência principal e URL HTTP(S).
-10. Período de referência.
-11. Limitações e incertezas.
+4. Mecanismo de transmissão.
+5. Sequência temporal e geográfica.
+6. População, setor ou território afetado.
+7. Contrafactual considerado.
+8. Fatores concorrentes.
+9. Método de atribuição.
+10. Evidência principal e URL HTTP(S).
+11. Período de referência.
+12. Limitações e incertezas.
 
-Os campos podem permanecer vazios durante a investigação. O registro deve ser salvo como pendente, em vez de impedir o pesquisador de documentar uma hipótese incompleta.
+Os campos investigativos podem permanecer vazios e o registro pode ser salvo como pendente. A identificação do agente não é inferida a partir do evento, de um grupo afetado ou da mera existência de uma consequência.
 
 ## Estados e limites
 
