@@ -157,3 +157,19 @@ test("a interface mantém os limites do cadastro-mestre e não apresenta parâme
   assert.ok(map.includes("não redistribuir pesos"));
 });
 
+test("a metodologia registra a leitura concluída dos dois formatos da Tabela 5 do IBGE", () => {
+  assert.ok(html.includes("Tabela 5 do IBGE — leitura e conferência concluídas"));
+  assert.ok(html.includes("tab05.xls e tab05.ods"));
+  assert.ok(html.includes("Não repetir a leitura"));
+});
+
+test("R1, R3 e R5 permanecem aprovados para preservação e não são redefinidos", () => {
+  const start=html.indexOf('id="iceh-recovery-map"');
+  const end=html.indexOf("</div>",start);
+  const map=html.slice(start,start+7000);
+  assert.ok(map.includes("PRESERVAR — não repetir leitura nem redefinir métrica"));
+  assert.ok(map.includes("R1"));
+  assert.ok(map.includes("R3"));
+  assert.ok(map.includes("R5"));
+});
+
