@@ -77,7 +77,7 @@ function renderProjectIntegration(){
   impacts:db.impacts||[],
   countryStudies:db.countryStudies||[],
   master:window.ICEHIntegrity?.getTrustedMasterReference?.(),
-  icehComponents:{}
+  icehComponents:window.ProjectIntegration.collectIcehComponents(db.countryStudies||[],db.evidences||[],window.ICEHIntegrity.getSpecification()).components
  },{
   calculator:window.ConsequenceCalculator,
   impactIntegrity:window.ImpactCostIntegrity,
