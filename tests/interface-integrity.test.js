@@ -98,16 +98,18 @@ const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8")
 
 test("a interface mantém o ICEH bloqueado até reconciliar o cadastro-mestre original", () => {
   assert.ok(html.includes("ICEH = 0,5R + 0,5F"));
-  assert.ok(html.includes("ICEH — cálculo final bloqueado até reconciliação do cadastro-mestre original"));
-  assert.ok(html.includes("PEND-001 · Cadastro-mestre ICEH original"));
-  assert.ok(html.includes("PEND-001 permanece aberta"));
+  assert.ok(html.includes("ICEH — cálculo pendente até reconciliação das regras dos componentes"));
+  assert.ok(html.includes("PEND-001 · Autoridade da Versão-Mestre ICEH 1.0"));
+  assert.ok(html.includes("PEND-001 está concluída"));
   assert.ok(appSource.includes("initIcehIntegrity()"));
-  assert.ok(appSource.includes("ICEHIntegrity.evaluate({components:{}})"));
-  assert.ok(!appSource.includes('version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto"'));
+  assert.ok(appSource.includes("ICEHIntegrity.getTrustedMasterReference()"));
+  assert.ok(appSource.includes("ICEHIntegrity.evaluate({master,components:{}})"));
+  assert.ok(appSource.includes("const master=window.ICEHIntegrity.getTrustedMasterReference()"));
   assert.ok(appSource.includes("Estado do motor:"));
   assert.ok(appSource.includes("spec.masterRegistryStatus"));
-  assert.ok(icehSource.includes("calculationEnabled:false"));
-  assert.ok(icehSource.includes("CADASTRO_MESTRE_ORIGINAL_NAO_RECONCILIADO"));
+  assert.ok(icehSource.includes("calculationGate"));
+  assert.ok(icehSource.includes("VERSAO_MESTRE_1_0_ADOTADA"));
+  assert.ok(icehSource.includes("PENDENTE_REGRAS_COMPONENTE"));
   assert.ok(icehSource.includes("score:null"));
 });
 
