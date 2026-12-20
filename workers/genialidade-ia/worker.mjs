@@ -1,3 +1,4 @@
+const IA_PROJECT_LOCKED = true;
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const OPENROUTER_MODEL = "openrouter/free";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -110,6 +111,7 @@ async function runOpenRouter(apiKey, messages) {
 export {
   MODEL,
   OPENROUTER_MODEL,
+  IA_PROJECT_LOCKED,
   SYSTEM_PROMPT,
   isAllowedOrigin,
   validateMessages,
@@ -135,10 +137,17 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
-      return jsonResponse({ status: "ok", service: "GENIALIDADE IA", version: "preview" }, 200, origin);
+      return jsonResponse({ status: "planned", locked: IA_PROJECT_LOCKED, service: "GENIALIDADE IA", message: "Projeto futuro bloqueado. Nenhuma inferência ou cobrança será executada." }, 200, origin);
     }
     if (request.method !== "POST" || url.pathname !== "/v1/chat") {
       return jsonResponse({ error: "Rota não encontrada." }, 404, origin);
+    }
+    // Bloqueio fixo nesta etapa: mesmo que variáveis ou chaves sejam configuradas,
+    // o endpoint não lê o corpo, não consulta limitadores e não chama provedores.
+    if (IA_PROJECT_LOCKED) {
+      return jsonResponse({
+        error: "A GENIALIDADE IA é um projeto futuro e permanece bloqueada. Nenhuma inferência ou cobrança será executada."
+      }, 503, origin);
     }
     if (!/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type") || "")) {
       return jsonResponse({ error: "Use o formato JSON." }, 415, origin);
