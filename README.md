@@ -90,7 +90,7 @@ Consulte a aba **Actions** do repositório para verificar o resultado de cada ex
 
 Execute `npm run check:syntax` para verificar a sintaxe e `npm run test:unit` para executar os testes isolados de formato, importação, exportação, integridade de backup e acessibilidade. O workflow **Testes de integridade do aplicativo** roda essas verificações no GitHub Actions quando os arquivos relacionados são alterados. A compilação Android também executa a mesma suíte antes de gerar o APK, e os gatilhos incluem os módulos de formato e segurança do armazenamento, além dos arquivos de teste. Cada execução também publica um artefato TAP de fácil leitura por 30 dias, inclusive em caso de falha.
 
-A suíte contém 51 testes automatizados: 11 de integridade estrutural, 16 de formato, ciclo JSON e integração de backup, 13 de persistência local e 11 de acessibilidade. Os testes de integridade cobrem coleções, identificadores únicos, relações com acontecimentos, vínculos das fichas nacionais ao catálogo e preservação do objeto de entrada. Os testes de armazenamento simulam acesso bloqueado à API local, leitura bloqueada, JSON corrompido, validação rejeitada, falha de gravação e restauração do último snapshot válido sem escrever sobre a cópia original. Eles não calculam o ICEH nem substituem a validação documental da tabela-mestre.
+A quantidade de testes automatizados evolui com os módulos; consulte o relatório TAP de cada execução para a contagem efetiva. A suíte cobre integridade estrutural, acessibilidade, formato e ciclo de backup, persistência local, catálogo e taxonomia, rastreabilidade, Calculator/causalidade, custos e impactos, ICEH, referências de eventos e integridade da interface. Os testes de armazenamento simulam acesso bloqueado à API local, leitura bloqueada, JSON corrompido, validação rejeitada, falha de gravação e restauração do último snapshot válido sem escrever sobre a cópia original. Os testes verificam regras de software; não substituem validação documental dos dados nem demonstram causalidade real.
 
 
 A suíte verifica o formato de backup (envelope, versão, serialização, compatibilidade com JSON legado e rejeição de arquivos malformados), além de requisitos de acessibilidade estática: idioma do documento, nomes e destinos da navegação, estado da página atual, regiões de status, associação de rótulos a campos, anel de foco visível, acesso por teclado ao seletor de backup e respeito à preferência por movimento reduzido. Ao mudar de seção, o foco segue para o título da área. Essas verificações são preventivas e não substituem uma avaliação com leitores de tela e testes em aparelhos reais.
@@ -117,7 +117,7 @@ O comando `npx cap add android` é necessário apenas na primeira criação da p
 3. Testar fluxos de backup, exclusão, recuperação e integridade referencial em cenários extremos.
 4. Auditar acessibilidade, navegação por teclado, contraste e experiência em telas pequenas.
 5. Testar instalação e execução em aparelhos Android reais.
-6. Recuperar e reconciliar a tabela-mestre ICEH antes de qualquer cálculo final.
+6. Reconciliar e testar as regras individuais dos 11 componentes na Versão-Mestre ICEH 1.0 antes de liberar qualquer cálculo final.
 7. Avaliar sincronização e autenticação apenas com projeto de segurança, privacidade e governança de dados.
 
 ---
