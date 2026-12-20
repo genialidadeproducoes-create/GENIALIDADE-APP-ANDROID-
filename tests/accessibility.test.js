@@ -139,3 +139,21 @@ test("GENIALIDADE SYSTEM pode ser aberta pelas áreas de navegação", () => {
   const links = html.split('data-open-view="genialidadeSystem"').length - 1;
   assert.ok(links >= 2, "esperados atalhos em Início e Mais");
 });
+
+test("a aba de metodologia apresenta o mapa documental ICEH sem liberar pontuação", () => {
+  assert.ok(html.includes('id="iceh-recovery-map"'), "mapa ICEH recuperado não encontrado");
+  assert.ok(html.includes("Danos físicos, estoque de capital e disponibilidade operacional"));
+  assert.ok(html.includes("U6 — Crédito") && html.includes("U7 — Liquidez") && html.includes("U11 — Solvência e risco"));
+  assert.ok(html.includes("Soma parcial documentada: 34,847 — NÃO É SCORE FINAL."));
+  assert.ok(html.includes("Não recuperado"));
+  assert.ok(html.includes("nenhum score histórico calculado"));
+});
+
+test("a interface mantém os limites do cadastro-mestre e não apresenta parâmetros U como pesos adicionais", () => {
+  const start = html.indexOf('id="iceh-recovery-map"');
+  const map = html.slice(start, start + 13000);
+  assert.ok(map.includes("não substitui o cadastro-mestre aprovado"));
+  assert.ok(map.includes("U é parâmetro operacional, não peso adicional"));
+  assert.ok(map.includes("não redistribuir pesos"));
+});
+
