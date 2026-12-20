@@ -93,3 +93,20 @@ test("separa os cinco resultados preliminares recuperados das seis lacunas sem a
  assert.equal(result.score,null);
  assert.equal(result.pendingRuleComponents.length,11);
 });
+
+test("registra a cobertura bruta do caso 2008 sem convertê-la em score",()=>{
+ const coverage=ICEH.getSpecification().historicalCoverage2008;
+ assert.equal(coverage.status,"DADOS_BRUTOS_ESTRUTURALMENTE_INVENTARIADOS_NAO_SCORE");
+ assert.equal(coverage.workbookVersions.length,2);
+ assert.deepEqual(coverage.workbookVersions,["v13.13","v14.0"]);
+ assert.equal(coverage.observationCount,238);
+ assert.equal(coverage.indicatorCount,19);
+ assert.equal(coverage.officialScoresCalculated,0);
+ assert.deepEqual(coverage.components.map(x=>[x.id,x.observations]),[["F1",16],["F2",29],["F3",48],["F4",80],["F5",5],["F6",60]]);
+ assert.ok(coverage.limitations.some(x=>x.includes("exportação direta")));
+ assert.equal(coverage.source.commitSha,"59e22cc133b3fb86f56360b850a9576525f77de1");
+ assert.equal(coverage.source.blobSha1,"bef79efb6eaef87aab1c3a818406f2bafe0a7a01");
+ const result=ICEH.evaluate({master,components:allComponents()});
+ assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
+ assert.equal(result.score,null);
+});
