@@ -184,6 +184,16 @@ A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuai
 - DSR mede serviço da dívida (juros + amortizações) em proporção da renda; depende de hipóteses simplificadoras de maturidade média. É mais adequado comparar a evolução dentro da mesma economia do que níveis absolutos entre países. U9 permanece parcial até exportação direta BIS, comparação 1:1 de 16 períodos, reconciliação dos metadados e aprovação da normalização.
 - Referências: BIS série `Q.US.P`; BIS FAQ e documentação DSR; visualizador secundário preservado apenas como conferência. Nenhum valor, vínculo histórico ou status foi silenciosamente sobrescrito.
 
+## 7F. Estado integrado após DOC-ICEH-007 — commit e32e8c5 (20/12/2026)
+- Código atual da branch: `e32e8c5a95fed0fbbf5bf714c021430ada51e5d9`; interface 42 inclui o detalhe específico de proveniência em U9 no quadro de 11 componentes.
+- Integridade: workflow `50622943864`, **175 testes aprovados, zero falhas**. O teste do quadro confere U9, SRC-F-018 e SRC-F-003.
+- Cloudflare Pages preview: **success**, URL `https://4fe1b8cd.genialidade-producoes-app.pages.dev`; branch preview `https://feat-genialidade-system-in-d.genialidade-producoes-app.pages.dev`.
+- Cloudflare Workers Builds: **success**, preview build `7e96441f-b342-4d86-a8b1-99a9aa304181`, associado à branch de desenvolvimento. O check aponta para a página de build no painel Cloudflare; não foi recebida URL pública independente do Worker.
+- Android run `50622943787` ainda estava na etapa `assembleDebug` na última consulta; etapas anteriores concluíram. Aguardando artefato e diagnóstico final de assinatura para considerar build Android desta revisão concluído.
+- DOC-ICEH-007 identifica uma inconsistência de metadados em IND-F-002: EVD-F-002/Validacao_F_Series referenciam SRC-F-018; as 16 observações individuais referenciam SRC-F-003. O status `OK` é apenas estrutural. Os 16 valores permanecem preservados e U9 permanece parcial até exportação BIS com vintage e comparação 1:1.
+- O relatório de referência U9 está no repositório integrado em `ICEH/REGISTRO_RECONCILIACAO_U9_IND_F_002.md`; matriz e pendência PEND-027 foram atualizadas.
+- Não houve instalação, merge, mudança de permissões ou publicação de produção.
+
 ## 8. Critérios objetivos de conclusão
 
 O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
