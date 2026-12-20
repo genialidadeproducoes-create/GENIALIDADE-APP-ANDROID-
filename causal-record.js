@@ -21,7 +21,7 @@
    readyForReview:missing.length===0,
    validated:false,
    agentIdentificationStatus:AGENT_STATUSES.includes(x.agentIdentificationStatus)?x.agentIdentificationStatus:"NAO_CLASSIFICADO",
-   note:"A identificação do agente deve refletir a fonte. Agente não individualizado é um estado válido quando declarado; completude não comprova autenticidade, nexo causal ou responsabilidade. A validação exige revisão humana e evidência independente."
+   note:"A identificação do agente deve refletir a fonte. Agente não individualizado é um estado válido quando declarado; completude dos campos não comprova autenticidade da fonte nem causalidade ou responsabilidade. A validação exige revisão humana documentada e evidência independente."
   };
  }
  root.CausalRecordIntegrity={assess,requiredFields:REQUIRED.slice(),agentStatuses:AGENT_STATUSES.slice()};
