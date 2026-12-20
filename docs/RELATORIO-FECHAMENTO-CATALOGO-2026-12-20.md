@@ -157,6 +157,14 @@ A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuai
 - Checks do commit `3af82e6`: Cloudflare Pages **success** (prévia `https://e485599c.genialidade-producoes-app.pages.dev`) e Workers Builds **success** (prévia da branch `feat/genialidade-system-in-development`, build ID `259adf84-ed0d-490e-9c43-25e76df71c5d`). Nenhuma publicação de produção foi executada.
 - PR #16 permanece draft/aberta, sem merge. A validação da prévia e o APK de depuração não equivalem a aceite final nem autorizam instalação.
 
+## 7C. Reconciliação documental dos onze componentes ICEH — DOC-ICEH-006
+- No repositório integrado foi criado `ICEH/REGISTRO_RECONCILIACAO_COMPONENTES_1_0.md` (DOC-ICEH-006), referenciado pela especificação `ICEH/ESPECIFICACAO.md`.
+- A matriz separa correspondência estrutural, descritor recuperado, regra operacional completa e validação empírica; preserva R1–R5 a 10% cada e F1–F6 a 1/12 exato cada.
+- U1, U2, U3 e U5 continuam sem definição individual integral transcrita nas cópias examinadas; U4 tem descritor recuperado, mas precisa da regra de agregação; U6–U11 têm domínios identificados com pendências individuais de série, escala, normalização, proveniência e escopo.
+- U9/IND-F-002 mantém divergência documentada entre fonte principal secundária SRC-F-018 e série direta BIS SRC-F-003; os 16 valores precisam ser conferidos por período, unidade e vintage antes de alterar papéis das fontes.
+- U10 tem sinais/métodos candidatos (FSI 2.0, YTM corporativo, WIG-Ukraine e volatilidade de 30 dias), mas não uma série/fórmula completa aprovada.
+- A matriz não cria parâmetros nem pontuações; o ICEH integral continua bloqueado até cumprir os gates individuais e os dados necessários. Os resultados preliminares Ucrânia 2022 e o inventário descritivo de 2008 permanecem como tais.
+
 ## 8. Critérios objetivos de conclusão
 
 O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
