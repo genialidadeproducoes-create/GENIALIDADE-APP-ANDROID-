@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 39
+**Versão da interface:** 40
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -17,11 +17,11 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 ## Módulos
 
 - **Catálogo histórico:** consulta de acontecimentos e informações documentais disponíveis.
-- **Calculadora das Consequências e Causalidade:** organização de eventos, causas, impactos, avaliações e evidências.
+- **Calculadora das Consequências e Causalidade:** organização de acontecimentos, causas, impactos e evidências; comparação quantitativa entre linha de base e valor observado, com fonte, períodos, unidade, método e limitações obrigatórios.
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
 - **Prontidão dos módulos:** o Painel apresenta comparações quantitativas com linha de base, completude causal para revisão, registros de custo/impacto e alertas de possível sobreposição, sem confundir prontidão com validação.
-- **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
+- **Backup:** exportação e importação de dados locais em JSON, incluindo comparações quantitativas, com verificações de estrutura, identificadores, metadados e vínculos entre registros.
 - **GENIALIDADE SYSTEM:** arquitetura de inteligência, segurança e tecnologia em desenvolvimento, apresentada como área informativa; seus recursos operacionais ainda não estão ativos.
 - **Especificação arquitetural:** [GENIALIDADE SYSTEM — arquitetura e salvaguardas](docs/GENIALIDADE-SYSTEM-ARQUITETURA.md).
 - **GENIALIDADE IA:** projeto futuro identificado por um cartão informativo; permanece bloqueado, sem chat, áudio, inferência, chamadas externas ou custos.
@@ -43,6 +43,7 @@ A leitura e a conferência dos arquivos `tab05.xls` e `tab05.ods` da Tabela 5 do
 - Indicadores devem manter fonte, período, unidade, método, classificação metodológica e limitações explícitas.
 - Classificações permitidas no catálogo: `observado`, `derivado`, `estimativa` e `proxy`; a classificação não substitui a análise de causalidade.
 - Separar observação, cálculo derivado, estimativa/proxy, correlação, hipótese causal e atribuição.
+- Comparações numéricas exigem linha de base e valor observado na mesma unidade, períodos identificados, fonte HTTP(S), método e limitações; variação aritmética não é prova de causalidade.
 - Evitar dupla contagem de danos e perdas.
 - Não calcular score final do ICEH enquanto as definições e regras de normalização de todos os componentes não estiverem reconciliadas, testadas e vinculadas a dados rastreáveis na Versão-Mestre 1.0.
 
