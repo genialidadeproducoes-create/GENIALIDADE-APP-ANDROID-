@@ -96,15 +96,15 @@ test("cada destino da navegação principal aparece uma única vez", () => {
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
 
-test("a interface do ICEH expõe o bloqueio do cadastro-mestre sem apresentar score", () => {
+test("a interface do ICEH reconhece a versão-mestre 1.0 e mantém a validação por componente", () => {
   assert.match(html, /ICEH = 0,5R \+ 0,5F|ICEH = 0,5R \+ 0,5F/);
-  assert.match(html, /Não calculado — validação da tabela-mestre pendente/);
+  assert.match(html, /Versão-Mestre ICEH 1\.0 adotada — cálculos por caso em andamento/);
   assert.match(appSource, /initIcehIntegrity\(\)/);
-  assert.match(appSource, /master:\{validated:false\}/);
+  assert.match(appSource, /version:"ICEH-MESTRE-1\.0",authority:"responsavel-projeto"/);
   assert.match(appSource, /Estado do motor:/);
   assert.match(appSource, /spec\.masterRegistryStatus/);
-  assert.match(icehSource, /calculationEnabled:TRUSTED_MASTER_SHA256\.length>0/);
-  assert.match(icehSource, /score:null/);
+  assert.match(icehSource, /calculationEnabled:true/);
+  assert.match(icehSource, /TRUSTED_MASTER_VERSION="ICEH-MESTRE-1\.0"/);\n  assert.match(icehSource, /score:null/);
 });
 
 test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
@@ -119,7 +119,7 @@ test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las 
   for (const id of ["PEND-001","PEND-002","PEND-003","PEND-004","PEND-005","PEND-006"]) {
     assert.ok(html.includes(id), "pendência ausente do roteiro do Painel: " + id);
   }
-  assert.match(html, /PEND-002 \(Ucrânia 2022\) depende diretamente da resolução de PEND-001/);
+  assert.match(html, /PEND-001 foi encerrada com a adoção da Versão-Mestre ICEH 1\.0/);
   assert.match(html, /Uma ficha, relatório, auditoria, teste ou compilação pode estar concluído como entregável individual sem encerrar o projeto integrado/);
   assert.match(html, /controle completo de pendências/);
   assert.match(html, /Nenhuma pendência será encerrada por estimativa sem fonte/);
