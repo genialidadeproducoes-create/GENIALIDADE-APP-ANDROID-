@@ -74,8 +74,11 @@
    master,
    components:isObject(data.icehComponents)?data.icehComponents:{}
   });
+  const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
   const pendingIceh=list(icehResult.pendingRuleComponents);
   const missingIceh=list(icehResult.missingComponents);
+  const icehGatePreserved=icehResult.status===expectedIcehBlockedStatus&&icehResult.score===null&&pendingIceh.length===11;
+  const exposedIcehStatus=icehGatePreserved?icehResult.status:"BLOQUEIO_ICEH_NAO_PRESERVADO";
 
   const events=list(data.events);
   const evidences=list(data.evidences);
@@ -109,8 +112,9 @@
     validated:false
    },
    iceh:{
-    status:icehResult.status,
+    status:exposedIcehStatus,
     score:null,
+    gatePreserved:icehGatePreserved,
     pendingRuleComponents:pendingIceh,
     missingComponents:missingIceh,
     masterVersion:icehResult.masterVersion||null
