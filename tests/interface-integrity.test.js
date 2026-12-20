@@ -73,7 +73,7 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
-  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js", "diagnostics.js"]) {
+  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js", "diagnostics.js", "project-integration.js"]) {
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
@@ -223,9 +223,28 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
   assert.match(appSource, /function catalogPeriodFor\(eventId\)/);
 });
 
+
+test("o Painel exibe o estado integrado dos módulos sem liberar score ou validar registros automaticamente",()=>{
+  const integration=fs.readFileSync(path.join(root,"project-integration.js"),"utf8");
+  assert.ok(sectionIds.has("projectIntegration"));
+  assert.ok(html.includes("Integração dos módulos do projeto"));
+  assert.match(appSource,/function renderProjectIntegration\(\)/);
+  assert.match(appSource,/ProjectIntegration\.build\(/);
+  assert.match(appSource,/Score: não calculado/);
+  assert.match(integration,/PENDENTE_REGRAS_COMPONENTE/);
+  assert.match(integration,/validated:false/);
+  assert.match(integration,/possibleOverlapGroupCount/);
+  assert.match(css,/\.integration-grid/);
+});
+test("o módulo de integração está disponível no cache offline atualizado",()=>{
+  const serviceWorker=fs.readFileSync(path.join(root,"sw.js"),"utf8");
+  assert.match(serviceWorker,/genialidade-app-shell-v47/);
+  assert.match(serviceWorker,/"\.\/project-integration\.js"/);
+});
+
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v46/);
+  assert.match(serviceWorker, /genialidade-app-shell-v47/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
