@@ -1,0 +1,106 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const calculator=require("../consequence-calculator.js");
+const impactIntegrity=require("../impact-cost-integrity.js");
+const causalIntegrity=require("../causal-record.js");
+const icehIntegrity=require("../iceh-integrity.js");
+const {build,hasExplicitBaseline}=require("../project-integration.js");
+const services={calculator,impactIntegrity,causalIntegrity,icehIntegrity};
+function completeImpact(id,group){
+ return {id,eventId:"event-2008",category:"PERDA_DE_PRODUCAO",description:"Registro sintético de teste",value:10,unit:"unidade de teste",period:"2008",scope:"Escopo de teste",source:"Fonte de teste",sourceUrl:"https://example.org/"+id,method:"Método de teste",limitations:"Não representa dado histórico",overlapGroup:group};
+}
+test("não considera zero implícito, baseline ausente ou baseline vazio como linha de base explícita",()=>{
+ assert.equal(hasExplicitBaseline({value:12}),false);
+ assert.equal(hasExplicitBaseline({baselineValue:null}),false);
+ assert.equal(hasExplicitBaseline({baselineValue:""}),false);
+ assert.equal(hasExplicitBaseline({baselineValue:0,value:2}),true);
+});
+test("contabiliza somente comparações com linha de base e não inventa comparações para as demais",()=>{
+ const result=build({catalog:[{id:"event-1",countryData:{
+  Brasil:{indicators:[
+   {name:"Série A",baselineValue:100,value:80,unit:"índice",baselinePeriod:"2007",period:"2008",source:"Fonte",url:"https://example.org/a",method:"Comparação direta",limitations:"Limitação"},
+   {name:"Série B",value:50,unit:"índice"}
+  ]},
+  Chile:{indicators:[{name:"Série C",baselineValue:0,value:5,unit:"índice",baselinePeriod:"2007",period:"2008",source:"Fonte",url:"https://example.org/c",method:"Comparação direta",limitations:"Limitação"}]}
+ }}]},services);
+ assert.equal(result.status,"INTEGRACAO_COM_PENDENCIAS");
+ assert.equal(result.calculator.catalogCountryCount,2);
+ assert.equal(result.calculator.catalogIndicatorCount,3);
+ assert.equal(result.calculator.explicitBaselineCount,2);
+ assert.equal(result.calculator.calculatedCount,2);
+ assert.equal(result.calculator.withoutBaselineCount,1);
+ assert.equal(result.calculator.pendingCount,0);
+});
+test("comparações com baseline mas sem metadados permanecem pendentes",()=>{
+ const result=build({catalog:[{countryData:{Brasil:{indicators:[{baselineValue:100,value:90,unit:"índice"}]}}}]},services);
+ assert.equal(result.calculator.explicitBaselineCount,1);
+ assert.equal(result.calculator.calculatedCount,0);
+ assert.equal(result.calculator.pendingCount,1);
+ assert.equal(result.calculator.status,"COMPARACOES_PARCIAIS");
+});
+test("custos sobrepostos são sinalizados, sem soma, e continuam sem validação automática",()=>{
+ const result=build({impacts:[
+  completeImpact("impact-1","event-2008|escopo|2008"),
+  {...completeImpact("impact-2","event-2008|escopo|2008"),category:"RECONSTRUCAO"}
+ ]},services);
+ assert.equal(result.impacts.recordCount,2);
+ assert.equal(result.impacts.completeForReviewCount,2);
+ assert.equal(result.impacts.possibleOverlapGroupCount,1);
+ assert.equal(result.impacts.validated,false);
+ assert.equal(Object.hasOwn(result.impacts,"total"),false);
+});
+test("causalidade distingue completude para revisão de validação causal",()=>{
+ const result=build({causes:[{
+  agentIdentificationStatus:"NAO_IDENTIFICADO",
+  agentIdentificationNote:"A fonte não individualiza o agente.",
+  action:"Ação documentada",
+  mechanism:"Mecanismo descrito",
+  sequence:"Sequência registrada",
+  affected:"Setores afetados",
+  counterfactual:"Contrafactual a revisar",
+  competingFactors:"Fatores concorrentes",
+  attributionMethod:"Método de atribuição",
+  evidence:"Evidência registrada",
+  sourceUrl:"https://example.org/causal",
+  period:"2008",
+  limitations:"Limitação documental"
+ }]},services);
+ assert.equal(result.causality.completeForReviewCount,1);
+ assert.equal(result.causality.pendingCount,0);
+ assert.equal(result.causality.validated,false);
+ assert.equal(result.causality.status,"COMPLETO_PARA_REVISAO");
+});
+test("ICEH permanece bloqueado mesmo com os onze componentes preenchidos e o Painel preserva contagens de origem",()=>{
+ const components=Object.fromEntries(icehIntegrity.getSpecification().components.map(item=>[item.id,{
+  value:100,normalized:true,validation:"Validado",evidence:"EVD-"+item.id,
+  normalizationReference:"REGRA-"+item.id,unit:"índice",period:"2022",
+  source:"Fonte de teste",sourceUrl:"https://example.org/"+item.id,
+  method:"Método de teste",classification:"observado",limitations:"Limitação de teste"
+ }]));
+ const result=build({
+  events:[{id:"e1"},{id:"e2"}],
+  evidences:[{id:"v1"}],
+  countryStudies:[{indicatorData:[{name:"A"},{name:"B"}]}],
+  master:icehIntegrity.getTrustedMasterReference(),
+  icehComponents:components
+ },services);
+ assert.equal(result.iceh.status,"PENDENTE_REGRAS_COMPONENTE");
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.pendingRuleComponents.length,11);
+ assert.deepEqual(result.panel,{eventCount:2,evidenceCount:1,countryStudyCount:1,countryStudyIndicatorCount:2});
+});
+test("a integração falha de forma explícita quando uma dependência crítica está ausente",()=>{
+ const result=build({}, {calculator,impactIntegrity,causalIntegrity});
+ assert.equal(result.status,"BLOQUEADO_SERVICOS_AUSENTES");
+ assert.deepEqual(result.missingServices,["ICEH_INTEGRITY"]);
+ assert.equal(result.score,null);
+});
+test("entradas ausentes ou malformadas produzem contagens seguras, nunca exceção",()=>{
+ const result=build({catalog:null,events:"x",impacts:null,causes:[],evidences:5,countryStudies:[{}]},services);
+ assert.equal(result.calculator.catalogIndicatorCount,0);
+ assert.equal(result.panel.eventCount,0);
+ assert.equal(result.panel.evidenceCount,0);
+ assert.equal(result.panel.countryStudyCount,1);
+ assert.equal(result.panel.countryStudyIndicatorCount,0);
+});
