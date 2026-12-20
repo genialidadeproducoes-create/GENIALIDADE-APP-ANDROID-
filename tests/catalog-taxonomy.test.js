@@ -99,7 +99,7 @@ test("registra as nove recapitalizações bancárias informadas na Tabela A2 sem
     assert.equal(indicator.value, value, "valor divergente: " + country);
     assert.equal(indicator.unit, "% do PIB");
     assert.equal(indicator.period, period);
-    assert.equal(indicator.classification, "observado");
+    assert.equal(indicator.classification, "derivado");
     assert.match(indicator.source, /FMI.*2026\/094/);
     assert.equal(dimensions.financeiro.test(indicator.name), true);
     assert.equal(dimensions.custos_danos.test(indicator.name), false);
