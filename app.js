@@ -246,7 +246,8 @@ const WORLD_COUNTRIES=["Afeganistão","África do Sul","Albânia","Alemanha","An
 function initCatalog(){
  const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory"),country=document.querySelector("#catalogCountry"),period=document.querySelector("#catalogPeriod"),count=document.querySelector("#catalogCount");
  if(!list||!window.EVENT_CATALOG)return;
- const allCountries=WORLD_COUNTRIES;
+ const catalogHistoricalLabels=EVENT_CATALOG.flatMap(x=>(x.countries||[]).filter(window.isCatalogCountryLabel));
+ const allCountries=[...new Set([...WORLD_COUNTRIES,...catalogHistoricalLabels])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
  country.innerHTML='<option value="">Todos os países e regiões</option>'+allCountries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
  const categories=[...new Set(EVENT_CATALOG.map(x=>x.category))].sort();
  category.innerHTML='<option value="">Todas as categorias</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
