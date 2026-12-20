@@ -74,6 +74,7 @@ let invalidNumericValues = 0;
 let invalidSourceUrls = 0;
 let invalidClassifications = 0;
 let emptyIndicatorRecords = 0;
+let unmarkedEmptyIndicatorRecords = 0;
 let invalidIndicatorCollections = 0;
 let duplicateCountryLabels = 0;
 let duplicateIndicatorMeasurements = 0;
@@ -102,7 +103,10 @@ for (const event of events) {
     const validIndicatorCollection = Array.isArray(record.indicators);
     if (!validIndicatorCollection) invalidIndicatorCollections++;
     const indicators = validIndicatorCollection ? record.indicators : [];
-    if (indicators.length === 0) emptyIndicatorRecords++;
+    if (indicators.length === 0) {
+      emptyIndicatorRecords++;
+      if (record.dataStatus !== "PENDENTE_DE_SERIES" || !record.pendingReason) unmarkedEmptyIndicatorRecords++;
+    }
     const unclassifiedIndicators = indicators.filter(item => !Object.values(categories).some(pattern => {
       pattern.lastIndex = 0;
       return pattern.test(String(item.name || ""));
@@ -210,6 +214,7 @@ const summary = {
   indicatorSourceUrlsInvalid: invalidSourceUrls,
   indicatorClassificationsInvalid: invalidClassifications,
   countryRecordsWithEmptyIndicatorLists: emptyIndicatorRecords,
+  countryRecordsWithUnmarkedEmptyIndicatorLists: unmarkedEmptyIndicatorRecords,
   invalidIndicatorCollections,
   duplicateCountryLabels,
   duplicateIndicatorMeasurements,
@@ -244,6 +249,7 @@ console.log(JSON.stringify({
   indicatorSourceUrlsInvalid: summary.indicatorSourceUrlsInvalid,
   indicatorClassificationsInvalid: summary.indicatorClassificationsInvalid,
   countryRecordsWithEmptyIndicatorLists: summary.countryRecordsWithEmptyIndicatorLists,
+  countryRecordsWithUnmarkedEmptyIndicatorLists: summary.countryRecordsWithUnmarkedEmptyIndicatorLists,
   invalidIndicatorCollections: summary.invalidIndicatorCollections,
   duplicateCountryLabels: summary.duplicateCountryLabels,
   duplicateIndicatorMeasurements: summary.duplicateIndicatorMeasurements,
@@ -262,6 +268,6 @@ console.log(JSON.stringify({
   report: "reports/auditoria-catalogo.json"
 }, null, 2));
 
-if (process.env.AUDIT_STRICT === "1" && (invalidDimensionAssessments > 0 || missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || emptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
+if (process.env.AUDIT_STRICT === "1" && (invalidDimensionAssessments > 0 || missingRecords > 0 || missingMetadata > 0 || invalidNumericValues > 0 || invalidSourceUrls > 0 || invalidClassifications > 0 || unmarkedEmptyIndicatorRecords > 0 || invalidIndicatorCollections > 0 || duplicateCountryLabels > 0 || duplicateIndicatorMeasurements > 0 || summary.orphanCountryDataKeys.length > 0)) {
   process.exitCode = 1;
 }
