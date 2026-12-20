@@ -156,7 +156,9 @@
     masterTrusted,
     specificationMatchesMaster:specMatchesMaster,
     pendingRuleComponents:pendingIceh,
-    missingComponents:missingIceh,\n    linkedEvidenceComponentCount:extracted.matchedCount,\n    rejectedCandidates:extracted.rejected,
+    missingComponents:missingIceh,
+    linkedEvidenceComponentCount:extracted.matchedCount,
+    rejectedCandidates:extracted.rejected,
     invalidComponents:invalidIceh,
     masterVersion:icehResult.masterVersion||null
    },
