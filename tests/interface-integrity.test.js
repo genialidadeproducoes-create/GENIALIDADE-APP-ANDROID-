@@ -96,15 +96,18 @@ test("cada destino da navegação principal aparece uma única vez", () => {
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
 
-test("a interface do ICEH reconhece a versão-mestre 1.0 e mantém a validação por componente", () => {
-  assert.match(html, /ICEH = 0,5R \+ 0,5F|ICEH = 0,5R \+ 0,5F/);
-  assert.match(html, /Versão-Mestre ICEH 1\.0 adotada — cálculos por caso em andamento/);
-  assert.match(appSource, /initIcehIntegrity\(\)/);
-  assert.match(appSource, /version:"ICEH-MESTRE-1\.0",authority:"responsavel-projeto"/);
+test("a interface mantém o ICEH bloqueado até reconciliar o cadastro-mestre original", () => {
+  assert.match(html, /ICEH = 0,5R \\+ 0,5F/);
+  assert.match(html, /ICEH — cálculo final bloqueado até reconciliação do cadastro-mestre original/);
+  assert.match(html, /PEND-001 · Cadastro-mestre ICEH original/);
+  assert.match(html, /PEND-001 permanece aberta/);
+  assert.match(appSource, /initIcehIntegrity\\(\\)/);
+  assert.match(appSource, /ICEHIntegrity\\.evaluate\\(\\{components:\\{\\}\\}\\)/);
+  assert.doesNotMatch(appSource, /version:"ICEH-MESTRE-1\\.0",authority:"responsavel-projeto"/);
   assert.match(appSource, /Estado do motor:/);
-  assert.match(appSource, /spec\.masterRegistryStatus/);
-  assert.match(icehSource, /calculationEnabled:true/);
-  assert.match(icehSource, /TRUSTED_MASTER_VERSION="ICEH-MESTRE-1\.0"/);
+  assert.match(appSource, /spec\\.masterRegistryStatus/);
+  assert.match(icehSource, /calculationEnabled:false/);
+  assert.match(icehSource, /CADASTRO_MESTRE_ORIGINAL_NAO_RECONCILIADO/);
   assert.match(icehSource, /score:null/);
 });
 
