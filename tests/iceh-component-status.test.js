@@ -26,6 +26,13 @@ test("as lacunas estão classificadas sem pontuação inventada", () => {
   assert.match(items.find(x => x.parameter === "U9").detail, /DOC-ICEH-007/);
   assert.match(items.find(x => x.parameter === "U9").detail, /SRC-F-018/);
   assert.match(items.find(x => x.parameter === "U9").detail, /SRC-F-003/);
+  assert.match(items.find(x => x.parameter === "U1").detail, /Calculadora_ICEH/);
+  assert.match(items.find(x => x.parameter === "U3").detail, /preservadas do cadastro-mestre/);
+  for (const parameter of ["U6","U7","U8","U9","U10","U11"]) {
+    assert.match(items.find(x => x.parameter === parameter).detail, /definição formal/i);
+  }
+  assert.match(items.find(x => x.parameter === "U6").detail, /não aprovadas para score/);
+
 });
 
 test("a lista devolvida não permite alterar o registro interno", () => {
