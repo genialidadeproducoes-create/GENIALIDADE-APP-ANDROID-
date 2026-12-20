@@ -75,11 +75,13 @@
    components:isObject(data.icehComponents)?data.icehComponents:{}
   });
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
+  const icehSpecification=typeof icehIntegrity.getSpecification==="function"?icehIntegrity.getSpecification():{};
+  const methodologyReady=icehSpecification.calculationEnabled===true;
   const pendingIceh=list(icehResult.pendingRuleComponents);
   const missingIceh=list(icehResult.missingComponents);
   const invalidIceh=list(icehResult.invalidComponents);
   const allowedBlockedStatuses=new Set([expectedIcehBlockedStatus,"PENDENTE_DADOS","BLOQUEADO_VALIDACAO","BLOQUEADO_VERSAO_MESTRE_NAO_RECONHECIDA"]);
-  const validCalculatedIceh=icehResult.status==="CALCULADO"&&typeof icehResult.score==="number"&&Number.isFinite(icehResult.score)&&pendingIceh.length===0&&missingIceh.length===0&&invalidIceh.length===0;
+  const validCalculatedIceh=methodologyReady&&icehResult.status==="CALCULADO"&&typeof icehResult.score==="number"&&Number.isFinite(icehResult.score)&&pendingIceh.length===0&&missingIceh.length===0&&invalidIceh.length===0;
   const validBlockedIceh=allowedBlockedStatuses.has(icehResult.status)&&icehResult.score===null;
   const icehGatePreserved=validCalculatedIceh||validBlockedIceh;
   const exposedIcehStatus=icehGatePreserved?icehResult.status:"BLOQUEIO_ICEH_NAO_PRESERVADO";
