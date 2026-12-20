@@ -7,8 +7,9 @@
 
 Cada relação causal está vinculada a um acontecimento salvo e pode registrar:
 
-1. Agente ou instituição.
-2. Decisão ou ação.
+1. Estado da identificação de agente(s): identificado, grupo/instituição, não individualizado, em investigação ou não aplicável.
+2. Agente(s), grupo(s) ou instituição(ões), quando a fonte os identifica; o campo é opcional conforme o estado declarado.
+3. Decisão ou ação.
 3. Mecanismo de transmissão.
 4. Sequência temporal e geográfica.
 5. População, setor ou território afetado.
