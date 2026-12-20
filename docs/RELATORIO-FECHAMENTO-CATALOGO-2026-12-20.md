@@ -109,7 +109,18 @@ Ainda faltam indicadores de emprego/renda, comércio, social/humano e recuperaç
 
 A ausência de correspondência continua como pendência de avaliação. Não preencher com zero nem declarar “não aplicável” ou “não observado” sem evidência específica, fonte, método, escopo, data de revisão e limitações.
 
-## 6. Índices e bloqueios metodológicos — ICEH
+## 6. Recuperação documental ICEH — etapas concluídas
+
+- `tab05.xls` e `tab05.ods`, Tabela 5 do IBGE (edição 2024, referência 2010): leitura e conferência concluídas em etapa anterior; não repetir.
+- R1, R3 e R5: correspondências e resultados aprovados no cadastro-mestre anterior; preservar sem redefinir métricas.
+- R4/U4: danos físicos, estoque de capital e disponibilidade operacional; separar dano direto, estoque e proxy.
+- U1–U5 ↔ R1–R5 e U6–U11 ↔ F1–F6: correspondências estruturais 1:1 aprovadas; U não adiciona peso.
+- U6–U11: descritores recuperados em nível descritivo: crédito, liquidez, câmbio, juros/financiamento, mercados financeiros, solvência/risco.
+- A auditoria Fase 2 foi aprovada para consolidação final do acervo com preservação integral das decisões e resultados anteriores.
+
+O mapa detalhado está em `docs/MAPA-RECUPERACAO-DOCUMENTAL-ICEH.md`. Estas confirmações removem a falsa pendência de nova leitura da Tabela 5 e de redefinição de R1/R3/R5; não eliminam a necessidade de recuperar a versão integral do cadastro-mestre para conferir os campos não transcritos.
+
+## 7. Índices e bloqueios metodológicos — ICEH
 
 A estrutura oficial preservada é:
 - `ICEH = 0,5R + 0,5F`;
@@ -131,7 +142,7 @@ Os 19 indicadores monetários possuem `currencyCode` consistente. As 19 convers�
 ### Calculadora C1–C8 e dívida
 A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuais, distribuição e atribuição ainda exigem evidência individualizada. A reconciliação de dívida precisa distinguir contratos, decisões, desembolsos, juros, amortizações e saldos por credor.
 
-## 7. Critérios objetivos de conclusão
+## 8. Critérios objetivos de conclusão
 
 O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
 1. indicador verificável com fonte, período, unidade, método, classificação e limitações; ou
