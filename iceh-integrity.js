@@ -63,7 +63,7 @@
   limitations:[
    "Contagem e integridade relacional não validam economicamente as observações nem suas transformações.",
    "F2, F4 e F6 reúnem séries com frequência, unidade e universo diferentes; não somar nem concatenar sem regra aprovada.",
-   "IND-F-002 tem vínculo-pai com SRC-F-018 (visualizador secundário); exportação direta e vintage BIS de SRC-F-003 ainda precisam ser arquivados.",
+   "IND-F-002: Indicadores/Evidencias (IND-F-002/EVD-F-002) apontam SRC-F-018, mas as 16 linhas OBS-F-0017–OBS-F-0032 apontam SRC-F-003/Q.US.P; Series_F não tem evidencia_id. O conflito entre metadados do cadastro-pai e das observações precisa ser reconciliado; exportação/vintage BIS ainda precisa ser arquivada.",
    "A v4 não contém a aba extensa Series_F_2007_2010; não escolher versão-base por esta contagem.",
    "A cobertura financeira não substitui R1-R5 nem libera score ICEH de 2008."
   ],
