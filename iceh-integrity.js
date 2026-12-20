@@ -42,7 +42,9 @@
  const PRELIMINARY_SOURCE=Object.freeze({
   id:"DOC-ICEH-003",
   title:"Matriz de rastreabilidade dos componentes ICEH — Ucrânia 2022",
-  url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/main/DOCUMENTACAO/MATRIZ_RASTREABILIDADE_COMPONENTES_ICEH_UCRANIA_2022.md"
+  blobSha1:"9d20cacf4bd557197baf282858b3f3d6fc4df4ca",
+  commitSha:"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3",
+  url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3/DOCUMENTACAO/MATRIZ_RASTREABILIDADE_COMPONENTES_ICEH_UCRANIA_2022.md"
  });
  const RECONCILED_COMPONENT_RULES=Object.freeze([]);
  function getSpecification(){
