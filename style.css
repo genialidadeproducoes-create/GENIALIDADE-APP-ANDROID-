@@ -65,3 +65,29 @@ button,.filebtn{min-height:44px}
 .iceh-table td:first-child,.iceh-table td:nth-child(2),.iceh-table td:nth-child(3){white-space:nowrap;font-weight:650;color:#344054}
 .iceh-table tr:last-child td{border-bottom:0}
 @media(max-width:560px){.iceh-recovery-panel{padding:12px}.iceh-recovery-panel h2{font-size:17px}}
+
+/* Navegação superior: abas acessíveis, roláveis e com área de toque confortável. */
+nav{
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+  scroll-padding-inline:8px;
+}
+nav button{
+  flex:0 0 auto;
+  min-height:44px;
+  touch-action:manipulation;
+}
+nav button:focus-visible{
+  outline:3px solid #c49b48;
+  outline-offset:2px;
+  position:relative;
+  z-index:1;
+}
+nav button.active{
+  box-shadow:inset 0 0 0 1px #17243b;
+}
+@media(prefers-reduced-motion:reduce){
+  nav{scroll-behavior:auto}
+}
