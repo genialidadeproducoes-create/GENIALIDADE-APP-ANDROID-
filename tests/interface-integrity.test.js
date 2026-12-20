@@ -206,5 +206,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
 test("o Painel identifica o contador como fichas de país pendentes, não como pendências globais", () => {
   assert.match(appSource, /FICHAS DE PAÍS PENDENTES/);
   assert.doesNotMatch(appSource, /\["PENDÊNCIAS",studies\.filter/);
-  assert.match(appSource, /studies\.filter\(x=>x\.status!==\\"Validado\\"\)\.length/);
+  assert.ok(appSource.includes('studies.filter(x=>x.status!=="Validado").length'));
 });
