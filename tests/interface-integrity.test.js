@@ -73,10 +73,25 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
-  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js"]) {
+  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "project-readiness.js", "iceh-integrity.js", "event-reference.js"]) {
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
+});
+
+test("o Painel apresenta prontidão quantitativa, causal e de custos com bloqueio explícito de validação", () => {
+  const readiness = fs.readFileSync(path.join(root, "project-readiness.js"), "utf8");
+  const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  assert.match(app, /ProjectReadiness\?\.summarize/);
+  assert.match(app, /baselineMissing/);
+  assert.match(app, /completeForReview/);
+  assert.match(readiness, /validated: 0/);
+  assert.match(readiness, /possibleOverlapGroups/);
+  assert.match(html, /project-readiness\.js/);
+  assert.match(sw, /genialidade-app-shell-v43/);
+  assert.match(sw, /\.\/project-readiness\.js/);
+  assert.match(packageJson.scripts["build:web"], /project-readiness\.js/);
 });
 
 test("identificadores HTML estáticos são únicos", () => {
