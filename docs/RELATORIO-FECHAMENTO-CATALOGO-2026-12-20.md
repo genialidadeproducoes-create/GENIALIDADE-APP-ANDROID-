@@ -11,7 +11,7 @@
 
 - 10 eventos e 89 combinações acontecimento–país listadas.
 - 89/89 fichas nacionais existentes e com pelo menos um indicador.
-- 394 indicadores: 222 observados, 134 derivados e 38 estimativas.
+- 394 indicadores: 222 observados, 136 derivados e 38 estimativas.
 - Zero metadados obrigatórios ausentes; zero valores não numéricos; zero URLs de fonte inválidas; zero classificações inválidas.
 - Zero fichas com lista de indicadores vazia; zero coleções malformadas; zero países duplicados; zero medições duplicadas; zero chaves nacionais órfãs.
 - Zero indicadores sem classificação.
@@ -26,7 +26,7 @@ A auditoria mede consistência estrutural e correspondência nominal dos nomes d
 | Macroeconomia | 71/89 | 79,8% |
 | Emprego e renda | 46/89 | 51,7% |
 | Comércio | 46/89 | 51,7% |
-| Financeiro | 27/89 | 30,3% |
+| Financeiro | 29/89 | 32,6% |
 | Social e humano | 24/89 | 27,0% |
 | Custos e danos | 20/89 | 22,5% |
 | Recuperação | 11/89 | 12,4% |
@@ -52,7 +52,7 @@ Foram incorporados oito custos fiscais diretos de reestruturação bancária, re
 
 **Interpretação e limites:** são saídas fiscais diretamente relacionadas à reestruturação do setor financeiro, normalizadas pelo PIB nominal do ano de desembolso. Não representam o custo total da crise econômica nem a perda de produto. Excluem garantias apenas anunciadas e assistência emergencial de liquidez. Não somar aos compromissos brutos anunciados já registrados, pois compromisso contingente e desembolso realizado são medidas distintas. O episódio bancário nacional e sua janela temporal não isolam toda a contribuição causal da crise financeira global.
 
-Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeconomia, emprego/renda e comércio; 18/32 possuem indicadores financeiros; 8/32 possuem custos fiscais diretos; nenhuma ficha possui ainda correspondência nominal para social/humano e recuperação.
+Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeconomia, emprego/renda e comércio; 20/32 possuem indicadores financeiros; 8/32 possuem custos fiscais diretos; nenhuma ficha possui ainda correspondência nominal para social/humano e recuperação.
 
 ## 4. Lacunas por acontecimento
 
@@ -72,6 +72,17 @@ Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeco
 A ausência de uma categoria na ficha permanece como pendência de avaliação até que haja pesquisa suficiente para documentar indicador, escopo e fonte ou para justificar formalmente um estado explícito. Não preencher com zero e não declarar “não aplicável” ou “não observado” sem evidência.
 
 ## 5. Índices e bloqueios metodológicos — ICEH
+
+### Recapitalizações bancárias registradas separadamente (Tabela A2)
+
+| País | Instrumento | Valor informado |
+|---|---|---:|
+| Bélgica | Recapitalização bancária | 5,80% do PIB |
+| Rússia | Recapitalização bancária | 2,30% do PIB |
+
+Esses valores descrevem instrumentos de resposta de política. Não são custos fiscais diretos totais da Tabela A1 e não devem ser somados a eles.
+
+**Fonte:** mesma publicação do FMI, Tabela A2, https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf.
 
 A estrutura oficial preservada é:
 
@@ -105,4 +116,4 @@ O projeto poderá ser marcado como concluído quando, para cada ficha acontecime
 
 O fechamento do ICEH exige ainda a recuperação e reconciliação do cadastro-mestre original e a validação dos 11 componentes. O fechamento da Calculadora e do módulo de dívida exige a conclusão dos registros causais e contratuais correspondentes. A evolução visual ou estrutural não substitui essas condições.
 
-**Estado deste retrato:** integridade estrutural aprovada; oito custos fiscais de 2008 adicionados; cobertura substantiva ainda incompleta; ICEH final não calculado; nenhum valor ausente convertido em zero.
+**Estado deste retrato:** integridade estrutural aprovada; oito custos fiscais diretos e duas recapitalizações bancárias de 2008 adicionados separadamente; cobertura substantiva ainda incompleta; ICEH final não calculado; nenhum valor ausente convertido em zero.
