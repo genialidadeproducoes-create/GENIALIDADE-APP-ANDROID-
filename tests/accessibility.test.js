@@ -100,16 +100,19 @@ test("botões e controles de arquivo têm área de toque mínima de 44 pixels", 
 });
 
 test("GENIALIDADE SYSTEM é identificada como arquitetura em desenvolvimento", () => {
-  const match = html.match(/<section id="genialidadeSystem"[^>]*>[\\s\\S]*?<\\/section>/);
-  assert.ok(match, "seção GENIALIDADE SYSTEM não encontrada");
-  const section = match[0];
-  assert.match(section, /<h1>GENIALIDADE SYSTEM<\\/h1>/);
-  assert.match(section, /EM DESENVOLVIMENTO/);
-  assert.match(section, /System of Intelligence, Security &amp; Technology/);
+  const start = html.indexOf('<section id="genialidadeSystem"');
+  const end = html.indexOf("</section>", start);
+  assert.ok(start >= 0 && end > start, "seção GENIALIDADE SYSTEM não encontrada");
+  const section = html.slice(start, end + "</section>".length);
+  assert.ok(section.includes("<h1>GENIALIDADE SYSTEM</h1>"));
+  assert.ok(section.includes("EM DESENVOLVIMENTO"));
+  assert.ok(section.includes("System of Intelligence, Security &amp; Technology"));
 });
 
 test("os cinco pilares da GENIALIDADE SYSTEM permanecem identificados", () => {
-  const section = html.match(/<section id="genialidadeSystem"[^>]*>[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const start = html.indexOf('<section id="genialidadeSystem"');
+  const end = html.indexOf("</section>", start);
+  const section = start >= 0 && end > start ? html.slice(start, end + "</section>".length) : "";
   for (const pillar of [
     "Machine Learning",
     "Intelligent Data Analysis",
@@ -122,14 +125,17 @@ test("os cinco pilares da GENIALIDADE SYSTEM permanecem identificados", () => {
 });
 
 test("a apresentação GENIALIDADE SYSTEM não ativa controles ou execução operacional", () => {
-  const section = html.match(/<section id="genialidadeSystem"[^>]*>[\\s\\S]*?<\\/section>/)?.[0] || "";
-  assert.doesNotMatch(section, /<(?:form|button|input|select|textarea)\\b/i);
-  assert.equal((section.match(/<span>NÃO ATIVO<\\/span>/g) || []).length, 5);
-  assert.match(section, /nenhum serviço pago ou consumo de créditos será iniciado automaticamente/i);
+  const start = html.indexOf('<section id="genialidadeSystem"');
+  const end = html.indexOf("</section>", start);
+  const section = start >= 0 && end > start ? html.slice(start, end + "</section>".length) : "";
+  for (const tag of ["<form", "<button", "<input", "<select", "<textarea"]) {
+    assert.equal(section.includes(tag), false, "controle operacional encontrado: " + tag);
+  }
+  assert.equal(section.split("<span>NÃO ATIVO</span>").length - 1, 5);
+  assert.ok(section.toLowerCase().includes("nenhum serviço pago ou consumo de créditos será iniciado automaticamente"));
 });
 
 test("GENIALIDADE SYSTEM pode ser aberta pelas áreas de navegação", () => {
-  const links = [...html.matchAll(/data-open-view="genialidadeSystem"/g)];
-  assert.ok(links.length >= 2, "esperados atalhos em Início e Mais");
+  const links = html.split('data-open-view="genialidadeSystem"').length - 1;
+  assert.ok(links >= 2, "esperados atalhos em Início e Mais");
 });
-
