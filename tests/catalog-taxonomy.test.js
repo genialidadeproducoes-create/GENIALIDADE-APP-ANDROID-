@@ -306,7 +306,9 @@ test("cataloga acontecimentos anteriores a 1900 sem transformar ausência de sé
   assert.ok(panic1893);
   assert.equal(panic1893.startYear, 1893);
   const unemployment = panic1893.countryData["Estados Unidos"].indicators.filter(item => item.name.includes("Desemprego"));
-  assert.deepEqual(unemployment.map(item => item.value), [17, 19]);
+  assert.equal(unemployment.length, 2);
+  assert.equal(unemployment[0].value, 17);
+  assert.equal(unemployment[1].value, 19);
   assert.match(unemployment[0].unit, /limite inferior/);
   assert.match(unemployment[1].unit, /limite superior/);
 });
