@@ -96,7 +96,22 @@ test("cada destino da navegação principal aparece uma única vez", () => {
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
 
-test("a interface mantém o ICEH bloqueado até reconciliar o cadastro-mestre original", () => {
+const closureReport = fs.readFileSync(path.join(root, "docs", "RELATORIO-FECHAMENTO-CATALOGO-2026-12-20.md"), "utf8");
+
+test("o relatório de fechamento reflete a última auditoria do catálogo e a autoridade ICEH 1.0", () => {
+  assert.match(closureReport, /Commit auditado da base documental:\`24bcf1ddd823d209b7c30746e5fd065b8ffbc09e\`/);
+  assert.match(closureReport, /Workflow da auditoria de catálogo:\s*\[50619241035\]/);
+  assert.match(closureReport, /21 eventos no catálogo e 106 combinações evento–país auditadas/);
+  assert.match(closureReport, /500 indicadores: 245 observados, 149 derivados e 106 estimativas/);
+  assert.match(closureReport, /14 registros estão explicitamente marcados como inventário sem indicadores/);
+  assert.match(closureReport, /PEND-001 está concluída/);
+  assert.match(closureReport, /PENDENTE_REGRAS_COMPONENTE/);
+  assert.doesNotMatch(closureReport, /score final continua bloqueado porque o cadastro-mestre original aprovado não foi recuperado/);
+});
+
+
+
+test("a interface mantém o ICEH bloqueado até reconciliar as regras individuais dos componentes", () => {
   assert.ok(html.includes("ICEH = 0,5R + 0,5F"));
   assert.ok(html.includes("ICEH — cálculo pendente até reconciliação das regras dos componentes"));
   assert.ok(html.includes("PEND-001 · Autoridade da Versão-Mestre ICEH 1.0"));
