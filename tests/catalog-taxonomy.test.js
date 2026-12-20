@@ -312,3 +312,12 @@ test("cataloga acontecimentos anteriores a 1900 sem transformar ausência de sé
   assert.match(unemployment[0].unit, /limite inferior/);
   assert.match(unemployment[1].unit, /limite superior/);
 });
+
+test("exibe estado explícito e justificativa das séries históricas pendentes nas fichas nacionais", () => {
+  const app = fs.readFileSync("app.js", "utf8");
+  assert.match(app, /function catalogDataStatusHtml\(data\)/);
+  assert.match(app, /catalogDataStatusHtml\(d\)/);
+  assert.match(app, /catalogDataStatusHtml\(data\)/);
+  assert.match(app, /Série quantitativa pendente/);
+  assert.match(app, /pendingReason/);
+});
