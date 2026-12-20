@@ -104,7 +104,8 @@ test("a interface do ICEH reconhece a versão-mestre 1.0 e mantém a validação
   assert.match(appSource, /Estado do motor:/);
   assert.match(appSource, /spec\.masterRegistryStatus/);
   assert.match(icehSource, /calculationEnabled:true/);
-  assert.match(icehSource, /TRUSTED_MASTER_VERSION="ICEH-MESTRE-1\.0"/);\n  assert.match(icehSource, /score:null/);
+  assert.match(icehSource, /TRUSTED_MASTER_VERSION="ICEH-MESTRE-1\.0"/);
+  assert.match(icehSource, /score:null/);
 });
 
 test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
