@@ -13,7 +13,27 @@ function cleanEnvironment(){
 }
 test("registra falha com metadados mínimos sem persistir mensagem, stack ou segredo",()=>{const storage=fakeStorage(),error=new Error("token=segredo-pessoal");error.stack="stack com conteúdo privado";const result=Diagnostics.recordRuntimeFailure(error,"execução",storage);assert.equal(result.persisted,true);const stored=JSON.parse(storage.value);assert.equal(stored.length,1);assert.equal(stored[0].code,"RUNTIME_ERROR");assert.equal(stored[0].errorName,"Error");assert.equal(stored[0].status,"OPEN");assert.doesNotMatch(storage.value,/segredo-pessoal|token=|conteúdo privado|stack/i);});
 test("usa estado de memória e não declara persistência quando o armazenamento falha",()=>{const storage=fakeStorage(null,{failWrite:true}),result=Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"panel",errorName:"TypeError"},storage);assert.equal(result.persisted,false);assert.equal(result.storageStatus,"MEMORY_ONLY");assert.equal(Diagnostics.getSnapshot(storage).events.length>=1,true);});
-test("não duplica incidentes em memória ao recuperar a persistência",()=>{\n const before=Diagnostics.getSnapshot().events;\n const beforeIds=new Set(before.map(item=>item.id));\n const blocked=fakeStorage(null,{failWrite:true});\n const first=Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"panel",errorName:"TypeError"},blocked);\n assert.equal(first.persisted,false);\n const memorySnapshot=Diagnostics.getSnapshot(blocked);\n assert.equal(memorySnapshot.events.length,before.length+1);\n const recovered=fakeStorage();\n const second=Diagnostics.appendIncident({code:"SELF_CHECK_FAILED",component:"application",errorName:"SelfCheckFailure"},recovered);\n assert.equal(second.persisted,true);\n const saved=JSON.parse(recovered.value);\n assert.equal(saved.length,before.length+2);\n assert.equal(new Set(saved.map(item=>item.id)).size,saved.length);\n assert.ok(saved.some(item=>item.id===first.event.id));\n assert.ok(saved.some(item=>item.id===second.event.id));\n assert.equal(saved.filter(item=>item.id===first.event.id).length,1);\n assert.equal(saved.filter(item=>beforeIds.has(item.id)).length,before.length);\n assert.equal(Diagnostics.getSnapshot(recovered).events.length,Math.min(saved.length,20));\n});\ntest("preserva armazenamento corrompido sem sobrescrevê-lo automaticamente",()=>{const raw="{log corrompido",storage=fakeStorage(raw),result=Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"panel",errorName:"TypeError"},storage);assert.equal(result.persisted,false);assert.equal(result.storageStatus,"CORRUPT_PRESERVED");assert.equal(storage.value,raw);assert.equal(storage.writes,0);});
+test("não duplica incidentes em memória ao recuperar a persistência",()=>{
+ const before=Diagnostics.getSnapshot().events;
+ const beforeIds=new Set(before.map(item=>item.id));
+ const blocked=fakeStorage(null,{failWrite:true});
+ const first=Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"panel",errorName:"TypeError"},blocked);
+ assert.equal(first.persisted,false);
+ const memorySnapshot=Diagnostics.getSnapshot(blocked);
+ assert.equal(memorySnapshot.events.length,before.length+1);
+ const recovered=fakeStorage();
+ const second=Diagnostics.appendIncident({code:"SELF_CHECK_FAILED",component:"application",errorName:"SelfCheckFailure"},recovered);
+ assert.equal(second.persisted,true);
+ const saved=JSON.parse(recovered.value);
+ assert.equal(saved.length,before.length+2);
+ assert.equal(new Set(saved.map(item=>item.id)).size,saved.length);
+ assert.ok(saved.some(item=>item.id===first.event.id));
+ assert.ok(saved.some(item=>item.id===second.event.id));
+ assert.equal(saved.filter(item=>item.id===first.event.id).length,1);
+ assert.equal(saved.filter(item=>beforeIds.has(item.id)).length,before.length);
+ assert.equal(Diagnostics.getSnapshot(recovered).events.length,Math.min(saved.length,20));
+});
+test("preserva armazenamento corrompido sem sobrescrevê-lo automaticamente",()=>{const raw="{log corrompido",storage=fakeStorage(raw),result=Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"panel",errorName:"TypeError"},storage);assert.equal(result.persisted,false);assert.equal(result.storageStatus,"CORRUPT_PRESERVED");assert.equal(storage.value,raw);assert.equal(storage.writes,0);});
 test("limita o histórico local sem exceder o tamanho declarado",()=>{const storage=fakeStorage();for(let index=0;index<Diagnostics.MAX_EVENTS+5;index++)Diagnostics.appendIncident({code:"RUNTIME_ERROR",component:"application",errorName:"Error"},storage);assert.equal(JSON.parse(storage.value).length,Diagnostics.MAX_EVENTS);assert.equal(Diagnostics.getSnapshot(storage).events.length,20);});
 test("executa verificações somente de leitura e reconhece a camada integrada",()=>{const env=cleanEnvironment(),result=Diagnostics.runReadOnlyChecks(env);assert.equal(result.status,"HEALTHY");assert.equal(result.failedCount,0);assert.ok(result.checks.every(item=>item.ok));assert.equal(Diagnostics.getSnapshot().selfCheck.status,"HEALTHY");});
 test("classifica ausência de dependência como degradada, sem corrigir o componente",()=>{const env=cleanEnvironment();delete env.root.ICEHIntegrity;const result=Diagnostics.runReadOnlyChecks(env);assert.equal(result.status,"DEGRADED");assert.ok(result.checks.some(item=>item.code==="ICEH_INTEGRITY"&&!item.ok));assert.equal(env.root.ICEHIntegrity,undefined);});
