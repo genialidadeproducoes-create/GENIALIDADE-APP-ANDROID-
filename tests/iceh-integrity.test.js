@@ -14,33 +14,39 @@ test("preserva fórmula e pesos oficiais documentados como frações exatas",()=
  assert.equal(5/10+6/12,1);
  assert.equal(spec.individualWeightsStatus,"PESOS_OFICIAIS_DOCUMENTADOS");
 });
-test("reconhece a Versão-Mestre ICEH 1.0 adotada pelo responsável",()=>{
+test("mantém cálculo final bloqueado enquanto o cadastro-mestre original não for reconciliado",()=>{
  const spec=ICEH.getSpecification();
  const result=ICEH.evaluate({master:{version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto"},components:{}});
- assert.equal(spec.masterRegistryStatus,"ICEH-MESTRE-1.0_ADOTADA");
- assert.equal(spec.calculationEnabled,true);
- assert.equal(result.status,"PENDENTE_DADOS");
+ assert.equal(spec.masterRegistryStatus,"CADASTRO_MESTRE_ORIGINAL_NAO_RECONCILIADO");
+ assert.equal(spec.calculationEnabled,false);
+ assert.equal(result.status,"BLOQUEADO_CADASTRO_MESTRE");
  assert.equal(result.score,null);
- assert.equal(result.missingComponents.length,11);
+ assert.equal(result.reason,"CADASTRO_MESTRE_ORIGINAL_INTEGRAL_NAO_RECUPERADO_E_VERIFICADO");
 });
-test("não converte componentes ausentes em zero nem aceita aprovação sintética",()=>{
- const result=ICEH.evaluate({master:{version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto"},components:{R1:{value:0,normalized:true,validation:"Validado",evidence:"EVD-1",normalizationReference:"REGRA-R1"}}});
- assert.equal(result.status,"PENDENTE_DADOS");
+test("não aceita declaração sintética de autoridade nem hash ausente",()=>{
+ const components={};
+ for(const item of ICEH.getSpecification().components)components[item.id]={value:100,normalized:true,validation:"Validado",evidence:"EVD-"+item.id,normalizationReference:"REGRA-"+item.id};
+ for(const master of [
+  {version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto"},
+  {version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto",sha256:""},
+  {version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto",sha256:"0".repeat(64)}
+ ]){
+  const result=ICEH.evaluate({master,components});
+  assert.equal(result.status,"BLOQUEADO_CADASTRO_MESTRE");
+  assert.equal(result.score,null);
+ }
+});
+test("não converte componentes ausentes em zero e mantém o bloqueio de origem",()=>{
+ const result=ICEH.evaluate({components:{R1:{value:0,normalized:true,validation:"Validado",evidence:"EVD-1",normalizationReference:"REGRA-R1"}}});
+ assert.equal(result.status,"BLOQUEADO_CADASTRO_MESTRE");
  assert.equal(result.score,null);
  assert.equal(result.missingComponents.length,10);
 });
-test("bloqueia entradas inválidas mesmo com versão-mestre adotada",()=>{
+test("bloqueia entradas inválidas e não produz score sem autoridade criptográfica",()=>{
  const components={};
  for(const item of ICEH.getSpecification().components)components[item.id]={value:50,normalized:true,validation:"Validado",evidence:"EVD-"+item.id,normalizationReference:"REGRA-"+item.id};
  components.F3={value:50,normalized:false,validation:"Pendente",evidence:"",normalizationReference:""};
  const result=ICEH.evaluate({master:{version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto"},components});
- assert.equal(result.status,"BLOQUEADO_VALIDACAO");
+ assert.equal(result.status,"BLOQUEADO_CADASTRO_MESTRE");
  assert.equal(result.score,null);
-});
-test("calcula quando os 11 componentes estão completos, validados e vinculados à versão-mestre 1.0",()=>{
- const components={};
- for(const item of ICEH.getSpecification().components)components[item.id]={value:100,normalized:true,validation:"Validado",evidence:"EVD-"+item.id,normalizationReference:"REGRA-"+item.id};
- const result=ICEH.evaluate({master:{version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto"},components});
- assert.equal(result.status,"CALCULADO");
- assert.equal(result.score,100);
 });
