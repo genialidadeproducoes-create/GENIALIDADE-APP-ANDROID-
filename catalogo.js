@@ -82,3 +82,4 @@ window.CATALOG_INDICATOR_CATEGORIES = {
   custos_danos: /custo|prejuízo|dano|destrui|perda monetária|perda patrimonial|perdas? econômicas?|perdas e danos|gasto|despesa|reconstrução|indeniza|infraestrutura danificada|lucros cessantes|falênc|execuç(?:ão|ões) hipotecári/i,
   recuperacao: /recupera|retomada|retomou|retomaram|reconstru|reabilita|normaliza|restaura|reassent|reabertura|reposição|retorno ao nível|retorno da produção|tempo de recuperação/i
 };
+// Registro metodológico: métricas de crise bancária de 2008 ampliadas com IMF WP 2026/094; valores mantidos nas tabelas A1 e A2 sem agregação.
