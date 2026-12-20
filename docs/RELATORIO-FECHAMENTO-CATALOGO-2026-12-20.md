@@ -150,6 +150,13 @@ Os 19 indicadores monetários possuem `currencyCode` consistente. As 19 convers�
 ### Calculadora C1–C8 e dívida
 A estrutura causal de oito campos existe, mas agentes, mecanismos, contrafactuais, distribuição e atribuição ainda exigem evidência individualizada. A reconciliação de dívida precisa distinguir contratos, decisões, desembolsos, juros, amortizações e saldos por credor.
 
+## 7B. Atualização de implementação e validação — interface 41 (20/12/2026)
+- O registro causal exige um acontecimento identificado (`eventId`), mas permite campo de agente singular vazio quando a documentação não identifica um agente específico. Isso impede atribuição presumida; os demais campos causais e evidências continuam necessários.
+- Testes de integridade no commit `3af82e678f6af7bc243dcd5313ad9729ae2892c2`: workflow `50621402438`, **171 testes aprovados, zero falhas**.
+- Build Android no mesmo commit: workflow `50621402414`, conclusão **success**; todas as etapas, inclusive `assembleDebug`, diagnóstico de identidade/assinatura e upload do artefato concluídas. Artefato de APK de depuração: `genialidade-producoes-android-apk`, ID `17364810176`, SHA-256 `d77364fb7ecaed8e483d363c6874d7903c9305d31cb7adf834bde2c63eeec2bb`. Não é APK de distribuição assinado e não foi instalado ou validado em aparelho físico.
+- Checks do commit `3af82e6`: Cloudflare Pages **success** (prévia `https://e485599c.genialidade-producoes-app.pages.dev`) e Workers Builds **success** (prévia da branch `feat/genialidade-system-in-development`, build ID `259adf84-ed0d-490e-9c43-25e76df71c5d`). Nenhuma publicação de produção foi executada.
+- PR #16 permanece draft/aberta, sem merge. A validação da prévia e o APK de depuração não equivalem a aceite final nem autorizam instalação.
+
 ## 8. Critérios objetivos de conclusão
 
 O projeto poderá ser marcado como concluído quando cada ficha acontecimento–país e cada uma das sete dimensões tiver:
