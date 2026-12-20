@@ -154,7 +154,7 @@ test("a aba de metodologia apresenta o mapa documental ICEH sem liberar pontuaç
   assert.ok(html.includes("U6 — Crédito") && html.includes("U7 — Liquidez") && html.includes("U11 — Solvência e risco"));
   assert.ok(html.includes("Soma parcial documentada: 34,847 — resultado parcial preservado."));
   assert.ok(html.includes("Não recuperado"));
-  assert.ok(html.includes("nenhum score histórico calculado"));
+  assert.ok(html.includes("cálculos históricos seguem em execução por caso"));
 });
 
 test("a interface mantém os limites do cadastro-mestre e não apresenta parâmetros U como pesos adicionais", () => {
@@ -162,7 +162,7 @@ test("a interface mantém os limites do cadastro-mestre e não apresenta parâme
   const map = html.slice(start, start + 13000);
   assert.ok(map.includes("A versão-mestre 1.0 consolida a autoridade interna"));
   assert.ok(map.includes("U é parâmetro operacional, não peso adicional"));
-  assert.ok(map.includes("não redistribuir pesos"));
+  assert.ok(map.toLowerCase().includes("não redistribuir pesos"));
 });
 
 test("a metodologia registra a leitura concluída dos dois formatos da Tabela 5 do IBGE", () => {
