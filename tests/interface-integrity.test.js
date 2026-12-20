@@ -133,7 +133,7 @@ test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las 
 
 test("a calculadora permite registrar relações causais com contrafactual e fatores concorrentes", () => {
   assert.match(html, /id="causalRecordForm"/);
-  for (const field of ["agent","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"]) {
+  for (const field of ["agent","agentIdentificationStatus","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"]) {
     assert.match(html, new RegExp('name="' + field + '"'));
   }
   assert.match(appSource, /db\.causes\.push/);
