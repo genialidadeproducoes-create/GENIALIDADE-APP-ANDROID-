@@ -121,6 +121,13 @@ A ausência de correspondência continua como pendência de avaliação. Não pr
 
 O mapa detalhado está em `docs/MAPA-RECUPERACAO-DOCUMENTAL-ICEH.md`. A autoridade metodológica vigente é a **Versão-Mestre ICEH 1.0 — Base Consolidada GENIALIDADE PRODUÇÕES**, adotada em 20/12/2026 no documento `ICEH/VERSAO_MESTRE_1_0_BASE_CONSOLIDADA.md` do repositório integrado (`genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO`, blob SHA-1 `76b9aa0d150b81166726f8e31340f6a9c1428248`). A decisão não afirma que o arquivo histórico antigo foi recuperado: estabelece uma base consolidada com preservação dos artefatos e do histórico. A pendência de autoridade documental PEND-001 está concluída. As lacunas dos componentes passam a ser tratadas como pendências técnicas individualizadas, sem reabrir a busca pelo arquivo antigo como bloqueio geral.
 
+## 7A. Calculadora quantitativa — evolução da interface 40
+- Auditoria estrutural do catálogo no commit `24bcf1ddd823d209b7c30746e5fd065b8ffbc09e`: nenhum dos 500 indicadores possui `baselineValue`/`baselinePeriod` explicitamente cadastrados no catálogo. Isto é ausência de linha de base cadastrada, não um valor econômico igual a zero.
+- Foi acrescentado à aba Calculadora um formulário manual de comparação entre valor de referência e valor observado. O formulário exige acontecimento, indicador, unidade comum, períodos dos dois valores, fonte HTTP(S), método e limitações; somente calcula quando os dados e metadados mínimos estão presentes.
+- O sistema calcula variação absoluta e percentual a partir dos valores originais; se a linha de base for zero, o percentual é indicado como não calculável. O resultado é aritmético e não comprova causalidade, atribuição ou comparabilidade econômica por si só.
+- As comparações são armazenadas em coleção própria, associadas ao acontecimento, preservadas no backup JSON, validadas na importação e protegidas contra exclusão do acontecimento vinculado. Backups antigos sem essa coleção continuam compatíveis e recebem uma lista vazia.
+- O Painel distingue comparações automáticas deriváveis do catálogo de comparações manuais salvas, e apresenta completude de campos causais/impactos para revisão sem converter isso em validação automática.
+
 ## 7. Índices e bloqueios metodológicos — ICEH
 
 A estrutura oficial preservada é:
