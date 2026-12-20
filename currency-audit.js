@@ -31,12 +31,13 @@ function inspectCurrencyRecord(record) {
   let conversionStatus = "NAO_APLICAVEL";
   if (expected && declared === expected) {
     const rates = metadata && metadata.rates;
-    const validRates = rates && ["USD", "EUR", "BRL"].some(code =>
-      code !== declared && typeof rates[code] === "number" && Number.isFinite(rates[code]) && rates[code] > 0
-    );
+    // O painel apresenta equivalentes em reais; uma taxa para outra moeda
+    // não basta para declarar a conversão de referência concluída.
+    const validBrlRate = declared !== "BRL" && rates &&
+      typeof rates.BRL === "number" && Number.isFinite(rates.BRL) && rates.BRL > 0;
     const complete = metadata && validCalendarDate(metadata.rateDate) &&
       typeof metadata.rateSource === "string" && metadata.rateSource.trim() &&
-      typeof metadata.rateMethod === "string" && metadata.rateMethod.trim() && validRates;
+      typeof metadata.rateMethod === "string" && metadata.rateMethod.trim() && validBrlRate;
     conversionStatus = complete ? "CONVERSAO_RASTREAVEL" : "CONVERSAO_PENDENTE";
   }
   return { expectedCurrency: expected, declaredCurrency: declared || null, issues, conversionStatus };
