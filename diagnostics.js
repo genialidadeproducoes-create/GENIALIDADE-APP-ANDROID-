@@ -88,12 +88,28 @@
      result?.status==="PENDENTE_REGRAS_COMPONENTE"&&result.score===null&&
      pendingIds.length===expectedIds.length&&expectedIds.every(id=>pendingIds.includes(id));
    }],
+   ["PROJECT_INTEGRATION",()=>{
+    if(typeof w.ProjectIntegration?.build!=="function")return false;
+    const result=w.ProjectIntegration.build({},{
+     calculator:w.ConsequenceCalculator,
+     impactIntegrity:w.ImpactCostIntegrity,
+     causalIntegrity:w.CausalRecordIntegrity,
+     icehIntegrity:w.ICEHIntegrity
+    });
+    return result?.status==="INTEGRACAO_COM_PENDENCIAS"&&
+     result?.iceh?.status==="PENDENTE_REGRAS_COMPONENTE"&&
+     result?.iceh?.score===null&&
+     Array.isArray(result?.iceh?.pendingRuleComponents)&&
+     result.iceh.pendingRuleComponents.length===11&&
+     result?.causality?.validated===false&&
+     result?.impacts?.validated===false;
+   }],
    ["DIMENSION_STATUS",()=>typeof w.DimensionStatus?.classifyDimension==="function"],
    ["EVENT_REFERENCE",()=>typeof w.EventReference?.findEvent==="function"&&typeof w.EventReference?.listEventOptions==="function"],
    ["EVENT_CATALOG",()=>Array.isArray(w.EVENT_CATALOG)&&w.EVENT_CATALOG.length>0]
   ];
   for(const [code,check] of moduleChecks){let ok=false;try{ok=Boolean(check());}catch(_){ok=false;}checks.push({code,ok});}
-  for(const id of ["appStatus","calcEvent","calcCountry","calcResults","dashboardSummary","projectClosure","icehIntegrity","diagnosticsStatus","diagnosticsLog"]){let ok=false;try{ok=Boolean(d&&typeof d.getElementById==="function"&&d.getElementById(id));}catch(_){ok=false;}checks.push({code:"DOM_"+id.replace(/[^a-zA-Z0-9]/g,"_").toUpperCase(),ok});}
+  for(const id of ["appStatus","calcEvent","calcCountry","calcResults","dashboardSummary","projectClosure","icehIntegrity","projectIntegration","diagnosticsStatus","diagnosticsLog"]){let ok=false;try{ok=Boolean(d&&typeof d.getElementById==="function"&&d.getElementById(id));}catch(_){ok=false;}checks.push({code:"DOM_"+id.replace(/[^a-zA-Z0-9]/g,"_").toUpperCase(),ok});}
   const failedCount=checks.filter(item=>!item.ok).length;lastSelfCheck={status:failedCount===0?"HEALTHY":"DEGRADED",checkedAt:new Date().toISOString(),failedCount};
   return {status:lastSelfCheck.status,checkedAt:lastSelfCheck.checkedAt,failedCount,checks};
  }
