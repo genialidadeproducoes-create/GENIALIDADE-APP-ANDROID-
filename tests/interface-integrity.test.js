@@ -53,7 +53,7 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
-  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "iceh-integrity.js"]) {
+  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "iceh-integrity.js"]) {
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
@@ -100,4 +100,21 @@ test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las 
     assert.ok(html.includes(id), "pendência ausente do roteiro do Painel: " + id);
   }
   assert.match(html, /Nenhuma pendência será encerrada por estimativa sem fonte/);
+});
+
+test("a calculadora permite registrar relações causais com contrafactual e fatores concorrentes", () => {
+  assert.match(html, /id="causalRecordForm"/);
+  for (const field of ["agent","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"]) {
+    assert.match(html, new RegExp('name="' + field + '"'));
+  }
+  assert.match(appSource, /db\.causes\.push/);
+  assert.match(appSource, /validated:false/);
+  assert.match(appSource, /COMPLETO_PARA_REVISAO/);
+});
+
+test("a completude causal nunca é apresentada automaticamente como causalidade validada", () => {
+  const causalSource = fs.readFileSync(path.join(root, "causal-record.js"), "utf8");
+  assert.match(causalSource, /validated:false/);
+  assert.match(causalSource, /não comprova autenticidade da fonte nem causalidade/);
+  assert.match(appSource, /Completude não significa validação causal/);
 });
