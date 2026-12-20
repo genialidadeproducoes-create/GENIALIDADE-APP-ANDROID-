@@ -31,6 +31,10 @@ O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relaci
 
 O service worker atualiza os arquivos após respostas bem-sucedidas e, quando uma navegação recebe erro HTTP ou falha de rede, tenta apresentar a cópia local do `index.html` já armazenada. Esse recurso ajuda instalações que já carregaram o aplicativo; não substitui a correção de um endereço de publicação indisponível na primeira visita.
 
+## Recuperação documental do ICEH
+
+A leitura e a conferência dos arquivos `tab05.xls` e `tab05.ods` da Tabela 5 do IBGE (edição 2024, referência 2010) estão concluídas e não devem ser repetidas. O relatório Fase 2 também confirma que R1, R3 e R5 têm correspondências/resultados aprovados a preservar, R4/U4 trata de danos físicos/estoque de capital/disponibilidade operacional e U1–U5 / U6–U11 correspondem 1:1 aos blocos R/F sem peso adicional. Os descritores recuperados de F1–F6 e as lacunas do cadastro-mestre estão em [MAPA-RECUPERACAO-DOCUMENTAL-ICEH](docs/MAPA-RECUPERACAO-DOCUMENTAL-ICEH.md). A cópia recuperada não substitui a tabela-mestre original e não libera score final.
+
 ## Metodologia e integridade
 
 - Ausência de dado significa **desconhecido**, nunca zero.
