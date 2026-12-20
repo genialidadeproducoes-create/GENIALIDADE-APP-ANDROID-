@@ -75,7 +75,7 @@ function renderProjectIntegration(){
   evidences:db.evidences||[],
   causes:db.causes||[],
   impacts:db.impacts||[],
-  countryStudies:db.countryStudies||{},
+  countryStudies:db.countryStudies||[],
   master:window.ICEHIntegrity?.getTrustedMasterReference?.(),
   icehComponents:{}
  },{
