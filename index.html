@@ -64,7 +64,8 @@
 <p class="muted">Registre o que está documentado e identifique o que ainda falta. O sistema mede a completude dos campos, não confirma que a causa foi comprovada. Os códigos C1–C8 não são redefinidos por este formulário.</p>
 <form id="causalRecordForm" class="module">
 <label>Acontecimento relacionado<select name="eventId" id="causalEvent" required><option value="">Selecione um acontecimento salvo</option></select></label>
-<label>Agente ou instituição<input name="agent" required placeholder="Quem tomou a decisão ou realizou a ação?"></label>
+<label>Agente(s), grupo(s) ou instituição(ões), se identificados<input name="agent" placeholder="Informe apenas nomes ou grupos sustentados pela fonte; se houver vários, separe por ponto e vírgula."></label>
+<label>Estado da identificação do agente<select name="agentIdentificationStatus" required><option value="">Selecione</option><option value="IDENTIFICADO">Agente(s) identificado(s) pela fonte</option><option value="GRUPO_INSTITUICAO">Grupo(s) ou instituição(ões) identificados, sem pessoa individualizada</option><option value="NAO_INDIVIDUALIZADO">A fonte não individualiza o agente</option><option value="EM_INVESTIGACAO">Identificação ainda em investigação</option><option value="NAO_APLICAVEL">Não aplicável a este registro</option></select></label>
 <label>Decisão ou ação<input name="action" required placeholder="O que foi decidido ou realizado?"></label>
 <label>Mecanismo de transmissão<textarea name="mechanism" rows="2" placeholder="Como a ação pode produzir efeitos?"></textarea></label>
 <label>Sequência temporal e geográfica<textarea name="sequence" rows="2" placeholder="Quais etapas e locais estão documentados?"></textarea></label>
