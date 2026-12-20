@@ -66,6 +66,39 @@ function render(){
 
  renderDashboard();
 }
+function renderProjectIntegration(){
+ const panel=document.querySelector("#projectIntegration");
+ if(!panel||!window.ProjectIntegration)return;
+ const snapshot=window.ProjectIntegration.build({
+  catalog:window.EVENT_CATALOG||[],
+  events:db.events||[],
+  evidences:db.evidences||[],
+  causes:db.causes||[],
+  impacts:db.impacts||[],
+  countryStudies:db.countryStudies||{},
+  master:window.ICEHIntegrity?.getTrustedMasterReference?.(),
+  icehComponents:{}
+ },{
+  calculator:window.ConsequenceCalculator,
+  impactIntegrity:window.ImpactCostIntegrity,
+  causalIntegrity:window.CausalRecordIntegrity,
+  icehIntegrity:window.ICEHIntegrity
+ });
+ if(snapshot.status==="BLOQUEADO_SERVICOS_AUSENTES"){
+  panel.innerHTML='<p class="notice"><b>Integração técnica bloqueada.</b> Serviços ausentes: '+esc(snapshot.missingServices.join(", "))+'.</p>';
+  return;
+ }
+ const calc=snapshot.calculator,causal=snapshot.causality,impact=snapshot.impacts,iceh=snapshot.iceh,overview=snapshot.panel;
+ const cards=[
+  '<article class="integration-card"><h3>Calculadora das Consequências</h3><span class="integration-status">'+esc(calc.status)+'</span><p><b>Indicadores no catálogo:</b> '+esc(calc.catalogIndicatorCount)+'</p><p><b>Com linha de base explícita:</b> '+esc(calc.explicitBaselineCount)+'</p><p><b>Comparações calculadas:</b> '+esc(calc.calculatedCount)+' · <b>Pendentes:</b> '+esc(calc.pendingCount)+'</p><p><b>Sem linha de base:</b> '+esc(calc.withoutBaselineCount)+'</p></article>',
+  '<article class="integration-card"><h3>Relações causais</h3><span class="integration-status">'+esc(causal.status)+'</span><p><b>Registros:</b> '+esc(causal.recordCount)+'</p><p><b>Completos para revisão:</b> '+esc(causal.completeForReviewCount)+'</p><p><b>Pendentes:</b> '+esc(causal.pendingCount)+'</p><p class="muted">Completude não comprova causalidade nem responsabilidade.</p></article>',
+  '<article class="integration-card"><h3>Custos e impactos</h3><span class="integration-status">'+esc(impact.status)+'</span><p><b>Registros:</b> '+esc(impact.recordCount)+'</p><p><b>Completos para revisão:</b> '+esc(impact.completeForReviewCount)+'</p><p><b>Pendentes:</b> '+esc(impact.pendingCount)+'</p><p><b>Grupos com possível sobreposição:</b> '+esc(impact.possibleOverlapGroupCount)+'</p><p class="muted">Os registros não são somados nem validados automaticamente.</p></article>',
+  '<article class="integration-card"><h3>ICEH</h3><span class="integration-status">'+esc(iceh.status)+'</span><p><b>Versão-Mestre:</b> '+esc(iceh.masterVersion||"não reconhecida")+'</p><p><b>Regras pendentes:</b> '+esc(iceh.pendingRuleComponents.length?iceh.pendingRuleComponents.join(", "):"nenhuma informada")+'</p><p><b>Dados ausentes:</b> '+esc(iceh.missingComponents.length)+'</p><p class="muted">Score: não calculado. Nenhuma pontuação é inferida a partir dos indicadores do catálogo.</p></article>',
+  '<article class="integration-card"><h3>Painel e rastreabilidade</h3><span class="integration-status">LEITURA CONSOLIDADA</span><p><b>Acontecimentos:</b> '+esc(overview.eventCount)+'</p><p><b>Evidências:</b> '+esc(overview.evidenceCount)+'</p><p><b>Fichas nacionais:</b> '+esc(overview.countryStudyCount)+'</p><p><b>Indicadores nas fichas:</b> '+esc(overview.countryStudyIndicatorCount)+'</p></article>'
+ ].join("");
+ const limits=snapshot.limitations.map(item=>'<li>'+esc(item)+'</li>').join("");
+ panel.innerHTML='<p class="notice"><b>'+esc(snapshot.status)+'</b> — resumo de leitura entre os módulos; não libera score nem encerra pendências.</p><div class="integration-grid">'+cards+'</div><details class="advanced-analysis"><summary>Limites e regras da integração</summary><ul>'+limits+'</ul></details>';
+}
 function renderDashboard(){
  const studies=db.countryStudies||[],summary=document.querySelector("#dashboardSummary"),list=document.querySelector("#dashboardStudies"),quality=document.querySelector("#dashboardQuality");
  if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
@@ -102,6 +135,7 @@ function renderDashboard(){
   const dimensionStatesHtml='<ul>'+Object.entries(dimensionStateCounts).map(([key,count])=>'<li>'+esc(dimensionStateLabels[key])+': '+count+'</li>').join("")+'</ul>';
   quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'<p><b>Estado metodológico das dimensões (país-evento × dimensão):</b></p>'+dimensionStatesHtml+'</div><p class="muted">Os estados explícitos “não aplicável”, “não observado”, “não localizado” e “pendente de classificação” só são aceitos com justificativa, fonte, URL, método, data de revisão, escopo e limitações. Sem avaliação documentada, o estado permanece pendente; ausência de indicador não é tratada como zero nem como prova de inexistência do impacto.</p><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
  }
+ renderProjectIntegration();
  renderDiagnosticsPanel();
 }
 function renderDiagnosticsPanel(){
