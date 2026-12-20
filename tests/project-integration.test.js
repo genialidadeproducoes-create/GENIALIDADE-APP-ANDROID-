@@ -117,6 +117,34 @@ test("a violação do bloqueio ICEH é exposta como falha e nunca propaga score"
  assert.equal(result.iceh.score,null);
 });
 
+test("score ICEH calculado com referência-mestre não confiável é bloqueado pela integração",()=>{
+ const untrustedMaster={version:"ICEH-MESTRE-1.0",authority:"outro-registro",documentBlobSha1:"hash-divergente",sourceUrl:"https://example.org/other-master"};
+ const untrustedIceh={
+  ...icehIntegrity,
+  getSpecification(){return {...icehIntegrity.getSpecification(),calculationEnabled:true};},
+  isTrustedMaster(){return false;},
+  evaluate(){return {status:"CALCULADO",score:75,pendingRuleComponents:[],missingComponents:[],invalidComponents:[]};}
+ };
+ const result=build({master:untrustedMaster},{...services,icehIntegrity:untrustedIceh});
+ assert.equal(result.iceh.status,"BLOQUEIO_ICEH_NAO_PRESERVADO");
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.gatePreserved,false);
+ assert.equal(result.iceh.masterTrusted,false);
+ assert.equal(result.iceh.specificationMatchesMaster,false);
+});
+test("score ICEH calculado com especificação-mestre divergente é bloqueado",()=>{
+ const inconsistentSpec={
+  ...icehIntegrity,
+  getSpecification(){return {...icehIntegrity.getSpecification(),calculationEnabled:true,masterDocumentBlobSha1:"hash-divergente"};},
+  evaluate(){return {status:"CALCULADO",score:65.5,pendingRuleComponents:[],missingComponents:[],invalidComponents:[]};}
+ };
+ const result=build({master:icehIntegrity.getTrustedMasterReference()},{...services,icehIntegrity:inconsistentSpec});
+ assert.equal(result.iceh.status,"BLOQUEIO_ICEH_NAO_PRESERVADO");
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.gatePreserved,false);
+ assert.equal(result.iceh.masterTrusted,true);
+ assert.equal(result.iceh.specificationMatchesMaster,false);
+});
 test("regra reconciliada com dados ausentes mantém o ICEH bloqueado sem score",()=>{
  const pendingDataIceh={...icehIntegrity,
   evaluate(){return {status:"PENDENTE_DADOS",score:null,pendingRuleComponents:[],missingComponents:["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"],invalidComponents:[]};}
