@@ -61,7 +61,46 @@
       }
     }
 
-    const catalogEvents = Array.isArray(catalog) ? catalog : [];
+    const impactCategories = new Set([
+    "DANO_FISICO_DIRETO",
+    "PERDA_DE_PRODUCAO",
+    "DESPESA_DE_RESPOSTA",
+    "CUSTO_FISCAL",
+    "RECONSTRUCAO",
+    "TRANSFERENCIA_DE_CUSTO",
+    "OUTRO"
+  ]);
+  const impactRequiredText = [
+    "eventId", "description", "unit", "period", "scope",
+    "source", "sourceUrl", "method", "limitations", "overlapGroup"
+  ];
+  for (const impact of data.impacts || []) {
+    if (typeof impact.eventId !== "string" || !impact.eventId.trim()) {
+      throw new Error("Registro de impacto sem acontecimento identificado");
+    }
+    if (!impactCategories.has(impact.category)) {
+      throw new Error("Categoria inválida em registro de impacto");
+    }
+    if (typeof impact.value !== "number" || !Number.isFinite(impact.value) || impact.value < 0) {
+      throw new Error("Valor inválido em registro de impacto");
+    }
+    for (const field of impactRequiredText) {
+      if (typeof impact[field] !== "string" || !impact[field].trim()) {
+        throw new Error("Campo obrigatório ausente em registro de impacto: " + field);
+      }
+    }
+    let sourceUrl;
+    try {
+      sourceUrl = new URL(impact.sourceUrl);
+    } catch (_) {
+      throw new Error("URL inválida em registro de impacto");
+    }
+    if (sourceUrl.protocol !== "http:" && sourceUrl.protocol !== "https:") {
+      throw new Error("URL inválida em registro de impacto");
+    }
+  }
+
+  const catalogEvents = Array.isArray(catalog) ? catalog : [];
     const catalogById = new Map(catalogEvents.map(event => [event.id, event]));
     const studyKeys = new Set();
 
