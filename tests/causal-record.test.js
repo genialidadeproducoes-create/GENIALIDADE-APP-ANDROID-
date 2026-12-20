@@ -58,6 +58,18 @@ test("exige agente e papel quando a identificação individual é declarada",()=
  assert.ok(result.missing.includes("agent"));
  assert.ok(result.missing.includes("agentRole"));
 });
+test("não aceita nome ou papel de agente junto de estado explicitamente não individualizado",()=>{
+ const result=assess({
+  ...complete,
+  agentIdentificationStatus:"NAO_IDENTIFICADO",
+  agent:"Instituição não comprovada",
+  agentRole:"Papel presumido",
+  agentIdentificationNote:"A fonte não permite individualizar o agente."
+ });
+ assert.equal(result.status,"PENDENTE");
+ assert.ok(result.missing.includes("agent_conflita_com_estado_nao_individualizado"));
+ assert.ok(result.missing.includes("agentRole_conflita_com_estado_nao_individualizado"));
+});
 test("exige estado explícito e nota quando o agente está em apuração",()=>{
  const missingState=assess({...complete,agentIdentificationStatus:"",agent:"",agentRole:""});
  assert.ok(missingState.missing.includes("agentIdentificationStatus"));
