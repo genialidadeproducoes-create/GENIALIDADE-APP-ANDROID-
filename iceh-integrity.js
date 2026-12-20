@@ -46,6 +46,34 @@
   commitSha:"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3",
   url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3/DOCUMENTACAO/MATRIZ_RASTREABILIDADE_COMPONENTES_ICEH_UCRANIA_2022.md"
  });
+ const HISTORICAL_2008_COVERAGE=Object.freeze({
+  status:"DADOS_BRUTOS_ESTRUTURALMENTE_INVENTARIADOS_NAO_SCORE",
+  workbookVersions:["v13.13","v14.0"],
+  observationCount:238,
+  indicatorCount:19,
+  officialScoresCalculated:0,
+  components:[
+   {id:"F1",parameter:"U6",label:"Crédito",observations:16,frequency:"trimestral",coverage:"2007-Q1 a 2010-Q4"},
+   {id:"F2",parameter:"U7",label:"Liquidez",observations:29,frequency:"mista",coverage:"HLA trimestral; WALCL e WRESBAL em datas selecionadas; TED spread em datas selecionadas"},
+   {id:"F3",parameter:"U8",label:"Câmbio",observations:48,frequency:"mensal",coverage:"2007-01 a 2010-12"},
+   {id:"F4",parameter:"U9",label:"Juros e financiamento",observations:80,frequency:"mista",coverage:"BIS DSR trimestral; Federal Funds mensal; DSR de famílias trimestral"},
+   {id:"F5",parameter:"U10",label:"Mercados financeiros",observations:5,frequency:"datas selecionadas",coverage:"VIX; OAS corporativo ainda não extraído"},
+   {id:"F6",parameter:"U11",label:"Solvência e risco",observations:60,frequency:"anual e trimestral",coverage:"FDIC anual; Call Report/FR Y-9C trimestral"}
+  ],
+  limitations:[
+   "Contagem e integridade relacional não validam economicamente as observações nem suas transformações.",
+   "F2, F4 e F6 reúnem séries com frequência, unidade e universo diferentes; não somar nem concatenar sem regra aprovada.",
+   "IND-F-002 tem vínculo-pai com SRC-F-018 (visualizador secundário); exportação direta e vintage BIS de SRC-F-003 ainda precisam ser arquivados.",
+   "A v4 não contém a aba extensa Series_F_2007_2010; não escolher versão-base por esta contagem.",
+   "A cobertura financeira não substitui R1-R5 nem libera score ICEH de 2008."
+  ],
+  source:{
+   title:"Auditoria de cobertura financeira — caso-piloto de 2008",
+   commitSha:"59e22cc133b3fb86f56360b850a9576525f77de1",
+   blobSha1:"bef79efb6eaef87aab1c3a818406f2bafe0a7a01",
+   url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/59e22cc133b3fb86f56360b850a9576525f77de1/DOCUMENTACAO/AUDITORIA_COBERTURA_FINANCEIRA_2008_V13_V14.md"
+  }
+ });
  const RECONCILED_COMPONENT_RULES=Object.freeze([]);
  function getSpecification(){
   return {
@@ -54,6 +82,7 @@
    preliminaryResults:PRELIMINARY_RESULTS.map(x=>({...x})),
    pendingComponents:PENDING_COMPONENTS.map(x=>({...x})),
    preliminarySource:{...PRELIMINARY_SOURCE},
+   historicalCoverage2008:JSON.parse(JSON.stringify(HISTORICAL_2008_COVERAGE)),
    blockWeights:{R:"1/2",F:"1/2"},
    totalWeight:"1",
    individualWeightsStatus:"PESOS_ESTRUTURAIS_DOCUMENTADOS",
