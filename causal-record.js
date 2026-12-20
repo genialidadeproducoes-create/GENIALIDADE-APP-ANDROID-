@@ -22,6 +22,8 @@
    if(typeof x.agentRole!=="string"||!x.agentRole.trim())missing.push("agentRole");
   }else if(ATTRIBUTION_STATUSES.includes(x.agentIdentificationStatus)){
    if(typeof x.agentIdentificationNote!=="string"||!x.agentIdentificationNote.trim())missing.push("agentIdentificationNote");
+   if(typeof x.agent==="string"&&x.agent.trim())missing.push("agent_conflita_com_estado_nao_individualizado");
+   if(typeof x.agentRole==="string"&&x.agentRole.trim())missing.push("agentRole_conflita_com_estado_nao_individualizado");
   }
   const uniqueMissing=[...new Set(missing)];
   const readyForReview=uniqueMissing.length===0;
