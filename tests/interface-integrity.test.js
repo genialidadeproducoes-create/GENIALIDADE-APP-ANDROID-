@@ -97,18 +97,18 @@ const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
 
 test("a interface mantém o ICEH bloqueado até reconciliar o cadastro-mestre original", () => {
-  assert.match(html, /ICEH = 0,5R \\+ 0,5F/);
-  assert.match(html, /ICEH — cálculo final bloqueado até reconciliação do cadastro-mestre original/);
-  assert.match(html, /PEND-001 · Cadastro-mestre ICEH original/);
-  assert.match(html, /PEND-001 permanece aberta/);
-  assert.match(appSource, /initIcehIntegrity\\(\\)/);
-  assert.match(appSource, /ICEHIntegrity\\.evaluate\\(\\{components:\\{\\}\\}\\)/);
-  assert.doesNotMatch(appSource, /version:"ICEH-MESTRE-1\\.0",authority:"responsavel-projeto"/);
-  assert.match(appSource, /Estado do motor:/);
-  assert.match(appSource, /spec\\.masterRegistryStatus/);
-  assert.match(icehSource, /calculationEnabled:false/);
-  assert.match(icehSource, /CADASTRO_MESTRE_ORIGINAL_NAO_RECONCILIADO/);
-  assert.match(icehSource, /score:null/);
+  assert.ok(html.includes("ICEH = 0,5R + 0,5F"));
+  assert.ok(html.includes("ICEH — cálculo final bloqueado até reconciliação do cadastro-mestre original"));
+  assert.ok(html.includes("PEND-001 · Cadastro-mestre ICEH original"));
+  assert.ok(html.includes("PEND-001 permanece aberta"));
+  assert.ok(appSource.includes("initIcehIntegrity()"));
+  assert.ok(appSource.includes("ICEHIntegrity.evaluate({components:{}})"));
+  assert.ok(!appSource.includes('version:"ICEH-MESTRE-1.0",authority:"responsavel-projeto"'));
+  assert.ok(appSource.includes("Estado do motor:"));
+  assert.ok(appSource.includes("spec.masterRegistryStatus"));
+  assert.ok(icehSource.includes("calculationEnabled:false"));
+  assert.ok(icehSource.includes("CADASTRO_MESTRE_ORIGINAL_NAO_RECONCILIADO"));
+  assert.ok(icehSource.includes("score:null"));
 });
 
 test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
