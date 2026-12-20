@@ -78,25 +78,80 @@ test("registra custos fiscais diretos de reestruturação bancária documentados
   }
 });
 
-test("registra recapitalizações bancárias reportadas pelo FMI em Bélgica e Rússia sem confundi-las com custo fiscal total", () => {
+test("registra as nove recapitalizações bancárias informadas na Tabela A2 sem confundi-las com custo fiscal direto", () => {
   const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
   assert.ok(event, "evento crise-2008 não encontrado");
   const expected = [
-    ["Bélgica", 5.8],
-    ["Rússia", 2.3]
+    ["Áustria", 3.96, "2008–2012"],
+    ["Bélgica", 5.8, "2008–2009"],
+    ["Dinamarca", 2.8, "2008–2009"],
+    ["Grécia", 25.4, "2008–2012"],
+    ["Islândia", 24.3, "2008–2012"],
+    ["Irlanda", 37.13, "2008–2012"],
+    ["Rússia", 2.3, "2008"],
+    ["Reino Unido", 5.0, "2007–2011"],
+    ["Estados Unidos", 3.6, "2007–2011"]
   ];
-  for (const [country, value] of expected) {
+  for (const [country, value, period] of expected) {
     const indicators = event.countryData[country]?.indicators || [];
     const indicator = indicators.find(item => item.name === "Montante de recapitalização dos bancos");
     assert.ok(indicator, "recapitalização bancária não registrada: " + country);
-    assert.equal(indicator.value, value);
+    assert.equal(indicator.value, value, "valor divergente: " + country);
     assert.equal(indicator.unit, "% do PIB");
-    assert.equal(indicator.period, "2008");
-    assert.equal(indicator.classification, "derivado");
+    assert.equal(indicator.period, period);
+    assert.equal(indicator.classification, "observado");
     assert.match(indicator.source, /FMI.*2026\/094/);
     assert.equal(dimensions.financeiro.test(indicator.name), true);
     assert.equal(dimensions.custos_danos.test(indicator.name), false);
-    assert.match(indicator.limitations, /Não somar ao custo fiscal direto da Tabela A1/);
+    assert.match(indicator.limitations, /Não deve ser interpretado automaticamente como custo fiscal líquido total/);
   }
+});
+
+test("registra liquidez e inadimplência de nove episódios bancários da Tabela A1 do FMI", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 não encontrado");
+  const expected = [
+    ["Áustria", 10.0, 4.1],
+    ["Dinamarca", 17.7, 5.95],
+    ["Grécia", 61.7, 37.1],
+    ["Islândia", 33.8, 61.2],
+    ["Irlanda", 18.1, 25.7],
+    ["Letônia", 3.6, 15.9],
+    ["Espanha", 33.5, 9.4],
+    ["Reino Unido", 3.4, 4.0],
+    ["Estados Unidos", 4.7, 5.0]
+  ];
+  for (const [country, liquidity, npl] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const liquidityIndicator = indicators.find(item => item.name === "Pico de liquidez bancária — razão de suporte de liquidez");
+    const nplIndicator = indicators.find(item => item.name === "Pico de inadimplência bancária (NPLs)");
+    assert.ok(liquidityIndicator, "pico de liquidez ausente: " + country);
+    assert.ok(nplIndicator, "pico de NPL ausente: " + country);
+    assert.equal(liquidityIndicator.value, liquidity);
+    assert.equal(nplIndicator.value, npl);
+    assert.equal(liquidityIndicator.unit, "% dos depósitos e passivos com não residentes");
+    assert.equal(nplIndicator.unit, "% do total de empréstimos");
+    assert.match(liquidityIndicator.source, /FMI.*2026\/094/);
+    assert.match(nplIndicator.source, /FMI.*2026\/094/);
+    assert.equal(dimensions.financeiro.test(liquidityIndicator.name), true);
+    assert.equal(dimensions.financeiro.test(nplIndicator.name), true);
+  }
+});
+
+test("a ficha da Letônia contém perda de produto e custo fiscal sem somá-los", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event);
+  assert.ok(event.countries.includes("Letônia"));
+  const indicators = event.countryData["Letônia"]?.indicators || [];
+  const outputLoss = indicators.find(item => item.name === "Perda acumulada do produto real em relação à tendência");
+  const fiscalCost = indicators.find(item => item.name === "Custo fiscal direto de reestruturação do setor financeiro");
+  assert.ok(outputLoss, "perda de produto da Letônia ausente");
+  assert.ok(fiscalCost, "custo fiscal da Letônia ausente");
+  assert.equal(outputLoss.value, 93.9);
+  assert.equal(outputLoss.unit, "% do PIB tendencial acumulado em quatro anos");
+  assert.equal(fiscalCost.value, 8.1);
+  assert.equal(fiscalCost.unit, "% do PIB");
+  assert.match(outputLoss.limitations, /não custo fiscal direto/);
+  assert.match(fiscalCost.limitations, /Não representa a perda de produto/);
 });
 
