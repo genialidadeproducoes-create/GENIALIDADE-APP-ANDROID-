@@ -74,7 +74,7 @@
 <label>Método de atribuição<textarea name="attributionMethod" rows="2" placeholder="Como será separada a contribuição de cada fator?"></textarea></label>
 <label>Evidência principal<input name="evidence" placeholder="Documento, série ou registro que sustenta a relação"></label>
 <label>URL da evidência<input name="sourceUrl" type="url" placeholder="https://"></label>
-<label>Período de referência<input name="period" placeholder="Ex.: 2008–2009"></label>
+<label>Período de referência<input id="causalPeriod" name="period" placeholder="Ex.: 2008–2009"></label>
 <label>Limitações e incertezas<textarea name="limitations" rows="2" placeholder="O que a evidência não permite concluir?"></textarea></label>
 <button class="primary" type="submit">Salvar relação causal</button>
 </form>
@@ -88,7 +88,7 @@
 <label>Descrição<input name="description" required placeholder="O que o valor representa?"></label>
 <label>Valor (número, sem separador de milhar)<input name="value" type="number" min="0" step="any" required></label>
 <label>Unidade e moeda<input name="unit" required placeholder="Ex.: milhões de USD correntes; pessoas; unidades físicas"></label>
-<label>Período<input name="period" required placeholder="Ex.: 2022 ou 2022–2024"></label>
+<label>Período<input id="impactPeriod" name="period" required placeholder="Ex.: 2022 ou 2022–2024"></label>
 <label>Escopo geográfico, institucional ou populacional<textarea name="scope" rows="2" required></textarea></label>
 <label>Fonte / documento<input name="source" required></label>
 <label>URL da fonte<input name="sourceUrl" type="url" required placeholder="https://"></label>
