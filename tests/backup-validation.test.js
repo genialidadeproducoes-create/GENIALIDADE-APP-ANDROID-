@@ -13,7 +13,21 @@ function validData() {
     events: [{ id: "event-1", title: "Evento de teste" }],
     evidences: [{ id: "evidence-1", eventId: "event-1" }],
     causes: [{ id: "cause-1", eventId: "event-1" }],
-    impacts: [{ id: "impact-1", eventId: "event-1" }],
+    impacts: [{
+      id: "impact-1",
+      eventId: "event-1",
+      category: "PERDA_DE_PRODUCAO",
+      description: "Perda documentada",
+      value: 10,
+      unit: "R$",
+      period: "2020",
+      scope: "Nacional",
+      source: "Instituição de teste",
+      sourceUrl: "https://example.org/fonte",
+      method: "Comparação documental",
+      limitations: "Estimativa sujeita a revisão",
+      overlapGroup: "grupo-teste"
+    }],
     assessments: [{ id: "assessment-1", eventId: "event-1" }],
     countryStudies: [{
       id: "study-1",
@@ -79,6 +93,25 @@ test("rejeita referências a acontecimentos inexistentes em todas as coleções 
     assert.throws(
       () => validateBackupData({ [collection]: [{ id: "dependent-1", eventId: "missing" }] }, catalog),
       new RegExp("Registro vinculado a acontecimento inexistente: " + collection)
+    );
+  }
+});
+
+
+test("rejeita impacto com evento vazio, categoria desconhecida, valor inválido ou metadados ausentes", () => {
+  const valid = validData().impacts[0];
+  const cases = [
+    [{ ...valid, eventId: "" }, /sem acontecimento identificado/],
+    [{ ...valid, category: "CATEGORIA_INVENTADA" }, /Categoria inválida/],
+    [{ ...valid, value: -1 }, /Valor inválido/],
+    [{ ...valid, value: "10" }, /Valor inválido/],
+    [{ ...valid, sourceUrl: "javascript:alert(1)" }, /URL inválida/],
+    [{ ...valid, method: " " }, /Campo obrigatório ausente.*method/]
+  ];
+  for (const [impact, expected] of cases) {
+    assert.throws(
+      () => validateBackupData({ events: [{ id: "event-1" }], impacts: [impact] }, catalog),
+      expected
     );
   }
 });
