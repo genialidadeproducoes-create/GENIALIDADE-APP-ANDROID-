@@ -24,11 +24,34 @@
  // direction, limits, scale, normalization and provenance are reconciled
  // against the adopted master and covered by reproducible tests.
  // No component currently satisfies that complete rule set.
+ const PRELIMINARY_RESULTS=Object.freeze([
+  {component:"R4",parameter:"U4",displayValue:"86,88/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Combinação de subscore de danos e proxy anual de utilização de MSMEs.",limitations:"Período exato e unidade de cada parcela não estão integralmente transcritos. Não tratar proxy de utilização como dano físico direto; fórmula, pesos internos, fonte e cobertura precisam de conferência."},
+  {component:"F1",parameter:"U6",displayValue:"100/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Contração real aproximada de 23,46% do crédito privado não governamental.",limitations:"Janela de comparação, perímetro institucional, deflator, moeda/base e fonte/vintage precisam de confirmação na série primária."},
+  {component:"F2",parameter:"U7",displayValue:"35,5/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Cobertura de reservas internacionais sobre dívida externa de curto prazo: 64,5%. A métrica de importações aparece apenas como referência contextual alternativa.",limitations:"Confirmar data-base, vencimento residual/original, ativos de reserva elegíveis e denominador. Não somar a métrica de importações à cobertura de reservas."},
+  {component:"F3",parameter:"U8",displayValue:"78,41/100",status:"PRELIMINAR_NAO_VALIDADO",description:"NEER de 46,9 para 37,2 entre dezembro de 2021 e dezembro de 2022; depreciação efetiva nominal aproximada de 20,68%.",limitations:"Confirmar série primária, convenção de índice e sentido da variação. O relatório menciona série espelhada/arredondada; não substituir a fonte primária por valor arredondado."},
+  {component:"F6",parameter:"U11",displayValue:"100/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Pontuação operacional preliminar associada à distressed debt exchange de 2022.",limitations:"Não interpretar como default de todas as obrigações, insolvência permanente ou perda integral. Recuperar definição de solvência/risco, gatilhos, escopo e regra de pontuação."}
+ ]);
+ const PENDING_COMPONENTS=Object.freeze([
+  {component:"R1",parameter:"U1",reason:"Definição individual não recuperada integralmente; faltam unidade, direção, limites, escala, normalização, série e memória de cálculo."},
+  {component:"R2",parameter:"U2",reason:"Definição individual não recuperada integralmente; não inferir a partir do componente agregado R."},
+  {component:"R3",parameter:"U3",reason:"Definição individual não recuperada integralmente; não imputar valor nem redistribuir pesos."},
+  {component:"R5",parameter:"U5",reason:"Definição individual não recuperada integralmente; eventual proxy precisa ser separado de observação direta."},
+  {component:"F4",parameter:"U9",reason:"Método DSR para famílias foi identificado, mas a série numérica ampla e o componente corporativo estão incompletos. A hierarquia de fontes de IND-F-002 também precisa ser reconciliada."},
+  {component:"F5",parameter:"U10",reason:"Método FSI 2.0 foi identificado; YTM corporativo, WIG-Ukraine e volatilidade de 30 dias são sinais, não score. Faltam série completa, fontes, períodos, unidade, ponderação e fórmula aprovada."}
+ ]);
+ const PRELIMINARY_SOURCE=Object.freeze({
+  id:"DOC-ICEH-003",
+  title:"Matriz de rastreabilidade dos componentes ICEH — Ucrânia 2022",
+  url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/main/DOCUMENTACAO/MATRIZ_RASTREABILIDADE_COMPONENTES_ICEH_UCRANIA_2022.md"
+ });
  const RECONCILED_COMPONENT_RULES=Object.freeze([]);
  function getSpecification(){
   return {
    formula:FORMULA,
    components:COMPONENTS.map(x=>({...x})),
+   preliminaryResults:PRELIMINARY_RESULTS.map(x=>({...x})),
+   pendingComponents:PENDING_COMPONENTS.map(x=>({...x})),
+   preliminarySource:{...PRELIMINARY_SOURCE},
    blockWeights:{R:"1/2",F:"1/2"},
    totalWeight:"1",
    individualWeightsStatus:"PESOS_ESTRUTURAIS_DOCUMENTADOS",
