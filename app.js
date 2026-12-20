@@ -68,7 +68,7 @@ function render(){
 }
 function renderDashboard(){
  const studies=db.countryStudies||[],summary=document.querySelector("#dashboardSummary"),list=document.querySelector("#dashboardStudies"),quality=document.querySelector("#dashboardQuality");
- if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
+ if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["FICHAS DE PAÍS PENDENTES",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
  if(list)list.innerHTML=studies.length?studies.slice().reverse().map(x=>card(x.eventTitle+" — "+x.country,[x.periodLabel||[x.startDate,x.endDate].filter(Boolean).join(" a ")||"período não definido",(x.indicatorData||[]).map(v=>v.name+": "+v.value+" "+v.unit).join(" | "),x.durationText||"duração cronológica não consolidada",x.status].join(" · "),x.status||"Em investigação","study",x.id)).join(""):'<p class="muted">Nenhuma investigação nacional salva. Abra um acontecimento no catálogo e escolha um país.</p>';
  if(quality){
   const fields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
