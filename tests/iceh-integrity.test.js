@@ -86,6 +86,8 @@ test("separa os cinco resultados preliminares recuperados das seis lacunas sem a
  assert.deepEqual(spec.preliminaryResults.map(item=>item.parameter),["U4","U6","U7","U8","U11"]);
  assert.deepEqual(spec.pendingComponents.map(item=>item.parameter),["U1","U2","U3","U5","U9","U10"]);
  assert.equal(spec.preliminarySource.id,"DOC-ICEH-003");
+ assert.equal(spec.preliminarySource.blobSha1,"9d20cacf4bd557197baf282858b3f3d6fc4df4ca");
+ assert.equal(spec.preliminarySource.commitSha,"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3");
  const result=ICEH.evaluate({master,components:allComponents()});
  assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
  assert.equal(result.score,null);
