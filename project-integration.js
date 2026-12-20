@@ -77,8 +77,13 @@
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
   const pendingIceh=list(icehResult.pendingRuleComponents);
   const missingIceh=list(icehResult.missingComponents);
-  const icehGatePreserved=icehResult.status===expectedIcehBlockedStatus&&icehResult.score===null&&pendingIceh.length===11;
+  const invalidIceh=list(icehResult.invalidComponents);
+  const allowedBlockedStatuses=new Set([expectedIcehBlockedStatus,"PENDENTE_DADOS","BLOQUEADO_VALIDACAO","BLOQUEADO_VERSAO_MESTRE_NAO_RECONHECIDA"]);
+  const validCalculatedIceh=icehResult.status==="CALCULADO"&&typeof icehResult.score==="number"&&Number.isFinite(icehResult.score)&&pendingIceh.length===0&&missingIceh.length===0&&invalidIceh.length===0;
+  const validBlockedIceh=allowedBlockedStatuses.has(icehResult.status)&&icehResult.score===null;
+  const icehGatePreserved=validCalculatedIceh||validBlockedIceh;
   const exposedIcehStatus=icehGatePreserved?icehResult.status:"BLOQUEIO_ICEH_NAO_PRESERVADO";
+  const exposedIcehScore=validCalculatedIceh?icehResult.score:null;
 
   const events=list(data.events);
   const evidences=list(data.evidences);
@@ -113,10 +118,11 @@
    },
    iceh:{
     status:exposedIcehStatus,
-    score:null,
+    score:exposedIcehScore,
     gatePreserved:icehGatePreserved,
     pendingRuleComponents:pendingIceh,
     missingComponents:missingIceh,
+    invalidComponents:invalidIceh,
     masterVersion:icehResult.masterVersion||null
    },
    panel:{
