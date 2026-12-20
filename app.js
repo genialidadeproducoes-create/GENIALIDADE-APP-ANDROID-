@@ -102,6 +102,20 @@ function renderDashboard(){
   const dimensionStatesHtml='<ul>'+Object.entries(dimensionStateCounts).map(([key,count])=>'<li>'+esc(dimensionStateLabels[key])+': '+count+'</li>').join("")+'</ul>';
   quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'<p><b>Estado metodológico das dimensões (país-evento × dimensão):</b></p>'+dimensionStatesHtml+'</div><p class="muted">Os estados explícitos “não aplicável”, “não observado”, “não localizado” e “pendente de classificação” só são aceitos com justificativa, fonte, URL, método, data de revisão, escopo e limitações. Sem avaliação documentada, o estado permanece pendente; ausência de indicador não é tratada como zero nem como prova de inexistência do impacto.</p><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
  }
+ renderDiagnosticsPanel();
+}
+function renderDiagnosticsPanel(){
+ const status=document.querySelector("#diagnosticsStatus"),list=document.querySelector("#diagnosticsLog");
+ if(!status||!list)return;
+ const snapshot=window.AppDiagnostics?.getSnapshot();
+ if(!snapshot){status.textContent="Módulo de diagnóstico local indisponível; nenhuma condição saudável foi presumida.";list.textContent="";return;}
+ const selfCheck=snapshot.selfCheck;
+ const checkLabel=!selfCheck?"Verificação ainda não executada":selfCheck.status==="HEALTHY"?"Verificações locais concluídas sem falha detectada":selfCheck.status==="DEGRADED"?"Verificação degradada: "+selfCheck.failedCount+" item(ns) exigem análise":"Estado de verificação não reconhecido";
+ const persistence=snapshot.storageStatus==="LOCAL_DEVICE_ONLY"?"Histórico local neste aparelho":snapshot.storageStatus==="CORRUPT_PRESERVED"?"Histórico local corrompido preservado; novas ocorrências ficam apenas em memória":"Histórico apenas em memória nesta sessão";
+ status.textContent=checkLabel+" · "+persistence+". Não é um monitor independente e não executa reparos.";
+ list.replaceChildren();
+ if(!snapshot.events.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Nenhum incidente técnico registrado nesta sessão/dispositivo.";list.appendChild(empty);return;}
+ for(const event of snapshot.events){const article=document.createElement("article");article.className="record";const title=document.createElement("b");title.textContent=event.code+" · "+event.component;article.appendChild(title);const details=document.createElement("p");details.textContent="ID "+event.id+" · "+event.detectedAt+" · "+event.errorName+" · "+event.status;article.appendChild(details);list.appendChild(article);}
 }
 function currencyReferenceHtml(indicator){
  if(!indicator||!indicator.currencyCode)return '<p class="muted">Moeda de origem não identificada explicitamente; conversão internacional pendente.</p>';
@@ -391,15 +405,17 @@ function initTemporalIndex(){
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 function reportRuntimeFailure(error,kind="execução"){
- const status=document.querySelector("#appStatus");
- const raw=error&&typeof error.message==="string"?error.message:String(error||"erro não identificado");
- const detail=raw.replace(/\\s+/g," ").slice(0,180);
- if(status)status.textContent="Falha na "+kind+": "+detail+". O diagnóstico não altera os dados locais.";
- console.error("Falha GENIALIDADE ("+kind+"):",error);
+ const status=document.querySelector("#appStatus");let report=null;
+ try{report=window.AppDiagnostics?.recordRuntimeFailure(error,kind);}catch(_){report=null;}
+ const incidentId=report?.event?.id||"não disponível";
+ const saved=report?.persisted?"Registro local salvo.":"Persistência local indisponível; não foi declarado como salvo.";
+ if(status)status.textContent="Falha técnica na "+kind+". Identificador DIAG: "+incidentId+". "+saved+" Os dados de negócio não foram alterados pelo diagnóstico.";
+ console.error("[GENIALIDADE][DIAG]",{incidentId,persisted:Boolean(report?.persisted),kind:String(kind||"execução").slice(0,40)});
+ renderDiagnosticsPanel();
 }
 window.addEventListener("error",event=>{
- const message=event.message||("Falha ao carregar "+(event.target?.src||event.target?.href||"um recurso"));
- reportRuntimeFailure(event.error||message,"execução ou carregamento");
+ const failure=event.error||new Error(event.target?"ResourceLoadError":"RuntimeError");
+ reportRuntimeFailure(failure,event.target?"carregamento de recurso":"execução");
 },true);
 window.addEventListener("unhandledrejection",event=>{
  reportRuntimeFailure(event.reason,"operação assíncrona");
@@ -418,4 +434,12 @@ try{
   :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
 }catch(error){
  reportRuntimeFailure(error,"inicialização");
+}
+try{
+ const diagnosticResult=window.AppDiagnostics?.runReadOnlyChecks({root:window,document});
+ if(diagnosticResult?.status==="DEGRADED")window.AppDiagnostics.recordSelfCheckFailure(diagnosticResult);
+ renderDiagnosticsPanel();
+}catch(_){
+ const diagnosticStatus=document.querySelector("#diagnosticsStatus");
+ if(diagnosticStatus)diagnosticStatus.textContent="A verificação local falhou; o estado permanece inconclusivo. Nenhuma correção automática foi tentada.";
 }
