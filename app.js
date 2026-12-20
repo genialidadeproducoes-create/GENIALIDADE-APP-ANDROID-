@@ -1,6 +1,6 @@
 // Interface v33: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
-const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
+const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],calculations:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
 let loadIssue=null,loadIssueRaw=null,persistedSnapshot=null;
 let db=load();
@@ -51,7 +51,7 @@ function render(){
  const put=(sel,val)=>{const el=document.querySelector(sel);if(el)el.textContent=val};
  put("#nEventos",db.events.length);put("#nEvidencias",db.evidences.length);put("#nFontes",db.evidences.filter(x=>x.kind!=="Registro / evidência").length);put("#nCausas",db.causes.length);
  put("#nPendentes",[...db.events,...db.causes].filter(x=>/pendente|hipótese|investigação|parcial/i.test(x.status||"")).length);
- ["eventSelect","causeEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
+ ["eventSelect","causeEvent","calculationEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
  const eventList=document.querySelector("#eventList");if(eventList)eventList.innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
  const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.url,e.notes].filter(Boolean).join(" · "),findEvent(e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
  const causeList=document.querySelector("#causeList");if(causeList)causeList.innerHTML=db.causes.slice().reverse().map(x=>card(x.mechanism,[x.impact,x.evidence,x.limits].filter(Boolean).join(" · "),x.status,"cause",x.id)).join("");
@@ -61,6 +61,21 @@ function render(){
  const impactRecords=document.querySelector("#impactRecords"),impactStatus=document.querySelector("#impactRecordStatus");
  if(impactRecords){const rows=db.impacts||[];const overlaps=window.ImpactCostIntegrity&&typeof window.ImpactCostIntegrity.analyzeOverlap==="function"?window.ImpactCostIntegrity.analyzeOverlap(rows):[];const overlapIds=new Set(overlaps.flatMap(group=>group.records));impactRecords.innerHTML=rows.slice().reverse().map(x=>{const check=window.ImpactCostIntegrity?.assess(x)||{missing:[]};const href=safeHref(x.sourceUrl);const event=findEvent(x.eventId);const warning=overlapIds.has(x.id)?'<p class="notice">Possível sobreposição no grupo '+esc(x.overlapGroup)+'. Revisão manual necessária antes de agregar.</p>':'';return '<article class="record"><b>'+esc(x.description||"Impacto sem descrição")+'</b><p><b>Acontecimento:</b> '+esc(event?.title||"Não localizado")+' · <b>Categoria:</b> '+esc(x.category||"Não classificada")+'</p><p><b>Valor:</b> '+esc(x.value)+' '+esc(x.unit||"unidade não informada")+' · <b>Período:</b> '+esc(x.period||"não informado")+'</p><p><b>Escopo:</b> '+esc(x.scope||"não informado")+'</p><p><b>Fonte:</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':"URL não validada")+' · '+esc(x.source||"")+'</p><p><b>Método:</b> '+esc(x.method||"não informado")+'</p><p><b>Limitações:</b> '+esc(x.limitations||"não informadas")+'</p><p><b>Estado:</b> '+(check.status==="COMPLETO_PARA_REVISAO"?"Completo para revisão":"Pendente — "+esc(check.missing.join(", ")))+'</p>'+warning+'<p class="muted">Completude não valida valor nem ausência de dupla contagem.</p><button type="button" data-delete="impact" data-id="'+esc(x.id)+'">Excluir registro</button></article>';}).join("")||'<p class="muted">Nenhum registro de custo ou impacto foi informado.</p>';if(impactStatus)impactStatus.textContent=rows.length+" registro(s). "+overlaps.length+" grupo(s) com possível sobreposição; nenhum total foi calculado.";}
 
+ const calculationRecords=document.querySelector("#calculationRecords"),calculationStatus=document.querySelector("#calculationStatus");
+ if(calculationRecords){
+  const rows=db.calculations||[];
+  const fmt=value=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:4}).format(value);
+  calculationRecords.innerHTML=rows.slice().reverse().map(x=>{
+   const result=window.ConsequenceCalculator.calculateChange(x);
+   const relatedEvent=findEvent(x.eventId);
+   const href=safeHref(x.sourceUrl);
+   const status=result.status==="CALCULADO"
+    ?'<p><b>Variação absoluta:</b> '+fmt(result.absoluteChange)+' '+esc(x.unit)+'</p><p><b>Variação percentual:</b> '+(result.percentChange===null?"Não calculável porque a linha de base é zero.":fmt(result.percentChange)+"%")+'</p>'
+    :'<p><b>Estado:</b> Pendente — '+esc(result.reason||"metadados insuficientes")+'</p>';
+   return '<article class="record"><b>'+esc(x.indicator)+'</b><p><b>Acontecimento:</b> '+esc(relatedEvent?.title||"Não localizado")+'</p><p><b>Referência:</b> '+fmt(x.baseline)+' '+esc(x.unit)+' ('+esc(x.baselinePeriod)+') · <b>Observado:</b> '+fmt(x.observed)+' '+esc(x.unit)+' ('+esc(x.observedPeriod)+')</p>'+status+'<p><b>Fonte:</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':"URL não validada")+' · '+esc(x.source)+'</p><p><b>Método:</b> '+esc(x.method)+'</p><p><b>Limitações:</b> '+esc(x.limitations)+'</p><p class="muted">Resultado aritmético reproduzível; não comprova causalidade nem atribuição.</p><button type="button" data-delete="calculation" data-id="'+esc(x.id)+'">Excluir comparação</button></article>';
+  }).join("")||'<p class="muted">Nenhuma comparação quantitativa salva. Informe a linha de base e o valor observado com fonte e período.</p>';
+  if(calculationStatus)calculationStatus.textContent=rows.length+" comparação(ões) salva(s); resultados recalculados a partir dos dados originais registrados."; 
+ }
  if(causalRecords){causalRecords.innerHTML=db.causes.slice().reverse().map(x=>{const check=window.CausalRecordIntegrity?.assess(x)||{missing:[]};const href=safeHref(x.sourceUrl);const relatedEvent=findEvent(x.eventId);return '<article class="record"><b>'+esc(x.action||"Ação não descrita")+'</b><p><b>Acontecimento relacionado:</b> '+esc(relatedEvent?.title||relatedEvent?.name||"Registro de evento não localizado")+'</p><p><b>Agente:</b> '+esc(x.agent||"Não informado")+' · <b>Mecanismo:</b> '+esc(x.mechanism||"Não informado")+'</p><p><b>Estado dos campos:</b> '+(check.readyForReview?"Completo para revisão":"Pendente — "+esc(check.missing.join(", ")))+'</p><p><b>Contrafactual:</b> '+esc(x.counterfactual||"Pendente")+'</p><p><b>Fatores concorrentes:</b> '+esc(x.competingFactors||"Pendente")+'</p><p><b>Atribuição:</b> '+esc(x.attributionMethod||"Pendente")+'</p><p><b>Fonte:</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir evidência</a>':"URL não validada")+' · '+esc(x.period||"Período não informado")+'</p><p><b>Limitações:</b> '+esc(x.limitations||"Não informadas")+'</p><p class="muted">'+esc(check.note||"")+'</p><button type="button" data-delete="cause" data-id="'+esc(x.id)+'">Excluir registro</button></article>';}).join("")||'<p class="muted">Nenhuma relação causal estruturada foi registrada.</p>';}
  if(causalStatus)causalStatus.textContent=db.causes.length+" registro(s) causal(is) salvo(s). Completude não significa validação causal.";
 
@@ -68,7 +83,7 @@ function render(){
 }
 function renderDashboard(){
  const studies=db.countryStudies||[],summary=document.querySelector("#dashboardSummary"),list=document.querySelector("#dashboardStudies"),quality=document.querySelector("#dashboardQuality");
- if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
+ if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["COMPARAÇÕES QUANTITATIVAS",(db.calculations||[]).length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
  if(list)list.innerHTML=studies.length?studies.slice().reverse().map(x=>card(x.eventTitle+" — "+x.country,[x.periodLabel||[x.startDate,x.endDate].filter(Boolean).join(" a ")||"período não definido",(x.indicatorData||[]).map(v=>v.name+": "+v.value+" "+v.unit).join(" | "),x.durationText||"duração cronológica não consolidada",x.status].join(" · "),x.status||"Em investigação","study",x.id)).join(""):'<p class="muted">Nenhuma investigação nacional salva. Abra um acontecimento no catálogo e escolha um país.</p>';
  if(quality){
   const fields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
@@ -182,6 +197,18 @@ document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener(
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
 document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
+ const calculationForm=document.querySelector("#calculationForm");
+ if(calculationForm)calculationForm.addEventListener("submit",e=>{
+  e.preventDefault();if(!canMutate())return;
+  const form=e.currentTarget,x=formData(form);
+  if(!findEvent(x.eventId)){alert("Selecione um acontecimento do catálogo ou um acontecimento salvo.");return;}
+  x.baseline=x.baseline===""?NaN:Number(x.baseline);
+  x.observed=x.observed===""?NaN:Number(x.observed);
+  const result=window.ConsequenceCalculator.calculateChange(x);
+  if(result.status!=="CALCULADO"){alert("Comparação não calculada: "+(result.reason||"verifique os valores, períodos, unidade, fonte, método e limitações."));return;}
+  db.calculations.push({...x,id:id(),createdAt:new Date().toISOString(),validated:false});
+  if(save()){form.reset();const status=document.querySelector("#calculationStatus");if(status)status.textContent="Comparação calculada e salva. O resultado é aritmético e permanece sujeito à revisão da fonte e da comparabilidade dos períodos.";}
+ });
  const impactForm=document.querySelector("#impactRecordForm");
  if(impactForm)impactForm.addEventListener("submit",e=>{
   e.preventDefault();if(!canMutate())return;
@@ -204,7 +231,7 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventD
  });
 
 
-document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",calculation:"calculations",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.calculations||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 const recoveryBtn=document.querySelector("#exportRecoveryBtn");
 const normalExportBtn=document.querySelector("#exportBtn");
 if(normalExportBtn)normalExportBtn.disabled=!!loadIssue;
