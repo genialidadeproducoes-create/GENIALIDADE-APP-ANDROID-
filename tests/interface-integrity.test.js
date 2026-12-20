@@ -22,7 +22,7 @@ test("falhas ao abrir o aplicativo exibem diagnóstico útil sem alterar os dado
   assert.match(app, /addEventListener\("error",event=>/);
   assert.match(app, /addEventListener\("unhandledrejection",event=>/);
   assert.match(app, /reportRuntimeFailure\(error,"inicialização"\)/);
-  assert.match(app, /Os dados locais não foram alterados automaticamente/);
+  assert.match(app, /O diagnóstico não altera os dados locais/);
 });
 
 test("a navegação superior oferece rolagem horizontal, foco visível e área de toque acessível", () => {
