@@ -28,6 +28,20 @@ function validData() {
       limitations: "Estimativa sujeita a revisão",
       overlapGroup: "grupo-teste"
     }],
+    calculations: [{
+      id: "calculation-1",
+      eventId: "event-1",
+      indicator: "Índice de produção",
+      baseline: 100,
+      observed: 120,
+      unit: "índice",
+      baselinePeriod: "2007",
+      observedPeriod: "2009",
+      source: "Instituição de teste",
+      sourceUrl: "https://example.org/series",
+      method: "Comparação direta",
+      limitations: "Não demonstra causalidade isoladamente."
+    }],
     assessments: [{ id: "assessment-1", eventId: "event-1" }],
     countryStudies: [{
       id: "study-1",
@@ -39,7 +53,7 @@ function validData() {
 
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
-  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"]) {
+  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "calculations"]) {
     assert.deepEqual(result[key], []);
   }
   assert.equal(Object.hasOwn(result, "icehScore"), false);
@@ -113,6 +127,30 @@ test("rejeita impacto com evento vazio, categoria desconhecida, valor inválido 
       () => validateBackupData({ events: [{ id: "event-1" }], impacts: [impact] }, catalog),
       expected
     );
+  }
+});
+
+test("aceita e preserva comparação quantitativa com metadados rastreáveis", () => {
+  const result = validateBackupData(validData(), catalog);
+  assert.equal(result.calculations.length, 1);
+  assert.equal(result.calculations[0].baseline, 100);
+  assert.equal(result.calculations[0].observed, 120);
+});
+
+test("rejeita comparação quantitativa sem base numérica, período, fonte ou URL HTTP(S)", () => {
+  const valid = validData().calculations[0];
+  const cases = [
+    [{ ...valid, baseline: NaN }, /Valor inválido.*baseline/],
+    [{ ...valid, observed: Infinity }, /Valor inválido.*observed/],
+    [{ ...valid, sourceUrl: "javascript:alert(1)" }, /URL inválida em comparação quantitativa/],
+    [{ ...valid, baselinePeriod: " " }, /Campo obrigatório ausente.*baselinePeriod/],
+    [{ ...valid, eventId: "" }, /sem acontecimento identificado/]
+  ];
+  for (const [calculation, expected] of cases) {
+    assert.throws(() => validateBackupData({
+      events: [{ id: "event-1" }],
+      calculations: [calculation]
+    }, catalog), expected);
   }
 });
 
