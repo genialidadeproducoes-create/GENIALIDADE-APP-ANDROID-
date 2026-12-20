@@ -33,7 +33,7 @@ O service worker atualiza os arquivos após respostas bem-sucedidas e, quando um
 
 ## Recuperação documental do ICEH
 
-A leitura e a conferência dos arquivos `tab05.xls` e `tab05.ods` da Tabela 5 do IBGE (edição 2024, referência 2010) estão concluídas e não devem ser repetidas. O relatório Fase 2 também confirma que R1, R3 e R5 têm correspondências/resultados aprovados a preservar, R4/U4 trata de danos físicos/estoque de capital/disponibilidade operacional e U1–U5 / U6–U11 correspondem 1:1 aos blocos R/F sem peso adicional. Os descritores recuperados de F1–F6 e as lacunas do cadastro-mestre estão em [MAPA-RECUPERACAO-DOCUMENTAL-ICEH](docs/MAPA-RECUPERACAO-DOCUMENTAL-ICEH.md). A cópia recuperada não substitui a tabela-mestre original e não libera score final.
+A leitura e a conferência dos arquivos `tab05.xls` e `tab05.ods` da Tabela 5 do IBGE (edição 2024, referência 2010) estão concluídas e não devem ser repetidas. A Versão-Mestre ICEH 1.0 — Base Consolidada GENIALIDADE PRODUÇÕES foi adotada em 20/12/2026 por decisão do responsável e está registrada no repositório documental integrado. R1, R3 e R5 têm correspondências/resultados aprovados a preservar; R4/U4 trata de danos físicos, estoque de capital e disponibilidade operacional; U1–U5 e U6–U11 correspondem 1:1 aos blocos R/F sem peso adicional. A autoridade documental está estabelecida, mas as definições, unidades, direções, limites, escalas e normalizações individuais ainda precisam ser reconciliadas e testadas antes de qualquer score. Consulte o [mapa de recuperação e reconciliação ICEH](docs/MAPA-RECUPERACAO-DOCUMENTAL-ICEH.md).
 
 ## Metodologia e integridade
 
@@ -43,7 +43,7 @@ A leitura e a conferência dos arquivos `tab05.xls` e `tab05.ods` da Tabela 5 do
 - Classificações permitidas no catálogo: `observado`, `derivado`, `estimativa` e `proxy`; a classificação não substitui a análise de causalidade.
 - Separar observação, cálculo derivado, estimativa/proxy, correlação, hipótese causal e atribuição.
 - Evitar dupla contagem de danos e perdas.
-- Não calcular o score final do ICEH antes da recuperação e reconciliação da tabela-mestre oficial.
+- Não calcular score final do ICEH enquanto as definições e regras de normalização de todos os componentes não estiverem reconciliadas, testadas e vinculadas a dados rastreáveis na Versão-Mestre 1.0.
 
 O catálogo é um ponto de partida investigativo, não uma base exaustiva nem uma validação automática das fontes. A existência de um indicador cadastrado não comprova, por si só, sua qualidade ou completude.
 
