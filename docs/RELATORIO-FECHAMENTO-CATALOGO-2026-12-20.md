@@ -4,17 +4,18 @@
 **Organização:** GENIALIDADE PRODUÇÕES  
 **Arquitetura em desenvolvimento:** GENIALIDADE SYSTEM  
 **Data do retrato:** 20/12/2026  
-**Commit auditado:** `8d7be1214a838f3edbb055ea0fe830d0c2e093f1`  
+**Commit auditado:** `324101d824ff35dc6edf3ee7ebf69cb56fdd3593`  
 **Estado:** em conclusão; a cobertura estrutural e a validação dos metadados passaram, mas ainda existem lacunas substantivas documentadas.
 
 ## 1. Resultado da auditoria estrutural
 
 - 10 eventos e 89 combinações acontecimento–país listadas.
 - 89/89 fichas nacionais existentes e com pelo menos um indicador.
-- 394 indicadores: 222 observados, 136 derivados e 38 estimativas.
+- 396 indicadores: 222 observados, 136 derivados e 38 estimativas.
 - Zero metadados obrigatórios ausentes; zero valores não numéricos; zero URLs de fonte inválidas; zero classificações inválidas.
 - Zero fichas com lista de indicadores vazia; zero coleções malformadas; zero países duplicados; zero medições duplicadas; zero chaves nacionais órfãs.
 - Zero indicadores sem classificação.
+- 247 dimensões com indicador localizado; 376 dimensões permanecem pendentes de avaliação.
 - 7/89 fichas cobrem nominalmente as sete dimensões; 82/89 ainda têm lacuna em uma ou mais dimensões.
 
 A auditoria mede consistência estrutural e correspondência nominal dos nomes dos indicadores. Não comprova que uma fonte foi validada cientificamente e não transforma uma ficha parcial em ficha completa.
@@ -52,7 +53,18 @@ Foram incorporados oito custos fiscais diretos de reestruturação bancária, re
 
 **Interpretação e limites:** são saídas fiscais diretamente relacionadas à reestruturação do setor financeiro, normalizadas pelo PIB nominal do ano de desembolso. Não representam o custo total da crise econômica nem a perda de produto. Excluem garantias apenas anunciadas e assistência emergencial de liquidez. Não somar aos compromissos brutos anunciados já registrados, pois compromisso contingente e desembolso realizado são medidas distintas. O episódio bancário nacional e sua janela temporal não isolam toda a contribuição causal da crise financeira global.
 
-Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeconomia, emprego/renda e comércio; 20/32 possuem indicadores financeiros; 8/32 possuem custos fiscais diretos; nenhuma ficha possui ainda correspondência nominal para social/humano e recuperação.
+### Recapitalizações bancárias registradas separadamente (Tabela A2)
+
+| País | Instrumento | Valor informado |
+|---|---|---:|
+| Bélgica | Recapitalização bancária | 5,80% do PIB |
+| Rússia | Recapitalização bancária | 2,30% do PIB |
+
+Esses valores descrevem instrumentos de resposta de política. Não são custos fiscais diretos totais da Tabela A1 e não devem ser somados a eles.
+
+**Fonte:** mesma publicação do FMI, Tabela A2, https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf.
+
+Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeconomia, emprego/renda e comércio; 20/32 possuem indicadores financeiros; 8/32 possuem custos fiscais diretos e duas fichas adicionais contêm recapitalização bancária da Tabela A2; nenhuma ficha possui ainda correspondência nominal para social/humano e recuperação.
 
 ## 4. Lacunas por acontecimento
 
@@ -72,17 +84,6 @@ Situação do evento crise-2008 após a inclusão: 32/32 fichas possuem macroeco
 A ausência de uma categoria na ficha permanece como pendência de avaliação até que haja pesquisa suficiente para documentar indicador, escopo e fonte ou para justificar formalmente um estado explícito. Não preencher com zero e não declarar “não aplicável” ou “não observado” sem evidência.
 
 ## 5. Índices e bloqueios metodológicos — ICEH
-
-### Recapitalizações bancárias registradas separadamente (Tabela A2)
-
-| País | Instrumento | Valor informado |
-|---|---|---:|
-| Bélgica | Recapitalização bancária | 5,80% do PIB |
-| Rússia | Recapitalização bancária | 2,30% do PIB |
-
-Esses valores descrevem instrumentos de resposta de política. Não são custos fiscais diretos totais da Tabela A1 e não devem ser somados a eles.
-
-**Fonte:** mesma publicação do FMI, Tabela A2, https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf.
 
 A estrutura oficial preservada é:
 
@@ -116,4 +117,4 @@ O projeto poderá ser marcado como concluído quando, para cada ficha acontecime
 
 O fechamento do ICEH exige ainda a recuperação e reconciliação do cadastro-mestre original e a validação dos 11 componentes. O fechamento da Calculadora e do módulo de dívida exige a conclusão dos registros causais e contratuais correspondentes. A evolução visual ou estrutural não substitui essas condições.
 
-**Estado deste retrato:** integridade estrutural aprovada; oito custos fiscais diretos e duas recapitalizações bancárias de 2008 adicionados separadamente; cobertura substantiva ainda incompleta; ICEH final não calculado; nenhum valor ausente convertido em zero.
+**Estado deste retrato:** integridade estrutural aprovada; oito custos fiscais diretos (Tabela A1) e duas recapitalizações bancárias (Tabela A2) de 2008 adicionados separadamente; cobertura substantiva ainda incompleta; ICEH final não calculado; nenhum valor ausente convertido em zero.
