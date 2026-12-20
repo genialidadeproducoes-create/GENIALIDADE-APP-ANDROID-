@@ -104,3 +104,15 @@ test("entradas ausentes ou malformadas produzem contagens seguras, nunca exceç�
  assert.equal(result.panel.countryStudyCount,1);
  assert.equal(result.panel.countryStudyIndicatorCount,0);
 });
+
+test("a violação do bloqueio ICEH é exposta como falha e nunca propaga score",()=>{
+ const unsafeIceh={...icehIntegrity,
+  evaluate(){return {status:"CALCULADO",score:75,pendingRuleComponents:[]};}
+ };
+ const result=build({master:icehIntegrity.getTrustedMasterReference()},{
+  ...services,icehIntegrity:unsafeIceh
+ });
+ assert.equal(result.iceh.status,"BLOQUEIO_ICEH_NAO_PRESERVADO");
+ assert.equal(result.iceh.gatePreserved,false);
+ assert.equal(result.iceh.score,null);
+});
