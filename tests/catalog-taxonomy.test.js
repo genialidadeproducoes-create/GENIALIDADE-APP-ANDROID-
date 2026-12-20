@@ -49,3 +49,32 @@ test("mantém compatibilidade dos termos anteriores e remove o fragmento tipogr�
   assert.equal(dimensions.recuperacao.test("Retomada da atividade"), true);
   assert.equal(dimensions.social_humano.test("susso"), false);
 });
+
+test("registra custos fiscais diretos de reestruturação bancária documentados pelo FMI em oito países de 2008", () => {
+  const event = sandbox.window.EVENT_CATALOG.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 não encontrado");
+  const expected = [
+    ["Áustria", 19.2, "2008–2012"],
+    ["Dinamarca", 5.9, "2008–2009"],
+    ["Grécia", 28.7, "2008–2012"],
+    ["Islândia", 37.6, "2008–2012"],
+    ["Irlanda", 37.6, "2008–2012"],
+    ["Espanha", 5.4, "2008–2012"],
+    ["Reino Unido", 8.8, "2007–2011"],
+    ["Estados Unidos", 4.5, "2007–2011"]
+  ];
+  for (const [country, value, period] of expected) {
+    const indicators = event.countryData[country]?.indicators || [];
+    const indicator = indicators.find(item => item.name === "Custo fiscal direto de reestruturação do setor financeiro");
+    assert.ok(indicator, "custo fiscal não registrado: " + country);
+    assert.equal(indicator.value, value, "valor divergente: " + country);
+    assert.equal(indicator.unit, "% do PIB");
+    assert.equal(indicator.period, period);
+    assert.equal(indicator.classification, "derivado");
+    assert.match(indicator.source, /FMI.*2026\/094/);
+    assert.match(indicator.url, /imf\.org/);
+    assert.equal(dimensions.custos_danos.test(indicator.name), true);
+    assert.match(indicator.limitations, /Não somar ao compromisso bruto anunciado/);
+  }
+});
+
