@@ -1,6 +1,8 @@
 name: Auditar cobertura nacional do catálogo
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [fix/explicit-agent-attribution-state-v2]
   push:
     paths:
       - 'catalogo.js'
