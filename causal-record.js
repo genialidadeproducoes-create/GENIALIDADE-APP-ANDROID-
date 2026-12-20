@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
- const REQUIRED=["agent","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"];
+ const REQUIRED=["eventId","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"];
  function validUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"||u.protocol==="http:";}catch(_){return false;}}
  function assess(record){
   const x=record&&typeof record==="object"?record:{};
