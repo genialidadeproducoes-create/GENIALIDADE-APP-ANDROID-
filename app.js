@@ -382,6 +382,21 @@ function initTemporalIndex(){
  draw();
 }
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+function reportRuntimeFailure(error,kind="execução"){
+ const status=document.querySelector("#appStatus");
+ const raw=error&&typeof error.message==="string"?error.message:String(error||"erro não identificado");
+ const detail=raw.replace(/\\s+/g," ").slice(0,180);
+ if(status)status.textContent="Falha na "+kind+": "+detail+". Os dados locais não foram alterados automaticamente.";
+ console.error("Falha GENIALIDADE ("+kind+"):",error);
+}
+window.addEventListener("error",event=>{
+ const message=event.message||("Falha ao carregar "+(event.target?.src||event.target?.href||"um recurso"));
+ reportRuntimeFailure(event.error||message,"execução ou carregamento");
+},true);
+window.addEventListener("unhandledrejection",event=>{
+ reportRuntimeFailure(event.reason,"operação assíncrona");
+});
 try{
  render();
  initCatalog();
@@ -395,7 +410,5 @@ try{
     :"ATENÇÃO: o armazenamento local não pôde ser lido. Nenhuma gravação foi feita e não há cópia bruta disponível; verifique o acesso ao armazenamento ou importe um backup válido.")
   :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
 }catch(error){
- console.error("Falha ao iniciar o aplicativo GENIALIDADE:",error);
- const status=document.querySelector("#appStatus");
- if(status)status.textContent="Falha ao carregar uma função. Atualize a página; se persistir, envie esta mensagem ao suporte.";
+ reportRuntimeFailure(error,"inicialização");
 }
