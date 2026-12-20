@@ -119,6 +119,9 @@ test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las 
   for (const id of ["PEND-001","PEND-002","PEND-003","PEND-004","PEND-005","PEND-006"]) {
     assert.ok(html.includes(id), "pendência ausente do roteiro do Painel: " + id);
   }
+  assert.match(html, /PEND-002 \(Ucrânia 2022\) depende diretamente da resolução de PEND-001/);
+  assert.match(html, /Uma ficha, relatório, auditoria, teste ou compilação pode estar concluído como entregável individual sem encerrar o projeto integrado/);
+  assert.match(html, /controle completo de pendências/);
   assert.match(html, /Nenhuma pendência será encerrada por estimativa sem fonte/);
 });
 
