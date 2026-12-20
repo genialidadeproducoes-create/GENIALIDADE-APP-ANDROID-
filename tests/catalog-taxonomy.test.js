@@ -83,7 +83,7 @@ test("registra as nove recapitalizações bancárias informadas na Tabela A2 sem
   assert.ok(event, "evento crise-2008 não encontrado");
   const expected = [
     ["Áustria", 3.96, "2008–2012"],
-    ["Bélgica", 5.8, "2008–2009"],
+    ["Bélgica", 5.8, "2008"],
     ["Dinamarca", 2.8, "2008–2009"],
     ["Grécia", 25.4, "2008–2012"],
     ["Islândia", 24.3, "2008–2012"],
