@@ -136,6 +136,11 @@ test("a calculadora permite registrar relações causais com contrafactual e fat
   for (const field of ["agent","agentIdentificationStatus","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"]) {
     assert.match(html, new RegExp('name="' + field + '"'));
   }
+  const agentField = html.match(/<input name="agent"[^>]*>/);
+  assert.ok(agentField, "o campo de agente deve existir");
+  assert.doesNotMatch(agentField[0], /\brequired\b/, "agente individual não pode ser obrigatório quando a fonte não o individualiza");
+  assert.match(html, /<select name="agentIdentificationStatus" required>/);
+  assert.match(appSource, /Identificação do agente/);
   assert.match(appSource, /db\.causes\.push/);
   assert.match(appSource, /validated:false/);
   assert.match(appSource, /COMPLETO_PARA_REVISAO/);
