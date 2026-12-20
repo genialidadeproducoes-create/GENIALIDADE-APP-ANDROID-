@@ -42,15 +42,10 @@ function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function safeHref(value){try{const url=new URL(String(value||""));return url.protocol==="https:"||url.protocol==="http:"?url.href:""}catch{return ""}}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
 function findEvent(eventId){
- const local=(db.events||[]).find(event=>event.id===eventId);
- if(local)return local;
- return (window.EVENT_CATALOG||[]).find(event=>event?.id===eventId)||null;
+ return window.EventReference.findEvent(eventId,db.events,window.EVENT_CATALOG||[]);
 }
 function options(){
- const entries=new Map();
- (window.EVENT_CATALOG||[]).forEach(event=>{if(event?.id&&event?.title)entries.set(event.id,{id:event.id,title:event.title,origin:"Catálogo histórico"});});
- (db.events||[]).forEach(event=>{if(event?.id)entries.set(event.id,{id:event.id,title:event.title||"Acontecimento sem título",origin:"Meus acontecimentos"});});
- return '<option value="">Selecione</option>'+[...entries.values()].map(event=>'<option value="'+esc(event.id)+'">'+esc(event.title)+' · '+esc(event.origin)+'</option>').join("");
+ return '<option value="">Selecione</option>'+window.EventReference.listEventOptions(db.events,window.EVENT_CATALOG||[]).map(event=>'<option value="'+esc(event.id)+'">'+esc(event.title)+' · '+esc(event.origin)+'</option>').join("");
 }
 function render(){
  const put=(sel,val)=>{const el=document.querySelector(sel);if(el)el.textContent=val};
