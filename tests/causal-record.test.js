@@ -76,6 +76,45 @@ test("exige estado explícito e nota quando o agente está em apuração",()=>{
  const missingNote=assess({...complete,agentIdentificationStatus:"EM_APURACAO",agent:"",agentRole:"",agentIdentificationNote:""});
  assert.ok(missingNote.missing.includes("agentIdentificationNote"));
 });
+
+test("permite grupo ou instituição identificados sem presumir uma pessoa física",()=>{
+ const result=assess({
+  ...complete,
+  agentIdentificationStatus:"GRUPO_INSTITUICAO",
+  agent:"Banco central",
+  agentRole:"Instituição responsável pela política monetária"
+ });
+ assert.equal(result.status,"COMPLETO_PARA_REVISAO");
+ assert.equal(result.agentEntityReady,true);
+ assert.equal(result.attributionReady,false);
+ assert.equal(result.validated,false);
+ assert.match(result.note,/sem presumir uma pessoa física/i);
+});
+test("permite estado não aplicável somente com justificativa explícita",()=>{
+ const result=assess({
+  ...complete,
+  agentIdentificationStatus:"NAO_APLICAVEL",
+  agent:"",
+  agentRole:"",
+  agentIdentificationNote:"O registro descreve um fenômeno físico sem agente humano ou institucional aplicável."
+ });
+ assert.equal(result.status,"COMPLETO_PARA_REVISAO");
+ assert.equal(result.attributionReady,false);
+ assert.equal(result.agentEntityReady,false);
+ assert.equal(result.pendingAgentAssociations,false);
+});
+test("não permite grupo ou instituição identificados sem nome e papel documentados",()=>{
+ const result=assess({
+  ...complete,
+  agentIdentificationStatus:"GRUPO_INSTITUICAO",
+  agent:"",
+  agentRole:""
+ });
+ assert.equal(result.status,"PENDENTE");
+ assert.ok(result.missing.includes("agent"));
+ assert.ok(result.missing.includes("agentRole"));
+});
+
 test("mantém pendente quando campos causais estão ausentes",()=>{
  const result=assess({...complete,counterfactual:"",attributionMethod:""});
  assert.equal(result.status,"PENDENTE");
