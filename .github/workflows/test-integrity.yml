@@ -1,31 +1,34 @@
 name: Testes de integridade do aplicativo
 on:
   push:
-    branches: [main, "tests/**"]
     paths:
-      - "app.js"
-      - "backup-validation.js"
-      - "backup-format.js"
-      - "storage-safety.js"
+      - "*.js"
       - "index.html"
-      - "package.json"
-      - "sw.js"
       - "style.css"
+      - "package.json"
+      - "package-lock.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "capacitor.config.json"
+      - "workers/**"
+      - "scripts/**"
       - "tests/**"
-      - ".github/workflows/test-integrity.yml"
+      - ".github/workflows/**"
   pull_request:
     branches: [main]
     paths:
-      - "app.js"
-      - "backup-validation.js"
-      - "backup-format.js"
-      - "storage-safety.js"
+      - "*.js"
       - "index.html"
-      - "package.json"
-      - "sw.js"
       - "style.css"
+      - "package.json"
+      - "package-lock.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "capacitor.config.json"
+      - "workers/**"
+      - "scripts/**"
       - "tests/**"
-      - ".github/workflows/test-integrity.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
