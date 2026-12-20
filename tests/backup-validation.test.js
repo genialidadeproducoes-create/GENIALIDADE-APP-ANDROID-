@@ -58,6 +58,40 @@ test("preserva o estado explícito de identificação do agente em backups", () 
   assert.equal(result.causes[0].agentRole, "");
 });
 
+
+test("preserva grupo/instituição e estado não aplicável em backups sem converter estado em atribuição individual", () => {
+  const causes = [
+    {
+      id: "cause-group-1",
+      eventId: "event-1",
+      agentIdentificationStatus: "GRUPO_INSTITUICAO",
+      agent: "Banco central",
+      agentRole: "Instituição responsável pela política monetária",
+      validated: false
+    },
+    {
+      id: "cause-na-1",
+      eventId: "event-1",
+      agentIdentificationStatus: "NAO_APLICAVEL",
+      agent: "",
+      agentRole: "",
+      agentIdentificationNote: "Fenômeno físico sem agente humano ou institucional aplicável.",
+      validated: false
+    }
+  ];
+  const result = validateBackupData({
+    events: [{ id: "event-1", title: "Evento de teste" }],
+    causes
+  }, catalog);
+  assert.equal(result.causes[0].agentIdentificationStatus, "GRUPO_INSTITUICAO");
+  assert.equal(result.causes[0].agent, "Banco central");
+  assert.equal(result.causes[0].agentRole, "Instituição responsável pela política monetária");
+  assert.equal(result.causes[0].validated, false);
+  assert.equal(result.causes[1].agentIdentificationStatus, "NAO_APLICAVEL");
+  assert.equal(result.causes[1].agentIdentificationNote, causes[1].agentIdentificationNote);
+  assert.equal(result.causes[1].validated, false);
+});
+
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
   for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"]) {
