@@ -290,3 +290,23 @@ test("registra pressão de custos habitacionais como indicador social separado d
   }
 });
 
+test("cataloga acontecimentos anteriores a 1900 sem transformar ausência de série em zero", () => {
+  const events = sandbox.window.EVENT_CATALOG;
+  const southSea = events.find(item => item.id === "bolha-mar-do-sul-1720");
+  const panic1819 = events.find(item => item.id === "panico-1819");
+  const panic1893 = events.find(item => item.id === "panico-1893");
+  assert.ok(southSea);
+  assert.equal(southSea.startYear, 1720);
+  assert.ok(southSea.countryData["Grã-Bretanha"].indicators.length > 0);
+  assert.ok(panic1819);
+  assert.equal(panic1819.startYear, 1819);
+  assert.equal(panic1819.countryData["Estados Unidos"].indicators.length, 0);
+  assert.equal(panic1819.countryData["Estados Unidos"].dataStatus, "PENDENTE_DE_SERIES");
+  assert.ok(panic1819.countryData["Estados Unidos"].pendingReason);
+  assert.ok(panic1893);
+  assert.equal(panic1893.startYear, 1893);
+  const unemployment = panic1893.countryData["Estados Unidos"].indicators.filter(item => item.name.includes("Desemprego"));
+  assert.deepEqual(unemployment.map(item => item.value), [17, 19]);
+  assert.match(unemployment[0].unit, /limite inferior/);
+  assert.match(unemployment[1].unit, /limite superior/);
+});
