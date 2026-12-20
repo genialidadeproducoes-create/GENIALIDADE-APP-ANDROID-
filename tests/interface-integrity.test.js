@@ -96,7 +96,7 @@ test("cada destino da navegação principal aparece uma única vez", () => {
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
 
-test("a interface mantém o ICEH bloqueado até reconciliar o cadastro-mestre original", () => {
+test("a interface mantém o ICEH bloqueado até reconciliar as regras individuais dos componentes", () => {
   assert.ok(html.includes("ICEH = 0,5R + 0,5F"));
   assert.ok(html.includes("ICEH — cálculo pendente até reconciliação das regras dos componentes"));
   assert.ok(html.includes("PEND-001 · Autoridade da Versão-Mestre ICEH 1.0"));
