@@ -14,9 +14,10 @@
   {id:"F6",parameter:"U11",block:"F",numerator:1,denominator:12,label:"1/12"}
  ];
  const FORMULA="ICEH = 0,5R + 0,5F";
- // The project owner adopted the consolidated ICEH Master Version 1.0.
- // This is a versioned internal authority, not a claim that a lost historical file was recovered.
- const TRUSTED_MASTER_VERSION="ICEH-MESTRE-1.0";
+ // No trusted master digest is registered. Keep final calculation disabled until
+ // the complete approved master is recovered, reconciled and independently verified.
+ const TRUSTED_MASTER_SHA256=Object.freeze([]);
+ const TRUSTED_MASTER_VERSION=null;
  function getSpecification(){
   return {
    formula:FORMULA,
@@ -24,12 +25,15 @@
    blockWeights:{R:"1/2",F:"1/2"},
    totalWeight:"1",
    individualWeightsStatus:"PESOS_OFICIAIS_DOCUMENTADOS",
-   masterRegistryStatus:TRUSTED_MASTER_VERSION+"_ADOTADA",
-   calculationEnabled:true
+   masterRegistryStatus:"CADASTRO_MESTRE_ORIGINAL_NAO_RECONCILIADO",
+   calculationEnabled:false
   };
  }
  function isTrustedMaster(master){
-  return Boolean(master&&master.version===TRUSTED_MASTER_VERSION&&master.authority==="responsavel-projeto");
+  return Boolean(TRUSTED_MASTER_SHA256.length===1&&TRUSTED_MASTER_VERSION&&
+   master&&master.version===TRUSTED_MASTER_VERSION&&
+   master.sha256===TRUSTED_MASTER_SHA256[0]&&
+   master.authority==="responsavel-projeto");
  }
  function evaluate(input){
   const data=input&&typeof input==="object"?input:{};
@@ -50,7 +54,7 @@
    if(problems.length)invalid.push({component:spec.id,problems});
   }
   if(!isTrustedMaster(master)){
-   return {status:"BLOQUEADO_CADASTRO_MESTRE",formula:FORMULA,score:null,missingComponents:missing,invalidComponents:invalid,masterVersion:null,reason:"VERSAO_MESTRE_1_0_NAO_INFORMADA"};
+   return {status:"BLOQUEADO_CADASTRO_MESTRE",formula:FORMULA,score:null,missingComponents:missing,invalidComponents:invalid,masterVersion:null,reason:"CADASTRO_MESTRE_ORIGINAL_INTEGRAL_NAO_RECUPERADO_E_VERIFICADO"};
   }
   if(missing.length)return {status:"PENDENTE_DADOS",formula:FORMULA,score:null,missingComponents:missing,invalidComponents:invalid,masterVersion:master.version||null};
   if(invalid.length)return {status:"BLOQUEADO_VALIDACAO",formula:FORMULA,score:null,missingComponents:[],invalidComponents:invalid,masterVersion:master.version||null};
