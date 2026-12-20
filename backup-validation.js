@@ -9,8 +9,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createBackupValidation() {
   "use strict";
 
-  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"];
-  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments"];
+  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "calculations"];
+  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "calculations"];
 
   function emptyData() {
     return {
@@ -19,7 +19,8 @@
       causes: [],
       impacts: [],
       assessments: [],
-      countryStudies: []
+      countryStudies: [],
+      calculations: []
     };
   }
 
@@ -104,6 +105,35 @@
     }
   }
 
+  const calculationRequiredText = [
+    "eventId", "indicator", "unit", "baselinePeriod", "observedPeriod",
+    "source", "sourceUrl", "method", "limitations"
+  ];
+  for (const calculation of data.calculations || []) {
+    if (typeof calculation.eventId !== "string" || !calculation.eventId.trim()) {
+      throw new Error("Comparação quantitativa sem acontecimento identificado");
+    }
+    for (const field of ["baseline", "observed"]) {
+      if (typeof calculation[field] !== "number" || !Number.isFinite(calculation[field])) {
+        throw new Error("Valor inválido em comparação quantitativa: " + field);
+      }
+    }
+    for (const field of calculationRequiredText) {
+      if (typeof calculation[field] !== "string" || !calculation[field].trim()) {
+        throw new Error("Campo obrigatório ausente em comparação quantitativa: " + field);
+      }
+    }
+    let sourceUrl;
+    try {
+      sourceUrl = new URL(calculation.sourceUrl);
+    } catch (_) {
+      throw new Error("URL inválida em comparação quantitativa");
+    }
+    if (sourceUrl.protocol !== "http:" && sourceUrl.protocol !== "https:") {
+      throw new Error("URL inválida em comparação quantitativa");
+    }
+  }
+
     const catalogById = new Map(catalogEvents.map(event => [event.id, event]));
     const studyKeys = new Set();
 
@@ -136,7 +166,8 @@
       causes: data.causes || [],
       impacts: data.impacts || [],
       assessments: data.assessments || [],
-      countryStudies: data.countryStudies || []
+      countryStudies: data.countryStudies || [],
+      calculations: data.calculations || []
     };
   }
 
