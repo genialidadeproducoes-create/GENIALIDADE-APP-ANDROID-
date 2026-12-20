@@ -13,10 +13,10 @@ function captures(pattern, source, group = 1) {
   return [...source.matchAll(pattern)].map(match => match[group]);
 }
 
-const sectionIds = new Set(captures(/<section\b[^>]*\bid=["']([^"']+)["']/g, html));
+const sectionIds = new Set(captures(/<section\\b[^>]*\\bid=["']([^"']+)["']/g, html));
 
 test("cada aba principal aponta para uma seção existente", () => {
-  const tabs = [...html.matchAll(/<button\b([^>]*?)data-tab=["']([^"']+)["']([^>]*)>/g)];
+  const tabs = [...html.matchAll(/<button\\b([^>]*?)data-tab=["']([^"']+)["']([^>]*)>/g)];
   assert.ok(tabs.length > 0, "a navegação principal deve declarar abas");
   for (const tab of tabs) {
     const attributes = tab[1] + " " + tab[3];
@@ -37,12 +37,12 @@ test("cada atalho interno aponta para uma seção existente", () => {
 });
 
 test("todos os scripts locais referenciados no HTML são incluídos no build web", () => {
-  const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
+  const scripts = captures(/<script\\b[^>]*\\bsrc=["']\\.\\/([^"']+)["']/g, html);
   const build = packageJson.scripts && packageJson.scripts["build:web"];
   assert.equal(typeof build, "string", "build:web deve estar definido");
-  const copyCommand = build.match(/\bcp\s+(.+?)\s+www\//);
+  const copyCommand = build.match(/\\bcp\\s+(.+?)\\s+www\\//);
   assert.ok(copyCommand, "build:web deve copiar explicitamente os arquivos para www/");
-  const copied = new Set(copyCommand[1].trim().split(/\s+/).map(value => value.replace(/^\.\//, "")));
+  const copied = new Set(copyCommand[1].trim().split(/\\s+/).map(value => value.replace(/^\\.\\//, "")));
   for (const script of scripts) {
     assert.ok(copied.has(script), "script referenciado, mas ausente do pacote web: " + script);
     assert.ok(fs.existsSync(path.join(root, script)), "arquivo de script inexistente: " + script);
@@ -50,7 +50,7 @@ test("todos os scripts locais referenciados no HTML são incluídos no build web
 });
 
 test("módulos de integridade são carregados antes do aplicativo principal", () => {
-  const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
+  const scripts = captures(/<script\\b[^>]*\\bsrc=["']\\.\\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
   for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js"]) {
@@ -60,14 +60,14 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
 });
 
 test("identificadores HTML estáticos são únicos", () => {
-  const ids = captures(/\bid=["']([^"']+)["']/g, html);
+  const ids = captures(/\\bid=["']([^"']+)["']/g, html);
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   assert.deepEqual([...new Set(duplicates)], [],
     "IDs duplicados podem fazer rótulos, foco e destinos de navegação apontarem para o elemento errado");
 });
 
 test("cada destino da navegação principal aparece uma única vez", () => {
-  const targets = captures(/<button\b[^>]*data-tab=["']([^"']+)["']/g, html);
+  const targets = captures(/<button\\b[^>]*data-tab=["']([^"']+)["']/g, html);
   assert.ok(targets.length > 0, "a navegação principal deve declarar abas");
   assert.equal(new Set(targets).size, targets.length,
     "cada destino de aba deve ter exatamente um botão principal");
@@ -77,13 +77,13 @@ const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
 
 test("a interface do ICEH expõe o bloqueio do cadastro-mestre sem apresentar score", () => {
-  assert.match(html, /ICEH = 0,5R \+ 0,5F|ICEH = 0,5R \+ 0,5F/);
+  assert.match(html, /ICEH = 0,5R \\+ 0,5F|ICEH = 0,5R \\+ 0,5F/);
   assert.match(html, /Não calculado — validação da tabela-mestre pendente/);
-  assert.match(appSource, /initIcehIntegrity\(\)/);
-  assert.match(appSource, /master:\{validated:false\}/);
+  assert.match(appSource, /initIcehIntegrity\\(\\)/);
+  assert.match(appSource, /master:\\{validated:false\\}/);
   assert.match(appSource, /Estado do motor:/);
-  assert.match(appSource, /spec\.masterRegistryStatus/);
-  assert.match(icehSource, /calculationEnabled:TRUSTED_MASTER_SHA256\.length>0/);
+  assert.match(appSource, /spec\\.masterRegistryStatus/);
+  assert.match(icehSource, /calculationEnabled:TRUSTED_MASTER_SHA256\\.length>0/);
   assert.match(icehSource, /score:null/);
 });
 
@@ -107,7 +107,7 @@ test("a calculadora permite registrar relações causais com contrafactual e fat
   for (const field of ["agent","action","mechanism","sequence","affected","counterfactual","competingFactors","attributionMethod","evidence","sourceUrl","period","limitations"]) {
     assert.match(html, new RegExp('name="' + field + '"'));
   }
-  assert.match(appSource, /db\.causes\.push/);
+  assert.match(appSource, /db\\.causes\\.push/);
   assert.match(appSource, /validated:false/);
   assert.match(appSource, /COMPLETO_PARA_REVISAO/);
 });
@@ -124,36 +124,40 @@ test("o registro de custos e impactos exige metadados e sinaliza sobreposição 
   for (const field of ["eventId","category","description","value","unit","period","scope","source","sourceUrl","method","limitations","overlapGroup"]) {
     assert.match(html, new RegExp('name="' + field + '"'));
   }
-  assert.match(appSource, /db\.impacts\.push/);
-  assert.match(appSource, /ImpactCostIntegrity\.analyzeOverlap/);
+  assert.match(appSource, /db\\.impacts\\.push/);
+  assert.match(appSource, /ImpactCostIntegrity\\.analyzeOverlap/);
   assert.match(appSource, /nenhum total foi calculado/i);
 });
 
 test("registros causais e impactos podem referenciar acontecimentos do catálogo histórico sem duplicá-los", () => {
   const eventReferenceSource = fs.readFileSync(path.join(root, "event-reference.js"), "utf8");
-  assert.match(appSource, /window\.EventReference\.findEvent/);
-  assert.match(appSource, /window\.EventReference\.listEventOptions/);
+  assert.match(appSource, /window\\.EventReference\\.findEvent/);
+  assert.match(appSource, /window\\.EventReference\\.listEventOptions/);
   assert.match(eventReferenceSource, /origin:"Catálogo histórico"/);
-  assert.match(appSource, /if\(!findEvent\(x\.eventId\)\)/);
-  assert.match(appSource, /const relatedEvent=findEvent\(x\.eventId\)/);
-  assert.match(appSource, /const event=findEvent\(x\.eventId\)/);
-  assert.match(appSource, /function catalogPeriodFor\(eventId\)/);
+  assert.match(appSource, /if\\(!findEvent\\(x\\.eventId\\)\\)/);
+  assert.match(appSource, /const relatedEvent=findEvent\\(x\\.eventId\\)/);
+  assert.match(appSource, /const event=findEvent\\(x\\.eventId\\)/);
+  assert.match(appSource, /function catalogPeriodFor\\(eventId\\)/);
 });
 
-test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
+test("todos os scripts carregados pelo HTML fazem parte do cache offline", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v40/);
-  assert.match(serviceWorker, /"\.\/event-reference\.js"/);
+  const scripts = captures(/<script\\b[^>]*\\bsrc=["']\\.\\/([^"']+)["']/g, html);
+  const cached = new Set(captures(/["']\\.\\/([^"']+)["']/g, serviceWorker));
+  for (const script of scripts) {
+    assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
+  }
+  assert.match(serviceWorker, /genialidade-app-shell-v41/);
 });
 
 test("períodos de relações causais e impactos recebem a janela do acontecimento selecionado", () => {
   assert.match(html, /id="causalPeriod" name="period"/);
   assert.match(html, /id="impactPeriod" name="period"/);
-  assert.match(appSource, /syncEventPeriod\("causalEvent","causalPeriod"\)/);
-  assert.match(appSource, /syncEventPeriod\("impactEvent","impactPeriod"\)/);
+  assert.match(appSource, /syncEventPeriod\\("causalEvent","causalPeriod"\\)/);
+  assert.match(appSource, /syncEventPeriod\\("impactEvent","impactPeriod"\\)/);
 });
 
 test("o preenchimento automático não sobrescreve um período editado manualmente", () => {
-  assert.match(appSource, /const canAutofill=!input\.value\.trim\(\)\|\|\(input\.dataset\.autofilled==="true"&&input\.value===autoValue\)/);
-  assert.match(appSource, /input\.addEventListener\("input",\(\)=>\{if\(input\.value!==input\.dataset\.autofilledValue\)/);
+  assert.match(appSource, /const canAutofill=!input\\.value\\.trim\\(\\)\\|\\|\\(input\\.dataset\\.autofilled==="true"&&input\\.value===autoValue\\)/);
+  assert.match(appSource, /input\\.addEventListener\\("input",\\(\\)=>\\{if\\(input\\.value!==input\\.dataset\\.autofilledValue\\)/);
 });
