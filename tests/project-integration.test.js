@@ -165,3 +165,30 @@ test("score ICEH só atravessa a integração quando o motor declara cálculo v�
  assert.equal(result.iceh.gatePreserved,true);
  assert.equal(result.iceh.score,65.5);
 });
+
+test("ICEH aceita somente componente explicitamente marcado e evidência vinculada por ID",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{id:"study-1",periodLabel:"2022",indicatorData:[
+  {name:"Crédito privado",icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"},
+  {name:"Nome parecido com crédito",value:20,unit:"%",period:"2022"}
+ ]}];
+ const evidences=[{id:"ev-1",author:"Instituição",url:"https://example.org/source",notes:"Limitação da fonte"}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.F1.evidence,"ev-1");
+ assert.equal(extracted.components.F1.source,"Instituição");
+ assert.equal(extracted.components.F1.validation,"Pendente");
+ assert.equal(extracted.missing.length,10);
+});
+test("ICEH rejeita evidência ausente e múltiplas candidaturas para o mesmo componente",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[
+  {icehComponent:"R1",value:1,unit:"u",period:"2022",evidenceId:"missing",method:"m",limitations:"l"},
+  {icehComponent:"F2",value:2,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",limitations:"l"},
+  {icehComponent:"F2",value:3,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",limitations:"l"}
+ ]}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,[{id:"ev-2",author:"Fonte",url:"https://example.org/2",notes:"Limite"}],spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.length,11);
+ assert.equal(extracted.rejected.length,2);
+});
