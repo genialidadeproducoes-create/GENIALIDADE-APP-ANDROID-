@@ -10,7 +10,21 @@ const { validateBackupData } = require("../backup-validation.js");
 
 const sampleData = {
   events: [{ id: "event-1", title: "Evento de teste" }],
-  evidences: [{ id: "evidence-1", eventId: "event-1" }]
+  evidences: [{ id: "evidence-1", eventId: "event-1" }],
+  calculations: [{
+    id: "calculation-1",
+    eventId: "event-1",
+    indicator: "Índice de produção",
+    baseline: 100,
+    observed: 120,
+    unit: "índice",
+    baselinePeriod: "2007",
+    observedPeriod: "2009",
+    source: "Instituição de teste",
+    sourceUrl: "https://example.org/series",
+    method: "Comparação direta",
+    limitations: "Não demonstra causalidade isoladamente."
+  }]
 };
 
 test("gera envelope de backup com formato, versão e data de exportação", () => {
@@ -38,6 +52,7 @@ test("faz round-trip de exportação e importação com validação estrutural",
   assert.equal(parsed.exportedAt, "2026-12-18T12:00:00.000Z");
   assert.deepEqual(restored.events, sampleData.events);
   assert.deepEqual(restored.evidences, sampleData.evidences);
+  assert.deepEqual(restored.calculations, sampleData.calculations);
 });
 
 test("continua aceitando backup legado em JSON bruto sem envelope", () => {
@@ -52,6 +67,18 @@ test("mantém compatibilidade com envelope legado sem identificador de formato",
   const parsed = parseBackupText(JSON.stringify(legacy));
   assert.deepEqual(parsed.data, sampleData);
   assert.equal(parsed.version, 1);
+});
+
+test("backups antigos sem a coleção de comparações recebem lista vazia sem perder registros", () => {
+  const legacyData = {
+    events: [{ id: "event-1", title: "Evento antigo" }],
+    evidences: [{ id: "evidence-1", eventId: "event-1" }]
+  };
+  const parsed = parseBackupText(JSON.stringify(legacyData));
+  const restored = validateBackupData(parsed.data, []);
+  assert.deepEqual(restored.events, legacyData.events);
+  assert.deepEqual(restored.evidences, legacyData.evidences);
+  assert.deepEqual(restored.calculations, []);
 });
 
 test("rejeita arquivo vazio ou apenas com espaços", () => {
