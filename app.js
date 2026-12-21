@@ -579,6 +579,14 @@ try{
  initCalculator();
  initTemporalIndex();
  initIcehIntegrity();
+ window.LegacyMigrationPreview?.init({
+  getState:()=>({db,loadIssue}),
+  core:window.ProjectIntegratedCore,
+  migration:window.ProjectLegacyMigration,
+  transaction:window.LegacyMigrationTransaction,
+  getStorage:()=>localStorage,
+  sourceKey:KEY
+ });
  const status=document.querySelector("#appStatus");
  if(status)status.textContent=loadIssue
   ?(loadIssueRaw!==null
