@@ -129,6 +129,7 @@ test("remove e verifica o candidato parcialmente gravado quando setItem falha ap
   assert.equal(result.success, false);
   assert.equal(result.rollbackVerified, true);
   assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem(Transaction.LOCK_KEY), null);
   assert.equal(state.storage.getItem("legacy-db"), state.raw);
 });
 
@@ -167,6 +168,9 @@ test("recusa rollback quando a origem legada mudou depois do staging", async () 
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   state.storage.setItem("legacy-db", JSON.stringify({ ...state.data, events: [] }));
+  const inspected = await Transaction.inspectMigration({ storage: state.storage, core: Core });
+  assert.equal(inspected.sourceUnchanged, false);
+  assert.equal(inspected.sourceState, "changed");
   const result = await Transaction.rollbackMigration({
     storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
   });
@@ -196,6 +200,49 @@ test("bloqueia nova transação enquanto há lock local ativo", async () => {
   assert.equal(result.success, false);
   assert.equal(result.status, "locked");
   assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+});
+
+test("interrompe commit se outra operação assumir o bloqueio antes da gravação", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  const racingCore = {
+    validateWorkspace(workspace) {
+      state.storage.setItem(Transaction.LOCK_KEY, "other-operation");
+      return Core.validateWorkspace(workspace);
+    }
+  };
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: racingCore, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.match(result.message, /bloqueio local foi perdido/i);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem(Transaction.LOCK_KEY), "other-operation");
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+});
+
+test("interrompe rollback se a posse do bloqueio mudar durante a verificação", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  const stagedBefore = state.storage.getItem(Transaction.TARGET_KEY);
+  const racingCore = {
+    validateWorkspace(workspace) {
+      state.storage.setItem(Transaction.LOCK_KEY, "other-operation");
+      return Core.validateWorkspace(workspace);
+    }
+  };
+  const result = await Transaction.rollbackMigration({
+    storage: state.storage, core: racingCore, approvalText: "REVERTER", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.status, "locked");
+  assert.match(result.message, /bloqueio local foi perdido/i);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), stagedBefore);
+  assert.equal(state.storage.getItem(Transaction.LOCK_KEY), "other-operation");
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
 });
 
 test("bloqueia origem JSON inválida e coleções que não correspondem ao arquivo", async () => {
@@ -231,6 +278,8 @@ test("detecta alteração de metadados no pacote staged e preserva o registro pa
   state.storage.setItem(Transaction.TARGET_KEY, JSON.stringify(stored));
   const inspected = await Transaction.inspectMigration({ storage: state.storage, core: Core });
   assert.equal(inspected.valid, false);
+  assert.equal(inspected.sourceUnchanged, true);
+  assert.equal(inspected.sourceState, "unchanged");
   const result = await Transaction.rollbackMigration({
     storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
   });

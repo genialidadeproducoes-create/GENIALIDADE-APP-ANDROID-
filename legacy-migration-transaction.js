@@ -30,9 +30,13 @@
   }
 
   function makeId() {
-    const crypto = root.crypto;
-    if (crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-    return "migration-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    const crypto = getCrypto();
+    if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    if (typeof crypto.getRandomValues === "function") {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      return "migration-" + Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+    throw new Error("Gerador criptográfico de identificadores indisponível; operação bloqueada.");
   }
 
   function readStorage(storage, key) {
@@ -41,6 +45,35 @@
       throw new Error("Armazenamento incompatível ou indisponível.");
     }
     return storage.getItem(key);
+  }
+
+  function assertLockOwner(storage, owner) {
+    if (readStorage(storage, LOCK_KEY) !== owner) {
+      throw new Error("O bloqueio local foi perdido; a operação foi interrompida para evitar concorrência.");
+    }
+  }
+
+  function releaseLock(storage, owner) {
+    try {
+      if (readStorage(storage, LOCK_KEY) !== owner) return false;
+      storage.removeItem(LOCK_KEY);
+      return readStorage(storage, LOCK_KEY) === null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function sourceUnchangedState(record, storage) {
+    if (!isRecord(record) || !isRecord(record.source) ||
+        typeof record.source.key !== "string" ||
+        !(record.source.rawJson === null || typeof record.source.rawJson === "string")) {
+      return null;
+    }
+    try {
+      return storage.getItem(record.source.key) === record.source.rawJson;
+    } catch (_) {
+      return null;
+    }
   }
 
   function archiveFromRaw(rawJson) {
@@ -195,6 +228,7 @@
     let record;
     try { record = JSON.parse(raw); }
     catch (_) { return { exists: true, valid: false, status: "invalid_json" }; }
+    const sourceUnchanged = sourceUnchangedState(record, storage);
     try {
       const verification = await verifyRecord(record, storage, options.core);
       return { exists: true, ...verification };
@@ -202,7 +236,8 @@
       return {
         exists: true,
         valid: false,
-        sourceUnchanged: false,
+        sourceUnchanged,
+        sourceState: sourceUnchanged === true ? "unchanged" : sourceUnchanged === false ? "changed" : "unavailable",
         status: "verification_failed",
         error: error && error.message ? error.message : "Falha de integridade"
       };
@@ -221,17 +256,21 @@
       throw new Error("Prévia transacional inválida.");
     }
     const lockOwner = preview.transactionId;
-    const existingLock = readStorage(storage, LOCK_KEY);
-    if (existingLock !== null) {
+    if (readStorage(storage, LOCK_KEY) !== null) {
       return { success: false, status: "locked", message: "Outra operação de migração está marcada como ativa. Atualize a inspeção antes de tentar novamente." };
     }
-    storage.setItem(LOCK_KEY, lockOwner);
-    if (readStorage(storage, LOCK_KEY) !== lockOwner) {
+    try {
+      storage.setItem(LOCK_KEY, lockOwner);
+      assertLockOwner(storage, lockOwner);
+    } catch (_) {
+      releaseLock(storage, lockOwner);
       return { success: false, status: "locked", message: "Não foi possível obter o bloqueio local da operação." };
     }
+
     let serialized = null;
     let writeAttempted = false;
     try {
+      assertLockOwner(storage, lockOwner);
       if (readStorage(storage, preview.sourceKey) !== preview.sourceRawJson) {
         throw new Error("A origem mudou depois da prévia. Gere uma nova prévia.");
       }
@@ -243,10 +282,12 @@
       const recomputed = await makeIntegrity(
         preview.sourceRawJson, archived, preview.candidateWorkspace, preview.blockers, preview.sourceKey
       );
+      assertLockOwner(storage, lockOwner);
       if (!sameJson(recomputed, preview.integrity)) {
         throw new Error("A prévia foi alterada depois da preparação.");
       }
       core.validateWorkspace(preview.candidateWorkspace);
+      assertLockOwner(storage, lockOwner);
       const status = preview.blockers.length ? "review_required" : "verified_candidate";
       const record = {
         format: FORMAT,
@@ -267,12 +308,15 @@
       };
       record.recordSha256 = await sha256(JSON.stringify(record));
       serialized = JSON.stringify(record);
+      assertLockOwner(storage, lockOwner);
       writeAttempted = true;
       storage.setItem(TARGET_KEY, serialized);
+      assertLockOwner(storage, lockOwner);
       const persisted = readStorage(storage, TARGET_KEY);
       if (persisted !== serialized) throw new Error("A leitura de retorno não corresponde ao pacote gravado.");
       const parsed = JSON.parse(persisted);
       const verified = await verifyRecord(parsed, storage, core);
+      assertLockOwner(storage, lockOwner);
       if (!verified.valid) throw new Error("O pacote gravado não passou na verificação de integridade.");
       if (readStorage(storage, preview.sourceKey) !== preview.sourceRawJson) {
         throw new Error("A origem mudou durante a gravação; operação não confirmada.");
@@ -292,24 +336,31 @@
       let rollbackError = null;
       if (writeAttempted && serialized !== null) {
         try {
+          assertLockOwner(storage, lockOwner);
           if (readStorage(storage, TARGET_KEY) === serialized) {
             storage.removeItem(TARGET_KEY);
             rollbackVerified = readStorage(storage, TARGET_KEY) === null;
+          } else {
+            rollbackError = "O pacote staged mudou durante a operação e foi preservado para inspeção.";
           }
         } catch (failure) {
           rollbackError = failure && failure.message ? failure.message : "Falha ao verificar limpeza do candidato.";
         }
       }
+      let sourcePreserved = null;
+      try {
+        sourcePreserved = readStorage(storage, preview.sourceKey) === preview.sourceRawJson;
+      } catch (_) {}
       return {
         success: false,
         status: "rolled_back_or_preserved",
         message: error && error.message ? error.message : "Falha na transação.",
         rollbackVerified,
         rollbackError,
-        sourcePreserved: readStorage(storage, preview.sourceKey) === preview.sourceRawJson
+        sourcePreserved
       };
     } finally {
-      if (readStorage(storage, LOCK_KEY) === lockOwner) storage.removeItem(LOCK_KEY);
+      releaseLock(storage, lockOwner);
     }
   }
 
@@ -323,11 +374,15 @@
     if (readStorage(storage, LOCK_KEY) !== null) {
       return { success: false, status: "locked", message: "Outra operação está usando o armazenamento de migração." };
     }
-    storage.setItem(LOCK_KEY, owner);
-    if (readStorage(storage, LOCK_KEY) !== owner) {
+    try {
+      storage.setItem(LOCK_KEY, owner);
+      assertLockOwner(storage, owner);
+    } catch (_) {
+      releaseLock(storage, owner);
       return { success: false, status: "locked", message: "Não foi possível obter o bloqueio local do rollback." };
     }
     try {
+      assertLockOwner(storage, owner);
       const raw = readStorage(storage, TARGET_KEY);
       if (raw === null) return { success: false, status: "not_found", message: "Não existe pacote staged para remover." };
       let record;
@@ -342,6 +397,14 @@
           message: error && error.message ? error.message : "Falha de integridade; registro preservado."
         };
       }
+      try {
+        assertLockOwner(storage, owner);
+      } catch (error) {
+        return { success: false, status: "locked", message: error.message };
+      }
+      if (readStorage(storage, TARGET_KEY) !== raw) {
+        return { success: false, status: "record_changed", message: "O pacote staged mudou durante a verificação; foi preservado para inspeção." };
+      }
       storage.removeItem(TARGET_KEY);
       const removed = readStorage(storage, TARGET_KEY) === null;
       return {
@@ -353,7 +416,7 @@
           : "Não foi possível confirmar a remoção do pacote staged."
       };
     } finally {
-      if (readStorage(storage, LOCK_KEY) === owner) storage.removeItem(LOCK_KEY);
+      releaseLock(storage, owner);
     }
   }
 
