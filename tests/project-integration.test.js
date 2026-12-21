@@ -253,7 +253,7 @@ test("ICEH rejeita URLs de evidência com esquemas inseguros, credenciais ou for
   );
   assert.equal(extracted.matchedCount,0,evidence.id);
   assert.equal(extracted.rejected[0].reason,"URL_DA_EVIDENCIA_INVALIDA",evidence.id);
- });
+  }
 });
 test("ICEH aceita URL HTTP(S) absoluta e sem credenciais no próprio registro da evidência",()=>{
  const spec=icehIntegrity.getSpecification();
