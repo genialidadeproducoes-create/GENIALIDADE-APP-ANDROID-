@@ -167,3 +167,83 @@ test("aplicativo centraliza todas as leituras e gravações em StorageSafety", (
   assert.match(app, /writeSnapshot\(\(\)=>localStorage/);
   assert.doesNotMatch(app, /localStorage\s*\.\s*(getItem|setItem)\s*\(/);
 });
+
+test("restaura e verifica no armazenamento quando uma gravação falha após escrita parcial", () => {
+  const previous = { events: [{ id: "before-partial-write" }] };
+  const previousSnapshot = JSON.stringify(previous);
+  const storage = {
+    value: previousSnapshot,
+    writes: 0,
+    getItem() { return this.value; },
+    setItem(_key, value) {
+      this.writes += 1;
+      this.value = String(value);
+      if (this.writes === 1) throw new Error("Falha após escrita parcial");
+    }
+  };
+  const result = writeSnapshot(storage, "db", { events: [{ id: "new" }] }, previousSnapshot);
+  assert.equal(result.success, false);
+  assert.equal(result.storageRestored, true);
+  assert.equal(storage.value, previousSnapshot);
+  assert.deepEqual(result.restoredData, previous);
+  assert.equal(storage.writes, 2);
+});
+
+test("não afirma restauração persistente quando a tentativa de rollback também falha", () => {
+  const previous = { events: [{ id: "before-failure" }] };
+  const previousSnapshot = JSON.stringify(previous);
+  const storage = {
+    value: previousSnapshot,
+    writes: 0,
+    getItem() { return this.value; },
+    setItem(_key, value) {
+      this.writes += 1;
+      if (this.writes === 1) {
+        this.value = String(value);
+        throw new Error("Falha na gravação após escrita parcial");
+      }
+      throw new Error("Falha no rollback antes da restauração");
+    }
+  };
+  const result = writeSnapshot(storage, "db", { events: [{ id: "new" }] }, previousSnapshot);
+  assert.equal(result.success, false);
+  assert.equal(result.storageRestored, false);
+  assert.match(result.restoreError.message, /Falha no rollback/);
+  assert.notEqual(storage.value, previousSnapshot);
+  assert.deepEqual(result.restoredData, previous);
+});
+
+test("confirma a gravação apenas depois de ler o snapshot persistido", () => {
+  const storage = fakeStorage(null);
+  const data = { events: [{ id: "verified-write" }] };
+  const result = writeSnapshot(storage, "db", data, JSON.stringify(empty()));
+  assert.equal(result.success, true);
+  assert.equal(result.storageVerified, true);
+  assert.equal(storage.value, result.snapshot);
+});
+
+
+test("mantém o conteúdo bruto inválido como snapshot de rollback durante recuperação por importação", () => {
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(app, /persistedSnapshot=state\.issue\?state\.raw:state\.snapshot/);
+});
+
+test("restaura exatamente o JSON bruto corrompido após falha na importação de recuperação", () => {
+  const raw = "{ legado corrompido";
+  const storage = {
+    value: raw,
+    writes: 0,
+    getItem() { return this.value; },
+    setItem(_key, value) {
+      this.writes += 1;
+      this.value = String(value);
+      if (this.writes === 1) throw new Error("Falha ao importar backup");
+    }
+  };
+  const result = writeSnapshot(storage, "db", { events: [{ id: "imported" }] }, raw);
+  assert.equal(result.success, false);
+  assert.equal(result.storageRestored, true);
+  assert.equal(storage.value, raw);
+  assert.equal(result.restoredData, null);
+  assert.equal(storage.writes, 2);
+});

@@ -8,7 +8,7 @@ function load(){
  const state=window.StorageSafety.readValidatedData(()=>localStorage,KEY,validateBackupData,empty);
  loadIssue=state.issue;
  loadIssueRaw=state.raw;
- persistedSnapshot=state.snapshot;
+ persistedSnapshot=state.issue?state.raw:state.snapshot;
  if(loadIssue)console.error("Dados locais preservados sem sobrescrita:",state.error||loadIssue);
  return state.data;
 }
@@ -18,7 +18,7 @@ function save(){
  if(!result.success){
   if(result.restoredData!==null)db=result.restoredData;
   try{render();}catch(renderError){console.error("Falha ao redesenhar os dados restaurados:",renderError);}
-  alert("Não foi possível salvar neste aparelho. Os dados anteriores foram restaurados nesta sessão. O formulário foi preservado; exporte um backup e verifique o espaço disponível.");
+  alert(result.storageRestored?"A gravação falhou, mas a cópia anterior foi restaurada e conferida no armazenamento local. O formulário foi preservado; exporte um backup antes de tentar novamente.":"A gravação falhou e não foi possível confirmar a restauração no armazenamento local. Os dados anteriores foram recuperados apenas nesta sessão; não feche nem recarregue o aplicativo. Exporte um backup imediatamente e verifique o armazenamento.");
   console.error(result.error);
   if(result.restoreError)console.error("Falha ao restaurar a cópia anterior em memória:",result.restoreError);
   return false;

@@ -51,23 +51,36 @@
   }
 
   function writeSnapshot(storageSource, key, data, previousSnapshot) {
+    let storage = null;
+    let writeAttempted = false;
     try {
-      const storage = resolveStorage(storageSource);
+      storage = resolveStorage(storageSource);
       const serialized = JSON.stringify(data);
       if (typeof serialized !== "string") {
         throw new Error("Os dados locais não puderam ser serializados");
       }
+
+      writeAttempted = true;
       storage.setItem(key, serialized);
+      const persisted = storage.getItem(key);
+      if (persisted !== serialized) {
+        throw new Error("A verificação da gravação local não corresponde ao snapshot solicitado");
+      }
+
       return {
         success: true,
         snapshot: serialized,
         restoredData: data,
         error: null,
-        restoreError: null
+        restoreError: null,
+        storageRestored: false,
+        storageVerified: true
       };
     } catch (error) {
       let restoredData = null;
       let restoreError = null;
+      let storageRestored = false;
+
       try {
         if (typeof previousSnapshot === "string") {
           restoredData = JSON.parse(previousSnapshot);
@@ -75,12 +88,37 @@
       } catch (failure) {
         restoreError = failure;
       }
+
+      if (storage) {
+        try {
+          if (writeAttempted) {
+            if (typeof previousSnapshot === "string") {
+              storage.setItem(key, previousSnapshot);
+            } else if (typeof storage.removeItem === "function") {
+              storage.removeItem(key);
+            } else {
+              throw new Error("O armazenamento não permite remover a gravação sem snapshot anterior");
+            }
+          }
+          const actual = storage.getItem(key);
+          const expected = typeof previousSnapshot === "string" ? previousSnapshot : null;
+          if (actual !== expected) {
+            throw new Error("A verificação da restauração local não corresponde ao snapshot anterior");
+          }
+          storageRestored = true;
+        } catch (failure) {
+          restoreError = failure;
+        }
+      }
+
       return {
         success: false,
         snapshot: previousSnapshot,
         restoredData,
         error,
-        restoreError
+        restoreError,
+        storageRestored,
+        storageVerified: false
       };
     }
   }
