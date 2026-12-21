@@ -1,4 +1,4 @@
-// Interface v34: validação de backups e recuperação segura dos dados locais.
+// Interface v35: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],evidenceClaims:[],agents:[],relationships:[],indicators:[],consequenceCases:[],icehInputs:[],auditEvents:[],incidents:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
@@ -198,7 +198,7 @@ document.querySelector("#claimForm")?.addEventListener("submit",e=>{
 document.querySelector("#consequenceForm")?.addEventListener("submit",e=>{
  e.preventDefault();if(!canMutate())return;
  const form=e.currentTarget,x=formData(form);
- const record={...x,id:id(),createdAt:new Date().toISOString(),status:x.status||"hypothesis"};
+ const rawValue=String(x.value||"").trim(),numeric=rawValue?Number(rawValue):null;if(rawValue&&!Number.isFinite(numeric)){document.querySelector("#consequenceMsg").textContent="Valor monetário inválido; corrija ou deixe em branco.";return;}const record={...x,value:numeric,id:id(),createdAt:new Date().toISOString(),status:x.status||"hypothesis"};
  try{ProjectIntegratedCore.validateWorkspace(coreWorkspace({...db,consequenceCases:[...db.consequenceCases,record]}));}
  catch(error){document.querySelector("#consequenceMsg").textContent="Registro recusado: "+error.message;return;}
  db.consequenceCases.push(record);appendLocalAudit("create","consequenceCase",record.id);
