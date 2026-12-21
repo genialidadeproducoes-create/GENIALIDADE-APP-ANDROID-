@@ -117,3 +117,11 @@ test("contrato integrado: falha de metadados na Calculadora não pode alimentar 
   assert.equal(result.missingComponents.length, 11);
   assert.ok(result.missingComponents.includes("R1"));
 });
+
+test("ponte de candidatos ICEH envia ID documental, não o localizador textual como evidência", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../app.js"), "utf8");
+  assert.match(source, /evidence:row\.evidenceId\|\|""/);
+  assert.match(source, /evidenceId:row\.evidenceId\|\|""/);
+  assert.match(source, /evidenceLocator:row\.evidence\|\|""/);
+});
