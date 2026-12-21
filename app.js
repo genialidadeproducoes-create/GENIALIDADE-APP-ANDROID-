@@ -75,7 +75,7 @@ function render(){
  const causeList=document.querySelector("#causeList");if(causeList)causeList.innerHTML=db.causes.slice().reverse().map(x=>card(x.mechanism,[x.impact,x.evidence,x.limits].filter(Boolean).join(" · "),x.status,"cause",x.id)).join("");
  const claimList=document.querySelector("#claimList");if(claimList)claimList.innerHTML=(db.evidenceClaims||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.title)+'</b><p>'+esc(x.claim)+'</p><p class="muted">'+esc(x.locator)+' · '+esc(x.dataClass)+'</p></article>').join("")||'<p class="muted">Nenhuma afirmação documental registrada.</p>';
  const consequenceList=document.querySelector("#consequenceList");if(consequenceList)consequenceList.innerHTML=(db.consequenceCases||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.impactType)+'</b><p>'+esc(x.origin)+' · '+esc(x.period)+' · '+esc(x.status||"Em investigação")+'</p><p>'+esc(x.observedImpact||"Impacto ainda não descrito")+'</p></article>').join("")||'<p class="muted">Nenhum caso de consequências registrado.</p>';
- const icehInputList=document.querySelector("#icehInputList");if(icehInputList)icehInputList.innerHTML=(db.icehInputs||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.componentId)+'</b><p>'+esc(x.value)+' '+esc(x.unit)+' · '+esc(x.period)+'</p><p class="muted">Pendente de validação metodológica · '+esc(x.dataClass)+'</p></article>').join("")||'<p class="muted">Nenhuma entrada candidata dos 11 componentes registrada.</p>';
+ const icehInputList=document.querySelector("#icehInputList");if(icehInputList)icehInputList.innerHTML=(db.icehInputs||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.componentId)+' · versão '+esc(x.revision||1)+'</b><p>'+esc(x.value)+' '+esc(x.unit)+' · '+esc(x.period)+'</p><p class="muted">'+esc(x.status||"pending")+' · '+esc(x.dataClass)+'</p></article>').join("")||'<p class="muted">Nenhuma entrada candidata dos 11 componentes registrada.</p>';
  renderDashboard();
 }
 function renderDashboard(){
@@ -180,10 +180,12 @@ document.querySelector("#icehInputForm")?.addEventListener("submit",e=>{
  e.preventDefault();if(!canMutate())return;
  const form=e.currentTarget,x=formData(form),numeric=Number(x.value);
  if(!String(x.value).trim()||!Number.isFinite(numeric)){document.querySelector("#icehInputMsg").textContent="Informe um valor numérico explícito; dado ausente não será convertido em zero.";return;}
- if(db.icehInputs.some(item=>item.componentId===x.componentId)){document.querySelector("#icehInputMsg").textContent="Já existe uma entrada para este componente. A substituição exige revisão da versão anterior.";return;}
- const record={...x,id:id(),value:numeric,status:"pending",definitionApproved:false,createdAt:new Date().toISOString()};
+ const previous=db.icehInputs.filter(item=>item.componentId===x.componentId&&item.status!=="superseded");
+ const revision=previous.reduce((max,item)=>Math.max(max,Number(item.revision)||1),0)+1;
+ const record={...x,id:id(),value:numeric,revision,status:"pending",definitionApproved:false,createdAt:new Date().toISOString()};
  try{ProjectIntegratedCore.validateWorkspace(coreWorkspace({...db,icehInputs:[...db.icehInputs,record]}));}
  catch(error){document.querySelector("#icehInputMsg").textContent="Entrada recusada: "+error.message;return;}
+ previous.forEach(item=>{item.status="superseded";appendLocalAudit("supersede","icehInput",item.id);});
  db.icehInputs.push(record);appendLocalAudit("create","icehInput",record.id);
  if(save()){form.reset();document.querySelector("#icehInputMsg").textContent="Entrada candidata registrada. Continua pendente; não altera pesos nem libera pontuação.";}
 });
