@@ -40,6 +40,8 @@ O service worker atualiza os arquivos após respostas bem-sucedidas e, quando um
 - Ausência de dado significa **desconhecido**, nunca zero.
 - Não preencher lacunas com números, datas, pesos ou parâmetros inventados.
 - Indicadores devem manter fonte, período, unidade, método, classificação metodológica e limitações explícitas.
+- Moedas de referência globais: USD e EUR; BRL é exibido como referência complementar. A moeda original (JPY, HKD e demais moedas locais) nunca é apagada.
+- Conversão monetária exige taxa compatível com a data/período, fonte e método registrados. Não usar câmbio atual para converter danos históricos nem converter orçamento plurianual por uma taxa de um único trimestre.
 - Classificações permitidas no catálogo: `observado`, `derivado`, `estimativa` e `proxy`; a classificação não substitui a análise de causalidade.
 - Separar observação, cálculo derivado, estimativa/proxy, correlação, hipótese causal e atribuição.
 - Evitar dupla contagem de danos e perdas.
