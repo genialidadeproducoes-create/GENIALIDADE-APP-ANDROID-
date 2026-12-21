@@ -25,7 +25,7 @@ test("Japan direct-damage estimate has a sourced historical JPY conversion", () 
   assert.deepEqual(converted.map(item => item.currency), ["USD", "EUR", "BRL"]);
   assert.ok(Math.abs(converted[0].value / 1e9 - 206.9303293743) < 1e-8);
   assert.ok(Math.abs(converted[1].value / 1e9 - 142.7819272683) < 1e-8);
-  assert.match(damage.currencyReference.rateSource, /World Bank/);
+  assert.match(damage.currencyReference.rateSource, /Banco Mundial/);
   assert.match(damage.currencyReference.ratePeriod, /2011 Q2/);
 });
 
