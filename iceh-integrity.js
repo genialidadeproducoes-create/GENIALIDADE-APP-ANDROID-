@@ -79,6 +79,31 @@
    url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/59e22cc133b3fb86f56360b850a9576525f77de1/DOCUMENTACAO/AUDITORIA_COBERTURA_FINANCEIRA_2008_V13_V14.md"
   }
  });
+ const REQUIRED_RULE_METADATA=Object.freeze([
+  ["evidenceLocator","LOCALIZADOR_DA_EVIDENCIA_AUSENTE"],
+  ["ruleDefinition","DEFINICAO_OPERACIONAL_AUSENTE"],
+  ["universe","UNIVERSO_E_COBERTURA_AUSENTES"],
+  ["indicatorId","ID_DO_INDICADOR_AUSENTE"],
+  ["vintage","VINTAGE_E_DATA_DE_EXTRACAO_AUSENTES"],
+  ["frequency","FREQUENCIA_AUSENTE"],
+  ["direction","DIRECAO_DA_METRICA_AUSENTE"],
+  ["transformation","TRANSFORMACAO_E_AGREGACAO_AUSENTES"],
+  ["normalizationFormula","FORMULA_DE_NORMALIZACAO_AUSENTE"],
+  ["scale","ESCALA_E_ANCORAS_AUSENTES"],
+  ["limits","LIMITES_E_PARAMETROS_AUSENTES"],
+  ["outlierPolicy","TRATAMENTO_DE_EXTREMOS_AUSENTE"],
+  ["missingDataPolicy","TRATAMENTO_DE_DADOS_AUSENTES_AUSENTE"],
+  ["inputHash","HASH_DOS_INSUMOS_AUSENTE"],
+  ["calculationAuthor","AUTOR_DO_CALCULO_AUSENTE"],
+  ["technicalReviewer","REVISOR_TECNICO_AUSENTE"],
+  ["methodologicalReviewer","REVISOR_METODOLOGICO_AUSENTE"],
+  ["reproductionReference","MEMORIA_DE_CALCULO_NAO_REFERENCIADA"],
+  ["testReference","TESTE_INDEPENDENTE_NAO_REFERENCIADO"],
+  ["responsibleApprover","RESPONSAVEL_PELA_APROVACAO_AUSENTE"],
+  ["approvalDate","DATA_DA_APROVACAO_AUSENTE"],
+  ["approvalVersion","VERSAO_APROVADA_AUSENTE"],
+  ["approvalReference","APROVACAO_DOCUMENTAL_NAO_REFERENCIADA"]
+ ]);
  const RECONCILED_COMPONENT_RULES=Object.freeze([]);
  function getSpecification(){
   return {
@@ -96,6 +121,7 @@
    masterDocumentUrl:MASTER.sourceUrl,
    reconciliationDocument:"DOC-ICEH-006",
    closurePlanDocument:"DOC-ICEH-009",
+   requiredRuleMetadata:REQUIRED_RULE_METADATA.map(([field,problem])=>({field,problem})),
    ibgeTable5Status:"CONCLUIDA_NAO_REPETIR",
    componentRuleClosureStatus:"11_REGRAS_INDIVIDUAIS_PENDENTES_OU_PARCIAIS",
    calculationEnabled:RECONCILED_COMPONENT_RULES.length===COMPONENTS.length,
@@ -140,6 +166,10 @@
    if(!String(item.method||"").trim())problems.push("METODO_AUSENTE");
    if(!String(item.limitations||"").trim())problems.push("LIMITACOES_AUSENTES");
    if(!["observado","derivado","estimativa","proxy"].includes(item.classification))problems.push("CLASSIFICACAO_NAO_ADMITIDA");
+   if(!String(item.evidenceId||"").trim()||item.evidence!==item.evidenceId)problems.push("ID_DA_EVIDENCIA_NAO_RECONCILIADO");
+   for(const [field,problem] of REQUIRED_RULE_METADATA){
+    if(typeof item[field]!=="string"||!item[field].trim())problems.push(problem);
+   }
    if(problems.length)invalid.push({component:spec.id,problems});
   }
   if(!isTrustedMaster(master)){
