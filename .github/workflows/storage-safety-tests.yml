@@ -1,0 +1,30 @@
+name: Storage safety tests
+on:
+  push:
+    branches:
+      - fix/verified-storage-rollback-v1
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "storage-safety.js"
+      - "app.js"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/storage-safety-tests.yml"
+permissions:
+  contents: read
+jobs:
+  storage-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: npm run check:syntax
+      - name: Run unit tests
+        run: npm run test:unit
