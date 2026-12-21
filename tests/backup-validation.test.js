@@ -94,12 +94,30 @@ test("preserva grupo/instituição e estado não aplicável em backups sem conve
 
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
-  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"]) {
+  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"]) {
     assert.deepEqual(result[key], []);
   }
   assert.equal(Object.hasOwn(result, "icehScore"), false);
 });
 
+test("preserva candidatos ICEH rastreáveis sem permitir promoção a dados validados", () => {
+  const candidate = {
+    id: "iceh-candidate-1", eventId: "event-1", country: "Brasil", componentId: "R1",
+    value: 12.5, unit: "índice candidato", period: "2022", source: "Fonte oficial",
+    sourceUrl: "https://example.org/iceh", method: "Extração documentada",
+    classification: "observado", evidence: "Tabela 4, página 12", normalizationReference: "",
+    limitations: "Regra de normalização ainda não reconciliada",
+    normalized: false, validation: "Pendente", status: "PENDENTE_RECONCILIACAO", validated: false
+  };
+  const result = validateBackupData({events:[{id:"event-1"}],icehCandidates:[candidate]},catalog);
+  assert.equal(result.icehCandidates[0].componentId,"R1");
+  assert.equal(result.icehCandidates[0].validated,false);
+  assert.equal(result.icehCandidates[0].normalized,false);
+  assert.equal(result.icehCandidates[0].status,"PENDENTE_RECONCILIACAO");
+  assert.throws(()=>validateBackupData({events:[{id:"event-1"}],icehCandidates:[{...candidate,validated:true}]},catalog),/não pode ser promovido/);
+  assert.throws(()=>validateBackupData({events:[{id:"event-1"}],icehCandidates:[{...candidate,sourceUrl:"javascript:alert(1)"}]},catalog),/URL inválida/);
+});
+ 
 test("aceita backup íntegro com vínculos e ficha nacional válidos", () => {
   const result = validateBackupData(validData(), catalog);
   assert.equal(result.events[0].id, "event-1");
