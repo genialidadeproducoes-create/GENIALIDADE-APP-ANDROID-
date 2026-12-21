@@ -234,3 +234,36 @@ test("ICEH aceita o campo componentId apenas com identificador exato do catálog
  assert.equal(extracted.components.R4.evidence,"ev-r4");
  assert.equal(extracted.missing.includes("R4"),false);
 });
+
+test("ICEH rejeita URLs de evidência com esquemas inseguros, credenciais ou formato inválido",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const cases=[
+  {id:"ev-js",url:"javascript:alert(1)"},
+  {id:"ev-data",url:"data:text/html,teste"},
+  {id:"ev-bad",url:"https://"},
+  {id:"ev-cred",url:"https://usuario:senha@example.org/fonte"}
+ ];
+ for(const evidence of cases){
+  const studies=[{indicatorData:[{
+   icehComponent:"R5",value:1,unit:"índice",period:"2022",evidenceId:evidence.id,
+   method:"Método",limitations:"Limite"
+  }]}];
+  const extracted=require("../project-integration.js").collectIcehComponents(
+   studies,[{...evidence,author:"Fonte",notes:"Limitação"}],spec
+  );
+  assert.equal(extracted.matchedCount,0,evidence.id);
+  assert.equal(extracted.rejected[0].reason,"URL_DA_EVIDENCIA_INVALIDA",evidence.id);
+ });
+});
+test("ICEH aceita URL HTTP(S) absoluta e sem credenciais no próprio registro da evidência",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[{
+  icehComponent:"R5",value:1,unit:"índice",period:"2022",evidenceId:"ev-http",
+  method:"Método",limitations:"Limite"
+ }]}];
+ const extracted=require("../project-integration.js").collectIcehComponents(
+  studies,[{id:"ev-http",author:"Fonte",url:"https://example.org/evidencia",notes:"Limitação"}],spec
+ );
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.R5.sourceUrl,"https://example.org/evidencia");
+});
