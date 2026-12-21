@@ -77,14 +77,19 @@ test("registra entradas incompletas sem promovê-las a dados válidos",()=>{
  assert.ok(invalid.problems.includes("CLASSIFICACAO_NAO_ADMITIDA"));
 });
 
-test("separa os cinco resultados preliminares recuperados das seis lacunas sem alimentar o score",()=>{
+test("separa cinco resultados preliminares e discrimina as pendências dos onze componentes sem alimentar o score",()=>{
  const spec=ICEH.getSpecification();
  assert.equal(spec.preliminaryResults.length,5);
- assert.equal(spec.pendingComponents.length,6);
+ assert.equal(spec.pendingComponents.length,11);
  assert.ok(spec.preliminaryResults.every(item=>item.status==="PRELIMINAR_NAO_VALIDADO"));
  assert.ok(spec.preliminaryResults.every(item=>typeof item.displayValue==="string"));
  assert.deepEqual(spec.preliminaryResults.map(item=>item.parameter),["U4","U6","U7","U8","U11"]);
- assert.deepEqual(spec.pendingComponents.map(item=>item.parameter),["U1","U2","U3","U5","U9","U10"]);
+ assert.deepEqual(spec.pendingComponents.map(item=>item.parameter),["U1","U2","U3","U4","U5","U6","U7","U8","U9","U10","U11"]);
+ assert.ok(spec.pendingComponents.every(item=>item.reason.length>30));
+ assert.ok(spec.pendingComponents.every(item=>item.documentaryStatus));
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U1").reason,/preservar.*aprovados/i);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U3").reason,/não repetir a leitura da Tabela 5/i);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U9").reason,/SRC-F-018\/SRC-F-003/);
  assert.equal(spec.preliminarySource.id,"DOC-ICEH-003");
  assert.equal(spec.preliminarySource.blobSha1,"9d20cacf4bd557197baf282858b3f3d6fc4df4ca");
  assert.equal(spec.preliminarySource.commitSha,"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3");
