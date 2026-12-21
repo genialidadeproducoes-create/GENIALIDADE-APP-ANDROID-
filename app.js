@@ -89,6 +89,13 @@ function icehCandidateAuditForSelectedContext(){
 function icehComponentsForSelectedContext(){
  return icehCandidateAuditForSelectedContext().components;
 }
+function selectedIcehIntegrationContext(){
+ const selected=selectedIcehCandidateContext();
+ if(!selected)return {selected:false};
+ const [eventId,country,period]=selected;
+ const event=(db.events||[]).find(row=>row.id===eventId);
+ return {selected:true,eventId,catalogId:event?.catalogId||null,country,period};
+}
 function render(){
  const put=(sel,val)=>{const el=document.querySelector(sel);if(el)el.textContent=val};
  put("#nEventos",db.events.length);put("#nEvidencias",db.evidences.length);put("#nFontes",db.evidences.filter(x=>x.kind!=="Registro / evidência").length);put("#nCausas",db.causes.length);
@@ -154,6 +161,7 @@ function renderProjectIntegration(){
   causes:db.causes||[],
   impacts:db.impacts||[],
   countryStudies:db.countryStudies||[],
+  icehContext:selectedIcehIntegrationContext(),
   master:window.ICEHIntegrity?.getTrustedMasterReference?.(),
   icehComponents:icehComponentsForSelectedContext()
  },{
@@ -167,11 +175,15 @@ function renderProjectIntegration(){
   return;
  }
  const calc=snapshot.calculator,causal=snapshot.causality,impact=snapshot.impacts,iceh=snapshot.iceh,overview=snapshot.panel;
+ const rejectedIceh=Array.isArray(iceh.rejectedCandidates)?iceh.rejectedCandidates:[];
+ const rejectedIcehHtml=rejectedIceh.length
+  ?'<details class="advanced-analysis"><summary>Candidaturas rejeitadas e motivos</summary><ul>'+rejectedIceh.map(item=>'<li>'+esc(item.component||"Componente não identificado")+": "+esc(item.reason||"Motivo não informado")+(item.candidateCount?" ("+esc(item.candidateCount)+" candidaturas)":"")+(Array.isArray(item.fields)&&item.fields.length?" — campos divergentes: "+esc(item.fields.join(", ")):"")+'</li>').join("")+'</ul></details>'
+  :'<p class="muted">Nenhuma candidatura rejeitada nesta leitura.</p>';
  const cards=[
   '<article class="integration-card"><h3>Calculadora das Consequências</h3><span class="integration-status">'+esc(calc.status)+'</span><p><b>Indicadores no catálogo:</b> '+esc(calc.catalogIndicatorCount)+'</p><p><b>Com linha de base explícita:</b> '+esc(calc.explicitBaselineCount)+'</p><p><b>Comparações calculadas:</b> '+esc(calc.calculatedCount)+' · <b>Pendentes:</b> '+esc(calc.pendingCount)+'</p><p><b>Sem linha de base:</b> '+esc(calc.withoutBaselineCount)+'</p></article>',
   '<article class="integration-card"><h3>Relações causais</h3><span class="integration-status">'+esc(causal.status)+'</span><p><b>Registros:</b> '+esc(causal.recordCount)+'</p><p><b>Completos para revisão:</b> '+esc(causal.completeForReviewCount)+'</p><p><b>Pendentes:</b> '+esc(causal.pendingCount)+'</p><p class="muted">Completude não comprova causalidade nem responsabilidade.</p></article>',
   '<article class="integration-card"><h3>Custos e impactos</h3><span class="integration-status">'+esc(impact.status)+'</span><p><b>Registros:</b> '+esc(impact.recordCount)+'</p><p><b>Completos para revisão:</b> '+esc(impact.completeForReviewCount)+'</p><p><b>Pendentes:</b> '+esc(impact.pendingCount)+'</p><p><b>Grupos com possível sobreposição:</b> '+esc(impact.possibleOverlapGroupCount)+'</p><p class="muted">Os registros não são somados nem validados automaticamente.</p></article>',
-  '<article class="integration-card"><h3>ICEH</h3><span class="integration-status">'+esc(iceh.status)+'</span><p><b>Versão-Mestre:</b> '+esc(iceh.masterVersion||"não reconhecida")+'</p><p><b>Integridade da referência:</b> '+(iceh.masterTrusted&&iceh.specificationMatchesMaster?"Confirmada":"Divergente ou não validada")+'</p><p><b>Regras pendentes:</b> '+esc(iceh.pendingRuleComponents.length?iceh.pendingRuleComponents.join(", "):"nenhuma informada")+'</p><p><b>Dados ausentes:</b> '+esc(iceh.missingComponents.length)+'</p><p class="muted">Score: '+(iceh.score===null?"não calculado":esc(iceh.score))+'. Nenhuma pontuação é inferida a partir dos indicadores do catálogo.</p></article>',
+  '<article class="integration-card"><h3>ICEH</h3><span class="integration-status">'+esc(iceh.status)+'</span><p><b>Versão-Mestre:</b> '+esc(iceh.masterVersion||"não reconhecida")+'</p><p><b>Integridade da referência:</b> '+(iceh.masterTrusted&&iceh.specificationMatchesMaster?"Confirmada":"Divergente ou não validada")+'</p><p><b>Regras pendentes:</b> '+esc(iceh.pendingRuleComponents.length?iceh.pendingRuleComponents.join(", "):"nenhuma informada")+'</p><p><b>Componentes com evidência vinculada:</b> '+esc(iceh.linkedEvidenceComponentCount)+' de 11</p><p><b>Componentes ausentes:</b> '+esc(iceh.missingComponents.length?iceh.missingComponents.join(", "):"nenhum informado")+'</p><p><b>Candidaturas rejeitadas:</b> '+esc(rejectedIceh.length)+'</p><p class="muted">Score: '+(iceh.score===null?"não calculado":esc(iceh.score))+'. Nenhuma pontuação é inferida a partir dos indicadores do catálogo.</p>'+rejectedIcehHtml+'</article>',
   '<article class="integration-card"><h3>Painel e rastreabilidade</h3><span class="integration-status">LEITURA CONSOLIDADA</span><p><b>Acontecimentos:</b> '+esc(overview.eventCount)+'</p><p><b>Evidências:</b> '+esc(overview.evidenceCount)+'</p><p><b>Fichas nacionais:</b> '+esc(overview.countryStudyCount)+'</p><p><b>Indicadores nas fichas:</b> '+esc(overview.countryStudyIndicatorCount)+'</p></article>'
  ].join("");
  const limits=snapshot.limitations.map(item=>'<li>'+esc(item)+'</li>').join("");

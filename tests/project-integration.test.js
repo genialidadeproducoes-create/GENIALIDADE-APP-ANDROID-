@@ -165,3 +165,225 @@ test("score ICEH só atravessa a integração quando o motor declara cálculo v�
  assert.equal(result.iceh.gatePreserved,true);
  assert.equal(result.iceh.score,65.5);
 });
+
+test("ICEH aceita somente componente explicitamente marcado e evidência vinculada por ID",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{id:"study-1",periodLabel:"2022",indicatorData:[
+  {name:"Crédito privado",icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"},
+  {name:"Nome parecido com crédito",value:20,unit:"%",period:"2022"}
+ ]}];
+ const evidences=[{id:"ev-1",author:"Instituição",url:"https://example.org/source",notes:"Limitação da fonte"}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.F1.evidence,"ev-1");
+ assert.equal(extracted.components.F1.source,"Instituição");
+ assert.equal(extracted.components.F1.validation,"Pendente");
+ assert.equal(extracted.missing.length,10);
+});
+test("ICEH rejeita evidência ausente e múltiplas candidaturas para o mesmo componente",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[
+  {icehComponent:"R1",value:1,unit:"u",period:"2022",evidenceId:"missing",method:"m",limitations:"l"},
+  {icehComponent:"F2",value:2,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",limitations:"l"},
+  {icehComponent:"F2",value:3,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",limitations:"l"}
+ ]}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,[{id:"ev-2",author:"Fonte",url:"https://example.org/2",notes:"Limite"}],spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.length,11);
+ assert.equal(extracted.rejected.length,2);
+});
+
+test("ICEH não aceita URL solta no indicador como substituta da URL da evidência vinculada",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[{
+  icehComponent:"R2",value:5,unit:"índice",period:"2022",evidenceId:"ev-sem-url",
+  url:"https://example.org/solta",method:"Método",limitations:"Limite"
+ }]}];
+ const evidences=[{id:"ev-sem-url",author:"Fonte sem URL",notes:"Registro incompleto"}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("R2"),true);
+ assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS");
+});
+
+test("ICEH rejeita IDs de evidência duplicados em vez de escolher um registro silenciosamente",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[{
+  icehComponent:"F3",value:7,unit:"índice",period:"2022",evidenceId:"ev-duplicada",
+  method:"Método",limitations:"Limite"
+ }]}];
+ const evidences=[
+  {id:"ev-duplicada",author:"Fonte A",url:"https://example.org/a",notes:"Limite A"},
+  {id:"ev-duplicada",author:"Fonte B",url:"https://example.org/b",notes:"Limite B"}
+ ];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("F3"),true);
+ assert.equal(extracted.rejected[0].reason,"ID_EVIDENCIA_AMBIGUO");
+});
+
+test("ICEH aceita o campo componentId apenas com identificador exato do catálogo",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[
+  {componentId:"R4",value:4,unit:"índice",period:"2022",evidenceId:"ev-r4",method:"Método",limitations:"Limite"},
+  {componentId:"R-4",value:9,unit:"índice",period:"2022",evidenceId:"ev-r4",method:"Método",limitations:"Limite"}
+ ]}];
+ const evidences=[{id:"ev-r4",author:"Fonte",url:"https://example.org/r4",notes:"Limite"}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.R4.evidence,"ev-r4");
+ assert.equal(extracted.missing.includes("R4"),false);
+});
+
+test("ICEH rejeita URLs de evidência com esquemas inseguros, credenciais ou formato inválido",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const cases=[
+  {id:"ev-js",url:"javascript:alert(1)"},
+  {id:"ev-data",url:"data:text/html,teste"},
+  {id:"ev-bad",url:"https://"},
+  {id:"ev-cred",url:"https://usuario:senha@example.org/fonte"}
+ ];
+ for(const evidence of cases){
+  const studies=[{indicatorData:[{
+   icehComponent:"R5",value:1,unit:"índice",period:"2022",evidenceId:evidence.id,
+   method:"Método",limitations:"Limite"
+  }]}];
+  const extracted=require("../project-integration.js").collectIcehComponents(
+   studies,[{...evidence,author:"Fonte",notes:"Limitação"}],spec
+  );
+  assert.equal(extracted.matchedCount,0,evidence.id);
+  assert.equal(extracted.rejected[0].reason,"URL_DA_EVIDENCIA_INVALIDA",evidence.id);
+  }
+});
+test("ICEH aceita URL HTTP(S) absoluta e sem credenciais no próprio registro da evidência",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[{
+  icehComponent:"R5",value:1,unit:"índice",period:"2022",evidenceId:"ev-http",
+  method:"Método",limitations:"Limite"
+ }]}];
+ const extracted=require("../project-integration.js").collectIcehComponents(
+  studies,[{id:"ev-http",author:"Fonte",url:"https://example.org/evidencia",notes:"Limitação"}],spec
+ );
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.R5.sourceUrl,"https://example.org/evidencia");
+});
+
+test("a ponte ICEH isola acontecimento, país e período do contexto selecionado",()=>{
+ const studies=[
+  {catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
+   {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-br",method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"}
+  ]},
+  {catalogId:"catalog-2",country:"Chile",periodLabel:"2022",indicatorData:[
+   {icehComponent:"F1",value:20,unit:"%",period:"2022",evidenceId:"ev-cl",method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"}
+  ]},
+  {catalogId:"catalog-1",country:"Brasil",periodLabel:"2021",indicatorData:[
+   {icehComponent:"F1",value:30,unit:"%",period:"2021",evidenceId:"ev-br",method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"}
+  ]}
+ ];
+ const evidences=[
+  {id:"ev-br",author:"Fonte Brasil",url:"https://example.org/br",notes:"Limite Brasil"},
+  {id:"ev-cl",author:"Fonte Chile",url:"https://example.org/cl",notes:"Limite Chile"}
+ ];
+ const context={selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"};
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,icehIntegrity.getSpecification(),context);
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.F1.value,10);
+ assert.equal(extracted.rejected.length,0);
+ assert.equal(extracted.missing.length,10);
+});
+
+test("a ausência de contexto selecionado impede a promoção de fichas históricas de outros períodos",()=>{
+ const extracted=require("../project-integration.js").collectIcehComponents(
+  [{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
+   {icehComponent:"R1",value:99,unit:"%",period:"2022",evidenceId:"ev-1",method:"Método",classification:"observado",limitations:"Limite"}
+  ]}],
+  [{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
+  icehIntegrity.getSpecification(),
+  {selected:false}
+ );
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.length,11);
+});
+
+test("a ponte preserva o ID e os metadados metodológicos explícitos da evidência histórica",()=>{
+ const indicator={
+  icehComponent:"F2",value:1,normalized:false,validation:"Pendente",evidenceId:"ev-meta",
+  evidenceLocator:"Tabela 4, linha 8",normalizationReference:"REGRA-F2",unit:"índice",period:"2022",
+  method:"Método documentado",classification:"observado",limitations:"Limitação",
+  ruleDefinition:"Definição registrada",universe:"Universo delimitado",indicatorId:"SERIE-F2",
+  vintage:"vintage 2022",frequency:"anual",direction:"crescente",
+  transformation:"transformação documentada",normalizationFormula:"fórmula documentada",
+  scale:"0 a 100",limits:"limites documentados",outlierPolicy:"regra de extremos",
+  missingDataPolicy:"regra de faltantes",inputHash:"sha256:entrada",
+  calculationAuthor:"Autor",technicalReviewer:"Revisor técnico",methodologicalReviewer:"Revisor metodológico",
+  reproductionReference:"memoria/F2",testReference:"teste/F2",responsibleApprover:"Aprovador",
+  approvalDate:"2026-12-21",approvalVersion:"1.0",approvalReference:"aprovacao/F2"
+ };
+ const extracted=require("../project-integration.js").collectIcehComponents(
+  [{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[indicator]}],
+  [{id:"ev-meta",author:"Instituição",url:"https://example.org/evidence",notes:"Limitação"}],
+  icehIntegrity.getSpecification(),
+  {selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"}
+ );
+ const row=extracted.components.F2;
+ assert.equal(row.evidenceId,"ev-meta");
+ assert.equal(row.evidence,"ev-meta");
+ assert.equal(row.evidenceLocator,"Tabela 4, linha 8");
+ assert.equal(row.direction,"crescente");
+ assert.equal(row.approvalReference,"aprovacao/F2");
+ assert.equal(row.validation,"Pendente");
+ assert.equal(row.normalized,false);
+});
+
+test("a contagem do Painel inclui candidatos selecionados só quando o ID aponta para uma evidência única",()=>{
+ const candidate={value:1,evidence:"ev-candidate",evidenceId:"ev-candidate",normalized:false,validation:"Pendente"};
+ const unique=build({
+  evidences:[{id:"ev-candidate",title:"Evidência cadastrada"}],
+  icehContext:{selected:false},
+  icehComponents:{R1:candidate}
+ },services);
+ assert.equal(unique.iceh.linkedEvidenceComponentCount,1);
+ assert.equal(unique.iceh.score,null);
+ const duplicate=build({
+  evidences:[{id:"ev-candidate",title:"Evidência A"},{id:"ev-candidate",title:"Evidência B"}],
+  icehContext:{selected:false},
+  icehComponents:{R1:candidate}
+ },services);
+ assert.equal(duplicate.iceh.linkedEvidenceComponentCount,0);
+ assert.equal(duplicate.iceh.score,null);
+});
+
+test("candidatura manual e ficha histórica divergentes não são mescladas silenciosamente",()=>{
+ const data={
+  catalog:[],countryStudies:[{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
+   {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Método histórico",classification:"observado",limitations:"Limite"}
+  ]}],
+  evidences:[{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
+  icehContext:{selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"},
+  icehComponents:{F1:{value:11,evidence:"ev-1",evidenceId:"ev-1",unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método manual",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
+ };
+ const result=build(data,services);
+ assert.equal(result.iceh.score,null);
+ assert.ok(result.iceh.missingComponents.includes("F1"));
+ const conflict=result.iceh.rejectedCandidates.find(item=>item.component==="F1");
+ assert.ok(conflict);
+ assert.equal(conflict.reason,"CANDIDATO_E_FICHA_HISTORICA_DIVERGENTES");
+ assert.ok(conflict.fields.includes("value"));
+ assert.ok(conflict.fields.includes("method"));
+ assert.equal(result.iceh.linkedEvidenceComponentCount,0);
+});
+
+test("candidatura manual consistente complementa metadados sem esconder evidência histórica",()=>{
+ const data={
+  countryStudies:[{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
+   {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Método documentado",classification:"observado",limitations:"Limite"}
+  ]}],
+  evidences:[{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
+  icehContext:{selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"},
+  icehComponents:{F1:{value:10,evidence:"ev-1",evidenceId:"ev-1",unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método documentado",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
+ };
+ const result=build(data,services);
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.rejectedCandidates.length,0);
+ assert.equal(result.iceh.linkedEvidenceComponentCount,1);
+});
