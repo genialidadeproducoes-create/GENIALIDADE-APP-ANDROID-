@@ -9,8 +9,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createBackupValidation() {
   "use strict";
 
-  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"];
-  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments"];
+  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"];
+  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "icehCandidates"];
 
   function emptyData() {
     return {
@@ -19,7 +19,8 @@
       causes: [],
       impacts: [],
       assessments: [],
-      countryStudies: []
+      countryStudies: [],
+      icehCandidates: []
     };
   }
 
@@ -104,6 +105,40 @@
     }
   }
 
+    const icehComponentIds = new Set(["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"]);
+    const icehClassifications = new Set(["observado","derivado","estimativa","proxy"]);
+    for (const candidate of data.icehCandidates || []) {
+      if (!icehComponentIds.has(candidate.componentId)) {
+        throw new Error("Componente inválido em candidato ICEH");
+      }
+      if (typeof candidate.eventId !== "string" || !candidate.eventId.trim() || !eventIds.has(candidate.eventId)) {
+        throw new Error("Candidato ICEH vinculado a acontecimento inexistente");
+      }
+      if (typeof candidate.value !== "number" || !Number.isFinite(candidate.value)) {
+        throw new Error("Valor inválido em candidato ICEH");
+      }
+      for (const field of ["country","period","unit","source","sourceUrl","method","classification","evidence","limitations"]) {
+        if (typeof candidate[field] !== "string" || !candidate[field].trim()) {
+          throw new Error("Campo obrigatório ausente em candidato ICEH: " + field);
+        }
+      }
+      if (!icehClassifications.has(candidate.classification)) {
+        throw new Error("Classificação inválida em candidato ICEH");
+      }
+      let candidateUrl;
+      try { candidateUrl = new URL(candidate.sourceUrl); }
+      catch (_) { throw new Error("URL inválida em candidato ICEH"); }
+      if (candidateUrl.protocol !== "http:" && candidateUrl.protocol !== "https:") {
+        throw new Error("URL inválida em candidato ICEH");
+      }
+      if (candidate.status !== "PENDENTE_RECONCILIACAO" || candidate.validated !== false || candidate.normalized !== false) {
+        throw new Error("Candidato ICEH não pode ser promovido a dado validado ou normalizado");
+      }
+      if (candidate.normalizationReference !== undefined && typeof candidate.normalizationReference !== "string") {
+        throw new Error("Referência de normalização inválida em candidato ICEH");
+      }
+    }
+
     const catalogById = new Map(catalogEvents.map(event => [event.id, event]));
     const studyKeys = new Set();
 
@@ -136,7 +171,8 @@
       causes: data.causes || [],
       impacts: data.impacts || [],
       assessments: data.assessments || [],
-      countryStudies: data.countryStudies || []
+      countryStudies: data.countryStudies || [],
+      icehCandidates: data.icehCandidates || []
     };
   }
 
