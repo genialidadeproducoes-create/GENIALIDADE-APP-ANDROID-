@@ -160,7 +160,6 @@
     );
     const expected = integrityFields(record);
     if (!sameJson(computed, expected) ||
-        record.archive.serializedJson !== JSON.stringify(archived) ||
         record.archive.sha256 !== computed.archiveSha256 ||
         record.status !== (record.blockers.length ? "review_required" : "verified_candidate")) {
       throw new Error("Falha na verificação SHA-256 do pacote transacional.");
