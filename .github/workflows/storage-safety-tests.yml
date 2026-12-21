@@ -17,6 +17,7 @@ on:
       - "catalogo.js"
       - "integrated-core.js"
       - "legacy-migration.js"
+      - "legacy-migration-transaction.js"
       - "legacy-migration-preview.js"
       - "manifest.webmanifest"
       - "sw.js"

@@ -1,0 +1,213 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const Transaction = require("../legacy-migration-transaction.js");
+const Core = require("../integrated-core.js");
+const Legacy = require("../legacy-migration.js");
+
+function memoryStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    writes: 0,
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { this.writes += 1; values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); },
+    values
+  };
+}
+function legacyData() {
+  return {
+    events: [{ id: "event-1", title: "Evento legado" }],
+    evidences: [{ id: "evidence-1", eventId: "event-1", title: "Evidência sem proveniência completa" }],
+    causes: [{ id: "cause-1", eventId: "event-1", mechanism: "Causa não reconciliada" }],
+    impacts: [{ id: "impact-1", eventId: "event-1", description: "Impacto não reconciliado" }],
+    assessments: [{ id: "assessment-1", eventId: "event-1" }],
+    countryStudies: [{ id: "study-1", catalogId: "catalog-1", country: "Brasil" }]
+  };
+}
+function makePlan(data) {
+  return Legacy.planLegacyMigration(data, Core);
+}
+async function prepare(storage, data, sourceKey = "legacy-db") {
+  const plan = makePlan(data);
+  return Transaction.prepareMigration({ storage, sourceKey, plan, core: Core });
+}
+function seeded() {
+  const data = legacyData();
+  const raw = JSON.stringify(data);
+  return { data, raw, storage: memoryStorage({ "legacy-db": raw }) };
+}
+
+test("prepara prévia com SHA-256 sem fazer gravações", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  assert.equal(state.storage.writes, 0);
+  assert.equal(preview.status, "review_required");
+  assert.match(preview.integrity.previewToken, /^[a-f0-9]{64}$/);
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+});
+
+test("não grava sem aprovação explícita MIGRAR e confirmação", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: false
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.status, "approval_required");
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+});
+
+test("recusa prévia obsoleta quando a origem muda antes do commit", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  state.storage.setItem("legacy-db", JSON.stringify({ ...state.data, events: [] }));
+  const changed = state.storage.getItem("legacy-db");
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.sourcePreserved, false);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem("legacy-db"), changed);
+});
+
+test("grava apenas pacote staged verificado e mantém as seis coleções no arquivo integral", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.activated, false);
+  assert.equal(result.status, "review_required");
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+  const stored = JSON.parse(state.storage.getItem(Transaction.TARGET_KEY));
+  assert.equal(stored.activated, false);
+  assert.equal(stored.archive.collections.evidences.length, 1);
+  assert.equal(stored.archive.collections.causes.length, 1);
+  assert.equal(stored.archive.collections.impacts.length, 1);
+  assert.equal(stored.archive.collections.assessments.length, 1);
+  assert.equal(stored.archive.collections.countryStudies.length, 1);
+  assert.equal(stored.blockers.length, 5);
+  const inspected = await Transaction.inspectMigration({ storage: state.storage, core: Core });
+  assert.equal(inspected.valid, true);
+  assert.equal(inspected.sourceUnchanged, true);
+});
+
+test("não sobrescreve pacote staged existente", async () => {
+  const state = seeded();
+  state.storage.setItem(Transaction.TARGET_KEY, "{\"preservar\":true}");
+  const old = state.storage.getItem(Transaction.TARGET_KEY);
+  const preview = await prepare(state.storage, state.data);
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), old);
+});
+
+test("remove e verifica o candidato parcialmente gravado quando setItem falha após escrever", async () => {
+  const state = seeded();
+  const baseSet = state.storage.setItem.bind(state.storage);
+  state.storage.setItem = function(key, value) {
+    baseSet(key, value);
+    if (key === Transaction.TARGET_KEY) throw new Error("falha simulada depois da gravação");
+  };
+  const preview = await prepare(state.storage, state.data);
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.rollbackVerified, true);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+});
+
+test("rollback staged exige frase REVERTER e confirmação", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  const result = await Transaction.rollbackMigration({
+    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: false
+  });
+  assert.equal(result.success, false);
+  assert.notEqual(state.storage.getItem(Transaction.TARGET_KEY), null);
+});
+
+test("rollback remove somente o candidato staged e confirma preservação da origem", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  const result = await Transaction.rollbackMigration({
+    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.sourcePreserved, true);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+});
+
+test("recusa rollback quando a origem legada mudou depois do staging", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  state.storage.setItem("legacy-db", JSON.stringify({ ...state.data, events: [] }));
+  const result = await Transaction.rollbackMigration({
+    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.status, "verification_failed");
+  assert.notEqual(state.storage.getItem(Transaction.TARGET_KEY), null);
+});
+
+test("preserva registro staged inválido em vez de apagá-lo", async () => {
+  const state = seeded();
+  const corrupt = "{malformado";
+  state.storage.setItem(Transaction.TARGET_KEY, corrupt);
+  const result = await Transaction.rollbackMigration({
+    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), corrupt);
+});
+
+test("bloqueia nova transação enquanto há lock local ativo", async () => {
+  const state = seeded();
+  state.storage.setItem(Transaction.LOCK_KEY, "other-operation");
+  const preview = await prepare(state.storage, state.data);
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.status, "locked");
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+});
+
+test("bloqueia origem JSON inválida e coleções que não correspondem ao arquivo", async () => {
+  const state = seeded();
+  state.storage.setItem("legacy-db", "{invalid-json");
+  await assert.rejects(
+    () => prepare(state.storage, state.data),
+    /JSON inválido/
+  );
+});
+
+test("bloqueia alterações no workspace candidato depois da prévia", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  preview.candidateWorkspace.events[0].title = "alterado após prévia";
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.rollbackVerified, false);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+});

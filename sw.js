@@ -1,5 +1,5 @@
-const CACHE="genialidade-app-shell-v35";
-const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./integrated-core.js","./legacy-migration.js","./legacy-migration-preview.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="genialidade-app-shell-v36";
+const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./integrated-core.js","./legacy-migration.js","./legacy-migration-transaction.js","./legacy-migration-preview.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(FILES);
