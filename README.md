@@ -22,6 +22,9 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Catálogo histórico e fichas nacionais:** investigação por acontecimento e país, preservando períodos e contextos próprios.
 - **Registro estruturado de evidências:** afirmações documentais vinculadas a fontes e localizadores verificáveis.
 - **Casos de consequências:** classificação de acontecimentos humanos, naturais e mistos, com campos para danos, perdas, custos, distribuição e incertezas.
+- **Grafo causal:** cadastro de agentes e relações muitos-para-muitos com papel explícito e evidência de suporte.
+- **Indicadores rastreáveis:** valor, unidade, período, método, fonte e evidência vinculada.
+- **Integridade operacional:** registro local de incidentes e trilha de alterações, com limites de auditoria declarados.
 - **Entradas candidatas ICEH:** cadastro separado dos 11 componentes, sempre pendentes até validação formal.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas; bloqueia pontuação quando faltam evidências ou aprovações.
 - **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
