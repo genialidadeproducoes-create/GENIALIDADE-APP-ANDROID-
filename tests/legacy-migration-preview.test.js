@@ -162,7 +162,7 @@ test("UI runs a read-only preview and displays the blocked-commit state", () => 
   assert.match(report, /events: 1/);
   assert.match(report, /canCommit = false/);
   assert.match(report, /Nenhum dado foi gravado/);
-  assert.match(report, /Arquivo de migração em memória verificado/);
+  assert.match(report, /Arquivo de migração verificado e protegido contra alterações acidentais/);
   assert.match(report, /events: correspondência confirmada/);
   assert.equal(JSON.stringify(legacy), before);
 });
