@@ -101,7 +101,11 @@
    master.documentBlobSha1===MASTER.documentBlobSha1&&master.sourceUrl===MASTER.sourceUrl);
  }
  function validHttpUrl(value){
-  try{const url=new URL(String(value||""));return url.protocol==="https:"||url.protocol==="http:";}catch(_){return false;}
+  if(typeof value!=="string"||!value||value!==value.trim())return false;
+  try{
+   const url=new URL(value);
+   return (url.protocol==="https:"||url.protocol==="http:")&&Boolean(url.hostname)&&!url.username&&!url.password;
+  }catch(_){return false;}
  }
  function evaluate(input){
   const data=input&&typeof input==="object"?input:{};
