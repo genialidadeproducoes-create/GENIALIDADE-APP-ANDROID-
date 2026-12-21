@@ -192,3 +192,16 @@ test("ICEH rejeita evidência ausente e múltiplas candidaturas para o mesmo com
  assert.equal(extracted.missing.length,11);
  assert.equal(extracted.rejected.length,2);
 });
+
+test("ICEH não aceita URL solta no indicador como substituta da URL da evidência vinculada",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[{
+  icehComponent:"R2",value:5,unit:"índice",period:"2022",evidenceId:"ev-sem-url",
+  url:"https://example.org/solta",method:"Método",limitations:"Limite"
+ }]}];
+ const evidences=[{id:"ev-sem-url",author:"Fonte sem URL",notes:"Registro incompleto"}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("R2"),true);
+ assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_OU_METADADOS_INCOMPLETOS");
+});
