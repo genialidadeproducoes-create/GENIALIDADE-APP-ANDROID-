@@ -165,8 +165,17 @@
       record.source.rawJson, archived, record.candidateWorkspace, record.blockers, record.source.key
     );
     const expected = integrityFields(record);
-    if (!sameJson(computed, expected)) {
+    if (!sameJson(computed, expected) ||
+        record.archive.serializedJson !== JSON.stringify(archived) ||
+        record.archive.sha256 !== computed.archiveSha256 ||
+        record.status !== (record.blockers.length ? "review_required" : "verified_candidate")) {
       throw new Error("Falha na verificação SHA-256 do pacote transacional.");
+    }
+    const unsignedRecord = { ...record };
+    delete unsignedRecord.recordSha256;
+    if (typeof record.recordSha256 !== "string" ||
+        await sha256(JSON.stringify(unsignedRecord)) !== record.recordSha256) {
+      throw new Error("Falha no hash integral dos metadados do pacote staged.");
     }
     const currentAgain = readStorage(storage, record.source.key);
     if (currentAgain !== record.source.rawJson) {
@@ -264,6 +273,7 @@
         counts: preview.counts,
         integrity: recomputed
       };
+      record.recordSha256 = await sha256(JSON.stringify(record));
       serialized = JSON.stringify(record);
       writeAttempted = true;
       storage.setItem(TARGET_KEY, serialized);
@@ -317,30 +327,42 @@
     }
     const storage = options.storage;
     const core = options.core;
-    const raw = readStorage(storage, TARGET_KEY);
-    if (raw === null) return { success: false, status: "not_found", message: "Não existe pacote staged para remover." };
-    let record;
-    try { record = JSON.parse(raw); }
-    catch (_) { return { success: false, status: "invalid_record", message: "Registro inválido preservado para inspeção manual." }; }
-    try {
-      await verifyRecord(record, storage, core);
-    } catch (error) {
-      return {
-        success: false,
-        status: "verification_failed",
-        message: error && error.message ? error.message : "Falha de integridade; registro preservado."
-      };
+    const owner = makeId();
+    if (readStorage(storage, LOCK_KEY) !== null) {
+      return { success: false, status: "locked", message: "Outra operação está usando o armazenamento de migração." };
     }
-    storage.removeItem(TARGET_KEY);
-    const removed = readStorage(storage, TARGET_KEY) === null;
-    return {
-      success: removed,
-      status: removed ? "rolled_back" : "rollback_unverified",
-      sourcePreserved: readStorage(storage, record.source.key) === record.source.rawJson,
-      message: removed
-        ? "Pacote staged removido e ausência confirmada. A origem legada permaneceu intacta."
-        : "Não foi possível confirmar a remoção do pacote staged."
-    };
+    storage.setItem(LOCK_KEY, owner);
+    if (readStorage(storage, LOCK_KEY) !== owner) {
+      return { success: false, status: "locked", message: "Não foi possível obter o bloqueio local do rollback." };
+    }
+    try {
+      const raw = readStorage(storage, TARGET_KEY);
+      if (raw === null) return { success: false, status: "not_found", message: "Não existe pacote staged para remover." };
+      let record;
+      try { record = JSON.parse(raw); }
+      catch (_) { return { success: false, status: "invalid_record", message: "Registro inválido preservado para inspeção manual." }; }
+      try {
+        await verifyRecord(record, storage, core);
+      } catch (error) {
+        return {
+          success: false,
+          status: "verification_failed",
+          message: error && error.message ? error.message : "Falha de integridade; registro preservado."
+        };
+      }
+      storage.removeItem(TARGET_KEY);
+      const removed = readStorage(storage, TARGET_KEY) === null;
+      return {
+        success: removed,
+        status: removed ? "rolled_back" : "rollback_unverified",
+        sourcePreserved: readStorage(storage, record.source.key) === record.source.rawJson,
+        message: removed
+          ? "Pacote staged removido e ausência confirmada. A origem legada permaneceu intacta."
+          : "Não foi possível confirmar a remoção do pacote staged."
+      };
+    } finally {
+      if (readStorage(storage, LOCK_KEY) === owner) storage.removeItem(LOCK_KEY);
+    }
   }
 
   return Object.freeze({

@@ -211,3 +211,22 @@ test("bloqueia alterações no workspace candidato depois da prévia", async () 
   assert.equal(result.rollbackVerified, false);
   assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
 });
+
+
+test("detecta alteração de metadados no pacote staged e preserva o registro para auditoria", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  const stored = JSON.parse(state.storage.getItem(Transaction.TARGET_KEY));
+  stored.counts.events = 999;
+  state.storage.setItem(Transaction.TARGET_KEY, JSON.stringify(stored));
+  const inspected = await Transaction.inspectMigration({ storage: state.storage, core: Core });
+  assert.equal(inspected.valid, false);
+  const result = await Transaction.rollbackMigration({
+    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.notEqual(state.storage.getItem(Transaction.TARGET_KEY), null);
+});

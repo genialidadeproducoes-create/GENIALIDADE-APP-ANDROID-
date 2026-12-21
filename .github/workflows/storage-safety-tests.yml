@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - fix/verified-storage-rollback-v1
+      - feat/legacy-migration-preview-verified-v1
     paths:
       - "storage-safety.js"
       - "app.js"
