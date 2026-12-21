@@ -1,7 +1,8 @@
 "use strict";
 
 (function (root) {
-  const TARGETS = ["USD", "EUR", "BRL"];
+  const BASE_TARGETS = Object.freeze(["USD", "EUR"]);
+  const TARGETS = Object.freeze(["USD", "EUR", "BRL"]);
 
   function convertCurrencyReference(record) {
     if (!record || typeof record !== "object") return [];
@@ -21,7 +22,7 @@
     });
   }
 
-  const api = Object.freeze({ convertCurrencyReference, TARGETS });
+  const api = Object.freeze({ convertCurrencyReference, TARGETS, BASE_TARGETS });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.CurrencyReference = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
