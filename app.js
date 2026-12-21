@@ -85,6 +85,26 @@ function render(){
  ["eventSelect","causeEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
  const candidateEvent=document.querySelector("#icehCandidateEvent");
  if(candidateEvent){const old=candidateEvent.value;candidateEvent.innerHTML=options();candidateEvent.value=old;}
+ const candidateEvidence=document.querySelector("#icehCandidateEvidence");
+ if(candidateEvidence){
+  const old=candidateEvidence.value;
+  const linkedEvidence=(db.evidences||[]).filter(item=>typeof item.url==="string"&&safeHref(item.url));
+  candidateEvidence.innerHTML='<option value="">Selecione uma evidência cadastrada</option>'+linkedEvidence.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.title||"Fonte sem título")+' · '+esc(item.id)+'</option>').join("");
+  candidateEvidence.value=linkedEvidence.some(item=>item.id===old)?old:"";
+ }
+ const candidateEvidenceSelect=document.querySelector("#icehCandidateEvidence");
+ if(candidateEvidenceSelect&&!candidateEvidenceSelect.dataset.sourceAutofill){
+  candidateEvidenceSelect.addEventListener("change",()=>{
+   const selected=(db.evidences||[]).find(item=>item.id===candidateEvidenceSelect.value);
+   const sourceInput=document.querySelector('#icehCandidateForm [name="source"]');
+   const sourceUrlInput=document.querySelector('#icehCandidateForm [name="sourceUrl"]');
+   if(selected){
+    if(sourceInput)sourceInput.value=selected.author||selected.title||"";
+    if(sourceUrlInput)sourceUrlInput.value=selected.url||"";
+   }
+  });
+  candidateEvidenceSelect.dataset.sourceAutofill="true";
+ }
  const candidateContext=document.querySelector("#icehCandidateContext");
  const candidateGroups=new Map();
  for(const row of db.icehCandidates||[])candidateGroups.set(icehCandidateContextKey(row),row);
@@ -95,7 +115,7 @@ function render(){
  }
  const candidateRows=(db.icehCandidates||[]).slice().reverse();
  const candidateList=document.querySelector("#icehCandidateList");
- if(candidateList)candidateList.innerHTML=candidateRows.map(row=>'<article class="record"><b>'+esc(row.componentId)+' — '+esc(findEvent(row.eventId)?.title||"Acontecimento não localizado")+' / '+esc(row.country)+'</b><p><b>Período:</b> '+esc(row.period)+' · <b>Valor candidato:</b> '+esc(row.value)+' '+esc(row.unit)+'</p><p><b>Fonte:</b> '+esc(row.source)+' · <a href="'+esc(safeHref(row.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a></p><p><b>Evidência:</b> '+esc(row.evidence)+'</p><p><b>Classe:</b> '+esc(row.classification)+' · <b>Estado:</b> PENDENTE DE RECONCILIAÇÃO</p><p><b>Limitações:</b> '+esc(row.limitations)+'</p><button type="button" data-delete="icehCandidate" data-id="'+esc(row.id)+'">Excluir candidato</button></article>').join("")||'<p class="muted">Nenhuma entrada candidata registrada. Os resultados preliminares continuam separados e não são importados automaticamente.</p>';
+ if(candidateList)candidateList.innerHTML=candidateRows.map(row=>{const linkedEvidence=(db.evidences||[]).find(item=>item.id===row.evidenceId);const evidenceLink=linkedEvidence?("Vínculo documental confirmado: "+(linkedEvidence.title||linkedEvidence.id)+" · "+linkedEvidence.id):"VÍNCULO DOCUMENTAL POR ID PENDENTE — registro legado; requer reconciliação";return '<article class="record"><b>'+esc(row.componentId)+' — '+esc(findEvent(row.eventId)?.title||"Acontecimento não localizado")+' / '+esc(row.country)+'</b><p><b>Período:</b> '+esc(row.period)+' · <b>Valor candidato:</b> '+esc(row.value)+' '+esc(row.unit)+'</p><p><b>Fonte:</b> '+esc(row.source)+' · <a href="'+esc(safeHref(row.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a></p><p><b>Registro documental:</b> '+esc(evidenceLink)+'</p><p><b>Localizador:</b> '+esc(row.evidence)+'</p><p><b>Classe:</b> '+esc(row.classification)+' · <b>Estado:</b> PENDENTE DE RECONCILIAÇÃO</p><p><b>Limitações:</b> '+esc(row.limitations)+'</p><button type="button" data-delete="icehCandidate" data-id="'+esc(row.id)+'">Excluir candidato</button></article>'}).join("")||'<p class="muted">Nenhuma entrada candidata registrada. Os resultados preliminares continuam separados e não são importados automaticamente.</p>';
  const candidateStatus=document.querySelector("#icehCandidateStatus");
  if(candidateStatus){const audit=icehCandidateAuditForSelectedContext();candidateStatus.textContent=candidateRows.length+" entrada(s) candidata(s) preservada(s). Contexto selecionado: "+audit.presentCount+"/11 componentes com registro único; "+audit.duplicates.length+" componente(s) duplicado(s) excluído(s) da integração. Nenhuma entrada está validada ou normalizada."; }
  const eventList=document.querySelector("#eventList");if(eventList)eventList.innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
@@ -294,7 +314,12 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventD
   const form=e.currentTarget,x=formData(form),raw=String(x.value||"").trim(),value=raw?Number(raw):NaN;
   if(!findEvent(x.eventId)){alert("Selecione um acontecimento válido para esta entrada ICEH.");return;}
   if(!raw||!Number.isFinite(value)){alert("Informe um valor numérico explícito; ausência não será convertida em zero.");return;}
-  const record={...x,id:id(),value,normalizationReference:String(x.normalizationReference||""),normalized:false,validation:"Pendente",status:"PENDENTE_RECONCILIACAO",validated:false,createdAt:new Date().toISOString()};
+  const linkedEvidence=(db.evidences||[]).find(item=>item.id===x.evidenceId);
+  if(!linkedEvidence){alert("Selecione uma fonte já cadastrada para criar o vínculo documental por ID.");return;}
+  const linkedUrl=safeHref(linkedEvidence.url),candidateUrl=safeHref(x.sourceUrl);
+  if(!linkedUrl||!candidateUrl||linkedUrl!==candidateUrl){alert("A URL candidata deve corresponder exatamente à URL da fonte documental selecionada.");return;}
+  if(linkedEvidence.eventId&&linkedEvidence.eventId!==x.eventId){alert("A fonte selecionada está vinculada a outro acontecimento. Escolha uma fonte compatível.");return;}
+  const record={...x,id:id(),value,evidenceId:linkedEvidence.id,normalizationReference:String(x.normalizationReference||""),normalized:false,validation:"Pendente",status:"PENDENTE_RECONCILIACAO",validated:false,createdAt:new Date().toISOString()};
   try{validateBackupData({...db,icehCandidates:[...(db.icehCandidates||[]),record]});}
   catch(error){alert("Entrada candidata recusada: "+error.message);return;}
   db.icehCandidates.push(record);
