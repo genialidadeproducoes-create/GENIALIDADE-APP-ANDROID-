@@ -8,7 +8,7 @@ function load(){
  const state=window.StorageSafety.readValidatedData(()=>localStorage,KEY,validateBackupData,empty);
  loadIssue=state.issue;
  loadIssueRaw=state.raw;
- persistedSnapshot=state.snapshot;
+ persistedSnapshot=state.issue?state.raw:state.snapshot;
  if(loadIssue)console.error("Dados locais preservados sem sobrescrita:",state.error||loadIssue);
  return state.data;
 }
