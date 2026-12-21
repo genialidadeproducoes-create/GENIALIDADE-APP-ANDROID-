@@ -9,8 +9,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createBackupValidation() {
   "use strict";
 
-  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"];
-  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments"];
+  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "evidenceClaims", "agents", "relationships", "indicators", "consequenceCases", "icehInputs", "auditEvents", "incidents"];
+  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "evidenceClaims", "consequenceCases"];
 
   function emptyData() {
     return {
@@ -19,7 +19,15 @@
       causes: [],
       impacts: [],
       assessments: [],
-      countryStudies: []
+      countryStudies: [],
+      evidenceClaims: [],
+      agents: [],
+      relationships: [],
+      indicators: [],
+      consequenceCases: [],
+      icehInputs: [],
+      auditEvents: [],
+      incidents: []
     };
   }
 
@@ -61,6 +69,16 @@
       }
     }
 
+    const sourceIds = new Set((data.evidences || []).map(row => row.id));
+    const claimIds = new Set((data.evidenceClaims || []).map(row => row.id));
+    for (const claim of data.evidenceClaims || []) {
+      if (!sourceIds.has(claim.sourceId)) throw new Error("Afirmação documental vinculada a fonte inexistente");
+    }
+    for (const input of data.icehInputs || []) {
+      if (input.sourceId && !sourceIds.has(input.sourceId)) throw new Error("Entrada ICEH vinculada a fonte inexistente");
+      if (input.evidenceId && !claimIds.has(input.evidenceId)) throw new Error("Entrada ICEH vinculada a evidência inexistente");
+    }
+
     const catalogEvents = Array.isArray(catalog) ? catalog : [];
     const catalogById = new Map(catalogEvents.map(event => [event.id, event]));
     const studyKeys = new Set();
@@ -94,7 +112,15 @@
       causes: data.causes || [],
       impacts: data.impacts || [],
       assessments: data.assessments || [],
-      countryStudies: data.countryStudies || []
+      countryStudies: data.countryStudies || [],
+      evidenceClaims: data.evidenceClaims || [],
+      agents: data.agents || [],
+      relationships: data.relationships || [],
+      indicators: data.indicators || [],
+      consequenceCases: data.consequenceCases || [],
+      icehInputs: data.icehInputs || [],
+      auditEvents: data.auditEvents || [],
+      incidents: data.incidents || []
     };
   }
 
