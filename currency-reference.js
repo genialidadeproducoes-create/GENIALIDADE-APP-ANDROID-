@@ -6,11 +6,11 @@
 
   function inferCurrencyCode(unit) {
     const text = String(unit || "").toUpperCase();
-    if (/\\bJPY\\b|IENE|IENES|¥/.test(text)) return "JPY";
-    if (/\\bHKD\\b|HK\\$|DÓLAR(?:ES)? DE HONG KONG/.test(text)) return "HKD";
-    if (/\\bUSD\\b|US\\$|DÓLAR(?:ES)? AMERICANO(?:S)?|DÓLAR(?:ES)? DOS EUA/.test(text)) return "USD";
-    if (/\\bEUR\\b|EURO|€/.test(text)) return "EUR";
-    if (/\\bBRL\\b|R\\$|REAIS/.test(text)) return "BRL";
+    if (/\bJPY\b|IENE|IENES|¥/.test(text)) return "JPY";
+    if (/\bHKD\b|HK\$|DÓLAR(?:ES)? DE HONG KONG/.test(text)) return "HKD";
+    if (/\bUSD\b|US\$|DÓLAR(?:ES)? AMERICANO(?:S)?|DÓLAR(?:ES)? DOS EUA/.test(text)) return "USD";
+    if (/\bEUR\b|EURO|€/.test(text)) return "EUR";
+    if (/\bBRL\b|R\$|REAIS/.test(text)) return "BRL";
     return null;
   }
 
@@ -21,7 +21,7 @@
     const metadata = record.currencyReference;
     if (typeof amount !== "number" || !Number.isFinite(amount)) return [];
     if (!/^[A-Z]{3}$/.test(sourceCurrency) || !metadata || typeof metadata !== "object") return [];
-    const hasDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(metadata.rateDate || ""));
+    const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(String(metadata.rateDate || ""));
     const hasPeriod = typeof metadata.ratePeriod === "string" && metadata.ratePeriod.trim().length > 0;
     if (!hasDate && !hasPeriod) return [];
     if (!String(metadata.rateSource || "").trim() || !String(metadata.rateMethod || "").trim()) return [];
