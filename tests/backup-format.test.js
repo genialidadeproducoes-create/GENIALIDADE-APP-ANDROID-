@@ -124,20 +124,30 @@ test("carrega módulos de catálogo, validação e formato antes da aplicação"
   const validationIndex = html.indexOf('<script src="./backup-validation.js"></script>');
   const formatIndex = html.indexOf('<script src="./backup-format.js"></script>');
   const storageIndex = html.indexOf('<script src="./storage-safety.js"></script>');
+  const coreIndex = html.indexOf('<script src="./integrated-core.js"></script>');
+  const migrationIndex = html.indexOf('<script src="./legacy-migration.js"></script>');
+  const previewIndex = html.indexOf('<script src="./legacy-migration-preview.js"></script>');
   const appIndex = html.indexOf('<script src="./app.js"></script>');
   assert.ok(catalogIndex >= 0 && validationIndex > catalogIndex);
-  assert.ok(formatIndex > validationIndex && storageIndex > formatIndex && appIndex > storageIndex);
+  assert.ok(formatIndex > validationIndex && storageIndex > formatIndex);
+  assert.ok(coreIndex > storageIndex && migrationIndex > coreIndex && previewIndex > migrationIndex && appIndex > previewIndex);
 });
 
 test("inclui o módulo de formato no cache offline versionado", () => {
   const sw = fs.readFileSync(path.join(projectRoot, "sw.js"), "utf8");
-  assert.match(sw, /genialidade-app-shell-v34/);
+  assert.match(sw, /genialidade-app-shell-v35/);
   assert.match(sw, /["']\.\/backup-format\.js["']/);
   assert.match(sw, /["']\.\/storage-safety\.js["']/);
+  assert.match(sw, /["']\.\/integrated-core\.js["']/);
+  assert.match(sw, /["']\.\/legacy-migration\.js["']/);
+  assert.match(sw, /["']\.\/legacy-migration-preview\.js["']/);
 });
 
 test("copia o módulo de formato para a distribuição web", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
   assert.match(pkg.scripts["build:web"], /backup-format\.js/);
   assert.match(pkg.scripts["build:web"], /storage-safety\.js/);
+  assert.match(pkg.scripts["build:web"], /integrated-core\.js/);
+  assert.match(pkg.scripts["build:web"], /legacy-migration\.js/);
+  assert.match(pkg.scripts["build:web"], /legacy-migration-preview\.js/);
 });
