@@ -154,6 +154,17 @@
       if (candidate.normalizationReference !== undefined && typeof candidate.normalizationReference !== "string") {
         throw new Error("Referência de normalização inválida em candidato ICEH");
       }
+      for (const field of [
+        "ruleDefinition","universe","indicatorId","vintage","frequency","direction",
+        "transformation","normalizationFormula","scale","limits","outlierPolicy",
+        "missingDataPolicy","inputHash","calculationAuthor","technicalReviewer",
+        "methodologicalReviewer","reproductionReference","testReference",
+        "responsibleApprover","approvalDate","approvalVersion","approvalReference"
+      ]) {
+        if (candidate[field] !== undefined && typeof candidate[field] !== "string") {
+          throw new Error("Metadado metodológico inválido em candidato ICEH: " + field);
+        }
+      }
     }
 
     const catalogById = new Map(catalogEvents.map(event => [event.id, event]));
