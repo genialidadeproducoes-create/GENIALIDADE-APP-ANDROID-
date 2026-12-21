@@ -44,6 +44,22 @@ function formData(form){return Object.fromEntries(new FormData(form).entries())}
 function options(){return '<option value="">Selecione</option>'+db.events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title)+'</option>').join("")}
 function sourceOptions(){return '<option value="">Selecione uma fonte</option>'+(db.evidences||[]).filter(x=>x.title&&x.kind).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")}
 function evidenceOptions(){return '<option value="">Selecione uma evidência</option>'+(db.evidenceClaims||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")}
+function entityOptions(type){
+ const rows={
+  event:(db.events||[]).map(x=>({id:x.id,title:x.title})),
+  agent:(db.agents||[]).map(x=>({id:x.id,title:x.name})),
+  source:(db.evidences||[]).filter(x=>x.title&&x.kind).map(x=>({id:x.id,title:x.title})),
+  evidence:(db.evidenceClaims||[]).map(x=>({id:x.id,title:x.title})),
+  indicator:(db.indicators||[]).map(x=>({id:x.id,title:x.name}))
+ }[type]||[];
+ return '<option value="">Selecione</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
+}
+function refreshRelationSelects(){
+ [["relationFromType","relationFromId"],["relationToType","relationToId"]].forEach(([typeId,idId])=>{
+  const type=document.getElementById(typeId),select=document.getElementById(idId);
+  if(type&&select){const old=select.value;select.innerHTML=entityOptions(type.value);select.value=old;}
+ });
+}
 function coreWorkspace(data=db){
  const sources=(data.evidences||[]).filter(x=>x.title&&x.kind).map(x=>({id:x.id,title:x.title,kind:x.kind}));
  return {
@@ -69,6 +85,9 @@ function render(){
  put("#nPendentes",[...db.events,...db.causes].filter(x=>/pendente|hipótese|investigação|parcial/i.test(x.status||"")).length);
  ["eventSelect","causeEvent","claimEvent","consequenceEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
  ["claimSource","icehSource"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=sourceOptions();el.value=old}});
+ ["indicatorSource"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=sourceOptions();el.value=old}});
+ ["icehEvidence","indicatorEvidence","relationEvidence"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=evidenceOptions();el.value=old}});
+ refreshRelationSelects();
  const icehEvidence=document.querySelector("#icehEvidence");if(icehEvidence){const old=icehEvidence.value;icehEvidence.innerHTML=evidenceOptions();icehEvidence.value=old}
  const eventList=document.querySelector("#eventList");if(eventList)eventList.innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
  const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.url,e.notes].filter(Boolean).join(" · "),db.events.find(x=>x.id===e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
@@ -76,6 +95,10 @@ function render(){
  const claimList=document.querySelector("#claimList");if(claimList)claimList.innerHTML=(db.evidenceClaims||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.title)+'</b><p>'+esc(x.claim)+'</p><p class="muted">'+esc(x.locator)+' · '+esc(x.dataClass)+'</p></article>').join("")||'<p class="muted">Nenhuma afirmação documental registrada.</p>';
  const consequenceList=document.querySelector("#consequenceList");if(consequenceList)consequenceList.innerHTML=(db.consequenceCases||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.impactType)+'</b><p>'+esc(x.origin)+' · '+esc(x.period)+' · '+esc(x.status||"Em investigação")+'</p><p>'+esc(x.observedImpact||"Impacto ainda não descrito")+'</p></article>').join("")||'<p class="muted">Nenhum caso de consequências registrado.</p>';
  const icehInputList=document.querySelector("#icehInputList");if(icehInputList)icehInputList.innerHTML=(db.icehInputs||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.componentId)+' · versão '+esc(x.revision||1)+'</b><p>'+esc(x.value)+' '+esc(x.unit)+' · '+esc(x.period)+'</p><p class="muted">'+esc(x.status||"pending")+' · '+esc(x.dataClass)+'</p></article>').join("")||'<p class="muted">Nenhuma entrada candidata dos 11 componentes registrada.</p>';
+ const agentList=document.querySelector("#agentList");if(agentList)agentList.innerHTML=(db.agents||[]).map(x=>'<article class="record"><b>'+esc(x.name)+'</b><p>'+esc(x.kind)+' · '+esc(x.role)+'</p></article>').join("")||'<p class="muted">Nenhum agente cadastrado.</p>';
+ const relationList=document.querySelector("#relationList");if(relationList)relationList.innerHTML=(db.relationships||[]).map(x=>'<article class="record"><b>'+esc(x.fromType)+' → '+esc(x.toType)+'</b><p>'+esc(x.role)+' · evidência: '+esc(x.evidenceId)+'</p></article>').join("")||'<p class="muted">Nenhuma relação explícita cadastrada.</p>';
+ const indicatorList=document.querySelector("#indicatorList");if(indicatorList)indicatorList.innerHTML=(db.indicators||[]).map(x=>'<article class="record"><b>'+esc(x.name)+'</b><p>'+esc(x.value)+' '+esc(x.unit)+' · '+esc(x.period)+'</p><p class="muted">'+esc(x.dataClass)+' · '+esc(x.method)+'</p></article>').join("")||'<p class="muted">Nenhum indicador com linhagem cadastrado.</p>';
+ const incidentList=document.querySelector("#incidentList");if(incidentList)incidentList.innerHTML=(db.incidents||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.title)+'</b><p>'+esc(x.status)+' · '+esc(x.detectedAt)+'</p></article>').join("")||'<p class="muted">Nenhum incidente registrado.</p>';
  renderDashboard();
 }
 function renderDashboard(){
@@ -87,7 +110,7 @@ function renderDashboard(){
    gate.textContent="BLOQUEADO — "+state.icehStatus+"; "+state.icehBlockers.length+" requisito(s) pendente(s). Entradas ICEH registradas: "+state.componentsPresent+"/"+state.componentsExpected+". Nenhum score é publicado.";
   }catch(error){gate.textContent="BLOQUEADO — dados estruturados exigem revisão: "+error.message+". Nenhum score é publicado.";}
  }
- if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["FONTES",db.evidences.length],["AFIRMAÇÕES DOCUMENTAIS",(db.evidenceClaims||[]).length],["CASOS DE CONSEQUÊNCIAS",(db.consequenceCases||[]).length],["ENTRADAS ICEH PENDENTES",(db.icehInputs||[]).length],["RELAÇÕES CAUSAIS",db.causes.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
+ if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["FONTES",db.evidences.length],["AFIRMAÇÕES DOCUMENTAIS",(db.evidenceClaims||[]).length],["CASOS DE CONSEQUÊNCIAS",(db.consequenceCases||[]).length],["ENTRADAS ICEH ATIVAS",(db.icehInputs||[]).filter(x=>x.status!=="superseded").length],["AGENTES",(db.agents||[]).length],["VÍNCULOS RASTREÁVEIS",(db.relationships||[]).length],["INDICADORES COM LINHAGEM",(db.indicators||[]).length],["RELAÇÕES CAUSAIS",db.causes.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
  if(list)list.innerHTML=studies.length?studies.slice().reverse().map(x=>card(x.eventTitle+" — "+x.country,[x.periodLabel||[x.startDate,x.endDate].filter(Boolean).join(" a ")||"período não definido",(x.indicatorData||[]).map(v=>v.name+": "+v.value+" "+v.unit).join(" | "),x.durationText||"duração cronológica não consolidada",x.status].join(" · "),x.status||"Em investigação","study",x.id)).join(""):'<p class="muted">Nenhuma investigação nacional salva. Abra um acontecimento no catálogo e escolha um país.</p>';
  if(quality){
   const fields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
@@ -176,6 +199,42 @@ document.querySelector("#consequenceForm")?.addEventListener("submit",e=>{
  db.consequenceCases.push(record);appendLocalAudit("create","consequenceCase",record.id);
  if(save()){form.reset();document.querySelector("#consequenceMsg").textContent="Caso de consequências registrado; a origem e o período foram preservados.";}
 });
+document.querySelector("#agentForm")?.addEventListener("submit",e=>{
+ e.preventDefault();if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form),record={...x,id:id(),createdAt:new Date().toISOString()};
+ try{ProjectIntegratedCore.validateWorkspace(coreWorkspace({...db,agents:[...db.agents,record]}));}
+ catch(error){document.querySelector("#agentMsg").textContent="Agente recusado: "+error.message;return;}
+ db.agents.push(record);appendLocalAudit("create","agent",record.id);
+ if(save()){form.reset();document.querySelector("#agentMsg").textContent="Agente cadastrado.";}
+});
+document.querySelector("#relationshipForm")?.addEventListener("submit",e=>{
+ e.preventDefault();if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form),record={...x,id:id(),createdAt:new Date().toISOString()};
+ try{ProjectIntegratedCore.validateWorkspace(coreWorkspace({...db,relationships:[...db.relationships,record]}));}
+ catch(error){document.querySelector("#relationshipMsg").textContent="Vínculo recusado: "+error.message;return;}
+ db.relationships.push(record);appendLocalAudit("create","relationship",record.id);
+ if(save()){form.reset();document.querySelector("#relationshipMsg").textContent="Relação registrada com evidência de suporte.";}
+});
+document.querySelector("#indicatorForm")?.addEventListener("submit",e=>{
+ e.preventDefault();if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form),raw=String(x.value||"").trim(),numeric=Number(raw);
+ if(!raw||!Number.isFinite(numeric)){document.querySelector("#indicatorMsg").textContent="Informe um valor explícito; ausência não será convertida em zero.";return;}
+ const record={...x,id:id(),value:numeric,createdAt:new Date().toISOString()};
+ try{ProjectIntegratedCore.validateWorkspace(coreWorkspace({...db,indicators:[...db.indicators,record]}));}
+ catch(error){document.querySelector("#indicatorMsg").textContent="Indicador recusado: "+error.message;return;}
+ db.indicators.push(record);appendLocalAudit("create","indicator",record.id);
+ if(save()){form.reset();document.querySelector("#indicatorMsg").textContent="Indicador registrado com fonte e evidência vinculadas.";}
+});
+document.querySelector("#incidentForm")?.addEventListener("submit",e=>{
+ e.preventDefault();if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form),record={...x,id:id(),createdAt:new Date().toISOString()};
+ try{ProjectIntegratedCore.validateWorkspace(coreWorkspace({...db,incidents:[...db.incidents,record]}));}
+ catch(error){document.querySelector("#incidentMsg").textContent="Incidente recusado: "+error.message;return;}
+ db.incidents.push(record);appendLocalAudit("create","incident",record.id);
+ if(save()){form.reset();document.querySelector("#incidentMsg").textContent="Incidente registrado para acompanhamento.";}
+});
+document.querySelector("#relationFromType")?.addEventListener("change",refreshRelationSelects);
+document.querySelector("#relationToType")?.addEventListener("change",refreshRelationSelects);
 document.querySelector("#icehInputForm")?.addEventListener("submit",e=>{
  e.preventDefault();if(!canMutate())return;
  const form=e.currentTarget,x=formData(form),numeric=Number(x.value);
