@@ -7,11 +7,21 @@
  }
  function collectIcehComponents(countryStudies,evidences,specification){
   const expected=new Set(list(specification?.components).map(item=>item.id));
-  const evidenceById=new Map(list(evidences).filter(item=>item&&typeof item.id==="string").map(item=>[item.id,item]));
+  const evidenceGroups=new Map();
+  for(const evidence of list(evidences)){
+   if(!evidence||typeof evidence.id!=="string")continue;
+   if(!evidenceGroups.has(evidence.id))evidenceGroups.set(evidence.id,[]);
+   evidenceGroups.get(evidence.id).push(evidence);
+  }
+  const evidenceById=new Map([...evidenceGroups].filter(([,items])=>items.length===1).map(([id,items])=>[id,items[0]]));
+  const ambiguousEvidenceIds=new Set([...evidenceGroups].filter(([,items])=>items.length>1).map(([id])=>id));
   const candidates=new Map(),rejected=[];
   for(const study of list(countryStudies))for(const indicator of list(study?.indicatorData)){
    const component=String(indicator?.icehComponent||indicator?.componentId||"").trim();
    if(!expected.has(component))continue;
+   if(ambiguousEvidenceIds.has(indicator.evidenceId)){
+    rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO"});continue;
+   }
    const evidence=evidenceById.get(indicator.evidenceId);
    const entry={value:indicator.value,normalized:indicator.normalized===true,
     validation:indicator.validation==="Validado"?"Validado":"Pendente",evidence:indicator.evidenceId||"",
