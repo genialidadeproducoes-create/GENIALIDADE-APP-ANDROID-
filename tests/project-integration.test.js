@@ -352,3 +352,38 @@ test("a contagem do Painel inclui candidatos selecionados só quando o ID aponta
  assert.equal(duplicate.iceh.linkedEvidenceComponentCount,0);
  assert.equal(duplicate.iceh.score,null);
 });
+
+test("candidatura manual e ficha histórica divergentes não são mescladas silenciosamente",()=>{
+ const data={
+  catalog:[],countryStudies:[{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
+   {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Método histórico",classification:"observado",limitations:"Limite"}
+  ]}],
+  evidences:[{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
+  icehContext:{selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"},
+  icehComponents:{F1:{value:11,evidence:"ev-1",evidenceId:"ev-1",unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método manual",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
+ };
+ const result=build(data,services);
+ assert.equal(result.iceh.score,null);
+ assert.ok(result.iceh.missingComponents.includes("F1"));
+ const conflict=result.iceh.rejectedCandidates.find(item=>item.component==="F1");
+ assert.ok(conflict);
+ assert.equal(conflict.reason,"CANDIDATO_E_FICHA_HISTORICA_DIVERGENTES");
+ assert.ok(conflict.fields.includes("value"));
+ assert.ok(conflict.fields.includes("method"));
+ assert.equal(result.iceh.linkedEvidenceComponentCount,0);
+});
+
+test("candidatura manual consistente complementa metadados sem esconder evidência histórica",()=>{
+ const data={
+  countryStudies:[{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
+   {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Método documentado",classification:"observado",limitations:"Limite"}
+  ]}],
+  evidences:[{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
+  icehContext:{selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"},
+  icehComponents:{F1:{value:10,evidence:"ev-1",evidenceId:"ev-1",unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método documentado",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
+ };
+ const result=build(data,services);
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.rejectedCandidates.length,0);
+ assert.equal(result.iceh.linkedEvidenceComponentCount,1);
+});

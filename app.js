@@ -177,7 +177,7 @@ function renderProjectIntegration(){
  const calc=snapshot.calculator,causal=snapshot.causality,impact=snapshot.impacts,iceh=snapshot.iceh,overview=snapshot.panel;
  const rejectedIceh=Array.isArray(iceh.rejectedCandidates)?iceh.rejectedCandidates:[];
  const rejectedIcehHtml=rejectedIceh.length
-  ?'<details class="advanced-analysis"><summary>Candidaturas rejeitadas e motivos</summary><ul>'+rejectedIceh.map(item=>'<li>'+esc(item.component||"Componente não identificado")+": "+esc(item.reason||"Motivo não informado")+(item.candidateCount?" ("+esc(item.candidateCount)+" candidaturas)":"")+'</li>').join("")+'</ul></details>'
+  ?'<details class="advanced-analysis"><summary>Candidaturas rejeitadas e motivos</summary><ul>'+rejectedIceh.map(item=>'<li>'+esc(item.component||"Componente não identificado")+": "+esc(item.reason||"Motivo não informado")+(item.candidateCount?" ("+esc(item.candidateCount)+" candidaturas)":"")+(Array.isArray(item.fields)&&item.fields.length?" — campos divergentes: "+esc(item.fields.join(", ")):"")+'</li>').join("")+'</ul></details>'
   :'<p class="muted">Nenhuma candidatura rejeitada nesta leitura.</p>';
  const cards=[
   '<article class="integration-card"><h3>Calculadora das Consequências</h3><span class="integration-status">'+esc(calc.status)+'</span><p><b>Indicadores no catálogo:</b> '+esc(calc.catalogIndicatorCount)+'</p><p><b>Com linha de base explícita:</b> '+esc(calc.explicitBaselineCount)+'</p><p><b>Comparações calculadas:</b> '+esc(calc.calculatedCount)+' · <b>Pendentes:</b> '+esc(calc.pendingCount)+'</p><p><b>Sem linha de base:</b> '+esc(calc.withoutBaselineCount)+'</p></article>',

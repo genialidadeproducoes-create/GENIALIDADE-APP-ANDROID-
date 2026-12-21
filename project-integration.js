@@ -149,7 +149,25 @@
 
   const master=data.master||icehIntegrity.getTrustedMasterReference();
   const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification(),data.icehContext);
-  const components={...extracted.components,...(isObject(data.icehComponents)?data.icehComponents:{})};
+  const components={...extracted.components};
+  const integrationConflicts=[];
+  const candidateComponents=isObject(data.icehComponents)?data.icehComponents:{};
+  const comparableFields=["value","evidenceId","unit","period","sourceUrl","method","normalizationReference"];
+  for(const [componentId,candidate] of Object.entries(candidateComponents)){
+   const historical=components[componentId];
+   if(isObject(historical)&&isObject(candidate)){
+    const conflictingFields=comparableFields.filter(field=>{
+     const left=historical[field],right=candidate[field];
+     return left!==null&&left!==undefined&&left!==""&&right!==null&&right!==undefined&&right!==""&&String(left)!==String(right);
+    });
+    if(conflictingFields.length){
+     delete components[componentId];
+     integrationConflicts.push({component:componentId,reason:"CANDIDATO_E_FICHA_HISTORICA_DIVERGENTES",fields:conflictingFields});
+     continue;
+    }
+   }
+   components[componentId]=candidate;
+  }
   const evidenceIdCounts=new Map();
   for(const evidence of list(data.evidences)){
    if(typeof evidence?.id!=="string"||!evidence.id.trim())continue;
@@ -217,7 +235,7 @@
     pendingRuleComponents:pendingIceh,
     missingComponents:missingIceh,
     linkedEvidenceComponentCount,
-    rejectedCandidates:extracted.rejected,
+    rejectedCandidates:[...extracted.rejected,...integrationConflicts],
     invalidComponents:invalidIceh,
     masterVersion:icehResult.masterVersion||null
    },
