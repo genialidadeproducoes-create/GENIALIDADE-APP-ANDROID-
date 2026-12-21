@@ -280,5 +280,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v47/);
+  assert.match(serviceWorker, /genialidade-app-shell-v48/);
 });
