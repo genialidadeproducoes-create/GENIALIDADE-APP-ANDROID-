@@ -221,3 +221,16 @@ test("ICEH rejeita IDs de evidência duplicados em vez de escolher um registro s
  assert.equal(extracted.missing.includes("F3"),true);
  assert.equal(extracted.rejected[0].reason,"ID_EVIDENCIA_AMBIGUO");
 });
+
+test("ICEH aceita o campo componentId apenas com identificador exato do catálogo",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[
+  {componentId:"R4",value:4,unit:"índice",period:"2022",evidenceId:"ev-r4",method:"Método",limitations:"Limite"},
+  {componentId:"R-4",value:9,unit:"índice",period:"2022",evidenceId:"ev-r4",method:"Método",limitations:"Limite"}
+ ]}];
+ const evidences=[{id:"ev-r4",author:"Fonte",url:"https://example.org/r4",notes:"Limite"}];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.R4.evidence,"ev-r4");
+ assert.equal(extracted.missing.includes("R4"),false);
+});
