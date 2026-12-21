@@ -156,8 +156,8 @@ function activateView(viewId){
 }
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
-document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
-document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
+document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form),record={...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()};db.events.push(record);appendLocalAudit("create","event",record.id);if(save())form.reset()});
+document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form),record={...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()};db.evidences.push(record);appendLocalAudit("create","source",record.id);if(save())form.reset()});
 document.querySelector("#claimForm")?.addEventListener("submit",e=>{
  e.preventDefault();if(!canMutate())return;
  const form=e.currentTarget,x=formData(form);
