@@ -95,6 +95,7 @@ test("cada destino da navegação principal aparece uma única vez", () => {
 
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
+const backupSource = fs.readFileSync(path.join(root, "backup-validation.js"), "utf8");
 
 const closureReport = fs.readFileSync(path.join(root, "docs", "RELATORIO-FECHAMENTO-CATALOGO-2026-12-20.md"), "utf8");
 
@@ -118,7 +119,7 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
   assert.ok(html.includes("PEND-001 está concluída"));
   assert.ok(appSource.includes("initIcehIntegrity()"));
   assert.ok(appSource.includes("ICEHIntegrity.getTrustedMasterReference()"));
-  assert.ok(appSource.includes("ICEHIntegrity.evaluate({master,components:{}})"));
+  assert.ok(appSource.includes("ICEHIntegrity.evaluate({master,components:icehComponentsForSelectedContext()}"));
   assert.ok(appSource.includes("const master=window.ICEHIntegrity.getTrustedMasterReference()"));
   assert.ok(appSource.includes("Estado do motor:"));
   assert.ok(appSource.includes("spec.masterRegistryStatus"));
@@ -255,7 +256,7 @@ test("o módulo de integração está disponível no cache offline atualizado",(
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v47/);
+  assert.match(serviceWorker, /genialidade-app-shell-v48/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
