@@ -153,3 +153,11 @@ test("ponte de candidatos ICEH envia ID documental, não o localizador textual c
   assert.match(source, /methodologicalReviewer:row\.methodologicalReviewer\|\|""/);
   assert.match(source, /approvalReference:row\.approvalReference\|\|""/);
 });
+
+test("painel ICEH expõe metadados inválidos e componentes sem entrada para revisão", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../app.js"), "utf8");
+  assert.match(source, /audit\.invalidComponents/);
+  assert.match(source, /audit\.missingComponents/);
+  assert.match(source, /Campos pendentes por componente/);
+});
