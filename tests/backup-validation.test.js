@@ -109,13 +109,35 @@ test("preserva candidatos ICEH rastreáveis sem permitir promoção a dados vali
     limitations: "Regra de normalização ainda não reconciliada",
     normalized: false, validation: "Pendente", status: "PENDENTE_RECONCILIACAO", validated: false
   };
-  const result = validateBackupData({events:[{id:"event-1"}],icehCandidates:[candidate]},catalog);
-  assert.equal(result.icehCandidates[0].componentId,"R1");
-  assert.equal(result.icehCandidates[0].validated,false);
-  assert.equal(result.icehCandidates[0].normalized,false);
-  assert.equal(result.icehCandidates[0].status,"PENDENTE_RECONCILIACAO");
+  const legacyResult = validateBackupData({events:[{id:"event-1"}],icehCandidates:[candidate]},catalog);
+  assert.equal(legacyResult.icehCandidates[0].componentId,"R1");
+  assert.equal(legacyResult.icehCandidates[0].validated,false);
+  assert.equal(legacyResult.icehCandidates[0].normalized,false);
+  assert.equal(legacyResult.icehCandidates[0].status,"PENDENTE_RECONCILIACAO");
+  assert.equal(legacyResult.icehCandidates[0].evidenceId,undefined);
+  const linkedEvidence={id:"evidence-iceh-1",title:"Relatório ICEH",author:"Instituição",url:candidate.sourceUrl};
+  const linkedResult=validateBackupData({
+    events:[{id:"event-1"}],evidences:[linkedEvidence],
+    icehCandidates:[{...candidate,evidenceId:linkedEvidence.id}]
+  },catalog);
+  assert.equal(linkedResult.icehCandidates[0].evidenceId,linkedEvidence.id);
+  assert.throws(()=>validateBackupData({
+    events:[{id:"event-1"}],evidences:[linkedEvidence],
+    icehCandidates:[{...candidate,evidenceId:"evidence-inexistente"}]
+  },catalog),/Vínculo documental por ID inválido/);
+  assert.throws(()=>validateBackupData({
+    events:[{id:"event-1"}],evidences:[{...linkedEvidence,url:"https://outro.example.org/"}],
+    icehCandidates:[{...candidate,evidenceId:linkedEvidence.id}]
+  },catalog),/URL do candidato diverge/);
   assert.throws(()=>validateBackupData({events:[{id:"event-1"}],icehCandidates:[{...candidate,validated:true}]},catalog),/não pode ser promovido/);
-  assert.throws(()=>validateBackupData({events:[{id:"event-1"}],icehCandidates:[{...candidate,sourceUrl:"javascript:alert(1)"}]},catalog),/URL inválida/);
+  for(const sourceUrl of [
+    "javascript:alert(1)",
+    "https://usuario:senha@example.org/iceh",
+    " https://example.org/iceh",
+    "ftp://example.org/iceh"
+  ]){
+    assert.throws(()=>validateBackupData({events:[{id:"event-1"}],icehCandidates:[{...candidate,sourceUrl}]},catalog),/URL inválida/);
+  }
 });
  
 test("aceita backup íntegro com vínculos e ficha nacional válidos", () => {
