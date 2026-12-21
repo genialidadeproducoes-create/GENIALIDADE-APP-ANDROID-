@@ -40,6 +40,7 @@ test("many-to-many relationships require explicit endpoints, roles and supportin
   data.relationships[0].toId = "missing";
   assert.throws(() => core.validateWorkspace(data), /Referência de destino/);
 });
+test("causal agents require a name, category and documented role", () => { const data = completeWorkspace(); data.agents.push({id:"agent-1",name:"Instituição A",kind:"organization",role:"decision maker"}); assert.equal(core.validateWorkspace(data).agents.length,1); data.agents[0].role=""; assert.throws(() => core.validateWorkspace(data), /Agente sem nome/); });
 test("consequence cases distinguish human, natural and mixed origins", () => {
   const data = completeWorkspace();
   data.consequenceCases.push({id:"case-1",eventId:"event-1",origin:"natural",period:"2022",impactType:"economic loss"});
