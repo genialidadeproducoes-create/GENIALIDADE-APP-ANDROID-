@@ -32,6 +32,7 @@ test("evidence requires a source, locator and bounded claim", () => {
   const other = completeWorkspace(); other.evidences[0].locator = "";
   assert.throws(() => core.validateWorkspace(other), /localizador/);
 });
+test("evidence rejects unrecognized epistemic classifications", () => { const data = completeWorkspace(); data.evidences[0].dataClass = "invented"; assert.throws(() => core.validateWorkspace(data), /Classificação epistemológica/); });
 test("many-to-many relationships require explicit endpoints, roles and supporting evidence", () => {
   const data = completeWorkspace();
   data.relationships.push({id:"rel-1",fromType:"event",fromId:"event-1",toType:"evidence",toId:"evidence-1",role:"supports",evidenceId:"evidence-1"});
