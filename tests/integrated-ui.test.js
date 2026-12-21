@@ -56,5 +56,5 @@ test("currency fields are available in consequence, ICEH and indicator measureme
   assert.equal((html.match(/name="currencyCode"/g) || []).length, 3);
   assert.match(app, /currencyReferenceHtml\(x\)/);
   assert.match(app, /currencyReferenceHtml\(i\)/);
-  assert.match(app, /Referências monetárias — USD e EUR; BRL complementar/);
+  assert.match(app, /Referências monetárias — USD, EUR e BRL/);
 });
