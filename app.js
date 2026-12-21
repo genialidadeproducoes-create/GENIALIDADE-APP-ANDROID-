@@ -139,12 +139,16 @@ function renderDashboard(){
  }
 }
 function currencyReferenceHtml(indicator){
- if(!indicator||!indicator.currencyCode)return '<p class="muted">Moeda de origem não identificada explicitamente; conversão internacional pendente.</p>';
- const converted=window.CurrencyReference?.convertCurrencyReference(indicator)||[];
- if(!converted.length)return '<p class="muted">Valor original em '+esc(indicator.currencyCode)+'. Equivalentes em USD, EUR e BRL ainda não exibidos: falta taxa histórica com fonte, data e método validados. A moeda original foi preservada.</p>';
+ if(!indicator)return "";
+ const inferred=window.CurrencyReference?.inferCurrencyCode(indicator.unit)||null;
+ const currencyCode=indicator.currencyCode||inferred;
+ if(!currencyCode)return '<p class="muted">Unidade sem moeda identificável; nenhuma conversão foi presumida.</p>';
+ const normalized={...indicator,currencyCode};
+ const converted=window.CurrencyReference?.convertCurrencyReference(normalized)||[];
+ if(!converted.length)return '<p class="muted">Moeda original: '+esc(currencyCode)+'. Conversão de referência para USD e EUR (BRL complementar) pendente: falta taxa compatível com o período, fonte e método validados. A moeda e o valor originais foram preservados.</p>';
  const meta=indicator.currencyReference;
  const values=converted.map(item=>'<li><b>'+item.currency+':</b> '+new Intl.NumberFormat("pt-BR",{style:"currency",currency:item.currency,maximumFractionDigits:2}).format(item.value)+'</li>').join("");
- return '<div class="currency-reference"><b>Equivalentes monetários de referência</b><ul>'+values+'</ul><p class="muted">Taxa de referência: '+esc(meta.rateDate)+' · '+esc(meta.rateSource)+' · '+esc(meta.rateMethod)+'. O valor original em '+esc(indicator.currencyCode)+' permanece preservado.</p></div>';
+ return '<div class="currency-reference"><b>Referências monetárias — USD e EUR; BRL complementar</b><p>Moeda original: '+esc(currencyCode)+'</p><ul>'+values+'</ul><p class="muted">Período da taxa: '+esc(meta.ratePeriod||meta.rateDate)+' · '+esc(meta.rateSource)+' · '+esc(meta.rateMethod)+'. Conversão de referência, não substitui o valor original nem ajusta inflação/paridade de poder de compra.</p></div>';
 }
 function initCalculator(){
  const event=document.querySelector("#calcEvent"),country=document.querySelector("#calcCountry"),results=document.querySelector("#calcResults");if(!event||!country||!results)return;
