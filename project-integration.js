@@ -17,7 +17,7 @@
     validation:indicator.validation==="Validado"?"Validado":"Pendente",evidence:indicator.evidenceId||"",
     normalizationReference:indicator.normalizationReference||"",unit:indicator.unit||"",
     period:indicator.period||study.periodLabel||"",source:evidence?.author||evidence?.title||indicator.source||"",
-    sourceUrl:evidence?.url||indicator.url||"",method:indicator.method||"",
+    sourceUrl:evidence?.url||"",method:indicator.method||"",
     classification:indicator.classification||"",limitations:indicator.limitations||evidence?.notes||""};
    if(!evidence||!entry.evidence||!entry.sourceUrl||!entry.method||!entry.limitations){
     rejected.push({component,reason:"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS"});continue;
