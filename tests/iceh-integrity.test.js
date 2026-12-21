@@ -6,10 +6,23 @@ const master=ICEH.getTrustedMasterReference();
 function completeComponent(id){
  return {
   value:100,normalized:true,validation:"Validado",
-  evidence:"EVD-"+id,normalizationReference:"REGRA-"+id,
+  evidence:"EVD-"+id,evidenceId:"EVD-"+id,evidenceLocator:"Tabela 1, linha 2",
+  normalizationReference:"REGRA-"+id,
   unit:"índice",period:"2022",source:"Fonte documental",
   sourceUrl:"https://example.org/"+id,method:"Método documentado",
-  classification:"observado",limitations:"Limitação documentada"
+  classification:"observado",limitations:"Limitação documentada",
+  ruleDefinition:"Definição operacional aprovada para teste",
+  universe:"Universo delimitado para teste",indicatorId:"SERIE-"+id,vintage:"vintage teste 2022",
+  frequency:"anual",direction:"Direção documentada para teste",
+  transformation:"Transformação documentada para teste",
+  normalizationFormula:"N(x) conforme regra de teste",scale:"0 a 100",
+  limits:"Limites definidos no cenário de teste",
+  outlierPolicy:"Regra de extremos documentada",missingDataPolicy:"Regra de faltantes documentada",
+  inputHash:"sha256:teste",calculationAuthor:"Autor de teste",
+  technicalReviewer:"Revisor técnico de teste",methodologicalReviewer:"Revisor metodológico de teste",
+  reproductionReference:"memoria/calculo/"+id,testReference:"teste-reproducao/"+id,
+  responsibleApprover:"Aprovador de teste",approvalDate:"2026-12-20",
+  approvalVersion:"1.0",approvalReference:"aprovacao/"+id
  };
 }
 function allComponents(){
@@ -61,6 +74,17 @@ test("não libera score mesmo com onze entradas preenchidas enquanto as regras i
  assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
  assert.equal(result.score,null);
  assert.deepEqual(result.pendingRuleComponents,["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"]);
+});
+test("bloqueia dados com campos essenciais de reconciliação metodológica ausentes",()=>{
+ const components=allComponents();
+ components.F4={...completeComponent("F4"),direction:"",normalizationFormula:"",approvalReference:""};
+ const result=ICEH.evaluate({master,components});
+ assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
+ assert.equal(result.score,null);
+ const invalid=result.invalidComponents.find(item=>item.component==="F4");
+ assert.ok(invalid.problems.includes("DIRECAO_DA_METRICA_AUSENTE"));
+ assert.ok(invalid.problems.includes("FORMULA_DE_NORMALIZACAO_AUSENTE"));
+ assert.ok(invalid.problems.includes("APROVACAO_DOCUMENTAL_NAO_REFERENCIADA"));
 });
 test("não converte componentes ausentes em zero e mantém a pendência explícita",()=>{
  const result=ICEH.evaluate({master,components:{R1:completeComponent("R1")}});
