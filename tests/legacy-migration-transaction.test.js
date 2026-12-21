@@ -286,3 +286,22 @@ test("detecta alteração de metadados no pacote staged e preserva o registro pa
   assert.equal(result.success, false);
   assert.notEqual(state.storage.getItem(Transaction.TARGET_KEY), null);
 });
+
+test("confirma ausência do candidato quando a gravação falha antes de persistir", async () => {
+  const state = seeded();
+  const baseSet = state.storage.setItem.bind(state.storage);
+  state.storage.setItem = function(key, value) {
+    if (key === Transaction.TARGET_KEY) throw new Error("quota simulada antes da gravação");
+    return baseSet(key, value);
+  };
+  const preview = await prepare(state.storage, state.data);
+  const result = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.rollbackVerified, true);
+  assert.equal(result.rollbackError, null);
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem(Transaction.LOCK_KEY), null);
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+});
