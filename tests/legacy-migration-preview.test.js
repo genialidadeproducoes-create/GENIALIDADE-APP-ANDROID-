@@ -45,6 +45,12 @@ test("backup archive is an exact, independent snapshot of all six legacy collect
   assert.equal(JSON.stringify(plan.legacyArchive),before);
   assert.equal(plan.sourceUnchanged,true);
   assert.equal(plan.canCommit,false);
+  assert.equal(Object.isFrozen(plan.legacyArchive),true);
+  assert.equal(Object.isFrozen(plan.legacyArchive.events),true);
+  assert.equal(Object.isFrozen(plan.legacyArchive.events[0]),true);
+  assert.equal(Object.isFrozen(plan.legacyArchive.events[0].details),true);
+  assert.equal(Object.isFrozen(plan.legacyArchive.events[0].details.years),true);
+  assert.throws(()=>plan.legacyArchive.events[0].details.years.push(2010),/read only|extensible|frozen/i);
   legacy.events[0].details.years.push(2010);
   assert.deepEqual(Array.from(plan.legacyArchive.events[0].details.years),[2008,2009]);
 });

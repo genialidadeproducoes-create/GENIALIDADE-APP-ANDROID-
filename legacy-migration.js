@@ -2,6 +2,12 @@
 (function(root){
   const LEGACY_COLLECTIONS=Object.freeze(["events","evidences","causes","impacts","assessments","countryStudies"]);
   const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
+  function deepFreeze(value){
+    if(value===null||typeof value!=="object"||Object.isFrozen(value))return value;
+    Object.freeze(value);
+    for(const nested of Object.values(value))deepFreeze(nested);
+    return value;
+  }
   function planLegacyMigration(legacy,core){
     if(!isRecord(legacy))throw new Error("Banco legado inválido.");
     for(const key of LEGACY_COLLECTIONS){
@@ -63,7 +69,7 @@
       }),
       blockers,
       candidateWorkspace:candidate,
-      legacyArchive:archive,
+      legacyArchive:deepFreeze(archive),
       sourceUnchanged,
       requiresExplicitApproval:true
     });

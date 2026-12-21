@@ -31,7 +31,7 @@
     const counts=appendText(container,"ul","");
     Object.entries(summary.counts).forEach(([key,value])=>appendText(counts,"li",key+": "+value));
     appendText(container,"p",summary.archiveIntegrity.verified
-      ?"Arquivo de migração em memória verificado por comparação estrutural das seis coleções."
+      ?"Arquivo de migração verificado e protegido contra alterações acidentais durante a revisão."
       :"Arquivo de migração não verificado; nenhuma gravação pode prosseguir.");
     const integrityList=appendText(container,"ul","");
     Object.entries(summary.archiveIntegrity.collections).forEach(([key,verified])=>appendText(integrityList,"li",key+": "+(verified?"correspondência confirmada":"divergência")));
