@@ -2,8 +2,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Transaction = require("../legacy-migration-transaction.js");
-const Core = require("../integrated-core.js");
-const Legacy = require("../legacy-migration.js");
+require("../integrated-core.js");
+require("../legacy-migration.js");
+const Core = globalThis.ProjectIntegratedCore;
+const Legacy = globalThis.ProjectLegacyMigration;
 
 function memoryStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
