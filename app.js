@@ -180,8 +180,9 @@ document.querySelector("#icehInputForm")?.addEventListener("submit",e=>{
  e.preventDefault();if(!canMutate())return;
  const form=e.currentTarget,x=formData(form),numeric=Number(x.value);
  if(!String(x.value).trim()||!Number.isFinite(numeric)){document.querySelector("#icehInputMsg").textContent="Informe um valor numérico explícito; dado ausente não será convertido em zero.";return;}
- const previous=db.icehInputs.filter(item=>item.componentId===x.componentId&&item.status!=="superseded");
- const revision=previous.reduce((max,item)=>Math.max(max,Number(item.revision)||1),0)+1;
+ const history=db.icehInputs.filter(item=>item.componentId===x.componentId);
+ const previous=history.filter(item=>item.status!=="superseded");
+ const revision=history.reduce((max,item)=>Math.max(max,Number(item.revision)||1),0)+1;
  const record={...x,id:id(),value:numeric,revision,status:"pending",definitionApproved:false,createdAt:new Date().toISOString()};
  try{ProjectIntegratedCore.validateWorkspace(coreWorkspace({...db,icehInputs:[...db.icehInputs,record]}));}
  catch(error){document.querySelector("#icehInputMsg").textContent="Entrada recusada: "+error.message;return;}
