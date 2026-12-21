@@ -47,6 +47,7 @@ test("consequence cases distinguish human, natural and mixed origins", () => {
   data.consequenceCases[0].origin = "unknown";
   assert.throws(() => core.validateWorkspace(data), /Origem do acontecimento/);
 });
+test("superseded ICEH input revisions remain in history without counting as active duplicates", () => { const data = completeWorkspace(); data.icehInputs.push({...data.icehInputs[0], id:"input-R1-old", status:"superseded", revision:1}); const result = core.assessIceh(data, {approved:true,version:"1.0"}); assert.equal(result.componentsPresent, 11); assert.equal(result.blockers.some(x => x.includes("Componente duplicado: R1")), false); });
 test("ICEH remains blocked when methodology approval is missing", () => {
   const result = core.assessIceh(completeWorkspace(), {approved:false,version:"draft"});
   assert.equal(result.status, "blocked"); assert.equal(result.score, null);
