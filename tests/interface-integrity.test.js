@@ -145,6 +145,13 @@ test("o ICEH exibe resultados preliminares e lacunas por componente sem promovê
  assert.ok(icehSource.includes("PRELIMINARY_RESULTS"));
  assert.ok(icehSource.includes("PRELIMINAR_NAO_VALIDADO"));
  assert.ok(icehSource.includes("PENDING_COMPONENTS"));
+ assert.match(appSource,/Estado documental:/);
+ assert.match(appSource,/Próxima ação verificável:/);
+ assert.match(appSource,/item\.documentaryStatus/);
+ assert.match(appSource,/item\.nextAction/);
+ assert.match(icehSource,/DOC-ICEH-005/);
+ assert.match(icehSource,/DOC-ICEH-006/);
+ assert.match(icehSource,/DOC-ICEH-009/);
 });
 test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
   assert.match(html, /Causas e relações causais documentadas/);
