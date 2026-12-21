@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 34  
+**Versão da interface:** 35  
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
