@@ -84,6 +84,9 @@
     button.addEventListener("click",async()=>{
       output.replaceChildren();
       currentPreview=null;
+      // A new preview requires a new, deliberate approval.
+      if(input)input.value="";
+      if(checkbox)checkbox.checked=false;
       if(panel)panel.hidden=true;
       if(options.getState().loadIssue){
         appendText(output,"p","Prévia bloqueada: o armazenamento local apresenta problema de leitura/validação. Preserve e exporte a cópia bruta antes de qualquer tentativa de migração.");
@@ -118,6 +121,12 @@
             approvalText:input?.value?.trim()||"",confirmed:checkbox?.checked===true
           });
           status(result.message||result.status);
+          if(!result.success&&result.status!=="approval_required"){
+            currentPreview=null;
+            if(input)input.value="";
+            if(checkbox)checkbox.checked=false;
+            status((result.message||result.status)+" Gere uma nova prévia antes de tentar novamente.");
+          }
           if(result.success){
             currentPreview=null;
             if(input)input.value="";
