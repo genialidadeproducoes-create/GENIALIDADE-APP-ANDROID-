@@ -224,3 +224,23 @@ test("mantém o conteúdo bruto inválido como snapshot de rollback durante recu
   const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   assert.match(app, /persistedSnapshot=state\.issue\?state\.raw:state\.snapshot/);
 });
+
+test("restaura exatamente o JSON bruto corrompido após falha na importação de recuperação", () => {
+  const raw = "{ legado corrompido";
+  const storage = {
+    value: raw,
+    writes: 0,
+    getItem() { return this.value; },
+    setItem(_key, value) {
+      this.writes += 1;
+      this.value = String(value);
+      if (this.writes === 1) throw new Error("Falha ao importar backup");
+    }
+  };
+  const result = writeSnapshot(storage, "db", { events: [{ id: "imported" }] }, raw);
+  assert.equal(result.success, false);
+  assert.equal(result.storageRestored, true);
+  assert.equal(storage.value, raw);
+  assert.equal(result.restoredData, null);
+  assert.equal(storage.writes, 2);
+});
