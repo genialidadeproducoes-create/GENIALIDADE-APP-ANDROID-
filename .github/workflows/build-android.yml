@@ -2,7 +2,7 @@ name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/explicit-agent-attribution-state-v2]
+    branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3]
   push:
     paths:
       - 'index.html'
