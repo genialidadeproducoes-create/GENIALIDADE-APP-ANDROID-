@@ -50,7 +50,7 @@ test("todos os módulos staged fazem parte do pacote web e do cache offline v49"
   for (const file of files) {
     assert.ok(packageJson.scripts["build:web"].includes(file), "build web não inclui " + file);
     assert.ok(packageJson.scripts["check:syntax"].includes(file), "check de sintaxe não inclui " + file);
-    assert.ok(serviceWorker.includes('"./' + file + '"''), "cache offline não inclui " + file);
+    assert.ok(serviceWorker.includes('"./' + file + '"'), 'cache offline não inclui ' + file);
   }
   assert.match(serviceWorker, /genialidade-app-shell-v49/);
 });
