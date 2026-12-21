@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, "tests/**"]
     paths:
+      - "integrated-core.js"
       - "app.js"
       - "backup-validation.js"
       - "backup-format.js"
