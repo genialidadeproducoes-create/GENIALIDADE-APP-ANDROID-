@@ -146,11 +146,11 @@ function currencyReferenceHtml(indicator){
  if(!currencyCode)return "";
  const normalized={...indicator,currencyCode};
  const converted=window.CurrencyReference?.convertCurrencyReference(normalized)||[];
- if(!converted.length)return '<p class="muted">Moeda original: '+esc(currencyCode)+'. Conversão de referência para USD e EUR (BRL complementar) pendente: falta taxa compatível com o período, fonte e método validados. A moeda e o valor originais foram preservados.</p>';
+ if(!converted.length)return '<p class="muted">Moeda original: '+esc(currencyCode)+'. Conversão de referência para USD, EUR e BRL pendente: falta taxa compatível com o período, fonte e método validados. A moeda e o valor originais foram preservados.</p>';
  const meta=indicator.currencyReference;
  const values=converted.map(item=>'<li><b>'+item.currency+':</b> '+new Intl.NumberFormat("pt-BR",{style:"currency",currency:item.currency,maximumFractionDigits:2}).format(item.value)+'</li>').join("");
  const rateUrl=safeHref(meta.rateSourceUrl);const rateSource=rateUrl?'<a href="'+esc(rateUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(meta.rateSource)+'</a>':esc(meta.rateSource);
- return '<div class="currency-reference"><b>Referências monetárias — USD e EUR; BRL complementar</b><p>Moeda original: '+esc(currencyCode)+'</p><ul>'+values+'</ul><p class="muted">Período da taxa: '+esc(meta.ratePeriod||meta.rateDate)+' · Fonte: '+rateSource+' · '+esc(meta.rateMethod)+'. Conversão de referência, não substitui o valor original nem ajusta inflação/paridade de poder de compra.</p></div>';
+ return '<div class="currency-reference"><b>Referências monetárias — USD, EUR e BRL</b><p>Moeda original: '+esc(currencyCode)+'</p><ul>'+values+'</ul><p class="muted">Período da taxa: '+esc(meta.ratePeriod||meta.rateDate)+' · Fonte: '+rateSource+' · '+esc(meta.rateMethod)+'. Conversão de referência, não substitui o valor original nem ajusta inflação/paridade de poder de compra.</p></div>';
 }
 function initCalculator(){
  const event=document.querySelector("#calcEvent"),country=document.querySelector("#calcCountry"),results=document.querySelector("#calcResults");if(!event||!country||!results)return;
