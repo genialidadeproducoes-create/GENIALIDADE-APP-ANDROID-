@@ -3,9 +3,11 @@ on:
   push:
     branches:
       - fix/verified-storage-rollback-v1
+      - feat/legacy-migration-preview-v1
   pull_request:
     branches:
       - main
+      - fix/verified-storage-rollback-v1
     paths:
       - "storage-safety.js"
       - "app.js"
