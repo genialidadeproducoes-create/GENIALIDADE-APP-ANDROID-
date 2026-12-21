@@ -80,6 +80,30 @@ test("registra entradas incompletas sem promovê-las a dados válidos",()=>{
  assert.ok(invalid.problems.includes("CLASSIFICACAO_NAO_ADMITIDA"));
 });
 
+test("rejeita URLs de evidência com credenciais, espaços externos ou protocolo não HTTP",()=>{
+ const invalidUrls=[
+  "https://usuario:senha@example.org/documento",
+  " https://example.org/documento",
+  "https://example.org/documento ",
+  "ftp://example.org/documento",
+  "https://"
+ ];
+ for(const sourceUrl of invalidUrls){
+  const components=allComponents();
+  components.F3={...components.F3,sourceUrl};
+  const result=ICEH.evaluate({master,components});
+  assert.equal(result.score,null);
+  const invalid=result.invalidComponents.find(item=>item.component==="F3");
+  assert.ok(invalid, "F3 deve ser sinalizado para URL: "+sourceUrl);
+  assert.ok(invalid.problems.includes("URL_DA_FONTE_INVALIDA"));
+ }
+ const validComponents=allComponents();
+ validComponents.F3={...validComponents.F3,sourceUrl:"https://example.org/documento"};
+ const validResult=ICEH.evaluate({master,components:validComponents});
+ const validF3=validResult.invalidComponents.find(item=>item.component==="F3");
+ assert.ok(!validF3||!validF3.problems.includes("URL_DA_FONTE_INVALIDA"));
+});
+
 test("separa cinco resultados preliminares e discrimina as pendências dos onze componentes sem alimentar o score",()=>{
  const spec=ICEH.getSpecification();
  assert.equal(spec.preliminaryResults.length,5);
