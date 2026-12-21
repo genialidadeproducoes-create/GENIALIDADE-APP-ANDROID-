@@ -198,8 +198,11 @@ test("não afirma restauração persistente quando a tentativa de rollback tamb�
     getItem() { return this.value; },
     setItem(_key, value) {
       this.writes += 1;
-      this.value = String(value);
-      throw new Error(this.writes === 1 ? "Falha na gravação" : "Falha no rollback");
+      if (this.writes === 1) {
+        this.value = String(value);
+        throw new Error("Falha na gravação após escrita parcial");
+      }
+      throw new Error("Falha no rollback antes da restauração");
     }
   };
   const result = writeSnapshot(storage, "db", { events: [{ id: "new" }] }, previousSnapshot);
