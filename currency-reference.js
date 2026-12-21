@@ -6,11 +6,11 @@
 
   function inferCurrencyCode(unit) {
     const text = String(unit || "").toUpperCase();
-    if (/\\bJPY\\b|IENE|IENES|¥/.test(text)) return "JPY";
-    if (/\\bHKD\\b|HK\\$|DÓLAR(?:ES)? DE HONG KONG/.test(text)) return "HKD";
-    if (/\\bUSD\\b|US\\$|DÓLAR(?:ES)? AMERICANO(?:S)?|DÓLAR(?:ES)? DOS EUA/.test(text)) return "USD";
-    if (/\\bEUR\\b|EURO|€/.test(text)) return "EUR";
-    if (/\\bBRL\\b|R\\$|REAIS/.test(text)) return "BRL";
+    if (text.includes("JPY") || text.includes("IENE") || text.includes("¥")) return "JPY";
+    if (text.includes("HKD") || text.includes("HK$") || text.includes("DÓLAR DE HONG KONG")) return "HKD";
+    if (text.includes("USD") || text.includes("US$") || text.includes("DÓLAR AMERICANO") || text.includes("DÓLAR DOS EUA")) return "USD";
+    if (text.includes("EUR") || text.includes("EURO") || text.includes("€")) return "EUR";
+    if (text.includes("BRL") || text.includes("R$") || text.includes("REAIS")) return "BRL";
     return null;
   }
 
@@ -39,12 +39,15 @@
     const metadata = record.currencyReference;
     if (typeof amount !== "number" || !Number.isFinite(amount)) return [];
     if (!/^[A-Z]{3}$/.test(sourceCurrency) || !metadata || typeof metadata !== "object") return [];
-    const hasDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(metadata.rateDate || ""));
+    const dateText = String(metadata.rateDate || "");
+    const hasDate = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateText);
     const hasPeriod = typeof metadata.ratePeriod === "string" && metadata.ratePeriod.trim().length > 0;
     if (!hasDate && !hasPeriod) return [];
     if (!String(metadata.rateSource || "").trim() || !String(metadata.rateMethod || "").trim()) return [];
     if (!metadata.rates || typeof metadata.rates !== "object") return [];
-    const scale = Number.isFinite(record.amountScale) ? record.amountScale : inferCurrencyScale(record.unit);
+    const scale = Number.isFinite(record.amountScale) ? record.amountScale
+      : Number.isFinite(metadata.amountMultiplier) ? metadata.amountMultiplier
+      : inferCurrencyScale(record.unit);
     if (!(scale > 0)) return [];
     return TARGETS.filter(code => code !== sourceCurrency).flatMap(code => {
       const rate = metadata.rates[code];
