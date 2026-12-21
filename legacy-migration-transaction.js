@@ -337,9 +337,13 @@
       if (writeAttempted && serialized !== null) {
         try {
           assertLockOwner(storage, lockOwner);
-          if (readStorage(storage, TARGET_KEY) === serialized) {
+          const currentCandidate = readStorage(storage, TARGET_KEY);
+          if (currentCandidate === serialized) {
             storage.removeItem(TARGET_KEY);
             rollbackVerified = readStorage(storage, TARGET_KEY) === null;
+          } else if (currentCandidate === null) {
+            // A gravação falhou antes de persistir qualquer candidato; ausência confirmada.
+            rollbackVerified = true;
           } else {
             rollbackError = "O pacote staged mudou durante a operação e foi preservado para inspeção.";
           }
