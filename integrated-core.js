@@ -79,7 +79,7 @@
     const blockers = [];
     if (!isObject(methodology) || methodology.approved !== true || !nonBlank(methodology.version)) blockers.push("Versão metodológica aprovada não identificada.");
     const byId = new Map();
-    for (const row of data.icehInputs) {
+    for (const row of data.icehInputs.filter(item => item.status !== "superseded")) {
       if (byId.has(row.componentId)) blockers.push("Componente duplicado: " + row.componentId);
       else byId.set(row.componentId, row);
     }
