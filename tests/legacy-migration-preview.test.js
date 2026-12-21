@@ -58,3 +58,82 @@ test("duplicate event IDs are preserved in archive and excluded from candidate m
   assert.equal(plan.candidateWorkspace.events.length,1);
   assert.equal(plan.canCommit,false);
 });
+
+
+function createPreviewDom() {
+  const makeNode = tag => ({
+    tag,
+    children: [],
+    className: "",
+    text: "",
+    appendChild(child) { this.children.push(child); return child; },
+    replaceChildren(...children) { this.children = children; },
+    set textContent(value) { this.text = String(value); },
+    get textContent() { return this.text; }
+  });
+  const button = {
+    handler: null,
+    addEventListener(type, handler) {
+      assert.equal(type, "click");
+      this.handler = handler;
+    },
+    click() {
+      assert.equal(typeof this.handler, "function");
+      this.handler();
+    }
+  };
+  const output = makeNode("div");
+  context.document = {
+    createElement: makeNode,
+    querySelector(selector) {
+      if (selector === "#migrationPreviewBtn") return button;
+      if (selector === "#migrationPreviewResults") return output;
+      return null;
+    }
+  };
+  const flatten = node => [node.textContent, ...node.children.map(flatten)].join(" ");
+  return { button, output, flatten };
+}
+
+test("UI blocks the preview when local storage has a validation issue", () => {
+  const dom = createPreviewDom();
+  let plannerCalls = 0;
+  preview.init({
+    getState: () => ({ db: emptyLegacy(), loadIssue: "estrutura inválida" }),
+    core,
+    migration: {
+      planLegacyMigration() {
+        plannerCalls += 1;
+        throw new Error("O planejador não deveria ser chamado.");
+      }
+    }
+  });
+
+  dom.button.click();
+
+  assert.equal(plannerCalls, 0);
+  assert.match(dom.flatten(dom.output), /Prévia bloqueada/);
+  assert.match(dom.flatten(dom.output), /cópia bruta/);
+});
+
+test("UI runs a read-only preview and displays the blocked-commit state", () => {
+  const legacy = emptyLegacy();
+  legacy.events.push({ id: "event-ui", title: "Evento de interface" });
+  const before = JSON.stringify(legacy);
+  const dom = createPreviewDom();
+
+  preview.init({
+    getState: () => ({ db: legacy, loadIssue: null }),
+    core,
+    migration
+  });
+
+  dom.button.click();
+
+  const report = dom.flatten(dom.output);
+  assert.match(report, /Estado da prévia: review_required/);
+  assert.match(report, /events: 1/);
+  assert.match(report, /canCommit = false/);
+  assert.match(report, /Nenhum dado foi gravado/);
+  assert.equal(JSON.stringify(legacy), before);
+});
