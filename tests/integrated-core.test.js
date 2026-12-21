@@ -41,6 +41,20 @@ test("many-to-many relationships require explicit endpoints, roles and supportin
   assert.throws(() => core.validateWorkspace(data), /Referência de destino/);
 });
 test("causal agents require a name, category and documented role", () => { const data = completeWorkspace(); data.agents.push({id:"agent-1",name:"Instituição A",kind:"organization",role:"decision maker"}); assert.equal(core.validateWorkspace(data).agents.length,1); data.agents[0].role=""; assert.throws(() => core.validateWorkspace(data), /Agente sem nome/); });
+test("indicators require a source, evidence, unit, period and method", () => {
+  const data = completeWorkspace();
+  data.indicators.push({id:"indicator-1",name:"Produção",value:10,unit:"índice",period:"2022",method:"série oficial",sourceId:"source-1",evidenceId:"evidence-1",dataClass:"observed"});
+  assert.equal(core.validateWorkspace(data).indicators.length,1);
+  data.indicators[0].evidenceId = "missing";
+  assert.throws(() => core.validateWorkspace(data), /Referência de evidência do indicador/);
+});
+test("incidents require an explicit detection date and status", () => {
+  const data = completeWorkspace();
+  data.incidents.push({id:"incident-1",title:"Falha de validação",status:"open",detectedAt:"2026-12-21T10:00"});
+  assert.equal(core.validateWorkspace(data).incidents.length,1);
+  data.incidents[0].detectedAt = "";
+  assert.throws(() => core.validateWorkspace(data), /Incidente sem título/);
+});
 test("consequence cases distinguish human, natural and mixed origins", () => {
   const data = completeWorkspace();
   data.consequenceCases.push({id:"case-1",eventId:"event-1",origin:"natural",period:"2022",impactType:"economic loss"});
