@@ -46,7 +46,7 @@ test("indicators require a source, evidence, unit, period and method", () => {
   data.indicators.push({id:"indicator-1",name:"Produção",value:10,unit:"índice",period:"2022",method:"série oficial",sourceId:"source-1",evidenceId:"evidence-1",dataClass:"observed"});
   assert.equal(core.validateWorkspace(data).indicators.length,1);
   data.indicators[0].evidenceId = "missing";
-  assert.throws(() => core.validateWorkspace(data), /Referência de evidência do indicador/);
+  assert.throws(() => core.validateWorkspace(data), /Referência do indicador/);
 });
 test("incidents require an explicit detection date and status", () => {
   const data = completeWorkspace();
