@@ -87,11 +87,16 @@ test("grava apenas pacote staged verificado e mantém as seis coleções no arqu
   assert.equal(state.storage.getItem("legacy-db"), state.raw);
   const stored = JSON.parse(state.storage.getItem(Transaction.TARGET_KEY));
   assert.equal(stored.activated, false);
-  assert.equal(stored.archive.collections.evidences.length, 1);
-  assert.equal(stored.archive.collections.causes.length, 1);
-  assert.equal(stored.archive.collections.impacts.length, 1);
-  assert.equal(stored.archive.collections.assessments.length, 1);
-  assert.equal(stored.archive.collections.countryStudies.length, 1);
+  const archived = JSON.parse(stored.source.rawJson);
+  assert.equal(stored.source.rawJson, state.raw);
+  assert.equal(archived.evidences.length, 1);
+  assert.equal(archived.causes.length, 1);
+  assert.equal(archived.impacts.length, 1);
+  assert.equal(archived.assessments.length, 1);
+  assert.equal(archived.countryStudies.length, 1);
+  assert.deepEqual(stored.archive.collectionNames, [
+    "events", "evidences", "causes", "impacts", "assessments", "countryStudies"
+  ]);
   assert.equal(stored.blockers.length, 5);
   const inspected = await Transaction.inspectMigration({ storage: state.storage, core: Core });
   assert.equal(inspected.valid, true);

@@ -149,16 +149,10 @@
     if (currentRaw !== record.source.rawJson) {
       throw new Error("A origem mudou desde a criação do pacote. O rollback automático foi bloqueado.");
     }
-    const archived = {};
-    for (const key of COLLECTIONS) {
-      if (!Array.isArray(record.archive.collections?.[key])) {
-        throw new Error("Coleção ausente no arquivo: " + key);
-      }
-      archived[key] = record.archive.collections[key];
-    }
-    const fromRaw = archiveFromRaw(record.source.rawJson);
-    if (!sameJson(archived, fromRaw)) {
-      throw new Error("O arquivo de segurança não corresponde à origem.");
+    const archived = archiveFromRaw(record.source.rawJson);
+    if (!Array.isArray(record.archive.collectionNames) ||
+        !sameJson(record.archive.collectionNames, COLLECTIONS)) {
+      throw new Error("A estrutura das seis coleções do arquivo está incompleta.");
     }
     core.validateWorkspace(record.candidateWorkspace);
     const computed = await makeIntegrity(
@@ -264,8 +258,7 @@
         activated: false,
         source: { key: preview.sourceKey, rawJson: preview.sourceRawJson },
         archive: {
-          collections: archived,
-          serializedJson: JSON.stringify(archived),
+          collectionNames: COLLECTIONS,
           sha256: recomputed.archiveSha256
         },
         candidateWorkspace: preview.candidateWorkspace,
