@@ -2,6 +2,13 @@
 (function(root){
  function list(value){return Array.isArray(value)?value:[];}
  function isObject(value){return Boolean(value&&typeof value==="object"&&!Array.isArray(value));}
+ function isHttpUrl(value){
+  if(typeof value!=="string"||!value||value!==value.trim())return false;
+  try{
+   const parsed=new URL(value);
+   return (parsed.protocol==="https:"||parsed.protocol==="http:")&&Boolean(parsed.hostname)&&!parsed.username&&!parsed.password;
+  }catch{return false;}
+ }
  function hasExplicitBaseline(indicator){
   return isObject(indicator)&&Object.prototype.hasOwnProperty.call(indicator,"baselineValue")&&indicator.baselineValue!==null&&indicator.baselineValue!==undefined&&indicator.baselineValue!=="";
  }
@@ -27,8 +34,11 @@
     validation:indicator.validation==="Validado"?"Validado":"Pendente",evidence:indicator.evidenceId||"",
     normalizationReference:indicator.normalizationReference||"",unit:indicator.unit||"",
     period:indicator.period||study.periodLabel||"",source:evidence?.author||evidence?.title||indicator.source||"",
-    sourceUrl:evidence?.url||"",method:indicator.method||"",
+    sourceUrl:isHttpUrl(evidence?.url)?evidence.url:"",method:indicator.method||"",
     classification:indicator.classification||"",limitations:indicator.limitations||evidence?.notes||""};
+   if(evidence&&!entry.sourceUrl){
+    rejected.push({component,reason:"URL_DA_EVIDENCIA_INVALIDA"});continue;
+   }
    if(!evidence||!entry.evidence||!entry.sourceUrl||!entry.method||!entry.limitations){
     rejected.push({component,reason:"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS"});continue;
    }
@@ -187,6 +197,6 @@
    ]
   };
  }
- root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents};
+ root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
 })(typeof window!=="undefined"?window:globalThis);
