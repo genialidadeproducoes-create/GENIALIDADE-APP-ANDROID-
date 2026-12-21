@@ -153,6 +153,29 @@
 <h2>Qualidade e rastreabilidade</h2><div id="dashboardQuality" class="module"></div>
 <h2>Diagnóstico técnico</h2><section class="module" id="diagnosticsPanel" aria-labelledby="diagnosticsTitle"><h3 id="diagnosticsTitle">Verificação local do aplicativo</h3><p class="muted">A verificação é somente de leitura. O registro fica neste aparelho e pode ser alterado ou apagado pelo ambiente local; não é um log imutável nem um monitor independente. Nenhum reparo automático é executado.</p><p id="diagnosticsStatus" class="notice" role="status" aria-live="polite">A verificação local ainda não foi executada.</p><div id="diagnosticsLog" class="records" aria-live="polite"></div></section>
 <h2>Estado do ICEH</h2><div class="notice"><b>ICEH — cálculo pendente até reconciliação das regras dos componentes</b><p>Estrutura documentada e preservada: ICEH = 0,5R + 0,5F. A Versão-Mestre 1.0 foi adotada. Nenhum score final será liberado enquanto as regras individuais dos componentes não estiverem reconciliadas e testadas, e os dados não tiverem fonte, unidade, período, método, classificação, evidência e limitações.</p></div>
+<section class="module" id="icehCandidateRegistry" aria-labelledby="icehCandidateTitle">
+<h3 id="icehCandidateTitle">Cadastro rastreável dos 11 componentes ICEH</h3>
+<p class="muted">Registre valores candidatos por acontecimento, país e período, sempre com fonte, evidência, unidade, método, classificação e limitações. O cadastro não aprova a regra nem normaliza o valor. Toda entrada permanece pendente; não alimenta score enquanto a reconciliação metodológica não estiver concluída.</p>
+<form id="icehCandidateForm" class="module">
+<label>Acontecimento<select id="icehCandidateEvent" name="eventId" required><option value="">Selecione um acontecimento salvo ou do catálogo</option></select></label>
+<label>País ou território<input name="country" required placeholder="Ex.: Brasil"></label>
+<label>Componente<select name="componentId" required><option value="R1">R1 / U1</option><option value="R2">R2 / U2</option><option value="R3">R3 / U3</option><option value="R4">R4 / U4</option><option value="R5">R5 / U5</option><option value="F1">F1 / U6</option><option value="F2">F2 / U7</option><option value="F3">F3 / U8</option><option value="F4">F4 / U9</option><option value="F5">F5 / U10</option><option value="F6">F6 / U11</option></select></label>
+<label>Valor candidato explícito<input name="value" type="number" step="any" required></label>
+<label>Unidade<input name="unit" required></label>
+<label>Período de referência<input name="period" required placeholder="Ex.: 2008 T1 ou 2022"></label>
+<label>Fonte documental<input name="source" required></label>
+<label>URL da fonte<input name="sourceUrl" type="url" required></label>
+<label>Método ou transformação utilizada<input name="method" required></label>
+<label>Classificação do dado<select name="classification" required><option value="observado">Observado</option><option value="derivado">Derivado</option><option value="estimativa">Estimativa</option><option value="proxy">Proxy</option></select></label>
+<label>Identificação/localizador da evidência<input name="evidence" required placeholder="Tabela, página, série, código ou trecho"></label>
+<label>Referência da regra de normalização (se recuperada)<input name="normalizationReference" placeholder="Deixe em branco se ainda não estiver identificada"></label>
+<label>Limitações e ressalvas<textarea name="limitations" rows="2" required></textarea></label>
+<button class="primary" type="submit">Registrar entrada candidata</button>
+</form>
+<p id="icehCandidateStatus" class="notice" role="status" aria-live="polite">Nenhuma entrada candidata registrada.</p>
+<label>Contexto para conferir cobertura dos componentes<select id="icehCandidateContext"><option value="">Nenhum contexto cadastrado</option></select></label>
+<div id="icehCandidateList" class="records"><p class="muted">Nenhuma entrada candidata registrada.</p></div>
+</section>
 <div id="icehIntegrity" class="module" aria-live="polite"><p class="muted">Conferindo integridade do modelo ICEH...</p></div>
 <h2>Acompanhamento temporal do ICEH</h2>
 <div class="module">
