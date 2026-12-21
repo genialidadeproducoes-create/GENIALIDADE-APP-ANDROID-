@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { convertCurrencyReference } = require("../currency-reference.js");
+const { inferCurrencyCode, convertCurrencyReference } = require("../currency-reference.js");
 
 const valid = {
   value: 1000,
@@ -53,4 +53,30 @@ test("não converte valor textual ou não finito", () => {
 test("preserva sinal e precisão matemática sem arredondamento silencioso", () => {
   const result = convertCurrencyReference({ ...valid, value: -12.345 });
   assert.ok(Math.abs(result[0].value - (-0.14814)) < 1e-12);
+});
+
+test("infers only unambiguous currency codes from monetary units", () => {
+  assert.equal(inferCurrencyCode("trilhões de ienes (JPY)"), "JPY");
+  assert.equal(inferCurrencyCode("trilhões de JPY"), "JPY");
+  assert.equal(inferCurrencyCode("bilhões de US$"), "USD");
+  assert.equal(inferCurrencyCode("bilhões de euros"), "EUR");
+  assert.equal(inferCurrencyCode("bilhões de HKD"), "HKD");
+  assert.equal(inferCurrencyCode("pessoas"), null);
+  assert.equal(inferCurrencyCode("dólares"), null);
+});
+
+test("accepts a documented quarterly average instead of mislabeling it as a daily spot rate", () => {
+  const record = {
+    value: 16.9e12, currencyCode: "JPY",
+    currencyReference: {
+      ratePeriod: "2011 Q2 average",
+      rateSource: "World Bank historical exchange rates",
+      rateMethod: "Cross-rates from documented quarterly averages",
+      rates: { USD: 1/81.67, EUR: 0.69/81.67, BRL: 1.59/81.67 }
+    }
+  };
+  const result = convertCurrencyReference(record);
+  assert.deepEqual(result.map(x => x.currency), ["USD", "EUR", "BRL"]);
+  assert.ok(Math.abs(result[0].value - 206930329374.31124) < 0.01);
+  assert.equal(result[0].ratePeriod, "2011 Q2 average");
 });
