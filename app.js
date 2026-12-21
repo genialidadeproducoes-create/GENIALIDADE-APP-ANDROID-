@@ -300,6 +300,7 @@ try{
  initCatalog();
  initCalculator();
  initTemporalIndex();
+ window.LegacyMigrationPreview?.init({getState:()=>({db,loadIssue}),core:window.ProjectIntegratedCore,migration:window.ProjectLegacyMigration});
  const status=document.querySelector("#appStatus");
  if(status)status.textContent=loadIssue
   ?(loadIssueRaw!==null
