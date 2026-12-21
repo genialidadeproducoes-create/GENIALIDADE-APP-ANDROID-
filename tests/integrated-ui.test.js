@@ -40,6 +40,6 @@ test("ICEH input revisions preserve history and supersede the active revision", 
 
 test("the panel does not promote legacy source rows into claims", () => {
   assert.match(app, /evidences:data\.evidenceClaims\|\|\[\]/);
-  assert.match(app, /sources,\s*$/);
+  assert.match(app, /const sources=/);
   assert.match(app, /filter\(x=>x\.title&&x\.kind\)/);
 });
