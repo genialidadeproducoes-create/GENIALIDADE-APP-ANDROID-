@@ -245,6 +245,8 @@ test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e aliment
   assert.match(appSource,/icehComponents:icehComponentsForSelectedContext\(\)/);
   assert.match(appSource,/status:"PENDENTE_RECONCILIACAO",validated:false/);
   assert.match(appSource,/normalized:false,validation:"Pendente"/);
+  assert.match(appSource,/if\(records\.length!==1\)continue/);
+  assert.match(appSource,/componentes com registro único/);
   assert.match(backupSource,/Candidato ICEH não pode ser promovido/);
   assert.match(icehSource,/PENDENTE_REGRAS_COMPONENTE/);
 });
