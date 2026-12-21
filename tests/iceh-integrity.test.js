@@ -76,3 +76,37 @@ test("registra entradas incompletas sem promovê-las a dados válidos",()=>{
  assert.ok(invalid.problems.includes("UNIDADE_AUSENTE"));
  assert.ok(invalid.problems.includes("CLASSIFICACAO_NAO_ADMITIDA"));
 });
+
+test("separa os cinco resultados preliminares recuperados das seis lacunas sem alimentar o score",()=>{
+ const spec=ICEH.getSpecification();
+ assert.equal(spec.preliminaryResults.length,5);
+ assert.equal(spec.pendingComponents.length,6);
+ assert.ok(spec.preliminaryResults.every(item=>item.status==="PRELIMINAR_NAO_VALIDADO"));
+ assert.ok(spec.preliminaryResults.every(item=>typeof item.displayValue==="string"));
+ assert.deepEqual(spec.preliminaryResults.map(item=>item.parameter),["U4","U6","U7","U8","U11"]);
+ assert.deepEqual(spec.pendingComponents.map(item=>item.parameter),["U1","U2","U3","U5","U9","U10"]);
+ assert.equal(spec.preliminarySource.id,"DOC-ICEH-003");
+ assert.equal(spec.preliminarySource.blobSha1,"9d20cacf4bd557197baf282858b3f3d6fc4df4ca");
+ assert.equal(spec.preliminarySource.commitSha,"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3");
+ const result=ICEH.evaluate({master,components:allComponents()});
+ assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
+ assert.equal(result.score,null);
+ assert.equal(result.pendingRuleComponents.length,11);
+});
+
+test("registra a cobertura bruta do caso 2008 sem convertê-la em score",()=>{
+ const coverage=ICEH.getSpecification().historicalCoverage2008;
+ assert.equal(coverage.status,"DADOS_BRUTOS_ESTRUTURALMENTE_INVENTARIADOS_NAO_SCORE");
+ assert.equal(coverage.workbookVersions.length,2);
+ assert.deepEqual(coverage.workbookVersions,["v13.13","v14.0"]);
+ assert.equal(coverage.observationCount,238);
+ assert.equal(coverage.indicatorCount,19);
+ assert.equal(coverage.officialScoresCalculated,0);
+ assert.deepEqual(coverage.components.map(x=>[x.id,x.observations]),[["F1",16],["F2",29],["F3",48],["F4",80],["F5",5],["F6",60]]);
+ assert.ok(coverage.limitations.some(x=>x.includes("exportação direta")));
+ assert.equal(coverage.source.commitSha,"59e22cc133b3fb86f56360b850a9576525f77de1");
+ assert.equal(coverage.source.blobSha1,"bef79efb6eaef87aab1c3a818406f2bafe0a7a01");
+ const result=ICEH.evaluate({master,components:allComponents()});
+ assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
+ assert.equal(result.score,null);
+});

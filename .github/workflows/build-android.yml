@@ -1,6 +1,8 @@
 name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3]
   push:
     paths:
       - 'index.html'
@@ -16,6 +18,7 @@ on:
       - 'currency-audit.js'
       - 'consequence-calculator.js'
       - 'causal-record.js'
+      - 'diagnostics.js'
       - 'impact-cost-integrity.js'
       - 'event-reference.js'
       - 'dimension-status.js'

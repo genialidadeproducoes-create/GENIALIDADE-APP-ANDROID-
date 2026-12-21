@@ -66,6 +66,39 @@ function render(){
 
  renderDashboard();
 }
+function renderProjectIntegration(){
+ const panel=document.querySelector("#projectIntegration");
+ if(!panel||!window.ProjectIntegration)return;
+ const snapshot=window.ProjectIntegration.build({
+  catalog:window.EVENT_CATALOG||[],
+  events:db.events||[],
+  evidences:db.evidences||[],
+  causes:db.causes||[],
+  impacts:db.impacts||[],
+  countryStudies:db.countryStudies||[],
+  master:window.ICEHIntegrity?.getTrustedMasterReference?.(),
+  icehComponents:{}
+ },{
+  calculator:window.ConsequenceCalculator,
+  impactIntegrity:window.ImpactCostIntegrity,
+  causalIntegrity:window.CausalRecordIntegrity,
+  icehIntegrity:window.ICEHIntegrity
+ });
+ if(snapshot.status==="BLOQUEADO_SERVICOS_AUSENTES"){
+  panel.innerHTML='<p class="notice"><b>Integração técnica bloqueada.</b> Serviços ausentes: '+esc(snapshot.missingServices.join(", "))+'.</p>';
+  return;
+ }
+ const calc=snapshot.calculator,causal=snapshot.causality,impact=snapshot.impacts,iceh=snapshot.iceh,overview=snapshot.panel;
+ const cards=[
+  '<article class="integration-card"><h3>Calculadora das Consequências</h3><span class="integration-status">'+esc(calc.status)+'</span><p><b>Indicadores no catálogo:</b> '+esc(calc.catalogIndicatorCount)+'</p><p><b>Com linha de base explícita:</b> '+esc(calc.explicitBaselineCount)+'</p><p><b>Comparações calculadas:</b> '+esc(calc.calculatedCount)+' · <b>Pendentes:</b> '+esc(calc.pendingCount)+'</p><p><b>Sem linha de base:</b> '+esc(calc.withoutBaselineCount)+'</p></article>',
+  '<article class="integration-card"><h3>Relações causais</h3><span class="integration-status">'+esc(causal.status)+'</span><p><b>Registros:</b> '+esc(causal.recordCount)+'</p><p><b>Completos para revisão:</b> '+esc(causal.completeForReviewCount)+'</p><p><b>Pendentes:</b> '+esc(causal.pendingCount)+'</p><p class="muted">Completude não comprova causalidade nem responsabilidade.</p></article>',
+  '<article class="integration-card"><h3>Custos e impactos</h3><span class="integration-status">'+esc(impact.status)+'</span><p><b>Registros:</b> '+esc(impact.recordCount)+'</p><p><b>Completos para revisão:</b> '+esc(impact.completeForReviewCount)+'</p><p><b>Pendentes:</b> '+esc(impact.pendingCount)+'</p><p><b>Grupos com possível sobreposição:</b> '+esc(impact.possibleOverlapGroupCount)+'</p><p class="muted">Os registros não são somados nem validados automaticamente.</p></article>',
+  '<article class="integration-card"><h3>ICEH</h3><span class="integration-status">'+esc(iceh.status)+'</span><p><b>Versão-Mestre:</b> '+esc(iceh.masterVersion||"não reconhecida")+'</p><p><b>Integridade da referência:</b> '+(iceh.masterTrusted&&iceh.specificationMatchesMaster?"Confirmada":"Divergente ou não validada")+'</p><p><b>Regras pendentes:</b> '+esc(iceh.pendingRuleComponents.length?iceh.pendingRuleComponents.join(", "):"nenhuma informada")+'</p><p><b>Dados ausentes:</b> '+esc(iceh.missingComponents.length)+'</p><p class="muted">Score: '+(iceh.score===null?"não calculado":esc(iceh.score))+'. Nenhuma pontuação é inferida a partir dos indicadores do catálogo.</p></article>',
+  '<article class="integration-card"><h3>Painel e rastreabilidade</h3><span class="integration-status">LEITURA CONSOLIDADA</span><p><b>Acontecimentos:</b> '+esc(overview.eventCount)+'</p><p><b>Evidências:</b> '+esc(overview.evidenceCount)+'</p><p><b>Fichas nacionais:</b> '+esc(overview.countryStudyCount)+'</p><p><b>Indicadores nas fichas:</b> '+esc(overview.countryStudyIndicatorCount)+'</p></article>'
+ ].join("");
+ const limits=snapshot.limitations.map(item=>'<li>'+esc(item)+'</li>').join("");
+ panel.innerHTML='<p class="notice"><b>'+esc(snapshot.status)+'</b> — resumo de leitura entre os módulos; não libera score nem encerra pendências.</p><div class="integration-grid">'+cards+'</div><details class="advanced-analysis"><summary>Limites e regras da integração</summary><ul>'+limits+'</ul></details>';
+}
 function renderDashboard(){
  const studies=db.countryStudies||[],summary=document.querySelector("#dashboardSummary"),list=document.querySelector("#dashboardStudies"),quality=document.querySelector("#dashboardQuality");
  if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
@@ -102,6 +135,21 @@ function renderDashboard(){
   const dimensionStatesHtml='<ul>'+Object.entries(dimensionStateCounts).map(([key,count])=>'<li>'+esc(dimensionStateLabels[key])+': '+count+'</li>').join("")+'</ul>';
   quality.innerHTML='<div class="quality-summary"><p><b>Fontes com identificação básica completa:</b> '+ready+' de '+audited.length+'</p><p><b>Fontes com campos pendentes:</b> '+pending+'</p><p><b>Fichas nacionais com indicadores associados:</b> '+withIndicators+' de '+studies.length+'</p><p><b>Combinações acontecimento-país do catálogo com indicadores cadastrados:</b> '+coveredCountries+' de '+catalogCountries.length+'</p><p><b>Combinações acontecimento-país sem indicadores nacionais cadastrados:</b> '+(catalogCountries.length-coveredCountries)+'</p><p><b>Indicadores por classificação:</b> '+classificationSummary+'</p><p><b>Indicadores sem classificação declarada:</b> '+unclassifiedIndicators+' de '+catalogIndicators.length+'</p><p><b>Cobertura nominal por dimensão:</b></p>'+dimensionCoverageHtml+'<p><b>Estado metodológico das dimensões (país-evento × dimensão):</b></p>'+dimensionStatesHtml+'</div><p class="muted">Os estados explícitos “não aplicável”, “não observado”, “não localizado” e “pendente de classificação” só são aceitos com justificativa, fonte, URL, método, data de revisão, escopo e limitações. Sem avaliação documentada, o estado permanece pendente; ausência de indicador não é tratada como zero nem como prova de inexistência do impacto.</p><p class="muted">A cobertura por dimensão é uma correspondência nominal entre nomes de indicadores e categorias. Ela mede presença de dados reconhecidos, não intensidade do dano, não comprova completude ou qualidade e não é pontuação nem peso do ICEH. As classificações descrevem a natureza do dado, não a gravidade do impacto.</p>'+(audited.length?'<details class="advanced-analysis"><summary>Verificar campos pendentes das fontes</summary>'+(rows||'<p class="muted">Todas as fontes registradas possuem os campos básicos preenchidos.</p>')+'</details>':'<p class="muted">Ainda não há fontes adicionais registradas manualmente. As fontes do catálogo aparecem dentro de cada dossiê.</p>')+'<p class="muted">A lista verifica somente o preenchimento dos metadados. Não comprova autenticidade, qualidade metodológica, independência ou veracidade da fonte. Quantidade de documentos não equivale a força da evidência.</p>';
  }
+ renderProjectIntegration();
+ renderDiagnosticsPanel();
+}
+function renderDiagnosticsPanel(){
+ const status=document.querySelector("#diagnosticsStatus"),list=document.querySelector("#diagnosticsLog");
+ if(!status||!list)return;
+ const snapshot=window.AppDiagnostics?.getSnapshot();
+ if(!snapshot){status.textContent="Módulo de diagnóstico local indisponível; nenhuma condição saudável foi presumida.";list.textContent="";return;}
+ const selfCheck=snapshot.selfCheck;
+ const checkLabel=!selfCheck?"Verificação ainda não executada":selfCheck.status==="HEALTHY"?"Verificações locais concluídas sem falha detectada":selfCheck.status==="DEGRADED"?"Verificação degradada: "+selfCheck.failedCount+" item(ns) exigem análise":"Estado de verificação não reconhecido";
+ const persistence=snapshot.storageStatus==="LOCAL_DEVICE_ONLY"?"Histórico local neste aparelho":snapshot.storageStatus==="CORRUPT_PRESERVED"?"Histórico local corrompido preservado; novas ocorrências ficam apenas em memória":"Histórico apenas em memória nesta sessão";
+ status.textContent=checkLabel+" · "+persistence+". Não é um monitor independente e não executa reparos.";
+ list.replaceChildren();
+ if(!snapshot.events.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Nenhum incidente técnico registrado nesta sessão/dispositivo.";list.appendChild(empty);return;}
+ for(const event of snapshot.events){const article=document.createElement("article");article.className="record";const title=document.createElement("b");title.textContent=event.code+" · "+event.component;article.appendChild(title);const details=document.createElement("p");details.textContent="ID "+event.id+" · "+event.detectedAt+" · "+event.errorName+" · "+event.status;article.appendChild(details);list.appendChild(article);}
 }
 function currencyReferenceHtml(indicator){
  if(!indicator||!indicator.currencyCode)return '<p class="muted">Moeda de origem não identificada explicitamente; conversão internacional pendente.</p>';
@@ -365,7 +413,15 @@ function initIcehIntegrity(){
  const master=window.ICEHIntegrity.getTrustedMasterReference();
  const audit=window.ICEHIntegrity.evaluate({master,components:{}});
  const rows=spec.components.map(item=>'<li><b>'+esc(item.id)+' / '+esc(item.parameter)+'</b> — bloco '+esc(item.block)+' — peso '+esc(item.label)+'</li>').join("");
- panel.innerHTML='<h3>Integridade metodológica do ICEH</h3><p><b>'+esc(spec.formula)+'</b></p><p>Bloco R: 50% · Bloco F: 50% · Total: 100%.</p><ul>'+rows+'</ul><p><b>Pesos:</b> '+esc(spec.individualWeightsStatus)+'</p><p><b>Cadastro-mestre:</b> '+esc(spec.masterRegistryStatus)+'</p><p><b>Estado do motor:</b> '+esc(audit.status)+'</p><p class="muted">Versão-Mestre ICEH 1.0 adotada e identificada por referência documental fixada. A autoridade metodológica está estabelecida; o cálculo permanece pendente porque as definições, unidades, direções, limites, escalas e regras de normalização dos 11 componentes ainda precisam ser reconciliadas e testadas. Dados ausentes não viram zero e pesos não são redistribuídos.</p>';
+ const preliminaryRows=(spec.preliminaryResults||[]).map(item=>'<article class="record"><b>'+esc(item.parameter)+' / '+esc(item.component)+' — '+esc(item.displayValue)+'</b><p><b>Estado:</b> preliminar recuperado, não validado e não incorporado ao score.</p><p>'+esc(item.description)+'</p><p><b>Limitações:</b> '+esc(item.limitations)+'</p></article>').join("");
+ const pendingRows=(spec.pendingComponents||[]).map(item=>'<li><b>'+esc(item.parameter)+' / '+esc(item.component)+'</b> — '+esc(item.reason)+'</li>').join("");
+ const sourceLink=spec.preliminarySource?.url?'<a href="'+esc(spec.preliminarySource.url)+'" target="_blank" rel="noopener noreferrer">'+esc(spec.preliminarySource.id)+' — '+esc(spec.preliminarySource.title)+'</a>':"Documento de rastreabilidade não localizado.";
+ const coverage=spec.historicalCoverage2008||{};
+ const coverageRows=(coverage.components||[]).map(item=>'<tr><th>'+esc(item.id)+' / '+esc(item.parameter)+' — '+esc(item.label)+'</th><td>'+esc(item.observations)+'</td><td>'+esc(item.frequency)+'</td><td>'+esc(item.coverage)+'</td></tr>').join("");
+ const coverageSource=coverage.source?.url?'<a href="'+esc(coverage.source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(coverage.source.title)+'</a>':"Relatório de cobertura não localizado.";
+ const coverageLimits=(coverage.limitations||[]).map(item=>'<li>'+esc(item)+'</li>').join("");
+ const coverageHtml='<h4>Cobertura financeira bruta — caso 2008</h4><p><b>'+esc(coverage.observationCount)+' observações</b> em <b>'+esc(coverage.indicatorCount)+' indicadores</b>, nas planilhas '+esc((coverage.workbookVersions||[]).join(" e "))+'. Pontuações oficiais F1–F6 calculadas: <b>'+esc(coverage.officialScoresCalculated)+'</b>.</p><p class="notice">Estado: '+esc(coverage.status)+'. Dados brutos organizados não são scores, não estão automaticamente validados e não entram no cálculo ICEH.</p><div class="table-wrap"><table><thead><tr><th>Componente</th><th>Observações</th><th>Frequência</th><th>Descrição da cobertura</th></tr></thead><tbody>'+coverageRows+'</tbody></table></div><p class="muted">Fonte: '+coverageSource+'.</p><ul>'+coverageLimits+'</ul>';
+ panel.innerHTML='<h3>Integridade metodológica do ICEH</h3><p><b>'+esc(spec.formula)+'</b></p><p>Bloco R: 50% · Bloco F: 50% · Total estrutural: 100%.</p><ul>'+rows+'</ul><p><b>Pesos:</b> '+esc(spec.individualWeightsStatus)+'</p><p><b>Versão-Mestre:</b> '+esc(spec.masterRegistryStatus)+'</p><p><b>Estado do motor:</b> '+esc(audit.status)+'</p><p class="muted">A autoridade metodológica está estabelecida. Os resultados preliminares recuperados abaixo permanecem separados do cálculo. Nenhum componente ausente é convertido em zero e nenhum peso é redistribuído.</p><h4>Resultados preliminares recuperados — não validados</h4><p class="muted">Os valores abaixo foram transcritos da matriz histórica de rastreabilidade. Não foram recalculados nas fontes primárias, não são score final e não entram na fórmula nesta etapa. Fonte: '+sourceLink+'.</p><div class="records">'+preliminaryRows+'</div><h4>Componentes com regra/dados ainda pendentes</h4><ul>'+pendingRows+'</ul>'+coverageHtml+'<p class="notice"><b>Resultado ICEH:</b> '+esc(audit.status)+' — score não calculado. A reconciliação de regras, fontes, unidades, períodos, transformação e cobertura continua necessária.</p>';
 }
 function initTemporalIndex(){
  const cadence=document.querySelector("#icehCadence");
@@ -391,15 +447,17 @@ function initTemporalIndex(){
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 function reportRuntimeFailure(error,kind="execução"){
- const status=document.querySelector("#appStatus");
- const raw=error&&typeof error.message==="string"?error.message:String(error||"erro não identificado");
- const detail=raw.replace(/\\s+/g," ").slice(0,180);
- if(status)status.textContent="Falha na "+kind+": "+detail+". O diagnóstico não altera os dados locais.";
- console.error("Falha GENIALIDADE ("+kind+"):",error);
+ const status=document.querySelector("#appStatus");let report=null;
+ try{report=window.AppDiagnostics?.recordRuntimeFailure(error,kind);}catch(_){report=null;}
+ const incidentId=report?.event?.id||"não disponível";
+ const saved=report?.persisted?"Registro local salvo.":"Persistência local indisponível; não foi declarado como salvo.";
+ if(status)status.textContent="Falha técnica na "+kind+". Identificador DIAG: "+incidentId+". "+saved+" O diagnóstico não altera os dados locais.";
+ console.error("[GENIALIDADE][DIAG]",{incidentId,persisted:Boolean(report?.persisted),kind:String(kind||"execução").slice(0,40)});
+ renderDiagnosticsPanel();
 }
 window.addEventListener("error",event=>{
- const message=event.message||("Falha ao carregar "+(event.target?.src||event.target?.href||"um recurso"));
- reportRuntimeFailure(event.error||message,"execução ou carregamento");
+ const failure=event.error||new Error(event.target?"ResourceLoadError":"RuntimeError");
+ reportRuntimeFailure(failure,event.target?"carregamento de recurso":"execução");
 },true);
 window.addEventListener("unhandledrejection",event=>{
  reportRuntimeFailure(event.reason,"operação assíncrona");
@@ -418,4 +476,12 @@ try{
   :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
 }catch(error){
  reportRuntimeFailure(error,"inicialização");
+}
+try{
+ const diagnosticResult=window.AppDiagnostics?.runReadOnlyChecks({root:window,document});
+ if(diagnosticResult?.status==="DEGRADED")window.AppDiagnostics.recordSelfCheckFailure(diagnosticResult);
+ renderDiagnosticsPanel();
+}catch(_){
+ const diagnosticStatus=document.querySelector("#diagnosticsStatus");
+ if(diagnosticStatus)diagnosticStatus.textContent="A verificação local falhou; o estado permanece inconclusivo. Nenhuma correção automática foi tentada.";
 }

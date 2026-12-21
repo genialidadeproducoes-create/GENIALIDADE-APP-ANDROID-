@@ -73,7 +73,7 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const appIndex = scripts.indexOf("app.js");
   assert.ok(appIndex > 0, "app.js deve estar incluído");
-  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js"]) {
+  for (const dependency of ["backup-validation.js", "backup-format.js", "storage-safety.js", "dimension-status.js", "consequence-calculator.js", "causal-record.js", "impact-cost-integrity.js", "iceh-integrity.js", "event-reference.js", "diagnostics.js", "project-integration.js"]) {
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
@@ -128,6 +128,23 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
   assert.ok(icehSource.includes("score:null"));
 });
 
+test("o ICEH apresenta a cobertura financeira bruta de 2008 sem classificá-la como score",()=>{
+ assert.ok(appSource.includes("Cobertura financeira bruta — caso 2008"));
+ assert.ok(icehSource.includes("observationCount:238"));
+ assert.ok(icehSource.includes("indicatorCount:19"));
+ assert.ok(appSource.includes("Pontuações oficiais F1–F6 calculadas"));
+ assert.ok(appSource.includes("Dados brutos organizados não são scores"));
+ assert.ok(icehSource.includes("HISTORICAL_2008_COVERAGE"));
+ assert.ok(icehSource.includes("DADOS_BRUTOS_ESTRUTURALMENTE_INVENTARIADOS_NAO_SCORE"));
+});
+test("o ICEH exibe resultados preliminares e lacunas por componente sem promovê-los ao score",()=>{
+ assert.ok(appSource.includes("Resultados preliminares recuperados — não validados"));
+ assert.ok(appSource.includes("não entram na fórmula nesta etapa"));
+ assert.ok(appSource.includes("Componentes com regra/dados ainda pendentes"));
+ assert.ok(icehSource.includes("PRELIMINARY_RESULTS"));
+ assert.ok(icehSource.includes("PRELIMINAR_NAO_VALIDADO"));
+ assert.ok(icehSource.includes("PENDING_COMPONENTS"));
+});
 test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
   assert.match(html, /Causas e relações causais documentadas/);
   assert.match(html, /Custos, danos diretos, perda de produção, despesas de resposta e reconstrução são categorias diferentes/);
@@ -159,6 +176,19 @@ test("a calculadora permite registrar relações causais com contrafactual e fat
   assert.match(appSource, /db\.causes\.push/);
   assert.match(appSource, /validated:false/);
   assert.match(appSource, /COMPLETO_PARA_REVISAO/);
+});
+
+test("o painel apresenta diagnóstico local de leitura e não promete monitor independente", () => {
+  assert.match(html, /id="diagnosticsPanel"/);
+  assert.match(html, /id="diagnosticsStatus"/);
+  assert.match(html, /id="diagnosticsLog"/);
+  assert.match(html, /não é um log imutável nem um monitor independente/);
+  assert.ok(appSource.includes("recordRuntimeFailure(error,kind)"));
+  assert.match(appSource, /A verificação local falhou/);
+  const diagnosticSource = fs.readFileSync(path.join(root, "diagnostics.js"), "utf8");
+  assert.match(diagnosticSource, /independentMonitor:false/);
+  assert.match(diagnosticSource, /immutableLog:false/);
+  assert.match(diagnosticSource, /runReadOnlyChecks/);
 });
 
 test("a completude causal nunca é apresentada automaticamente como causalidade validada", () => {
@@ -193,9 +223,29 @@ test("registros causais e impactos podem referenciar acontecimentos do catálogo
   assert.match(appSource, /function catalogPeriodFor\(eventId\)/);
 });
 
+
+test("o Painel exibe o estado integrado dos módulos sem liberar score ou validar registros automaticamente",()=>{
+  const integration=fs.readFileSync(path.join(root,"project-integration.js"),"utf8");
+  assert.ok(sectionIds.has("projectIntegration"));
+  assert.ok(html.includes("Integração dos módulos do projeto"));
+  assert.match(appSource,/function renderProjectIntegration\(\)/);
+  assert.match(appSource,/ProjectIntegration\.build\(/);
+  assert.match(appSource,/iceh\.score===null\?"não calculado":esc\(iceh\.score\)/);
+  assert.match(appSource,/iceh\.masterTrusted&&iceh\.specificationMatchesMaster\?"Confirmada"/);
+  assert.match(integration,/PENDENTE_REGRAS_COMPONENTE/);
+  assert.match(integration,/validated:false/);
+  assert.match(integration,/possibleOverlapGroupCount/);
+  assert.match(css,/\.integration-grid/);
+});
+test("o módulo de integração está disponível no cache offline atualizado",()=>{
+  const serviceWorker=fs.readFileSync(path.join(root,"sw.js"),"utf8");
+  assert.match(serviceWorker,/genialidade-app-shell-v47/);
+  assert.match(serviceWorker,/"\.\/project-integration\.js"/);
+});
+
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v44/);
+  assert.match(serviceWorker, /genialidade-app-shell-v47/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -219,5 +269,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v44/);
+  assert.match(serviceWorker, /genialidade-app-shell-v47/);
 });

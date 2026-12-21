@@ -24,11 +24,65 @@
  // direction, limits, scale, normalization and provenance are reconciled
  // against the adopted master and covered by reproducible tests.
  // No component currently satisfies that complete rule set.
+ const PRELIMINARY_RESULTS=Object.freeze([
+  {component:"R4",parameter:"U4",displayValue:"86,88/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Combinação de subscore de danos e proxy anual de utilização de MSMEs.",limitations:"Período exato e unidade de cada parcela não estão integralmente transcritos. Não tratar proxy de utilização como dano físico direto; fórmula, pesos internos, fonte e cobertura precisam de conferência."},
+  {component:"F1",parameter:"U6",displayValue:"100/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Contração real aproximada de 23,46% do crédito privado não governamental.",limitations:"Janela de comparação, perímetro institucional, deflator, moeda/base e fonte/vintage precisam de confirmação na série primária."},
+  {component:"F2",parameter:"U7",displayValue:"35,5/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Cobertura de reservas internacionais sobre dívida externa de curto prazo: 64,5%. A métrica de importações aparece apenas como referência contextual alternativa.",limitations:"Confirmar data-base, vencimento residual/original, ativos de reserva elegíveis e denominador. Não somar a métrica de importações à cobertura de reservas."},
+  {component:"F3",parameter:"U8",displayValue:"78,41/100",status:"PRELIMINAR_NAO_VALIDADO",description:"NEER de 46,9 para 37,2 entre dezembro de 2021 e dezembro de 2022; depreciação efetiva nominal aproximada de 20,68%.",limitations:"Confirmar série primária, convenção de índice e sentido da variação. O relatório menciona série espelhada/arredondada; não substituir a fonte primária por valor arredondado."},
+  {component:"F6",parameter:"U11",displayValue:"100/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Pontuação operacional preliminar associada à distressed debt exchange de 2022.",limitations:"Não interpretar como default de todas as obrigações, insolvência permanente ou perda integral. Recuperar definição de solvência/risco, gatilhos, escopo e regra de pontuação."}
+ ]);
+ const PENDING_COMPONENTS=Object.freeze([
+  {component:"R1",parameter:"U1",reason:"Definição individual não recuperada integralmente; faltam unidade, direção, limites, escala, normalização, série e memória de cálculo."},
+  {component:"R2",parameter:"U2",reason:"Definição individual não recuperada integralmente; não inferir a partir do componente agregado R."},
+  {component:"R3",parameter:"U3",reason:"Definição individual não recuperada integralmente; não imputar valor nem redistribuir pesos."},
+  {component:"R5",parameter:"U5",reason:"Definição individual não recuperada integralmente; eventual proxy precisa ser separado de observação direta."},
+  {component:"F4",parameter:"U9",reason:"Método DSR para famílias foi identificado, mas a série numérica ampla e o componente corporativo estão incompletos. A hierarquia de fontes de IND-F-002 também precisa ser reconciliada."},
+  {component:"F5",parameter:"U10",reason:"Método FSI 2.0 foi identificado; YTM corporativo, WIG-Ukraine e volatilidade de 30 dias são sinais, não score. Faltam série completa, fontes, períodos, unidade, ponderação e fórmula aprovada."}
+ ]);
+ const PRELIMINARY_SOURCE=Object.freeze({
+  id:"DOC-ICEH-003",
+  title:"Matriz de rastreabilidade dos componentes ICEH — Ucrânia 2022",
+  blobSha1:"9d20cacf4bd557197baf282858b3f3d6fc4df4ca",
+  commitSha:"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3",
+  url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3/DOCUMENTACAO/MATRIZ_RASTREABILIDADE_COMPONENTES_ICEH_UCRANIA_2022.md"
+ });
+ const HISTORICAL_2008_COVERAGE=Object.freeze({
+  status:"DADOS_BRUTOS_ESTRUTURALMENTE_INVENTARIADOS_NAO_SCORE",
+  workbookVersions:["v13.13","v14.0"],
+  observationCount:238,
+  indicatorCount:19,
+  officialScoresCalculated:0,
+  components:[
+   {id:"F1",parameter:"U6",label:"Crédito",observations:16,frequency:"trimestral",coverage:"2007-Q1 a 2010-Q4"},
+   {id:"F2",parameter:"U7",label:"Liquidez",observations:29,frequency:"mista",coverage:"HLA trimestral; WALCL e WRESBAL em datas selecionadas; TED spread em datas selecionadas"},
+   {id:"F3",parameter:"U8",label:"Câmbio",observations:48,frequency:"mensal",coverage:"2007-01 a 2010-12"},
+   {id:"F4",parameter:"U9",label:"Juros e financiamento",observations:80,frequency:"mista",coverage:"BIS DSR trimestral; Federal Funds mensal; DSR de famílias trimestral"},
+   {id:"F5",parameter:"U10",label:"Mercados financeiros",observations:5,frequency:"datas selecionadas",coverage:"VIX; OAS corporativo ainda não extraído"},
+   {id:"F6",parameter:"U11",label:"Solvência e risco",observations:60,frequency:"anual e trimestral",coverage:"FDIC anual; Call Report/FR Y-9C trimestral"}
+  ],
+  limitations:[
+   "Contagem e integridade relacional não validam economicamente as observações nem suas transformações.",
+   "F2, F4 e F6 reúnem séries com frequência, unidade e universo diferentes; não somar nem concatenar sem regra aprovada.",
+   "IND-F-002: Indicadores/Evidencias (IND-F-002/EVD-F-002) apontam SRC-F-018, mas as 16 linhas OBS-F-0017–OBS-F-0032 apontam SRC-F-003/Q.US.P; Series_F não tem evidencia_id. O conflito entre metadados do cadastro-pai e das observações precisa ser reconciliado; exportação direta/vintage BIS ainda precisa ser arquivada.",
+   "A v4 não contém a aba extensa Series_F_2007_2010; não escolher versão-base por esta contagem.",
+   "A cobertura financeira não substitui R1-R5 nem libera score ICEH de 2008."
+  ],
+  source:{
+   title:"Auditoria de cobertura financeira — caso-piloto de 2008",
+   commitSha:"59e22cc133b3fb86f56360b850a9576525f77de1",
+   blobSha1:"bef79efb6eaef87aab1c3a818406f2bafe0a7a01",
+   url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/59e22cc133b3fb86f56360b850a9576525f77de1/DOCUMENTACAO/AUDITORIA_COBERTURA_FINANCEIRA_2008_V13_V14.md"
+  }
+ });
  const RECONCILED_COMPONENT_RULES=Object.freeze([]);
  function getSpecification(){
   return {
    formula:FORMULA,
    components:COMPONENTS.map(x=>({...x})),
+   preliminaryResults:PRELIMINARY_RESULTS.map(x=>({...x})),
+   pendingComponents:PENDING_COMPONENTS.map(x=>({...x})),
+   preliminarySource:{...PRELIMINARY_SOURCE},
+   historicalCoverage2008:JSON.parse(JSON.stringify(HISTORICAL_2008_COVERAGE)),
    blockWeights:{R:"1/2",F:"1/2"},
    totalWeight:"1",
    individualWeightsStatus:"PESOS_ESTRUTURAIS_DOCUMENTADOS",
