@@ -334,3 +334,21 @@ test("a ponte preserva o ID e os metadados metodológicos explícitos da evidên
  assert.equal(row.validation,"Pendente");
  assert.equal(row.normalized,false);
 });
+
+test("a contagem do Painel inclui candidatos selecionados só quando o ID aponta para uma evidência única",()=>{
+ const candidate={value:1,evidence:"ev-candidate",evidenceId:"ev-candidate",normalized:false,validation:"Pendente"};
+ const unique=build({
+  evidences:[{id:"ev-candidate",title:"Evidência cadastrada"}],
+  icehContext:{selected:false},
+  icehComponents:{R1:candidate}
+ },services);
+ assert.equal(unique.iceh.linkedEvidenceComponentCount,1);
+ assert.equal(unique.iceh.score,null);
+ const duplicate=build({
+  evidences:[{id:"ev-candidate",title:"Evidência A"},{id:"ev-candidate",title:"Evidência B"}],
+  icehContext:{selected:false},
+  icehComponents:{R1:candidate}
+ },services);
+ assert.equal(duplicate.iceh.linkedEvidenceComponentCount,0);
+ assert.equal(duplicate.iceh.score,null);
+});

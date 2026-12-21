@@ -150,6 +150,15 @@
   const master=data.master||icehIntegrity.getTrustedMasterReference();
   const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification(),data.icehContext);
   const components={...extracted.components,...(isObject(data.icehComponents)?data.icehComponents:{})};
+  const evidenceIdCounts=new Map();
+  for(const evidence of evidences){
+   if(typeof evidence?.id!=="string"||!evidence.id.trim())continue;
+   evidenceIdCounts.set(evidence.id,(evidenceIdCounts.get(evidence.id)||0)+1);
+  }
+  const linkedEvidenceComponentCount=Object.values(components).filter(item=>
+   isObject(item)&&typeof item.evidenceId==="string"&&item.evidenceId.trim()&&
+   item.evidence===item.evidenceId&&evidenceIdCounts.get(item.evidenceId)===1
+  ).length;
   const icehResult=icehIntegrity.evaluate({master,components});
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
   const icehSpecification=icehIntegrity.getSpecification();
@@ -207,7 +216,7 @@
     specificationMatchesMaster:specMatchesMaster,
     pendingRuleComponents:pendingIceh,
     missingComponents:missingIceh,
-    linkedEvidenceComponentCount:extracted.matchedCount,
+    linkedEvidenceComponentCount,
     rejectedCandidates:extracted.rejected,
     invalidComponents:invalidIceh,
     masterVersion:icehResult.masterVersion||null
