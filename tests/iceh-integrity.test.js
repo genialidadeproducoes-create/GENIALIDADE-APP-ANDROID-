@@ -94,7 +94,7 @@ test("separa cinco resultados preliminares e discrimina as pendências dos onze 
  assert.ok(spec.pendingComponents.every(item=>item.authority==="DOC-ICEH-005"&&item.reconciliation==="DOC-ICEH-006"&&item.closurePlan==="DOC-ICEH-009"));
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U1").reason,/descrição individual não foi reproduzida/i);
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U1").nextAction,/não atribuir indicador por semelhança/i);
- assert.match(spec.pendingComponents.find(item=>item.parameter==="U3").reason,/não repetir a leitura dos arquivos tab05\.xls\/tab05\.ods/i);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U3").reason,/não redefinir a métrica nem reabrir a etapa do IBGE/i);
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U3").documentaryStatus,/IBGE_CONCLUIDO/);
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U4").reason,/86,88\/100 é preliminar/i);
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U6").reason,/−3,1% nominal/);
