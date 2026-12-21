@@ -29,6 +29,26 @@ test("preview summarizes all six legacy collections without enabling commit",()=
   assert.equal(JSON.stringify(legacy),before);
 });
 
+test("backup archive is an exact, independent snapshot of all six legacy collections",()=>{
+  const legacy=emptyLegacy();
+  legacy.events.push({id:"event-archive",title:"Evento original",details:{years:[2008,2009]}});
+  legacy.evidences.push({id:"evidence-archive",payload:{source:"official",pages:[1,2]}});
+  legacy.causes.push({id:"cause-archive",roles:["institution","group"]});
+  legacy.impacts.push({id:"impact-archive",values:[12,15]});
+  legacy.assessments.push({id:"assessment-archive",checks:{approved:false}});
+  legacy.countryStudies.push({id:"study-archive",period:{start:2008,end:2009}});
+  const before=JSON.stringify(legacy);
+  const plan=migration.planLegacyMigration(legacy,core);
+  assert.equal(plan.archiveIntegrity.verified,true);
+  assert.equal(plan.archiveIntegrity.method,"JSON structural comparison");
+  assert.deepEqual(Array.from(Object.values(plan.archiveIntegrity.collections)),[true,true,true,true,true,true]);
+  assert.equal(JSON.stringify(plan.legacyArchive),before);
+  assert.equal(plan.sourceUnchanged,true);
+  assert.equal(plan.canCommit,false);
+  legacy.events[0].details.years.push(2010);
+  assert.deepEqual(Array.from(plan.legacyArchive.events[0].details.years),[2008,2009]);
+});
+
 test("preview never converts unsupported legacy records into core evidence or relationships",()=>{
   const legacy=emptyLegacy();
   legacy.evidences.push({id:"e1",title:"Relatório",url:"https://example.test"});
@@ -136,5 +156,7 @@ test("UI runs a read-only preview and displays the blocked-commit state", () => 
   assert.match(report, /events: 1/);
   assert.match(report, /canCommit = false/);
   assert.match(report, /Nenhum dado foi gravado/);
+  assert.match(report, /Arquivo de migração em memória verificado/);
+  assert.match(report, /events: correspondência confirmada/);
   assert.equal(JSON.stringify(legacy), before);
 });

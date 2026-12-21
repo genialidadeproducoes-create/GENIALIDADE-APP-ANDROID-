@@ -8,6 +8,12 @@
       sourceUnchanged:plan.sourceUnchanged,
       requiresExplicitApproval:plan.requiresExplicitApproval,
       counts:{...plan.counts},
+      archiveIntegrity:{
+        verified:plan.archiveIntegrity?.verified===true,
+        method:plan.archiveIntegrity?.method||"unavailable",
+        collections:{...(plan.archiveIntegrity?.collections||{})},
+        serializedCharacters:plan.archiveIntegrity?.serializedCharacters??null
+      },
       blockers:plan.blockers.map(item=>({collection:item.collection,index:item.index,reason:item.reason}))
     };
   }
@@ -24,6 +30,11 @@
     appendText(container,"p","Estado da prévia: "+summary.status+". Nenhum dado foi gravado.");
     const counts=appendText(container,"ul","");
     Object.entries(summary.counts).forEach(([key,value])=>appendText(counts,"li",key+": "+value));
+    appendText(container,"p",summary.archiveIntegrity.verified
+      ?"Arquivo de migração em memória verificado por comparação estrutural das seis coleções."
+      :"Arquivo de migração não verificado; nenhuma gravação pode prosseguir.");
+    const integrityList=appendText(container,"ul","");
+    Object.entries(summary.archiveIntegrity.collections).forEach(([key,verified])=>appendText(integrityList,"li",key+": "+(verified?"correspondência confirmada":"divergência")));
     appendText(container,"p","Registros que exigem revisão: "+summary.blockers.length+".");
     appendText(container,"p",summary.canCommit?"Commit permitido":"Gravação/migração desativada: canCommit = false");
     appendText(container,"p",summary.sourceUnchanged?"O objeto de origem foi preservado.":"A integridade da origem não foi confirmada.");
