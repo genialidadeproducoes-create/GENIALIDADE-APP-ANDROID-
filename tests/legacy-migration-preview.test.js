@@ -119,6 +119,7 @@ test("UI blocks the preview when local storage has a validation issue", () => {
 test("UI runs a read-only preview and displays the blocked-commit state", () => {
   const legacy = emptyLegacy();
   legacy.events.push({ id: "event-ui", title: "Evento de interface" });
+  legacy.evidences.push({ id: "evidence-ui", title: "Evidência legada pendente" });
   const before = JSON.stringify(legacy);
   const dom = createPreviewDom();
 
