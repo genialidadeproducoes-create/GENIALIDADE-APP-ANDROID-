@@ -167,3 +167,55 @@ test("aplicativo centraliza todas as leituras e gravações em StorageSafety", (
   assert.match(app, /writeSnapshot\(\(\)=>localStorage/);
   assert.doesNotMatch(app, /localStorage\s*\.\s*(getItem|setItem)\s*\(/);
 });
+
+test("restaura e verifica no armazenamento quando uma gravação falha após escrita parcial", () => {
+  const previous = { events: [{ id: "before-partial-write" }] };
+  const previousSnapshot = JSON.stringify(previous);
+  const storage = {
+    value: previousSnapshot,
+    writes: 0,
+    getItem() { return this.value; },
+    setItem(_key, value) {
+      this.writes += 1;
+      this.value = String(value);
+      if (this.writes === 1) throw new Error("Falha após escrita parcial");
+    }
+  };
+  const result = writeSnapshot(storage, "db", { events: [{ id: "new" }] }, previousSnapshot);
+  assert.equal(result.success, false);
+  assert.equal(result.storageRestored, true);
+  assert.equal(storage.value, previousSnapshot);
+  assert.deepEqual(result.restoredData, previous);
+  assert.equal(storage.writes, 2);
+});
+
+test("não afirma restauração persistente quando a tentativa de rollback também falha", () => {
+  const previous = { events: [{ id: "before-failure" }] };
+  const previousSnapshot = JSON.stringify(previous);
+  const storage = {
+    value: previousSnapshot,
+    writes: 0,
+    getItem() { return this.value; },
+    setItem(_key, value) {
+      this.writes += 1;
+      this.value = String(value);
+      throw new Error(this.writes === 1 ? "Falha na gravação" : "Falha no rollback");
+    }
+  };
+  const result = writeSnapshot(storage, "db", { events: [{ id: "new" }] }, previousSnapshot);
+  assert.equal(result.success, false);
+  assert.equal(result.storageRestored, false);
+  assert.match(result.restoreError.message, /Falha no rollback/);
+  assert.notEqual(storage.value, previousSnapshot);
+  assert.deepEqual(result.restoredData, previous);
+});
+
+test("confirma a gravação apenas depois de ler o snapshot persistido", () => {
+  const storage = fakeStorage(null);
+  const data = { events: [{ id: "verified-write" }] };
+  const result = writeSnapshot(storage, "db", data, JSON.stringify(empty()));
+  assert.equal(result.success, true);
+  assert.equal(result.storageVerified, true);
+  assert.equal(storage.value, result.snapshot);
+});
+
