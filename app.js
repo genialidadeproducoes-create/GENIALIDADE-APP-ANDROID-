@@ -71,7 +71,17 @@ function icehCandidateAuditForSelectedContext(){
    evidence:row.evidenceId||"",evidenceId:row.evidenceId||"",evidenceLocator:row.evidence||"",
    normalizationReference:row.normalizationReference||"",unit:row.unit,period:row.period,
    source:row.source,sourceUrl:row.sourceUrl,method:row.method,
-   classification:row.classification,limitations:row.limitations
+   classification:row.classification,limitations:row.limitations,
+   evidenceLocator:row.evidence||"",ruleDefinition:row.ruleDefinition||"",
+   universe:row.universe||"",indicatorId:row.indicatorId||"",vintage:row.vintage||"",
+   frequency:row.frequency||"",direction:row.direction||"",transformation:row.transformation||"",
+   normalizationFormula:row.normalizationFormula||"",scale:row.scale||"",limits:row.limits||"",
+   outlierPolicy:row.outlierPolicy||"",missingDataPolicy:row.missingDataPolicy||"",
+   inputHash:row.inputHash||"",calculationAuthor:row.calculationAuthor||"",
+   technicalReviewer:row.technicalReviewer||"",methodologicalReviewer:row.methodologicalReviewer||"",
+   reproductionReference:row.reproductionReference||"",testReference:row.testReference||"",
+   responsibleApprover:row.responsibleApprover||"",approvalDate:row.approvalDate||"",
+   approvalVersion:row.approvalVersion||"",approvalReference:row.approvalReference||""
   };
  }
  return {components,presentCount:Object.keys(components).length,duplicates};
