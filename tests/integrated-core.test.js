@@ -40,7 +40,16 @@ test("many-to-many relationships require explicit endpoints, roles and supportin
   data.relationships[0].toId = "missing";
   assert.throws(() => core.validateWorkspace(data), /Referência de destino/);
 });
-test("causal links can target consequence cases and ICEH inputs with supporting evidence", () => {\n  const data = completeWorkspace();\n  data.consequenceCases.push({id:"case-1",eventId:"event-1",origin:"human",period:"2022",impactType:"loss"});\n  data.relationships.push({id:"rel-case",fromType:"event",fromId:"event-1",toType:"consequenceCase",toId:"case-1",role:"resulted_in",evidenceId:"evidence-1"});\n  data.relationships.push({id:"rel-iceh",fromType:"evidence",fromId:"evidence-1",toType:"icehInput",toId:"input-R1",role:"supports_component",evidenceId:"evidence-1"});\n  assert.equal(core.validateWorkspace(data).relationships.length,2);\n  data.relationships[0].toId="missing-case";\n  assert.throws(() => core.validateWorkspace(data), /Referência de destino/);\n});\ntest("causal agents require a name, category and documented role", () => { const data = completeWorkspace(); data.agents.push({id:"agent-1",name:"Instituição A",kind:"organization",role:"decision maker"}); assert.equal(core.validateWorkspace(data).agents.length,1); data.agents[0].role=""; assert.throws(() => core.validateWorkspace(data), /Agente sem nome/); });
+test("causal links can target consequence cases and ICEH inputs with supporting evidence", () => {
+  const data = completeWorkspace();
+  data.consequenceCases.push({id:"case-1",eventId:"event-1",origin:"human",period:"2022",impactType:"loss"});
+  data.relationships.push({id:"rel-case",fromType:"event",fromId:"event-1",toType:"consequenceCase",toId:"case-1",role:"resulted_in",evidenceId:"evidence-1"});
+  data.relationships.push({id:"rel-iceh",fromType:"evidence",fromId:"evidence-1",toType:"icehInput",toId:"input-R1",role:"supports_component",evidenceId:"evidence-1"});
+  assert.equal(core.validateWorkspace(data).relationships.length,2);
+  data.relationships[0].toId="missing-case";
+  assert.throws(() => core.validateWorkspace(data), /Referência de destino/);
+});
+test("causal agents require a name, category and documented role", () => { const data = completeWorkspace(); data.agents.push({id:"agent-1",name:"Instituição A",kind:"organization",role:"decision maker"}); assert.equal(core.validateWorkspace(data).agents.length,1); data.agents[0].role=""; assert.throws(() => core.validateWorkspace(data), /Agente sem nome/); });
 test("indicators require a source, evidence, unit, period and method", () => {
   const data = completeWorkspace();
   data.indicators.push({id:"indicator-1",name:"Produção",value:10,unit:"índice",period:"2022",method:"série oficial",sourceId:"source-1",evidenceId:"evidence-1",dataClass:"observed"});
