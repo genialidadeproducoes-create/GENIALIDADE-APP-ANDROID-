@@ -24,7 +24,7 @@ function completeWorkspace() {
 }
 test("workspace initializes every integrated domain collection", () => {
   const data = core.emptyWorkspace();
-  assert.deepEqual(Object.keys(data), core.COLLECTIONS);
+  assert.deepEqual(Array.from(Object.keys(data)), Array.from(core.COLLECTIONS));
 });
 test("evidence requires a source, locator and bounded claim", () => {
   const data = completeWorkspace(); data.evidences[0].sourceId = "missing";
