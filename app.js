@@ -67,7 +67,8 @@ function icehCandidateAuditForSelectedContext(){
   if(records.length!==1){duplicates.push(componentId);continue;}
   const row=records[0];
   components[componentId]={
-   value:row.value,normalized:false,validation:"Pendente",evidence:row.evidence,
+   value:row.value,normalized:false,validation:"Pendente",
+   evidence:row.evidenceId||"",evidenceId:row.evidenceId||"",evidenceLocator:row.evidence||"",
    normalizationReference:row.normalizationReference||"",unit:row.unit,period:row.period,
    source:row.source,sourceUrl:row.sourceUrl,method:row.method,
    classification:row.classification,limitations:row.limitations
