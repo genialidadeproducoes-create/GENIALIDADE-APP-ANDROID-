@@ -13,6 +13,7 @@ on:
       - "style.css"
       - "tests/**"
       - ".github/workflows/test-integrity.yml"
+      - ".github/workflows/pages.yml"
   pull_request:
     branches: [main]
     paths:
@@ -26,6 +27,7 @@ on:
       - "style.css"
       - "tests/**"
       - ".github/workflows/test-integrity.yml"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -41,6 +43,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Construir site para validar o artefato
+        run: npm run build:web
+      - name: Verificar arquivos publicados
+        run: |
+          test -s www/index.html
+          test -s www/app.js
+          test -s www/manifest.webmanifest
       - name: Verificar sintaxe
         run: npm run check:syntax
       - name: Executar testes isolados de integridade
