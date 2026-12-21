@@ -50,7 +50,9 @@ function entityOptions(type){
   agent:(db.agents||[]).map(x=>({id:x.id,title:x.name})),
   source:(db.evidences||[]).filter(x=>x.title&&x.kind).map(x=>({id:x.id,title:x.title})),
   evidence:(db.evidenceClaims||[]).map(x=>({id:x.id,title:x.title})),
-  indicator:(db.indicators||[]).map(x=>({id:x.id,title:x.name}))
+  indicator:(db.indicators||[]).map(x=>({id:x.id,title:x.name})),
+  consequenceCase:(db.consequenceCases||[]).map(x=>({id:x.id,title:x.impactType+" — "+x.period})),
+  icehInput:(db.icehInputs||[]).filter(x=>x.status!=="superseded").map(x=>({id:x.id,title:x.componentId+" — "+x.period}))
  }[type]||[];
  return '<option value="">Selecione</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
 }
