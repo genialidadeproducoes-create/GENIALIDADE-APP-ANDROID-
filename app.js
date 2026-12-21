@@ -99,6 +99,7 @@ function render(){
  const relationList=document.querySelector("#relationList");if(relationList)relationList.innerHTML=(db.relationships||[]).map(x=>'<article class="record"><b>'+esc(x.fromType)+' → '+esc(x.toType)+'</b><p>'+esc(x.role)+' · evidência: '+esc(x.evidenceId)+'</p></article>').join("")||'<p class="muted">Nenhuma relação explícita cadastrada.</p>';
  const indicatorList=document.querySelector("#indicatorList");if(indicatorList)indicatorList.innerHTML=(db.indicators||[]).map(x=>'<article class="record"><b>'+esc(x.name)+'</b><p>'+esc(x.value)+' '+esc(x.unit)+' · '+esc(x.period)+'</p><p class="muted">'+esc(x.dataClass)+' · '+esc(x.method)+'</p></article>').join("")||'<p class="muted">Nenhum indicador com linhagem cadastrado.</p>';
  const incidentList=document.querySelector("#incidentList");if(incidentList)incidentList.innerHTML=(db.incidents||[]).slice().reverse().map(x=>'<article class="record"><b>'+esc(x.title)+'</b><p>'+esc(x.status)+' · '+esc(x.detectedAt)+'</p></article>').join("")||'<p class="muted">Nenhum incidente registrado.</p>';
+ const auditList=document.querySelector("#auditList");if(auditList)auditList.innerHTML=(db.auditEvents||[]).slice().reverse().slice(0,20).map(x=>'<article class="record"><b>'+esc(x.action)+' · '+esc(x.entityType)+'</b><p>'+esc(x.entityId)+' · '+esc(x.occurredAt)+' · local</p></article>').join("")||'<p class="muted">Nenhum evento local de auditoria registrado.</p>';
  renderDashboard();
 }
 function renderDashboard(){
