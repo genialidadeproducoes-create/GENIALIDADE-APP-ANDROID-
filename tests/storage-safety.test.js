@@ -219,3 +219,8 @@ test("confirma a gravação apenas depois de ler o snapshot persistido", () => {
   assert.equal(storage.value, result.snapshot);
 });
 
+
+test("mantém o conteúdo bruto inválido como snapshot de rollback durante recuperação por importação", () => {
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(app, /persistedSnapshot=state\.issue\?state\.raw:state\.snapshot/);
+});
