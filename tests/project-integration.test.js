@@ -205,3 +205,19 @@ test("ICEH não aceita URL solta no indicador como substituta da URL da evidênc
  assert.equal(extracted.missing.includes("R2"),true);
  assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS");
 });
+
+test("ICEH rejeita IDs de evidência duplicados em vez de escolher um registro silenciosamente",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[{
+  icehComponent:"F3",value:7,unit:"índice",period:"2022",evidenceId:"ev-duplicada",
+  method:"Método",limitations:"Limite"
+ }]}];
+ const evidences=[
+  {id:"ev-duplicada",author:"Fonte A",url:"https://example.org/a",notes:"Limite A"},
+  {id:"ev-duplicada",author:"Fonte B",url:"https://example.org/b",notes:"Limite B"}
+ ];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("F3"),true);
+ assert.equal(extracted.rejected[0].reason,"ID_EVIDENCIA_AMBIGUO");
+});
