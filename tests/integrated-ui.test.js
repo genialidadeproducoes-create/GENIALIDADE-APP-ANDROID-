@@ -32,6 +32,12 @@ test("the ICEH input form stores pending candidates only", () => {
   assert.match(app, /dado ausente não será convertido em zero/);
 });
 
+test("ICEH input revisions preserve history and supersede the active revision", () => {
+  assert.match(app, /const history=db\\.icehInputs\\.filter/);
+  assert.match(app, /item\\.status!==\\"superseded\\"/);
+  assert.match(app, /appendLocalAudit\(\\"supersede\\"/);
+});
+
 test("the panel does not promote legacy source rows into claims", () => {
   assert.match(app, /evidences:data\.evidenceClaims\|\|\[\]/);
   assert.match(app, /sources,\s*$/);
