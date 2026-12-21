@@ -36,7 +36,7 @@
     period:indicator.period||study.periodLabel||"",source:evidence?.author||evidence?.title||indicator.source||"",
     sourceUrl:isHttpUrl(evidence?.url)?evidence.url:"",method:indicator.method||"",
     classification:indicator.classification||"",limitations:indicator.limitations||evidence?.notes||""};
-   if(evidence&&!entry.sourceUrl){
+   if(evidence?.url&&!entry.sourceUrl){
     rejected.push({component,reason:"URL_DA_EVIDENCIA_INVALIDA"});continue;
    }
    if(!evidence||!entry.evidence||!entry.sourceUrl||!entry.method||!entry.limitations){
