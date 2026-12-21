@@ -69,9 +69,9 @@ test("infers only unambiguous currency codes from monetary units", () => {
 });
 
 test("applies an explicit amount multiplier for values expressed in trillions or other scaled units", () => {
-  const record = {...valid, value:16.9, currencyReference:{...valid.currencyReference,amountMultiplier:1e12}};
+  const record = {...valid, value:16.9, unit:"trilhões de ienes (JPY)"};
   const result = convertCurrencyReference(record);
-  assert.ok(Math.abs(result[0].value - 16.9e12 * (1/81.67)) < 0.01);
+  assert.ok(Math.abs(result[0].value - 16.9e12 * valid.currencyReference.rates.USD) < 0.01);
 });
 test("accepts a documented quarterly average instead of mislabeling it as a daily spot rate", () => {
   const record = {
