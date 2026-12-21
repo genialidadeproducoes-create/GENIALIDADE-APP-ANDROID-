@@ -38,6 +38,13 @@ test("ICEH input revisions preserve history and supersede the active revision", 
   assert.match(app, /appendLocalAudit\("supersede"/);
 });
 
+test("the UI exposes agents, causal links, indicators and incidents", () => {
+  for (const id of ["agentForm","agentMsg","relationshipForm","relationFromType","relationFromId","relationToType","relationToId","relationEvidence","relationshipMsg","indicatorForm","indicatorSource","indicatorEvidence","indicatorMsg","incidentForm","incidentMsg"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(app, /ProjectIntegratedCore\.validateWorkspace\(coreWorkspace/);
+  assert.match(app, /refreshRelationSelects/);
+});
 test("the panel does not promote legacy source rows into claims", () => {
   assert.match(app, /evidences:data\.evidenceClaims\|\|\[\]/);
   assert.match(app, /const sources=/);
