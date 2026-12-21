@@ -6,10 +6,23 @@ const master=ICEH.getTrustedMasterReference();
 function completeComponent(id){
  return {
   value:100,normalized:true,validation:"Validado",
-  evidence:"EVD-"+id,normalizationReference:"REGRA-"+id,
+  evidence:"EVD-"+id,evidenceId:"EVD-"+id,evidenceLocator:"Tabela 1, linha 2",
+  normalizationReference:"REGRA-"+id,
   unit:"índice",period:"2022",source:"Fonte documental",
   sourceUrl:"https://example.org/"+id,method:"Método documentado",
-  classification:"observado",limitations:"Limitação documentada"
+  classification:"observado",limitations:"Limitação documentada",
+  ruleDefinition:"Definição operacional aprovada para teste",
+  universe:"Universo delimitado para teste",indicatorId:"SERIE-"+id,vintage:"vintage teste 2022",
+  frequency:"anual",direction:"Direção documentada para teste",
+  transformation:"Transformação documentada para teste",
+  normalizationFormula:"N(x) conforme regra de teste",scale:"0 a 100",
+  limits:"Limites definidos no cenário de teste",
+  outlierPolicy:"Regra de extremos documentada",missingDataPolicy:"Regra de faltantes documentada",
+  inputHash:"sha256:teste",calculationAuthor:"Autor de teste",
+  technicalReviewer:"Revisor técnico de teste",methodologicalReviewer:"Revisor metodológico de teste",
+  reproductionReference:"memoria/calculo/"+id,testReference:"teste-reproducao/"+id,
+  responsibleApprover:"Aprovador de teste",approvalDate:"2026-12-20",
+  approvalVersion:"1.0",approvalReference:"aprovacao/"+id
  };
 }
 function allComponents(){
@@ -28,6 +41,9 @@ test("preserva fórmula e pesos estruturais documentados como frações exatas",
  assert.ok(spec.components.slice(5).every(x=>x.numerator===1&&x.denominator===12));
  assert.equal(5/10+6/12,1);
  assert.equal(spec.individualWeightsStatus,"PESOS_ESTRUTURAIS_DOCUMENTADOS");
+ assert.equal(spec.components[0].ruleStatus,"REGRA_INDIVIDUAL_PENDENTE_DECISAO_ANTERIOR_PRESERVADA");
+ assert.equal(spec.components[2].ruleStatus,"REGRA_E_MEMORIA_INDIVIDUAL_PENDENTES_IBGE_CONCLUIDO");
+ assert.equal(spec.components[3].ruleStatus,"EVIDENCIA_PARCIAL_AGREGACAO_E_SCORE_NAO_REPRODUZIDOS");
 });
 test("reconhece a Versão-Mestre ICEH 1.0 adotada e distingue autoridade de cálculo",()=>{
  const spec=ICEH.getSpecification();
@@ -59,6 +75,17 @@ test("não libera score mesmo com onze entradas preenchidas enquanto as regras i
  assert.equal(result.score,null);
  assert.deepEqual(result.pendingRuleComponents,["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"]);
 });
+test("bloqueia dados com campos essenciais de reconciliação metodológica ausentes",()=>{
+ const components=allComponents();
+ components.F4={...completeComponent("F4"),direction:"",normalizationFormula:"",approvalReference:""};
+ const result=ICEH.evaluate({master,components});
+ assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
+ assert.equal(result.score,null);
+ const invalid=result.invalidComponents.find(item=>item.component==="F4");
+ assert.ok(invalid.problems.includes("DIRECAO_DA_METRICA_AUSENTE"));
+ assert.ok(invalid.problems.includes("FORMULA_DE_NORMALIZACAO_AUSENTE"));
+ assert.ok(invalid.problems.includes("APROVACAO_DOCUMENTAL_NAO_REFERENCIADA"));
+});
 test("não converte componentes ausentes em zero e mantém a pendência explícita",()=>{
  const result=ICEH.evaluate({master,components:{R1:completeComponent("R1")}});
  assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
@@ -77,14 +104,57 @@ test("registra entradas incompletas sem promovê-las a dados válidos",()=>{
  assert.ok(invalid.problems.includes("CLASSIFICACAO_NAO_ADMITIDA"));
 });
 
-test("separa os cinco resultados preliminares recuperados das seis lacunas sem alimentar o score",()=>{
+test("rejeita URLs de evidência com credenciais, espaços externos ou protocolo não HTTP",()=>{
+ const invalidUrls=[
+  "https://usuario:senha@example.org/documento",
+  " https://example.org/documento",
+  "https://example.org/documento ",
+  "ftp://example.org/documento",
+  "https://"
+ ];
+ for(const sourceUrl of invalidUrls){
+  const components=allComponents();
+  components.F3={...components.F3,sourceUrl};
+  const result=ICEH.evaluate({master,components});
+  assert.equal(result.score,null);
+  const invalid=result.invalidComponents.find(item=>item.component==="F3");
+  assert.ok(invalid, "F3 deve ser sinalizado para URL: "+sourceUrl);
+  assert.ok(invalid.problems.includes("URL_DA_FONTE_INVALIDA"));
+ }
+ const validComponents=allComponents();
+ validComponents.F3={...validComponents.F3,sourceUrl:"https://example.org/documento"};
+ const validResult=ICEH.evaluate({master,components:validComponents});
+ const validF3=validResult.invalidComponents.find(item=>item.component==="F3");
+ assert.ok(!validF3||!validF3.problems.includes("URL_DA_FONTE_INVALIDA"));
+});
+
+test("separa cinco resultados preliminares e discrimina as pendências dos onze componentes sem alimentar o score",()=>{
  const spec=ICEH.getSpecification();
  assert.equal(spec.preliminaryResults.length,5);
- assert.equal(spec.pendingComponents.length,6);
+ assert.equal(spec.pendingComponents.length,11);
  assert.ok(spec.preliminaryResults.every(item=>item.status==="PRELIMINAR_NAO_VALIDADO"));
  assert.ok(spec.preliminaryResults.every(item=>typeof item.displayValue==="string"));
  assert.deepEqual(spec.preliminaryResults.map(item=>item.parameter),["U4","U6","U7","U8","U11"]);
- assert.deepEqual(spec.pendingComponents.map(item=>item.parameter),["U1","U2","U3","U5","U9","U10"]);
+ assert.deepEqual(spec.pendingComponents.map(item=>item.parameter),["U1","U2","U3","U4","U5","U6","U7","U8","U9","U10","U11"]);
+ assert.ok(spec.pendingComponents.every(item=>item.reason.length>30));
+ assert.ok(spec.pendingComponents.every(item=>item.documentaryStatus));
+ assert.ok(spec.pendingComponents.every(item=>item.nextAction.length>30));
+ assert.ok(spec.pendingComponents.every(item=>item.authority==="DOC-ICEH-005"&&item.reconciliation==="DOC-ICEH-006"&&item.closurePlan==="DOC-ICEH-009"));
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U1").reason,/descrição individual não foi reproduzida/i);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U1").nextAction,/não atribuir indicador por semelhança/i);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U3").reason,/não redefinir a métrica nem reabrir a etapa do IBGE/i);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U3").documentaryStatus,/IBGE_CONCLUIDO/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U4").reason,/86,88\/100 é preliminar/i);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U6").reason,/−3,1% nominal/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U7").reason,/64,3%/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U8").reason,/23 moedas\/39 parceiros/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U9").reason,/SRC-F-018\/SRC-F-003/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U10").reason,/FSI 2017 possui 14 indicadores\/quatro subíndices/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U11").reason,/13 séries de eurobonds/);
+ assert.equal(spec.ibgeTable5Status,"CONCLUIDA_NAO_REPETIR");
+ assert.equal(spec.reconciliationDocument,"DOC-ICEH-006");
+ assert.equal(spec.closurePlanDocument,"DOC-ICEH-009");
+ assert.equal(spec.componentRuleClosureStatus,"11_REGRAS_INDIVIDUAIS_PENDENTES_OU_PARCIAIS");
  assert.equal(spec.preliminarySource.id,"DOC-ICEH-003");
  assert.equal(spec.preliminarySource.blobSha1,"9d20cacf4bd557197baf282858b3f3d6fc4df4ca");
  assert.equal(spec.preliminarySource.commitSha,"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3");

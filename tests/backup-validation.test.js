@@ -94,12 +94,56 @@ test("preserva grupo/instituição e estado não aplicável em backups sem conve
 
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
-  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"]) {
+  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"]) {
     assert.deepEqual(result[key], []);
   }
   assert.equal(Object.hasOwn(result, "icehScore"), false);
 });
 
+test("preserva candidatos ICEH rastreáveis sem permitir promoção a dados validados", () => {
+  const candidate = {
+    id: "iceh-candidate-1", eventId: "event-1", country: "Brasil", componentId: "R1",
+    value: 12.5, unit: "índice candidato", period: "2022", source: "Fonte oficial",
+    sourceUrl: "https://example.org/iceh", method: "Extração documentada",
+    classification: "observado", evidence: "Tabela 4, página 12", normalizationReference: "",
+    limitations: "Regra de normalização ainda não reconciliada",
+    normalized: false, validation: "Pendente", status: "PENDENTE_RECONCILIACAO", validated: false
+  };
+  const legacyResult = validateBackupData({events:[{id:"event-1"}],icehCandidates:[candidate]},catalog);
+  assert.equal(legacyResult.icehCandidates[0].componentId,"R1");
+  assert.equal(legacyResult.icehCandidates[0].validated,false);
+  assert.equal(legacyResult.icehCandidates[0].normalized,false);
+  assert.equal(legacyResult.icehCandidates[0].status,"PENDENTE_RECONCILIACAO");
+  assert.equal(legacyResult.icehCandidates[0].evidenceId,undefined);
+  assert.throws(()=>validateBackupData({
+    events:[{id:"event-1"}],
+    icehCandidates:[{...candidate,ruleDefinition:42}]
+  },catalog),/Metadado metodológico inválido/);
+  const linkedEvidence={id:"evidence-iceh-1",title:"Relatório ICEH",author:"Instituição",url:candidate.sourceUrl};
+  const linkedResult=validateBackupData({
+    events:[{id:"event-1"}],evidences:[linkedEvidence],
+    icehCandidates:[{...candidate,evidenceId:linkedEvidence.id}]
+  },catalog);
+  assert.equal(linkedResult.icehCandidates[0].evidenceId,linkedEvidence.id);
+  assert.throws(()=>validateBackupData({
+    events:[{id:"event-1"}],evidences:[linkedEvidence],
+    icehCandidates:[{...candidate,evidenceId:"evidence-inexistente"}]
+  },catalog),/Vínculo documental por ID inválido/);
+  assert.throws(()=>validateBackupData({
+    events:[{id:"event-1"}],evidences:[{...linkedEvidence,url:"https://outro.example.org/"}],
+    icehCandidates:[{...candidate,evidenceId:linkedEvidence.id}]
+  },catalog),/URL do candidato diverge/);
+  assert.throws(()=>validateBackupData({events:[{id:"event-1"}],icehCandidates:[{...candidate,validated:true}]},catalog),/não pode ser promovido/);
+  for(const sourceUrl of [
+    "javascript:alert(1)",
+    "https://usuario:senha@example.org/iceh",
+    " https://example.org/iceh",
+    "ftp://example.org/iceh"
+  ]){
+    assert.throws(()=>validateBackupData({events:[{id:"event-1"}],icehCandidates:[{...candidate,sourceUrl}]},catalog),/URL inválida/);
+  }
+});
+ 
 test("aceita backup íntegro com vínculos e ficha nacional válidos", () => {
   const result = validateBackupData(validData(), catalog);
   assert.equal(result.events[0].id, "event-1");

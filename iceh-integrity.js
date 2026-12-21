@@ -1,17 +1,17 @@
 "use strict";
 (function(root){
  const COMPONENTS=[
-  {id:"R1",parameter:"U1",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"CORRESPONDENCIA_APROVADA_DESCRITOR_E_NORMALIZACAO_PENDENTES"},
-  {id:"R2",parameter:"U2",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"DEFINICAO_INDIVIDUAL_NAO_TRANSCRITA"},
-  {id:"R3",parameter:"U3",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"CORRESPONDENCIA_APROVADA_DESCRITOR_E_NORMALIZACAO_PENDENTES"},
-  {id:"R4",parameter:"U4",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"DESCRITOR_RECUPERADO_REGRAS_PENDENTES"},
-  {id:"R5",parameter:"U5",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"CORRESPONDENCIA_APROVADA_DESCRITOR_E_NORMALIZACAO_PENDENTES"},
-  {id:"F1",parameter:"U6",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DESCRITOR_RECUPERADO_REGRAS_PENDENTES"},
-  {id:"F2",parameter:"U7",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DESCRITOR_RECUPERADO_REGRAS_PENDENTES"},
-  {id:"F3",parameter:"U8",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DESCRITOR_RECUPERADO_REGRAS_PENDENTES"},
-  {id:"F4",parameter:"U9",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DESCRITOR_RECUPERADO_REGRAS_PENDENTES"},
-  {id:"F5",parameter:"U10",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DESCRITOR_RECUPERADO_REGRAS_PENDENTES"},
-  {id:"F6",parameter:"U11",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DESCRITOR_RECUPERADO_REGRAS_PENDENTES"}
+  {id:"R1",parameter:"U1",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"REGRA_INDIVIDUAL_PENDENTE_DECISAO_ANTERIOR_PRESERVADA"},
+  {id:"R2",parameter:"U2",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"REGRA_INDIVIDUAL_PENDENTE"},
+  {id:"R3",parameter:"U3",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"REGRA_E_MEMORIA_INDIVIDUAL_PENDENTES_IBGE_CONCLUIDO"},
+  {id:"R4",parameter:"U4",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"EVIDENCIA_PARCIAL_AGREGACAO_E_SCORE_NAO_REPRODUZIDOS"},
+  {id:"R5",parameter:"U5",block:"R",numerator:1,denominator:10,label:"10%",ruleStatus:"REGRA_INDIVIDUAL_PENDENTE_DECISAO_ANTERIOR_PRESERVADA"},
+  {id:"F1",parameter:"U6",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DADOS_PARCIAIS_COMPARABILIDADE_E_NORMALIZACAO_PENDENTES"},
+  {id:"F2",parameter:"U7",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"DADOS_PARCIAIS_VINTAGE_E_REGRA_PENDENTES"},
+  {id:"F3",parameter:"U8",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"METODOLOGIA_EXTERNA_IDENTIFICADA_SERIE_E_SCORE_PENDENTES"},
+  {id:"F4",parameter:"U9",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"SERIE_UCRANIA_NAO_LOCALIZADA_PROVENIENCIA_2008_PENDENTE"},
+  {id:"F5",parameter:"U10",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"COMPOSICAO_E_SERIES_PENDENTES"},
+  {id:"F6",parameter:"U11",block:"F",numerator:1,denominator:12,label:"1/12",ruleStatus:"EVENTO_CONFIRMADO_REGRA_DE_PONTUACAO_PENDENTE"}
  ];
  const FORMULA="ICEH = 0,5R + 0,5F";
  const MASTER=Object.freeze({
@@ -32,12 +32,17 @@
   {component:"F6",parameter:"U11",displayValue:"100/100",status:"PRELIMINAR_NAO_VALIDADO",description:"Pontuação operacional preliminar associada à distressed debt exchange de 2022.",limitations:"Não interpretar como default de todas as obrigações, insolvência permanente ou perda integral. Recuperar definição de solvência/risco, gatilhos, escopo e regra de pontuação."}
  ]);
  const PENDING_COMPONENTS=Object.freeze([
-  {component:"R1",parameter:"U1",reason:"Definição individual não recuperada integralmente; faltam unidade, direção, limites, escala, normalização, série e memória de cálculo."},
-  {component:"R2",parameter:"U2",reason:"Definição individual não recuperada integralmente; não inferir a partir do componente agregado R."},
-  {component:"R3",parameter:"U3",reason:"Definição individual não recuperada integralmente; não imputar valor nem redistribuir pesos."},
-  {component:"R5",parameter:"U5",reason:"Definição individual não recuperada integralmente; eventual proxy precisa ser separado de observação direta."},
-  {component:"F4",parameter:"U9",reason:"Método DSR para famílias foi identificado, mas a série numérica ampla e o componente corporativo estão incompletos. A hierarquia de fontes de IND-F-002 também precisa ser reconciliada."},
-  {component:"F5",parameter:"U10",reason:"Método FSI 2.0 foi identificado; YTM corporativo, WIG-Ukraine e volatilidade de 30 dias são sinais, não score. Faltam série completa, fontes, períodos, unidade, ponderação e fórmula aprovada."}
+  {component:"R1",parameter:"U1",documentaryStatus:"REGRA_INDIVIDUAL_PENDENTE_DECISAO_ANTERIOR_PRESERVADA",statusLabel:"Regra individual pendente; decisão anterior preservada",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Consolidar literalmente a definição preservada na Versão-Mestre 1.0, registrar a referência documental e completar universo, unidade, período, direção, limites, escala, transformação e normalização. Não atribuir indicador por semelhança.",reason:"A decisão anterior e a correspondência devem ser preservadas, mas a descrição individual não foi reproduzida nos artefatos consultados. A regra individual continua pendente; preservar não significa inventar ou declarar a regra concluída."},
+  {component:"R2",parameter:"U2",documentaryStatus:"REGRA_INDIVIDUAL_PENDENTE",statusLabel:"Regra individual pendente",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Consolidar a definição e sua referência na Versão-Mestre 1.0; identificar fonte, universo, unidade, frequência, período, direção, transformação, limites, escala e normalização. Se a regra não estiver documentada, abrir pesquisa e decisão formal.",reason:"A descrição individual não foi reproduzida nas cópias acessíveis. Não deduzir a métrica pelo nome do bloco real nem por indicadores próximos."},
+  {component:"R3",parameter:"U3",documentaryStatus:"REGRA_E_MEMORIA_INDIVIDUAL_PENDENTES_IBGE_CONCLUIDO",statusLabel:"Regra e memória individuais pendentes; conferência do IBGE concluída",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Recuperar somente a definição, transformação e memória de cálculo já aprovadas; ligar a referência da Tabela 5 e a decisão anterior à ficha U3. Não repetir a leitura dos arquivos tab05.xls/tab05.ods.",reason:"A correspondência R3/U3 e a conferência da Tabela 5 do IBGE (edição 2024, referência 2010) estão concluídas. A regra/memória individual ainda precisa ser consolidada; não redefinir a métrica nem reabrir a etapa do IBGE."},
+  {component:"R4",parameter:"U4",documentaryStatus:"EVIDENCIA_PARCIAL_AGREGACAO_E_SCORE_NAO_REPRODUZIDOS",statusLabel:"Evidência parcial; agregação e score não reproduzidos",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Recuperar a fórmula de agregação, subcomponentes e pesos internos; ligar separadamente dano direto, estoque de capital e disponibilidade operacional/proxy, com unidade, período, população/amostra, limites e normalização de cada parcela. Reproduzir 86,88 somente se todos os insumos forem localizados.",reason:"Descritor recuperado: danos físicos, estoque de capital e disponibilidade operacional. RDNA1 e UNDP fornecem evidências de conceitos distintos; o 86,88/100 é preliminar. Não somar dano, perda econômica, necessidade de reconstrução e utilização empresarial sem regra aprovada."},
+  {component:"R5",parameter:"U5",documentaryStatus:"REGRA_INDIVIDUAL_PENDENTE_DECISAO_ANTERIOR_PRESERVADA",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Consolidar a redação, métrica, unidade, universo, direção, limites, escala, transformação, fontes e cálculo aprovados na Versão-Mestre 1.0. Distinguir observação direta de proxy.",reason:"A decisão anterior e a correspondência devem ser preservadas, mas a descrição individual e a memória não foram reproduzidas nas cópias consultadas. Não substituir por proxy ou indicador vizinho."},
+  {component:"F1",parameter:"U6",documentaryStatus:"DADOS_OFICIAIS_PARCIAIS_COMPARABILIDADE_E_NORMALIZACAO_PENDENTES",statusLabel:"Dados oficiais parciais; comparabilidade e normalização pendentes",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Conciliar crédito amplo versus empréstimos bancários, setores, moeda, nominal/real, estoque/fluxo, datas e deflator. Recuperar a transformação ICEH aprovada e extrair a série oficial correta; não escolher automaticamente um dos percentuais.",reason:"Descritor recuperado: crédito. Para Ucrânia 2022, IMF publicou −3,1% nominal para crédito ao não-governo; NBU publicou −8,2% para NFC e −15,2% para famílias; a Fase 2 registra −23,46% real como base preliminar de U6=100/100. Esses perímetros e conceitos não são intercambiáveis. No piloto 2008, BIS credit-to-GDP tem 16 trimestres e representa estoque relativo ao PIB, não fluxo nem perda."},
+  {component:"F2",parameter:"U7",documentaryStatus:"DADOS_OFICIAIS_PARCIAIS_VINTAGE_E_REGRA_PENDENTES",statusLabel:"Dados oficiais parciais; vintage e regra pendentes",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Resolver a diferença 64,3% versus 64,5% por vintage/definição; registrar denominador, data-base, vencimento residual/original, ativos elegíveis, unidade e frequência. Manter cobertura de dívida separada de meses de importação; recuperar a transformação aprovada.",reason:"Descritor recuperado: liquidez. IMF Fourth Review 2024 registra 64,3% de cobertura de reservas sobre dívida de curto prazo por vencimento residual em 2022, enquanto a base preliminar registra 64,5%; IMF 2026 informa US$28,5 bi e 3,8 meses de importações futuras. São medidas e vintages distintos. No piloto 2008, HLA, WRESBAL, WALCL e TED somam 29 observações de escopos/unidades diferentes e não podem ser somadas."},
+  {component:"F3",parameter:"U8",documentaryStatus:"METODOLOGIA_EXTERNA_IDENTIFICADA_SERIE_VINTAGE_E_SCORE_PENDENTES",statusLabel:"Metodologia externa identificada; série, vintage e score pendentes",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Arquivar a extração oficial NBU com vintage e níveis exatos; conferir série, convenção, frequência, índice e pesos da cesta. Distinguir NEER de REER e recuperar a direção/normalização ICEH aprovada antes de reproduzir U8.",reason:"Descritor recuperado: câmbio. A metodologia NBU descreve cesta de 23 moedas/39 parceiros e pesos comerciais revistos anualmente; Rússia/Belarus têm pesos zerados desde março de 2022. Os níveis preliminares 46,9→37,2 e −20,68% são espelhados/arredondados, não uma extração primária reconciliada. O piloto 2008 BIS broad EER tem 48 meses, base 2020=100, e não equivale a taxa bilateral nem a REER."},
+  {component:"F4",parameter:"U9",documentaryStatus:"SERIE_UCRANIA_NAO_LOCALIZADA_PROVENIENCIA_2008_PENDENTE",statusLabel:"Série da Ucrânia não localizada; proveniência de 2008 pendente",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Para Ucrânia 2022, localizar fonte primária com série e perímetro adequados. Para 2008, exportar diretamente BIS Q.US.P, registrar vintage e comparar 2007-Q1–2010-Q4 1:1; reconciliar SRC-F-018/SRC-F-003 e a cadeia indicador–evidência–fonte. Não confundir DSR com DSTI amostral.",reason:"Descritor recuperado: juros e financiamento. BIS define DSR como juros mais amortizações sobre renda, mas a documentação consultada não lista Ucrânia na cobertura de 32 economias. A série norte-americana de 2008 não pode ser usada como proxy ucraniana. Em 2008, há divergência SRC-F-018/SRC-F-003: as 16 observações estão ligadas a SRC-F-003, enquanto cadastro-resumo/evidência apontam SRC-F-018; exportação direta e reconciliação 1:1 ainda faltam."},
+  {component:"F5",parameter:"U10",documentaryStatus:"CANDIDATOS_IDENTIFICADOS_COMPOSICAO_E_SERIES_PENDENTES",statusLabel:"Candidatos identificados; composição e séries pendentes",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Fixar, por decisão documentada, qual versão metodológica FSI é a aprovada; registrar variáveis, pesos/correlações, frequência, fontes, direção, normalização e combinação. Obter séries completas e permissões de uso. Não misturar FSI 2017/2.0, YTM, WIG-Ukraine, VIX e OAS sem regra expressa.",reason:"Descritor recuperado: mercados financeiros. FSI 2017 possui 14 indicadores/quatro subíndices; FSI 2.0 possui 20 indicadores/cinco subíndices. No piloto 2008, VIX tem apenas cinco datas selecionadas e OAS corporativo não foi extraído; S&P 500 é contextual. Os sinais não constituem score nem podem ser combinados por inferência."},
+  {component:"F6",parameter:"U11",documentaryStatus:"EVENTO_CONFIRMADO_REGRA_DE_PONTUACAO_PENDENTE",statusLabel:"Evento confirmado; regra de pontuação pendente",authority:"DOC-ICEH-005",reconciliation:"DOC-ICEH-006",closurePlan:"DOC-ICEH-009",nextAction:"Recuperar a regra ICEH para evento, gatilho, instrumentos e obrigações abrangidas, data, duração, escopo e saída da escala. Distinguir reperfilamento/reestruturação, DDE, default seletivo e insolvência; documentar dados e memória antes de reproduzir o preliminar.",reason:"Descritor recuperado: solvência e risco. O Ministério das Finanças confirma alteração de 13 séries de eurobonds soberanos/GDP warrants e apoio de cerca de 75% do principal. A transação confirma evento de gestão/reperfilamento; não prova default de todas as obrigações nem insolvência permanente. U11=100/100 permanece preliminar."}
  ]);
  const PRELIMINARY_SOURCE=Object.freeze({
   id:"DOC-ICEH-003",
@@ -74,6 +79,31 @@
    url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/59e22cc133b3fb86f56360b850a9576525f77de1/DOCUMENTACAO/AUDITORIA_COBERTURA_FINANCEIRA_2008_V13_V14.md"
   }
  });
+ const REQUIRED_RULE_METADATA=Object.freeze([
+  ["evidenceLocator","LOCALIZADOR_DA_EVIDENCIA_AUSENTE"],
+  ["ruleDefinition","DEFINICAO_OPERACIONAL_AUSENTE"],
+  ["universe","UNIVERSO_E_COBERTURA_AUSENTES"],
+  ["indicatorId","ID_DO_INDICADOR_AUSENTE"],
+  ["vintage","VINTAGE_E_DATA_DE_EXTRACAO_AUSENTES"],
+  ["frequency","FREQUENCIA_AUSENTE"],
+  ["direction","DIRECAO_DA_METRICA_AUSENTE"],
+  ["transformation","TRANSFORMACAO_E_AGREGACAO_AUSENTES"],
+  ["normalizationFormula","FORMULA_DE_NORMALIZACAO_AUSENTE"],
+  ["scale","ESCALA_E_ANCORAS_AUSENTES"],
+  ["limits","LIMITES_E_PARAMETROS_AUSENTES"],
+  ["outlierPolicy","TRATAMENTO_DE_EXTREMOS_AUSENTE"],
+  ["missingDataPolicy","TRATAMENTO_DE_DADOS_AUSENTES_AUSENTE"],
+  ["inputHash","HASH_DOS_INSUMOS_AUSENTE"],
+  ["calculationAuthor","AUTOR_DO_CALCULO_AUSENTE"],
+  ["technicalReviewer","REVISOR_TECNICO_AUSENTE"],
+  ["methodologicalReviewer","REVISOR_METODOLOGICO_AUSENTE"],
+  ["reproductionReference","MEMORIA_DE_CALCULO_NAO_REFERENCIADA"],
+  ["testReference","TESTE_INDEPENDENTE_NAO_REFERENCIADO"],
+  ["responsibleApprover","RESPONSAVEL_PELA_APROVACAO_AUSENTE"],
+  ["approvalDate","DATA_DA_APROVACAO_AUSENTE"],
+  ["approvalVersion","VERSAO_APROVADA_AUSENTE"],
+  ["approvalReference","APROVACAO_DOCUMENTAL_NAO_REFERENCIADA"]
+ ]);
  const RECONCILED_COMPONENT_RULES=Object.freeze([]);
  function getSpecification(){
   return {
@@ -89,6 +119,11 @@
    masterRegistryStatus:"VERSAO_MESTRE_1_0_ADOTADA",
    masterDocumentBlobSha1:MASTER.documentBlobSha1,
    masterDocumentUrl:MASTER.sourceUrl,
+   reconciliationDocument:"DOC-ICEH-006",
+   closurePlanDocument:"DOC-ICEH-009",
+   requiredRuleMetadata:REQUIRED_RULE_METADATA.map(([field,problem])=>({field,problem})),
+   ibgeTable5Status:"CONCLUIDA_NAO_REPETIR",
+   componentRuleClosureStatus:"11_REGRAS_INDIVIDUAIS_PENDENTES_OU_PARCIAIS",
    calculationEnabled:RECONCILED_COMPONENT_RULES.length===COMPONENTS.length,
    calculationGate:"RECONCILIACAO_DAS_REGRAS_INDIVIDUAIS_DOS_COMPONENTES"
   };
@@ -101,7 +136,12 @@
    master.documentBlobSha1===MASTER.documentBlobSha1&&master.sourceUrl===MASTER.sourceUrl);
  }
  function validHttpUrl(value){
-  try{const url=new URL(String(value||""));return url.protocol==="https:"||url.protocol==="http:";}catch(_){return false;}
+  if(typeof value!=="string"||!value||value!==value.trim())return false;
+  try{
+   const url=new URL(value);
+   return (url.protocol==="https:"||url.protocol==="http:")&&
+    Boolean(url.hostname)&&!url.username&&!url.password;
+  }catch(_){return false;}
  }
  function evaluate(input){
   const data=input&&typeof input==="object"?input:{};
@@ -126,6 +166,10 @@
    if(!String(item.method||"").trim())problems.push("METODO_AUSENTE");
    if(!String(item.limitations||"").trim())problems.push("LIMITACOES_AUSENTES");
    if(!["observado","derivado","estimativa","proxy"].includes(item.classification))problems.push("CLASSIFICACAO_NAO_ADMITIDA");
+   if(!String(item.evidenceId||"").trim()||item.evidence!==item.evidenceId)problems.push("ID_DA_EVIDENCIA_NAO_RECONCILIADO");
+   for(const [field,problem] of REQUIRED_RULE_METADATA){
+    if(typeof item[field]!=="string"||!item[field].trim())problems.push(problem);
+   }
    if(problems.length)invalid.push({component:spec.id,problems});
   }
   if(!isTrustedMaster(master)){

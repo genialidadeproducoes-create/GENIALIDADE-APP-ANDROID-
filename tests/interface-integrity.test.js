@@ -95,6 +95,7 @@ test("cada destino da navegação principal aparece uma única vez", () => {
 
 const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const icehSource = fs.readFileSync(path.join(root, "iceh-integrity.js"), "utf8");
+const backupSource = fs.readFileSync(path.join(root, "backup-validation.js"), "utf8");
 
 const closureReport = fs.readFileSync(path.join(root, "docs", "RELATORIO-FECHAMENTO-CATALOGO-2026-12-20.md"), "utf8");
 
@@ -118,7 +119,7 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
   assert.ok(html.includes("PEND-001 está concluída"));
   assert.ok(appSource.includes("initIcehIntegrity()"));
   assert.ok(appSource.includes("ICEHIntegrity.getTrustedMasterReference()"));
-  assert.ok(appSource.includes("ICEHIntegrity.evaluate({master,components:{}})"));
+  assert.ok(appSource.includes("ICEHIntegrity.evaluate({master,components:icehComponentsForSelectedContext()}"));
   assert.ok(appSource.includes("const master=window.ICEHIntegrity.getTrustedMasterReference()"));
   assert.ok(appSource.includes("Estado do motor:"));
   assert.ok(appSource.includes("spec.masterRegistryStatus"));
@@ -144,6 +145,14 @@ test("o ICEH exibe resultados preliminares e lacunas por componente sem promovê
  assert.ok(icehSource.includes("PRELIMINARY_RESULTS"));
  assert.ok(icehSource.includes("PRELIMINAR_NAO_VALIDADO"));
  assert.ok(icehSource.includes("PENDING_COMPONENTS"));
+ assert.match(appSource,/Estado documental:/);
+ assert.match(appSource,/Próxima ação verificável:/);
+ assert.match(appSource,/item\.statusLabel\|\|item\.documentaryStatus/);
+ assert.ok(icehSource.includes("statusLabel:"));
+ assert.match(appSource,/item\.nextAction/);
+ assert.match(icehSource,/DOC-ICEH-005/);
+ assert.match(icehSource,/DOC-ICEH-006/);
+ assert.match(icehSource,/DOC-ICEH-009/);
 });
 test("a calculadora distingue causas, propagação, impactos e categorias de perdas", () => {
   assert.match(html, /Causas e relações causais documentadas/);
@@ -237,15 +246,36 @@ test("o Painel exibe o estado integrado dos módulos sem liberar score ou valida
   assert.match(integration,/possibleOverlapGroupCount/);
   assert.match(css,/\.integration-grid/);
 });
+test("a exclusão e a gravação preservam os vínculos dos candidatos ICEH",()=>{
+ assert.match(appSource,/db=validateBackupData\(db\)/);
+ assert.match(appSource,/icehCandidate:"icehCandidates"/);
+ assert.match(appSource,/db\.icehCandidates\|\|\[\]/);
+ assert.match(appSource,/data-delete="icehCandidate"/);
+ assert.match(appSource,/db\.icehCandidates\|\|\[\]\)\]\.filter\(x=>x\.eventId===b\.dataset\.id\)/);
+ assert.match(appSource,/toLocaleLowerCase\("pt-BR"\)/);
+});
+test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e alimenta o contexto selecionado sem liberar score",()=>{
+  assert.ok(html.includes('id="icehCandidateForm"'));
+  assert.ok(html.includes('id="icehCandidateContext"'));
+  assert.match(appSource,/icehCandidates:\[\]/);
+  assert.match(appSource,/icehComponents:icehComponentsForSelectedContext\(\)/);
+  assert.match(appSource,/status:"PENDENTE_RECONCILIACAO",validated:false/);
+  assert.match(appSource,/normalized:false,validation:"Pendente"/);
+  assert.match(appSource,/records\.length!==1/);
+  assert.match(appSource,/duplicates\.push\(componentId\)/);
+  assert.match(appSource,/componentes com registro único/);
+  assert.match(backupSource,/Candidato ICEH não pode ser promovido/);
+  assert.match(icehSource,/PENDENTE_REGRAS_COMPONENTE/);
+});
 test("o módulo de integração está disponível no cache offline atualizado",()=>{
   const serviceWorker=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-  assert.match(serviceWorker,/genialidade-app-shell-v47/);
+  assert.match(serviceWorker,/genialidade-app-shell-v48/);
   assert.match(serviceWorker,/"\.\/project-integration\.js"/);
 });
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v47/);
+  assert.match(serviceWorker, /genialidade-app-shell-v48/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -269,5 +299,5 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v47/);
+  assert.match(serviceWorker, /genialidade-app-shell-v48/);
 });
