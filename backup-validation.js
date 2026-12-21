@@ -125,11 +125,28 @@
       if (!icehClassifications.has(candidate.classification)) {
         throw new Error("Classificação inválida em candidato ICEH");
       }
+      if (candidate.sourceUrl !== candidate.sourceUrl.trim()) {
+        throw new Error("URL inválida em candidato ICEH");
+      }
       let candidateUrl;
       try { candidateUrl = new URL(candidate.sourceUrl); }
       catch (_) { throw new Error("URL inválida em candidato ICEH"); }
-      if (candidateUrl.protocol !== "http:" && candidateUrl.protocol !== "https:") {
+      if ((candidateUrl.protocol !== "http:" && candidateUrl.protocol !== "https:") ||
+          !candidateUrl.hostname || candidateUrl.username || candidateUrl.password) {
         throw new Error("URL inválida em candidato ICEH");
+      }
+      if (candidate.evidenceId !== undefined) {
+        if (typeof candidate.evidenceId !== "string" || !candidate.evidenceId.trim() ||
+            !(data.evidences || []).some(item => item.id === candidate.evidenceId)) {
+          throw new Error("Vínculo documental por ID inválido em candidato ICEH");
+        }
+        const linkedEvidence = (data.evidences || []).find(item => item.id === candidate.evidenceId);
+        if (typeof linkedEvidence.url !== "string" || linkedEvidence.url !== candidate.sourceUrl) {
+          throw new Error("URL do candidato diverge da fonte documental vinculada");
+        }
+        if (linkedEvidence.eventId && linkedEvidence.eventId !== candidate.eventId) {
+          throw new Error("Fonte documental vinculada a outro acontecimento");
+        }
       }
       if (candidate.status !== "PENDENTE_RECONCILIACAO" || candidate.validated !== false || candidate.normalized !== false) {
         throw new Error("Candidato ICEH não pode ser promovido a dado validado ou normalizado");
