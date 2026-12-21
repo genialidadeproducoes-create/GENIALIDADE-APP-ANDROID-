@@ -203,5 +203,5 @@ test("ICEH não aceita URL solta no indicador como substituta da URL da evidênc
  const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
  assert.equal(extracted.matchedCount,0);
  assert.equal(extracted.missing.includes("R2"),true);
- assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_OU_METADADOS_INCOMPLETOS");
+ assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS");
 });
