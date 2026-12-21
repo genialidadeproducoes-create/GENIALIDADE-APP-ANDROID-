@@ -135,11 +135,12 @@ test("carrega módulos de catálogo, validação e formato antes da aplicação"
 
 test("inclui o módulo de formato no cache offline versionado", () => {
   const sw = fs.readFileSync(path.join(projectRoot, "sw.js"), "utf8");
-  assert.match(sw, /genialidade-app-shell-v35/);
+  assert.match(sw, /genialidade-app-shell-v36/);
   assert.match(sw, /["']\.\/backup-format\.js["']/);
   assert.match(sw, /["']\.\/storage-safety\.js["']/);
   assert.match(sw, /["']\.\/integrated-core\.js["']/);
   assert.match(sw, /["']\.\/legacy-migration\.js["']/);
+  assert.match(sw, /["']\.\/legacy-migration-transaction\.js["']/);
   assert.match(sw, /["']\.\/legacy-migration-preview\.js["']/);
 });
 
@@ -149,5 +150,6 @@ test("copia o módulo de formato para a distribuição web", () => {
   assert.match(pkg.scripts["build:web"], /storage-safety\.js/);
   assert.match(pkg.scripts["build:web"], /integrated-core\.js/);
   assert.match(pkg.scripts["build:web"], /legacy-migration\.js/);
+  assert.match(pkg.scripts["build:web"], /legacy-migration-transaction\.js/);
   assert.match(pkg.scripts["build:web"], /legacy-migration-preview\.js/);
 });

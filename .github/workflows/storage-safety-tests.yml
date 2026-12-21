@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - fix/verified-storage-rollback-v1
+      - feat/legacy-migration-preview-verified-v1
     paths:
       - "storage-safety.js"
       - "app.js"
@@ -17,6 +18,7 @@ on:
       - "catalogo.js"
       - "integrated-core.js"
       - "legacy-migration.js"
+      - "legacy-migration-transaction.js"
       - "legacy-migration-preview.js"
       - "manifest.webmanifest"
       - "sw.js"
