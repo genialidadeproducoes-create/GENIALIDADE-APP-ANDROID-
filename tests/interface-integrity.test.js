@@ -301,3 +301,14 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   }
   assert.match(serviceWorker, /genialidade-app-shell-v48/);
 });
+
+test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas do ICEH",()=>{
+ assert.match(appSource,/iceh\.linkedEvidenceComponentCount/);
+ assert.match(appSource,/iceh\.missingComponents\.join/);
+ assert.match(appSource,/iceh\.rejectedCandidates/);
+ assert.match(appSource,/Candidaturas rejeitadas e motivos/);
+ const integrationSource=fs.readFileSync(path.join(root,"project-integration.js"),"utf8");
+ assert.match(integrationSource,/ID_EVIDENCIA_AMBIGUO/);
+ assert.match(integrationSource,/icehContext/);
+ assert.match(appSource,/selectedIcehIntegrationContext/);
+});
