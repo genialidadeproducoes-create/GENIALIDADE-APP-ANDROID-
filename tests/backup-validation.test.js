@@ -115,6 +115,10 @@ test("preserva candidatos ICEH rastreáveis sem permitir promoção a dados vali
   assert.equal(legacyResult.icehCandidates[0].normalized,false);
   assert.equal(legacyResult.icehCandidates[0].status,"PENDENTE_RECONCILIACAO");
   assert.equal(legacyResult.icehCandidates[0].evidenceId,undefined);
+  assert.throws(()=>validateBackupData({
+    events:[{id:"event-1"}],
+    icehCandidates:[{...candidate,ruleDefinition:42}]
+  },catalog),/Metadado metodológico inválido/);
   const linkedEvidence={id:"evidence-iceh-1",title:"Relatório ICEH",author:"Instituição",url:candidate.sourceUrl};
   const linkedResult=validateBackupData({
     events:[{id:"event-1"}],evidences:[linkedEvidence],
