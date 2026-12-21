@@ -46,7 +46,7 @@
     }
     for (const relation of data.relationships) {
       if (!nonBlank(relation.fromType) || !nonBlank(relation.fromId) || !nonBlank(relation.toType) || !nonBlank(relation.toId) || !nonBlank(relation.role)) throw new Error("Vínculo sem origem, destino ou papel explícito.");
-      const allowed = { event: "events", agent: "agents", source: "sources", evidence: "evidences", indicator: "indicators" };
+      const allowed = { event: "events", agent: "agents", source: "sources", evidence: "evidences", indicator: "indicators", consequenceCase: "consequenceCases", icehInput: "icehInputs" };
       const from = allowed[relation.fromType], to = allowed[relation.toType];
       if (!from || !to) throw new Error("Tipo de entidade não reconhecido no vínculo.");
       requireRef(from, relation.fromId, "de origem");
