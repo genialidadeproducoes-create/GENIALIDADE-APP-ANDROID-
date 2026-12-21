@@ -58,7 +58,7 @@ function icehCandidateAuditForSelectedContext(){
  const context=selectedIcehCandidateContext(),grouped=new Map();
  if(!context)return {components:{},presentCount:0,duplicates:[]};
  for(const row of db.icehCandidates||[]){
-  if(row.eventId!==context[0]||row.country!==context[1]||row.period!==context[2])continue;
+  if(icehCandidateContextKey(row)!==JSON.stringify(context))continue;
   if(!grouped.has(row.componentId))grouped.set(row.componentId,[]);
   grouped.get(row.componentId).push(row);
  }
