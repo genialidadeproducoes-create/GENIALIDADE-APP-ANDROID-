@@ -151,7 +151,7 @@
   const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification(),data.icehContext);
   const components={...extracted.components,...(isObject(data.icehComponents)?data.icehComponents:{})};
   const evidenceIdCounts=new Map();
-  for(const evidence of evidences){
+  for(const evidence of list(data.evidences)){
    if(typeof evidence?.id!=="string"||!evidence.id.trim())continue;
    evidenceIdCounts.set(evidence.id,(evidenceIdCounts.get(evidence.id)||0)+1);
   }
