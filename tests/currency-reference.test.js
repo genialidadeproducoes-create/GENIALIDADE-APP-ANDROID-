@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { inferCurrencyCode, convertCurrencyReference } = require("../currency-reference.js");
+const { inferCurrencyCode, inferCurrencyScale, convertCurrencyReference } = require("../currency-reference.js");
 
 const valid = {
   value: 1000,
@@ -61,6 +61,9 @@ test("infers only unambiguous currency codes from monetary units", () => {
   assert.equal(inferCurrencyCode("bilhões de US$"), "USD");
   assert.equal(inferCurrencyCode("bilhões de euros"), "EUR");
   assert.equal(inferCurrencyCode("bilhões de HKD"), "HKD");
+  assert.equal(inferCurrencyScale("trilhões de JPY"), 1e12);
+  assert.equal(inferCurrencyScale("bilhões de USD"), 1e9);
+  assert.equal(inferCurrencyScale("milhões de EUR"), 1e6);
   assert.equal(inferCurrencyCode("pessoas"), null);
   assert.equal(inferCurrencyCode("dólares"), null);
 });
