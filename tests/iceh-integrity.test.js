@@ -90,6 +90,11 @@ test("separa cinco resultados preliminares e discrimina as pendências dos onze 
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U1").reason,/preservar.*aprovados/i);
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U3").reason,/não repetir a leitura da Tabela 5/i);
  assert.match(spec.pendingComponents.find(item=>item.parameter==="U9").reason,/SRC-F-018\/SRC-F-003/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U6").reason,/16 trimestres/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U7").reason,/29 observações/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U8").reason,/48 observações mensais/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U10").reason,/OAS corporativo ainda não foi extraído/);
+ assert.match(spec.pendingComponents.find(item=>item.parameter==="U11").reason,/CET1 trimestral/);
  assert.equal(spec.preliminarySource.id,"DOC-ICEH-003");
  assert.equal(spec.preliminarySource.blobSha1,"9d20cacf4bd557197baf282858b3f3d6fc4df4ca");
  assert.equal(spec.preliminarySource.commitSha,"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3");
