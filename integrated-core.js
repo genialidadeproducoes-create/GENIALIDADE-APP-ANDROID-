@@ -36,6 +36,9 @@
     for (const source of data.sources) {
       if (!nonBlank(source.title) || !nonBlank(source.kind)) throw new Error("Fonte sem título ou tipo.");
     }
+    for (const agent of data.agents) {
+      if (!nonBlank(agent.name) || !nonBlank(agent.kind) || !nonBlank(agent.role)) throw new Error("Agente sem nome, categoria ou papel documentado.");
+    }
     for (const evidence of data.evidences) {
       if (!nonBlank(evidence.title) || !nonBlank(evidence.locator) || !nonBlank(evidence.claim)) throw new Error("Evidência exige título, afirmação delimitada e localizador.");
       requireRef("sources", evidence.sourceId, "de fonte da evidência");
