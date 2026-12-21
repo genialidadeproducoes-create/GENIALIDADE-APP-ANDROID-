@@ -238,6 +238,14 @@ test("o Painel exibe o estado integrado dos módulos sem liberar score ou valida
   assert.match(integration,/possibleOverlapGroupCount/);
   assert.match(css,/\.integration-grid/);
 });
+test("a exclusão e a gravação preservam os vínculos dos candidatos ICEH",()=>{
+ assert.match(appSource,/db=validateBackupData\(db\)/);
+ assert.match(appSource,/icehCandidate:"icehCandidates"/);
+ assert.match(appSource,/db\.icehCandidates\|\|\[\]/);
+ assert.match(appSource,/data-delete="icehCandidate"/);
+ assert.match(appSource,/db\.icehCandidates\|\|\[\]\)\]\.filter\(x=>x\.eventId===b\.dataset\.id\)/);
+ assert.match(appSource,/toLocaleLowerCase\("pt-BR"\)/);
+});
 test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e alimenta o contexto selecionado sem liberar score",()=>{
   assert.ok(html.includes('id="icehCandidateForm"'));
   assert.ok(html.includes('id="icehCandidateContext"'));
