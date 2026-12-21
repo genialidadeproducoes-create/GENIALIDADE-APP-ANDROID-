@@ -14,6 +14,7 @@ function load(){
 }
 function save(){
  if(loadIssue){alert("Os dados locais anteriores apresentam uma estrutura inválida e foram preservados para recuperação. Exporte o arquivo bruto antes de qualquer tentativa de substituição.");return false;}
+ try{db=validateBackupData(db);}catch(error){alert("Alteração recusada para preservar a integridade dos vínculos: "+error.message);return false;}
  const result=window.StorageSafety.writeSnapshot(()=>localStorage,KEY,db,persistedSnapshot);
  if(!result.success){
   if(result.restoredData!==null)db=result.restoredData;
@@ -47,7 +48,7 @@ function findEvent(eventId){
 function options(){
  return '<option value="">Selecione</option>'+window.EventReference.listEventOptions(db.events,window.EVENT_CATALOG||[]).map(event=>'<option value="'+esc(event.id)+'">'+esc(event.title)+' · '+esc(event.origin)+'</option>').join("");
 }
-function icehCandidateContextKey(row){return JSON.stringify([row.eventId,row.country,row.period]);}
+function icehCandidateContextKey(row){return JSON.stringify([String(row.eventId||"").trim(),String(row.country||"").trim().toLocaleLowerCase("pt-BR"),String(row.period||"").trim().toLocaleUpperCase("pt-BR")]);}
 function selectedIcehCandidateContext(){
  const select=document.querySelector("#icehCandidateContext");
  if(!select||!select.value)return null;
@@ -94,7 +95,7 @@ function render(){
  }
  const candidateRows=(db.icehCandidates||[]).slice().reverse();
  const candidateList=document.querySelector("#icehCandidateList");
- if(candidateList)candidateList.innerHTML=candidateRows.map(row=>'<article class="record"><b>'+esc(row.componentId)+' — '+esc(findEvent(row.eventId)?.title||"Acontecimento não localizado")+' / '+esc(row.country)+'</b><p><b>Período:</b> '+esc(row.period)+' · <b>Valor candidato:</b> '+esc(row.value)+' '+esc(row.unit)+'</p><p><b>Fonte:</b> '+esc(row.source)+' · <a href="'+esc(safeHref(row.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a></p><p><b>Evidência:</b> '+esc(row.evidence)+'</p><p><b>Classe:</b> '+esc(row.classification)+' · <b>Estado:</b> PENDENTE DE RECONCILIAÇÃO</p><p><b>Limitações:</b> '+esc(row.limitations)+'</p></article>').join("")||'<p class="muted">Nenhuma entrada candidata registrada. Os resultados preliminares continuam separados e não são importados automaticamente.</p>';
+ if(candidateList)candidateList.innerHTML=candidateRows.map(row=>'<article class="record"><b>'+esc(row.componentId)+' — '+esc(findEvent(row.eventId)?.title||"Acontecimento não localizado")+' / '+esc(row.country)+'</b><p><b>Período:</b> '+esc(row.period)+' · <b>Valor candidato:</b> '+esc(row.value)+' '+esc(row.unit)+'</p><p><b>Fonte:</b> '+esc(row.source)+' · <a href="'+esc(safeHref(row.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a></p><p><b>Evidência:</b> '+esc(row.evidence)+'</p><p><b>Classe:</b> '+esc(row.classification)+' · <b>Estado:</b> PENDENTE DE RECONCILIAÇÃO</p><p><b>Limitações:</b> '+esc(row.limitations)+'</p><button type="button" data-delete="icehCandidate" data-id="'+esc(row.id)+'">Excluir candidato</button></article>').join("")||'<p class="muted">Nenhuma entrada candidata registrada. Os resultados preliminares continuam separados e não são importados automaticamente.</p>';
  const candidateStatus=document.querySelector("#icehCandidateStatus");
  if(candidateStatus){const audit=icehCandidateAuditForSelectedContext();candidateStatus.textContent=candidateRows.length+" entrada(s) candidata(s) preservada(s). Contexto selecionado: "+audit.presentCount+"/11 componentes com registro único; "+audit.duplicates.length+" componente(s) duplicado(s) excluído(s) da integração. Nenhuma entrada está validada ou normalizada."; }
  const eventList=document.querySelector("#eventList");if(eventList)eventList.innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
@@ -300,7 +301,7 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventD
   if(save()){form.reset();const status=document.querySelector("#icehCandidateStatus");if(status)status.textContent="Entrada registrada como candidata pendente. A regra oficial ainda não foi reconciliada; nenhum score foi liberado.";}
  });
  document.querySelector("#icehCandidateContext")?.addEventListener("change",()=>{initIcehIntegrity();renderDashboard();});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies",icehCandidate:"icehCandidates"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[]),...(db.icehCandidates||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 const recoveryBtn=document.querySelector("#exportRecoveryBtn");
 const normalExportBtn=document.querySelector("#exportBtn");
 if(normalExportBtn)normalExportBtn.disabled=!!loadIssue;
