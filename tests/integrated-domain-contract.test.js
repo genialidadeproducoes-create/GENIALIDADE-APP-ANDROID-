@@ -148,4 +148,8 @@ test("ponte de candidatos ICEH envia ID documental, não o localizador textual c
   assert.match(source, /evidence:row\.evidenceId\|\|""/);
   assert.match(source, /evidenceId:row\.evidenceId\|\|""/);
   assert.match(source, /evidenceLocator:row\.evidence\|\|""/);
+  assert.match(source, /ruleDefinition:row\.ruleDefinition\|\|""/);
+  assert.match(source, /normalizationFormula:row\.normalizationFormula\|\|""/);
+  assert.match(source, /methodologicalReviewer:row\.methodologicalReviewer\|\|""/);
+  assert.match(source, /approvalReference:row\.approvalReference\|\|""/);
 });
