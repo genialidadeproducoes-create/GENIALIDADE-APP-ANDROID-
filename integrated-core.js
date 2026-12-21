@@ -39,7 +39,7 @@
     for (const evidence of data.evidences) {
       if (!nonBlank(evidence.title) || !nonBlank(evidence.locator) || !nonBlank(evidence.claim)) throw new Error("Evidência exige título, afirmação delimitada e localizador.");
       requireRef("sources", evidence.sourceId, "de fonte da evidência");
-      if (!nonBlank(evidence.dataClass)) throw new Error("Classificação epistemológica da evidência ausente.");
+      if (!["observed","derived","proxy_estimate","projection","hypothesis","pending","inconclusive"].includes(evidence.dataClass)) throw new Error("Classificação epistemológica da evidência ausente ou inválida.");
     }
     for (const relation of data.relationships) {
       if (!nonBlank(relation.fromType) || !nonBlank(relation.fromId) || !nonBlank(relation.toType) || !nonBlank(relation.toId) || !nonBlank(relation.role)) throw new Error("Vínculo sem origem, destino ou papel explícito.");
