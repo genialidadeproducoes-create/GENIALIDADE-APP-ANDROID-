@@ -277,5 +277,6 @@ test("o Painel ICEH expõe vínculos de evidência, componentes ausentes e candi
  assert.match(appSource,/iceh\.missingComponents\.join/);
  assert.match(appSource,/iceh\.rejectedCandidates/);
  assert.match(appSource,/Candidaturas rejeitadas e motivos/);
- assert.match(appSource,/URL_DA_EVIDENCIA_INVALIDA/);
+ const integrationSource=fs.readFileSync(path.join(root,"project-integration.js"),"utf8");
+ assert.match(integrationSource,/URL_DA_EVIDENCIA_INVALIDA/);
 });
