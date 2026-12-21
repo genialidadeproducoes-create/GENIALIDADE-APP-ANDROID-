@@ -19,7 +19,7 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Catálogo histórico:** consulta de acontecimentos e informações documentais disponíveis.
 - **Calculadora das Consequências e Causalidade:** organização de eventos, causas, impactos, avaliações e evidências.
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
-- **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
+- **Catálogo histórico e fichas nacionais:** investigação por acontecimento e país, preservando períodos e contextos próprios.
 - **Registro estruturado de evidências:** afirmações documentais vinculadas a fontes e localizadores verificáveis.
 - **Casos de consequências:** classificação de acontecimentos humanos, naturais e mistos, com campos para danos, perdas, custos, distribuição e incertezas.
 - **Entradas candidatas ICEH:** cadastro separado dos 11 componentes, sempre pendentes até validação formal.
