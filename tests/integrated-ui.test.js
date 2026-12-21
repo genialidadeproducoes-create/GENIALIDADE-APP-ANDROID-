@@ -51,3 +51,10 @@ test("the panel does not promote legacy source rows into claims", () => {
   assert.match(app, /const sources=/);
   assert.match(app, /filter\(x=>x\.title&&x\.kind\)/);
 });
+
+test("currency fields are available in consequence, ICEH and indicator measurement forms", () => {
+  assert.equal((html.match(/name="currencyCode"/g) || []).length, 3);
+  assert.match(app, /currencyReferenceHtml\(x\)/);
+  assert.match(app, /currencyReferenceHtml\(i\)/);
+  assert.match(app, /Referências monetárias — USD e EUR; BRL complementar/);
+});
