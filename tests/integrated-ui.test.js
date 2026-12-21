@@ -1,0 +1,39 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+
+test("integrated core loads before the application script", () => {
+  assert.ok(html.indexOf("./integrated-core.js") >= 0);
+  assert.ok(html.indexOf("./integrated-core.js") < html.indexOf("./app.js"));
+  assert.match(packageJson.scripts["build:web"], /integrated-core\.js/);
+  assert.match(sw, /\.\/integrated-core\.js/);
+});
+
+test("the interface exposes documentary evidence and consequence forms", () => {
+  for (const id of ["claimForm", "claimSource", "claimMsg", "consequenceForm", "consequenceEvent", "consequenceMsg"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(app, /ProjectIntegratedCore\.validateWorkspace\(coreWorkspace/);
+});
+
+test("the ICEH input form stores pending candidates only", () => {
+  for (const id of ["icehInputForm", "icehSource", "icehEvidence", "icehInputMsg", "icehGate"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(app, /status:"pending",definitionApproved:false/);
+  assert.match(app, /Nenhum score é publicado/);
+  assert.match(app, /dado ausente não será convertido em zero/);
+});
+
+test("the panel does not promote legacy source rows into claims", () => {
+  assert.match(app, /evidences:data\.evidenceClaims\|\|\[\]/);
+  assert.match(app, /sources,\s*$/);
+  assert.match(app, /filter\(x=>x\.title&&x\.kind\)/);
+});
