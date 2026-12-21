@@ -110,3 +110,23 @@ test("registra a cobertura bruta do caso 2008 sem convertê-la em score",()=>{
  assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
  assert.equal(result.score,null);
 });
+
+
+test("rejeita credenciais embutidas em URLs HTTP(S) mesmo na entrada direta do motor ICEH",()=>{
+ const components=allComponents();
+ components.F3={...completeComponent("F3"),sourceUrl:"https://usuario:senha@example.org/fonte"};
+ const result=ICEH.evaluate({master,components});
+ assert.equal(result.score,null);
+ const invalid=result.invalidComponents.find(item=>item.component==="F3");
+ assert.ok(invalid);
+ assert.ok(invalid.problems.includes("URL_DA_FONTE_INVALIDA"));
+});
+test("rejeita URLs com espaços externos na entrada direta do motor ICEH",()=>{
+ const components=allComponents();
+ components.R2={...completeComponent("R2"),sourceUrl:" https://example.org/fonte "};
+ const result=ICEH.evaluate({master,components});
+ assert.equal(result.score,null);
+ const invalid=result.invalidComponents.find(item=>item.component==="R2");
+ assert.ok(invalid);
+ assert.ok(invalid.problems.includes("URL_DA_FONTE_INVALIDA"));
+});
