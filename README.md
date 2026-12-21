@@ -1,7 +1,7 @@
 # GENIALIDADE PRODUÇÕES — Projeto Integrado
 
 **Aplicativo:** Calculadora das Consequências e Causalidade · ICEH · Painel Integrado  
-**Versão da interface:** 33  
+**Versão da interface:** 34  
 **Lema:** “Do simples ao mágico, do mágico à própria genialidade.”  
 **Autoria:** Adriano Gomes da Silva
 
@@ -20,6 +20,10 @@ No Android, abra o endereço publicado no Chrome e use o menu do navegador para 
 - **Calculadora das Consequências e Causalidade:** organização de eventos, causas, impactos, avaliações e evidências.
 - **Fichas nacionais:** registro separado por acontecimento e país, sem presumir que o período global seja o período nacional.
 - **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas.
+- **Registro estruturado de evidências:** afirmações documentais vinculadas a fontes e localizadores verificáveis.
+- **Casos de consequências:** classificação de acontecimentos humanos, naturais e mistos, com campos para danos, perdas, custos, distribuição e incertezas.
+- **Entradas candidatas ICEH:** cadastro separado dos 11 componentes, sempre pendentes até validação formal.
+- **Painel Integrado:** acompanhamento de registros, cobertura e pendências metodológicas; bloqueia pontuação quando faltam evidências ou aprovações.
 - **Backup:** exportação e importação de dados locais em JSON, com verificações de estrutura, identificadores e vínculos entre registros.
 
 O projeto integrado reúne a Calculadora, o ICEH e o Painel como módulos relacionados. O **Índice da Maldade** é um projeto distinto e não deve ser confundido com o ICEH.
@@ -37,6 +41,9 @@ O service worker atualiza os arquivos após respostas bem-sucedidas e, quando um
 - Separar observação, cálculo derivado, estimativa/proxy, correlação, hipótese causal e atribuição.
 - Evitar dupla contagem de danos e perdas.
 - Não calcular o score final do ICEH antes da recuperação e reconciliação da tabela-mestre oficial.
+- Cada afirmação documental deve apontar para uma fonte e um localizador. Cada entrada ICEH exige fonte, evidência, unidade, período, método e versão de normalização.
+- As entradas novas dos 11 componentes começam como pendentes; a interface não concede aprovação metodológica nem altera pesos.
+- O registro de auditoria desta versão é local ao aparelho; não é imutável e não equivale a autenticação multiusuário.
 
 O catálogo é um ponto de partida investigativo, não uma base exaustiva nem uma validação automática das fontes. A existência de um indicador cadastrado não comprova, por si só, sua qualidade ou completude.
 
