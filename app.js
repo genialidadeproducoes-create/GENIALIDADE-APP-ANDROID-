@@ -1,4 +1,4 @@
-// Interface v33: validação de backups e recuperação segura dos dados locais.
+// Interface v34: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],evidenceClaims:[],agents:[],relationships:[],indicators:[],consequenceCases:[],icehInputs:[],auditEvents:[],incidents:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
