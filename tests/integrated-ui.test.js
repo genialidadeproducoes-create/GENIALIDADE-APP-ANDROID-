@@ -46,7 +46,7 @@ test("the UI exposes agents, causal links, indicators and incidents", () => {
   assert.match(app, /refreshRelationSelects/);
   assert.match(app, /appendLocalAudit\("delete",type/);
 });
-test("the panel does not promote legacy source rows into claims", () => {
+test("the relationship editor exposes consequence cases and ICEH inputs as endpoints", () => {\n  assert.match(html, /value="consequenceCase"/);\n  assert.match(html, /value="icehInput"/);\n  assert.match(app, /consequenceCase:\\(db\\.consequenceCases\\|\\|\\[\\]\\)\\.map/);\n  assert.match(app, /icehInput:\\(db\\.icehInputs\\|\\|\\[\\]\\)\\.filter/);\n});\ntest("the panel does not promote legacy source rows into claims", () => {
   assert.match(app, /evidences:data\.evidenceClaims\|\|\[\]/);
   assert.match(app, /const sources=/);
   assert.match(app, /filter\(x=>x\.title&&x\.kind\)/);
