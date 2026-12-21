@@ -26,12 +26,15 @@
     if (!hasDate && !hasPeriod) return [];
     if (!String(metadata.rateSource || "").trim() || !String(metadata.rateMethod || "").trim()) return [];
     if (!metadata.rates || typeof metadata.rates !== "object") return [];
+    const amountMultiplier = metadata.amountMultiplier === undefined ? 1 : metadata.amountMultiplier;
+    if (typeof amountMultiplier !== "number" || !Number.isFinite(amountMultiplier) || amountMultiplier <= 0) return [];
+    const baseAmount = amount * amountMultiplier;
     return TARGETS.filter(code => code !== sourceCurrency).flatMap(code => {
       const rate = metadata.rates[code];
       if (typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0) return [];
       return [{
         currency: code,
-        value: amount * rate,
+        value: baseAmount * rate,
         rate,
         rateDate: metadata.rateDate || null,
         ratePeriod: metadata.ratePeriod || null,
