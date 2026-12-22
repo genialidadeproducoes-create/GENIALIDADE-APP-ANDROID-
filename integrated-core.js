@@ -162,6 +162,10 @@
     const preliminarySource = methodology && methodology.preliminarySource ? methodology.preliminarySource : null;
     const rows = COMPONENTS.map(component => {
       const input = byId.get(component.id) || null;
+      const evidence = input && input.evidenceId ? evidences.get(input.evidenceId) || null : null;
+      const source = input && input.sourceId
+        ? sources.get(input.sourceId) || null
+        : evidence && evidence.sourceId ? sources.get(evidence.sourceId) || null : null;
       const componentBlockers = assessment.blockers.filter(message => message.startsWith(component.id + ":"));
       const hasValue = !!input && finite(input.value);
       const includedInScore = assessment.status === "calculated_in_controlled_run";
@@ -184,13 +188,13 @@
         method: input && input.method || null,
         dataClass: input && input.dataClass || null,
         inputStatus: input && input.status || "missing",
-        sourceId: input && input.sourceId || null,
-        sourceTitle: input && (input.sourceTitle || (sources.get(input.sourceId) && sources.get(input.sourceId).title)) || null,
-        sourceUrl: input && input.sourceUrl || null,
+        sourceId: input && input.sourceId || (evidence && evidence.sourceId) || null,
+        sourceTitle: input && input.sourceTitle || (source && source.title) || null,
+        sourceUrl: input && input.sourceUrl || (source && source.url) || null,
         evidenceId: input && input.evidenceId || null,
         evidenceReferenceId: input && input.originalEvidenceId || null,
-        evidenceTitle: input && (input.evidenceTitle || (evidences.get(input.evidenceId) && evidences.get(input.evidenceId).title)) || null,
-        evidenceLocator: input && input.evidenceLocator || null,
+        evidenceTitle: input && input.evidenceTitle || (evidence && evidence.title) || null,
+        evidenceLocator: input && input.evidenceLocator || (evidence && evidence.locator) || null,
         specificationVersion: input && input.specificationVersion || null,
         normalizationVersion: input && input.normalizationVersion || null,
         includedInScore,
