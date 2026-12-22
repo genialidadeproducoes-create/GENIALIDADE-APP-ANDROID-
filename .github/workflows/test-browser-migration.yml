@@ -1,0 +1,37 @@
+name: Teste real de concorrência da migração ICEH
+on:
+  push:
+    branches: [feat/iceh-integrated-transactional-migration-v1]
+    paths:
+      - "integrated-core.js"
+      - "legacy-migration.js"
+      - "legacy-migration-transaction.js"
+      - "tests/browser/**"
+      - ".github/workflows/test-browser-migration.yml"
+  pull_request:
+    branches: [feat/iceh-candidate-evidence-integration-v1]
+    paths:
+      - "integrated-core.js"
+      - "legacy-migration.js"
+      - "legacy-migration-transaction.js"
+      - "tests/browser/**"
+      - ".github/workflows/test-browser-migration.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-migration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Instalar Playwright para o teste de navegador
+        run: npm install --no-save --no-package-lock playwright
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Executar teste real com duas abas
+        run: node --test tests/browser/legacy-migration.browser.test.js
