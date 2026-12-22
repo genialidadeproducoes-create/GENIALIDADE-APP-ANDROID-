@@ -106,5 +106,6 @@ test("interface do aplicativo apresenta a tabela e separa preliminares históric
   assert.match(app, /preliminaryResults:specification\.preliminaryResults/);
   assert.match(app, /Resultado histórico preliminar \(não validado\)/);
   assert.match(html, /id="icehMasterResults"/);
-  assert.ok(html.indexOf('id="icehCandidateContext"') < html.indexOf('id="icehCandidateRegistry"'));
+  assert.ok(html.indexOf('id="icehCandidateContext"') < html.indexOf('id="icehMasterResults"'));
+  assert.ok(html.indexOf('id="icehMasterResults"') < html.indexOf('id="icehCandidateRegistry"'));
 });
