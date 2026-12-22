@@ -1,0 +1,121 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const ROOT = path.resolve(__dirname, "../..");
+const SOURCE_KEY = "genialidade-projeto-integrado-v1";
+
+function serve() {
+  const server = http.createServer((req, res) => {
+    let pathname;
+    try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); }
+    catch (_) { res.writeHead(400).end("Bad request"); return; }
+    const file = path.resolve(ROOT, "." + pathname);
+    if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
+      res.writeHead(403).end("Forbidden"); return;
+    }
+    fs.readFile(file, (error, data) => {
+      if (error) { res.writeHead(404).end("Not found"); return; }
+      const type = file.endsWith(".js") ? "text/javascript; charset=utf-8" :
+        file.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream";
+      res.writeHead(200, { "content-type": type, "cache-control": "no-store" });
+      res.end(data);
+    });
+  });
+  return new Promise(resolve => server.listen(0, "127.0.0.1", () =>
+    resolve({ server, url: "http://127.0.0.1:" + server.address().port })));
+}
+
+function legacyData() {
+  return {
+    events: [{ id: "event-1", title: "Evento legado" }],
+    evidences: [{ id: "evidence-1", eventId: "event-1", title: "Evidência sem proveniência completa" }],
+    causes: [{ id: "cause-1", eventId: "event-1", mechanism: "Causa não reconciliada" }],
+    impacts: [{ id: "impact-1", eventId: "event-1", description: "Impacto não reconciliado" }],
+    assessments: [{ id: "assessment-1", eventId: "event-1" }],
+    countryStudies: [{ id: "study-1", catalogId: "catalog-1", country: "Brasil" }]
+  };
+}
+
+test("duas abas reais compartilham Web Locks; apenas uma grava e rollback preserva a origem", { timeout: 120000 }, async () => {
+  const { server, url } = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext();
+    const first = await context.newPage();
+    const second = await context.newPage();
+    await Promise.all([
+      first.goto(url + "/tests/browser/migration-lock.html"),
+      second.goto(url + "/tests/browser/migration-lock.html")
+    ]);
+
+    const supported = await first.evaluate(() => !!navigator.locks && typeof navigator.locks.request === "function");
+    assert.equal(supported, true, "O navegador de teste precisa oferecer Web Locks API.");
+
+    const raw = JSON.stringify(legacyData());
+    await first.evaluate(({ key, value }) => localStorage.setItem(key, value), { key: SOURCE_KEY, value: raw });
+    assert.equal(await second.evaluate(key => localStorage.getItem(key), SOURCE_KEY), raw,
+      "As duas abas devem compartilhar a mesma origem e o mesmo localStorage.");
+
+    const prepareInTab = () => window.LegacyMigrationTransaction.prepareMigration({
+      storage: localStorage,
+      sourceKey: "genialidade-projeto-integrado-v1",
+      plan: window.ProjectLegacyMigration.planLegacyMigration(
+        JSON.parse(localStorage.getItem("genialidade-projeto-integrado-v1")),
+        window.ProjectIntegratedCore
+      ),
+      core: window.ProjectIntegratedCore
+    });
+    const [previewA, previewB] = await Promise.all([
+      first.evaluate(prepareInTab),
+      second.evaluate(prepareInTab)
+    ]);
+
+    const commitInTab = preview => window.LegacyMigrationTransaction.commitMigration({
+      storage: localStorage,
+      preview,
+      core: window.ProjectIntegratedCore,
+      approvalText: "MIGRAR",
+      confirmed: true
+    });
+    const results = await Promise.all([
+      first.evaluate(commitInTab, previewA),
+      second.evaluate(commitInTab, previewB)
+    ]);
+
+    assert.equal(results.filter(result => result.success === true).length, 1,
+      "Exatamente uma das duas abas pode concluir a gravação.");
+    assert.equal(results.filter(result => result.success === false).length, 1,
+      "A segunda aba deve ser recusada após a primeira concluir.");
+    assert.equal(await first.evaluate(key => localStorage.getItem(key), SOURCE_KEY), raw,
+      "A origem legada deve permanecer byte a byte idêntica.");
+
+    const inspection = await first.evaluate(async () =>
+      window.LegacyMigrationTransaction.inspectMigration({ storage: localStorage, core: window.ProjectIntegratedCore })
+    );
+    assert.equal(inspection.valid, true);
+    assert.equal(inspection.sourceUnchanged, true);
+
+    const rollback = await second.evaluate(async () =>
+      window.LegacyMigrationTransaction.rollbackMigration({
+        storage: localStorage,
+        core: window.ProjectIntegratedCore,
+        approvalText: "REVERTER",
+        confirmed: true
+      })
+    );
+    assert.equal(rollback.success, true, "Rollback real deve remover apenas o pacote staged íntegro.");
+    assert.equal(rollback.sourcePreserved, true);
+    assert.equal(await first.evaluate(key => localStorage.getItem(key), SOURCE_KEY), raw);
+    assert.equal(await first.evaluate(key => localStorage.getItem(key), window.LegacyMigrationTransaction.TARGET_KEY), null);
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
