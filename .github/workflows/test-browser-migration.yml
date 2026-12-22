@@ -1,20 +1,36 @@
 name: Teste real de concorrência da migração ICEH
 on:
   push:
-    branches: [feat/iceh-integrated-transactional-migration-v1]
+    branches: [feat/iceh-integrated-transactional-migration-v1, feat/iceh-master-results-table-ui-v1]
     paths:
+      - "app.js"
+      - "backup-format.js"
+      - "backup-validation.js"
+      - "iceh-integrity.js"
+      - "index.html"
       - "integrated-core.js"
       - "legacy-migration.js"
+      - "legacy-migration-preview.js"
       - "legacy-migration-transaction.js"
+      - "storage-safety.js"
       - "tests/browser/**"
+      - "tests/legacy-migration-ui.test.js"
       - ".github/workflows/test-browser-migration.yml"
   pull_request:
-    branches: [feat/iceh-candidate-evidence-integration-v1]
+    branches: [feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
     paths:
+      - "app.js"
+      - "backup-format.js"
+      - "backup-validation.js"
+      - "iceh-integrity.js"
+      - "index.html"
       - "integrated-core.js"
       - "legacy-migration.js"
+      - "legacy-migration-preview.js"
       - "legacy-migration-transaction.js"
+      - "storage-safety.js"
       - "tests/browser/**"
+      - "tests/legacy-migration-ui.test.js"
       - ".github/workflows/test-browser-migration.yml"
   workflow_dispatch:
 permissions:

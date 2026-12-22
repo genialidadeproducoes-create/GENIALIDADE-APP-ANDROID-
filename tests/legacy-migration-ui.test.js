@@ -45,14 +45,14 @@ test("aprovação explícita é nomeada, acessível e reiniciada a cada nova pr�
   assert.match(preview, /result\.status!=="approval_required"/);
 });
 
-test("todos os módulos staged fazem parte do pacote web e do cache offline v49", () => {
+test("todos os módulos staged fazem parte do pacote web e do cache offline v53", () => {
   const files = ["integrated-core.js", "legacy-migration.js", "legacy-migration-transaction.js", "legacy-migration-preview.js"];
   for (const file of files) {
     assert.ok(packageJson.scripts["build:web"].includes(file), "build web não inclui " + file);
     assert.ok(packageJson.scripts["check:syntax"].includes(file), "check de sintaxe não inclui " + file);
     assert.ok(serviceWorker.includes('"./' + file + '"'), 'cache offline não inclui ' + file);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v49/);
+  assert.match(serviceWorker, /genialidade-app-shell-v53/);
 });
 
 test("migração arquiva as seis coleções e mantém conversões não verificadas como bloqueios", () => {

@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -269,13 +270,13 @@ test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e aliment
 });
 test("o módulo de integração está disponível no cache offline atualizado",()=>{
   const serviceWorker=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-  assert.match(serviceWorker,/genialidade-app-shell-v49/);
+  assert.match(serviceWorker,/genialidade-app-shell-v53/);
   assert.match(serviceWorker,/"\.\/project-integration\.js"/);
 });
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v49/);
+  assert.match(serviceWorker, /genialidade-app-shell-v53/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -299,7 +300,7 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v49/);
+  assert.match(serviceWorker, /genialidade-app-shell-v53/);
 });
 
 test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas do ICEH",()=>{
@@ -311,4 +312,18 @@ test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas
  assert.match(integrationSource,/ID_EVIDENCIA_AMBIGUO/);
  assert.match(integrationSource,/icehContext/);
  assert.match(appSource,/selectedIcehIntegrationContext/);
+});
+
+
+test("safeHref rejeita URLs HTTP(S) com usuário ou senha embutidos", () => {
+  const functionSource = appSource.match(/function safeHref\(value\)\{[^\n]*\}/)?.[0];
+  assert.ok(functionSource, "safeHref deve existir como função isolada");
+  const safeHref = vm.runInNewContext("(" + functionSource + ")", { URL });
+
+  assert.equal(safeHref("https://example.org/source"), "https://example.org/source");
+  assert.equal(safeHref("http://example.org/source"), "http://example.org/source");
+  assert.equal(safeHref("https://user:password@example.org/source"), "");
+  assert.equal(safeHref("https://user@example.org/source"), "");
+  assert.equal(safeHref("https://:password@example.org/source"), "");
+  assert.equal(safeHref("javascript:alert(1)"), "");
 });
