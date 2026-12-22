@@ -542,7 +542,7 @@ function buildIcehMasterTableForSelectedContext(){
  }
  const master=window.ICEHIntegrity?.getTrustedMasterReference?.();
  const specification=window.ICEHIntegrity?.getSpecification?.()||{};
- const methodology={approved:!!master,version:master?.version||master?.masterVersion||"ICEH-MESTRE-1.0",preliminaryResults:specification.preliminaryResults||[],preliminarySource:specification.preliminarySource||null};
+ const methodology={approved:!!master,version:master?.version||master?.masterVersion||"ICEH-MESTRE-1.0",preliminaryResults:specification.preliminaryResults||[],preliminarySource:specification.preliminarySource||null,preliminaryContext:specification.preliminarySource?{eventTitle:specification.preliminarySource.eventTitle||null,country:specification.preliminarySource.country||null,period:specification.preliminarySource.period||null}:null};
  return window.ProjectIntegratedCore.buildIcehMasterResultsTable(workspace,methodology);
 }
 function renderIcehMasterResults(){
@@ -553,6 +553,8 @@ function renderIcehMasterResults(){
   const table=buildIcehMasterTableForSelectedContext();
   const event=context?findEvent(context[0]):null;
   const contextLabel=context?((event?.title||"Acontecimento não localizado")+" · "+context[1]+" · "+context[2]):"Nenhum contexto selecionado";
+  const preliminaryContext=table.preliminaryContext;
+  const preliminaryContextLabel=preliminaryContext?[preliminaryContext.eventTitle,preliminaryContext.country,preliminaryContext.period].filter(Boolean).join(" · "):"Contexto histórico não identificado";
   const fmt=value=>value===null||value===undefined?"—":new Intl.NumberFormat("pt-BR",{maximumFractionDigits:8}).format(value);
   const classLabel={observed:"Observado",derived:"Derivado",proxy_estimate:"Estimativa/proxy",pending:"Classificação pendente"};
   const statusLabel={missing:"Sem registro",value_missing:"Valor ausente",present_blocked:"Registrado · bloqueado",included:"Incluído no cálculo"};
@@ -566,7 +568,7 @@ function renderIcehMasterResults(){
    ?'<p><b>R:</b> '+fmt(table.aggregate.R)+' · <b>F:</b> '+fmt(table.aggregate.F)+' · <b>ICEH:</b> '+fmt(table.aggregate.ICEH)+'</p>'
    :'<p class="notice"><b>Agregado bloqueado.</b> R, F, ICEH e contribuições ponderadas permanecem ausentes; nenhum valor faltante foi convertido em zero ou teve peso redistribuído.</p>';
   const blockers=table.blockers.length?'<details class="advanced-analysis"><summary>Bloqueios do mecanismo ('+table.blockers.length+')</summary><ul>'+table.blockers.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></details>':'<p class="muted">Nenhum bloqueio informado pelo mecanismo.</p>';
-  panel.innerHTML='<h3>Tabela-Mestre de Resultados ICEH</h3><p><b>Contexto:</b> '+esc(contextLabel)+'</p><p><b>Origem:</b> mecanismo ProjectIntegratedCore · <b>Componentes:</b> '+esc(table.componentCountPresent)+' de 11 · <b>Estado:</b> '+esc(table.calculationStatus)+'</p><p class="muted">Os valores apresentados são registros candidatos preservados do contexto selecionado. Eles não são normalizados nem validados por esta visualização. Resultados preliminares históricos permanecem em seção separada e não são somados a esta tabela.</p>'+aggregate+'<div class="table-scroll" role="region" aria-label="Tabela-mestre de resultados ICEH" tabindex="0"><table class="iceh-table"><thead><tr><th>Componente</th><th>Peso no total</th><th>Valor candidato registrado</th><th>Resultado histórico preliminar (não validado)</th><th>Unidade</th><th>Período</th><th>Fonte e evidência</th><th>Classe</th><th>Estado</th><th>Contribuição ponderada</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+blockers;
+  panel.innerHTML='<h3>Tabela-Mestre de Resultados ICEH</h3><p><b>Contexto dos candidatos:</b> '+esc(contextLabel)+'</p><p><b>Contexto dos preliminares históricos:</b> '+esc(preliminaryContextLabel)+'</p><p><b>Origem:</ mecanismo ProjectIntegratedCore · <b>Componentes:</b> '+esc(table.componentCountPresent)+' de 11 · <b>Estado:</b> '+esc(table.calculationStatus)+'</p><p class="muted">Os valores apresentados são registros candidatos preservados do contexto selecionado. Eles não são normalizados nem validados por esta visualização. Resultados preliminares históricos permanecem em seção separada e não são somados a esta tabela.</p>'+aggregate+'<div class="table-scroll" role="region" aria-label="Tabela-mestre de resultados ICEH" tabindex="0"><table class="iceh-table"><thead><tr><th>Componente</th><th>Peso no total</th><th>Valor candidato registrado</th><th>Resultado histórico preliminar (não validado)</th><th>Unidade</th><th>Período</th><th>Fonte e evidência</th><th>Classe</th><th>Estado</th><th>Contribuição ponderada</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+blockers;
  }catch(error){
   panel.innerHTML='<p class="notice"><b>Tabela-Mestre indisponível nesta leitura.</b> '+esc(error.message||"Falha de validação.")+' Nenhum dado local foi alterado.</p>';
  }
