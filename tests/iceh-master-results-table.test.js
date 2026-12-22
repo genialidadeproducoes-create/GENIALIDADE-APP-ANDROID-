@@ -159,6 +159,8 @@ test("interface do aplicativo apresenta a tabela e separa preliminares históric
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   assert.match(app, /function buildIcehMasterTableForSelectedContext/);
   assert.match(app, /function renderIcehMasterResults/);
+  assert.match(app, /candidateContext\.addEventListener\("change",initIcehIntegrity\)/);
+  assert.match(app, /dataset\.icehContextRefresh="true"/);
   assert.match(app, /Resultados preliminares históricos permanecem em seção separada/);
   assert.match(app, /Método, base e versões/);
   assert.match(app, /row\.specificationVersion/);
