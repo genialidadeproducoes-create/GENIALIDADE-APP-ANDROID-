@@ -1,0 +1,86 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+require("../integrated-core.js");
+const Core = globalThis.ProjectIntegratedCore;
+
+function makeWorkspace(status = "candidate", value = 100) {
+  const workspace = Core.emptyWorkspace();
+  for (const component of Core.COMPONENTS) {
+    const sourceId = "source-" + component.id;
+    const evidenceId = "evidence-" + component.id;
+    workspace.sources.push({ id: sourceId, title: "Fonte sintética " + component.id, kind: "test" });
+    workspace.evidences.push({
+      id: evidenceId,
+      title: "Evidência sintética " + component.id,
+      locator: "Tabela de teste",
+      claim: "Cenário sintético exclusivo de teste",
+      sourceId,
+      dataClass: "observed"
+    });
+    workspace.icehInputs.push({
+      id: "input-" + component.id,
+      componentId: component.id,
+      value,
+      status,
+      sourceId,
+      evidenceId,
+      unit: "índice sintético",
+      period: "2022 (teste)",
+      method: "Método sintético de teste",
+      dataClass: "observed",
+      normalizationVersion: "normalizacao-teste-1",
+      definitionApproved: status === "validated"
+    });
+  }
+  return workspace;
+}
+
+test("Tabela-Mestre sempre apresenta os 11 componentes e preserva ausências como null", () => {
+  const table = Core.buildIcehMasterResultsTable(Core.emptyWorkspace(), { approved: true, version: "1.0" });
+  assert.equal(table.rows.length, 11);
+  assert.equal(table.componentCountExpected, 11);
+  assert.equal(table.aggregate.R, null);
+  assert.equal(table.aggregate.F, null);
+  assert.equal(table.aggregate.ICEH, null);
+  assert.ok(table.rows.every(row => row.resultValue === null && row.weightedContribution === null));
+});
+
+test("valores candidatos são preservados, mas não entram no agregado nem recebem contribuição", () => {
+  const table = Core.buildIcehMasterResultsTable(makeWorkspace("candidate", 42.5), { approved: true, version: "1.0" });
+  assert.equal(table.rows.length, 11);
+  assert.equal(table.rows.find(row => row.componentId === "R1").resultValue, 42.5);
+  assert.equal(table.rows.find(row => row.componentId === "R1").status, "present_blocked");
+  assert.equal(table.rows.find(row => row.componentId === "R1").weightedContribution, null);
+  assert.equal(table.aggregate.ICEH, null);
+  assert.equal(table.calculationStatus, "blocked");
+});
+
+test("execução sintética validada aplica a fórmula e os pesos oficiais sem arredondar F", () => {
+  const table = Core.buildIcehMasterResultsTable(makeWorkspace("validated", 100), { approved: true, version: "1.0" });
+  assert.equal(table.calculationStatus, "calculated_in_controlled_run");
+  assert.equal(table.aggregate.R, 100);
+  assert.equal(table.aggregate.F, 100);
+  assert.equal(table.aggregate.ICEH, 100);
+  assert.equal(table.rows.find(row => row.componentId === "R1").weightedContribution, 10);
+  assert.equal(table.rows.find(row => row.componentId === "F1").weightedContribution, 100 / 12);
+});
+
+test("componente duplicado bloqueia o agregado e fica explícito nos bloqueios", () => {
+  const workspace = makeWorkspace("validated", 100);
+  workspace.icehInputs.push({ ...workspace.icehInputs[0], id: "input-R1-duplicate", value: 90 });
+  const table = Core.buildIcehMasterResultsTable(workspace, { approved: true, version: "1.0" });
+  assert.equal(table.calculationStatus, "blocked");
+  assert.equal(table.aggregate.ICEH, null);
+  assert.ok(table.blockers.includes("Componente duplicado: R1"));
+});
+
+test("interface do aplicativo apresenta a tabela e separa preliminares históricos", () => {
+  const fs = require("node:fs");
+  const app = fs.readFileSync(require.resolve("../app.js"), "utf8");
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  assert.match(app, /function buildIcehMasterTableForSelectedContext/);
+  assert.match(app, /function renderIcehMasterResults/);
+  assert.match(app, /Resultados preliminares históricos permanecem em seção separada/);
+  assert.match(html, /id="icehMasterResults"/);
+});
