@@ -112,7 +112,7 @@ test("duas abas reais compartilham Web Locks; apenas uma grava e rollback preser
     assert.equal(rollback.success, true, "Rollback real deve remover apenas o pacote staged íntegro.");
     assert.equal(rollback.sourcePreserved, true);
     assert.equal(await first.evaluate(key => localStorage.getItem(key), SOURCE_KEY), raw);
-    assert.equal(await first.evaluate(key => localStorage.getItem(key), window.LegacyMigrationTransaction.TARGET_KEY), null);
+    assert.equal(await first.evaluate(key => localStorage.getItem(key), "genialidade-projeto-integrado-core-migration-v1"), null);
     await context.close();
   } finally {
     if (browser) await browser.close();
