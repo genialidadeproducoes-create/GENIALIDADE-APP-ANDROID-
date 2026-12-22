@@ -185,6 +185,7 @@
       },
       blockers: assessment.blockers,
       preliminaryContext: methodology && methodology.preliminaryContext ? methodology.preliminaryContext : null,
+      candidateContext: methodology && methodology.candidateContext ? methodology.candidateContext : null,
       rows
     };
   }
