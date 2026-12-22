@@ -96,6 +96,25 @@ test("resultados históricos preliminares aparecem em campo separado e não alte
   assert.equal(table.rows.find(row => row.componentId === "R1").preliminaryResult, null);
 });
 
+test("CSV exporta as 11 linhas, metadados, preliminares e bloqueios sem inventar agregado", () => {
+  const table = Core.buildIcehMasterResultsTable(Core.emptyWorkspace(), {
+    approved: true,
+    version: "1.0",
+    preliminaryResults: [{ component: "R4", parameter: "U4", displayValue: "86,88/100", status: "PRELIMINAR_NAO_VALIDADO", description: "Histórico", limitations: "Pendente" }],
+    preliminarySource: { id: "DOC-ICEH-003", title: "Matriz histórica", url: "https://example.org/matriz" },
+    preliminaryContext: { eventTitle: "Guerra na Ucrânia", country: "Ucrânia", period: "2022" },
+    candidateContext: { eventId: "event-1", eventTitle: "Evento de teste", country: "Brasil", period: "2022" }
+  });
+  const csv = Core.icehMasterResultsToCsv(table);
+  assert.ok(csv.startsWith("\uFEFF"));
+  assert.match(csv, /Guerra na Ucrânia/);
+  assert.match(csv, /Evento de teste/);
+  assert.match(csv, /86,88\/100/);
+  assert.match(csv, /DOC-ICEH-003/);
+  assert.match(csv, /Agregado ICEH/);
+  assert.equal(table.aggregate.ICEH, null);
+});
+
 test("interface do aplicativo apresenta a tabela e separa preliminares históricos", () => {
   const fs = require("node:fs");
   const app = fs.readFileSync(require.resolve("../app.js"), "utf8");
@@ -105,6 +124,8 @@ test("interface do aplicativo apresenta a tabela e separa preliminares históric
   assert.match(app, /Resultados preliminares históricos permanecem em seção separada/);
   assert.match(app, /preliminaryResults:specification\.preliminaryResults/);
   assert.match(app, /Resultado histórico preliminar \(não validado\)/);
+  assert.match(app, /icehMasterResultsToCsv/);
+  assert.match(app, /icehMasterExportCsv/);
   assert.match(app, /preliminaryContextLabel/);
   assert.match(app, /Contexto dos preliminares históricos/);
   assert.match(html, /id="icehMasterResults"/);
