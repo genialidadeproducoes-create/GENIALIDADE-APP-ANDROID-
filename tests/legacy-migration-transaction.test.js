@@ -34,10 +34,20 @@ async function prepare(storage, data, sourceKey = "legacy-db") {
   const plan = makePlan(data);
   return Transaction.prepareMigration({ storage, sourceKey, plan, core: Core });
 }
+function exclusiveLocks() {
+  let tail = Promise.resolve();
+  return {
+    request(_name, _options, callback) {
+      const current = tail.then(() => callback());
+      tail = current.catch(() => undefined);
+      return current;
+    }
+  };
+}
 function seeded() {
   const data = legacyData();
   const raw = JSON.stringify(data);
-  return { data, raw, storage: memoryStorage({ "legacy-db": raw }) };
+  return { data, raw, storage: memoryStorage({ "legacy-db": raw }), locks: exclusiveLocks() };
 }
 
 test("prepara prévia com SHA-256 sem fazer gravações", async () => {
@@ -53,7 +63,7 @@ test("não grava sem aprovação explícita MIGRAR e confirmação", async () =>
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
-    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: false
+    storage: state.storage, preview, core: Core, locks: state.locks, approvalText: "MIGRAR", confirmed: false
   });
   assert.equal(result.success, false);
   assert.equal(result.status, "approval_required");
@@ -140,7 +150,7 @@ test("rollback staged exige frase REVERTER e confirmação", async () => {
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   const result = await Transaction.rollbackMigration({
-    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: false
+    storage: state.storage, core: Core, locks: state.locks, approvalText: "REVERTER", confirmed: false
   });
   assert.equal(result.success, false);
   assert.notEqual(state.storage.getItem(Transaction.TARGET_KEY), null);
@@ -235,7 +245,7 @@ test("interrompe rollback se a posse do bloqueio mudar durante a verificação",
     }
   };
   const result = await Transaction.rollbackMigration({
-    storage: state.storage, core: racingCore, approvalText: "REVERTER", confirmed: true
+    storage: state.storage, core: racingCore, locks: state.locks, approvalText: "REVERTER", confirmed: true
   });
   assert.equal(result.success, false);
   assert.equal(result.status, "locked");
@@ -304,4 +314,35 @@ test("confirma ausência do candidato quando a gravação falha antes de persist
   assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
   assert.equal(state.storage.getItem(Transaction.LOCK_KEY), null);
   assert.equal(state.storage.getItem("legacy-db"), state.raw);
+});
+
+test("bloqueia migração e rollback quando Web Locks não está disponível", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  const commit = await Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
+  });
+  assert.equal(commit.success, false);
+  assert.equal(commit.status, "exclusive_lock_unavailable");
+  assert.equal(state.storage.getItem(Transaction.TARGET_KEY), null);
+  const rollback = await Transaction.rollbackMigration({
+    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
+  });
+  assert.equal(rollback.success, false);
+  assert.equal(rollback.status, "exclusive_lock_unavailable");
+});
+
+test("serializa duas tentativas concorrentes com um único bloqueio exclusivo compartilhado", async () => {
+  const state = seeded();
+  const preview = await prepare(state.storage, state.data);
+  const attempt = () => Transaction.commitMigration({
+    storage: state.storage, preview, core: Core, locks: state.locks,
+    approvalText: "MIGRAR", confirmed: true
+  });
+  const results = await Promise.all([attempt(), attempt()]);
+  assert.equal(results.filter(result => result.success === true).length, 1);
+  assert.equal(results.filter(result => result.success === false).length, 1);
+  assert.notEqual(state.storage.getItem(Transaction.TARGET_KEY), null);
+  assert.equal(state.storage.getItem("legacy-db"), state.raw);
+  assert.equal(state.storage.getItem(Transaction.LOCK_KEY), null);
 });
