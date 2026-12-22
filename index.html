@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="description" content="Consulte de forma simples as consequências históricas, econômicas e humanas. GENIALIDADE PRODUÇÕES"><meta name="application-name" content="GENIALIDADE PRODUÇÕES"><meta name="app-version" content="38"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><title>GENIALIDADE PRODUÇÕES | Consequências</title></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="description" content="Consulte de forma simples as consequências históricas, econômicas e humanas. GENIALIDADE PRODUÇÕES"><meta name="application-name" content="GENIALIDADE PRODUÇÕES"><meta name="app-version" content="39"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><title>GENIALIDADE PRODUÇÕES | Consequências</title></head>
 <body><a class="skip-link" href="#main-content">Pular para o conteúdo principal</a><header><div class="brand">GENIALIDADE <span>PRODUÇÕES</span></div><div class="sub">DO SIMPLES AO MÁGICO, DO MÁGICO À PRÓPRIA GENIALIDADE</div></header><p id="appStatus" class="app-status" role="status" aria-live="polite">Carregando catálogo e módulos...</p>
 <nav id="tabs" aria-label="Navegação principal"><button data-tab="inicio" aria-controls="inicio">Início</button><button data-tab="catalogo" class="active" aria-controls="catalogo" aria-current="page">Consultar</button><button data-tab="calculadora" aria-controls="calculadora">Análise</button><button data-tab="painel" aria-controls="painel">Meu painel</button><button data-tab="mais" aria-controls="mais">Mais</button></nav>
 <main id="main-content" tabindex="-1">
@@ -153,6 +153,8 @@
 <h2>Qualidade e rastreabilidade</h2><div id="dashboardQuality" class="module"></div>
 <h2>Diagnóstico técnico</h2><section class="module" id="diagnosticsPanel" aria-labelledby="diagnosticsTitle"><h3 id="diagnosticsTitle">Verificação local do aplicativo</h3><p class="muted">A verificação é somente de leitura. O registro fica neste aparelho e pode ser alterado ou apagado pelo ambiente local; não é um log imutável nem um monitor independente. Nenhum reparo automático é executado.</p><p id="diagnosticsStatus" class="notice" role="status" aria-live="polite">A verificação local ainda não foi executada.</p><div id="diagnosticsLog" class="records" aria-live="polite"></div></section>
 <h2>Estado do ICEH</h2><div class="notice"><b>ICEH — cálculo pendente até reconciliação das regras dos componentes</b><p>Estrutura documentada e preservada: ICEH = 0,5R + 0,5F. A Versão-Mestre 1.0 foi adotada. Nenhum score final será liberado enquanto as regras individuais dos componentes não estiverem reconciliadas e testadas, e os dados não tiverem fonte, unidade, período, método, classificação, evidência e limitações.</p></div>
+<label>Contexto de acontecimento, país e período<select id="icehCandidateContext"><option value="">Nenhum contexto cadastrado</option></select></label>
+<section class="module" id="icehMasterResults" aria-live="polite" aria-labelledby="icehMasterResultsTitle"><h3 id="icehMasterResultsTitle">Tabela-Mestre de Resultados ICEH</h3><p class="muted">A tabela consolida os registros do mecanismo para o contexto selecionado. Valores candidatos permanecem identificados e não geram score até cumprir os critérios metodológicos.</p><p class="muted">Selecione o contexto nesta lista para visualizar seus resultados. Os valores preliminares históricos são mantidos separadamente.</p><p class="muted">Carregando estrutura de 11 componentes...</p></section>
 <section class="module" id="icehCandidateRegistry" aria-labelledby="icehCandidateTitle">
 <h3 id="icehCandidateTitle">Cadastro rastreável dos 11 componentes ICEH</h3>
 <p class="muted">Registre valores candidatos por acontecimento, país e período, sempre com fonte, evidência, unidade, método, classificação e limitações. O cadastro não aprova a regra nem normaliza o valor. Toda entrada permanece pendente; não alimenta score enquanto a reconciliação metodológica não estiver concluída.</p>
@@ -199,7 +201,7 @@
 <button class="primary" type="submit">Registrar entrada candidata</button>
 </form>
 <p id="icehCandidateStatus" class="notice" role="status" aria-live="polite">Nenhuma entrada candidata registrada.</p>
-<label>Contexto para conferir cobertura dos componentes<select id="icehCandidateContext"><option value="">Nenhum contexto cadastrado</option></select></label>
+
 <div id="icehCandidateList" class="records"><p class="muted">Nenhuma entrada candidata registrada.</p></div>
 </section>
 <div id="icehIntegrity" class="module" aria-live="polite"><p class="muted">Conferindo integridade do modelo ICEH...</p></div>

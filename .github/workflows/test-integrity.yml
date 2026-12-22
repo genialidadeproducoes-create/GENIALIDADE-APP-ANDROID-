@@ -16,7 +16,7 @@ on:
       - "docs/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1]
+    branches: [main, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
     paths:
       - "*.js"
       - "index.html"

@@ -49,7 +49,10 @@
   title:"Matriz de rastreabilidade dos componentes ICEH — Ucrânia 2022",
   blobSha1:"9d20cacf4bd557197baf282858b3f3d6fc4df4ca",
   commitSha:"c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3",
-  url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3/DOCUMENTACAO/MATRIZ_RASTREABILIDADE_COMPONENTES_ICEH_UCRANIA_2022.md"
+  url:"https://github.com/genialidadeproducoes-create/GENIALIDADE-PROJETO-INTEGRADO/blob/c615bbe74ad83c1251cbaa7a7471bedcebc8a8f3/DOCUMENTACAO/MATRIZ_RASTREABILIDADE_COMPONENTES_ICEH_UCRANIA_2022.md",
+  eventTitle:"Guerra na Ucrânia",
+  country:"Ucrânia",
+  period:"2022"
  });
  const HISTORICAL_2008_COVERAGE=Object.freeze({
   status:"DADOS_BRUTOS_ESTRUTURALMENTE_INVENTARIADOS_NAO_SCORE",

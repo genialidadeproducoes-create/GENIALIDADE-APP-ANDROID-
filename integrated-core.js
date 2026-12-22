@@ -95,29 +95,177 @@
     const data = validateWorkspace(workspace);
     const blockers = [];
     if (!isObject(methodology) || methodology.approved !== true || !nonBlank(methodology.version)) blockers.push("Versão metodológica aprovada não identificada.");
+    if (!nonBlank(methodology && methodology.specificationId)) blockers.push("Identificador da especificação-mestre ICEH ausente.");
     const byId = new Map();
     for (const row of data.icehInputs) {
       if (byId.has(row.componentId)) blockers.push("Componente duplicado: " + row.componentId);
       else byId.set(row.componentId, row);
     }
+    const specifications = isObject(methodology) && Array.isArray(methodology.componentSpecifications)
+      ? methodology.componentSpecifications : [];
+    const specificationById = new Map();
+    for (const specification of specifications) {
+      if (!isObject(specification) || !nonBlank(specification.componentId)) {
+        blockers.push("Especificação ICEH sem identificador de componente.");
+        continue;
+      }
+      if (!COMPONENTS.some(component => component.id === specification.componentId)) {
+        blockers.push("Especificação ICEH para componente desconhecido: " + specification.componentId);
+        continue;
+      }
+      if (specificationById.has(specification.componentId)) blockers.push("Especificação ICEH duplicada: " + specification.componentId);
+      else specificationById.set(specification.componentId, specification);
+    }
     for (const component of COMPONENTS) {
       const row = byId.get(component.id);
+      const specification = specificationById.get(component.id);
       if (!row) { blockers.push(component.id + ": entrada ausente."); continue; }
+      if (!specification) blockers.push(component.id + ": especificação individual ausente.");
+      else {
+        for (const field of ["version","definition","unit","direction","limits","scale","normalization","sourceId","evidenceId","approvedBy","approvedAt"]) {
+          if (!nonBlank(specification[field])) blockers.push(component.id + ": especificação sem " + field + ".");
+        }
+        if (specification.status !== "approved") blockers.push(component.id + ": especificação individual não aprovada.");
+        if (nonBlank(specification.sourceId) && !data.sources.some(item => item.id === specification.sourceId)) blockers.push(component.id + ": fonte da especificação inexistente.");
+        if (nonBlank(specification.evidenceId) && !data.evidences.some(item => item.id === specification.evidenceId)) blockers.push(component.id + ": evidência da especificação inexistente.");
+        if (row.specificationVersion !== specification.version) blockers.push(component.id + ": versão da especificação não corresponde à entrada.");
+        if (row.unit !== specification.unit) blockers.push(component.id + ": unidade da entrada diverge da especificação.");
+        if (row.normalizationVersion !== specification.normalization) blockers.push(component.id + ": normalização da entrada diverge da especificação.");
+      }
       if (row.status !== "validated") blockers.push(component.id + ": entrada não validada.");
       if (!finite(row.value)) blockers.push(component.id + ": valor ausente ou não numérico.");
-      if (!nonBlank(row.sourceId) || !data.sources.some(x => x.id === row.sourceId)) blockers.push(component.id + ": fonte rastreável ausente.");
-      if (!nonBlank(row.evidenceId) || !data.evidences.some(x => x.id === row.evidenceId)) blockers.push(component.id + ": evidência rastreável ausente.");
+      if (!nonBlank(row.sourceId) || !data.sources.some(item => item.id === row.sourceId)) blockers.push(component.id + ": fonte rastreável ausente.");
+      if (!nonBlank(row.evidenceId) || !data.evidences.some(item => item.id === row.evidenceId)) blockers.push(component.id + ": evidência rastreável ausente.");
       if (!nonBlank(row.unit) || !nonBlank(row.period) || !nonBlank(row.method) || !nonBlank(row.normalizationVersion)) blockers.push(component.id + ": unidade, período, método ou normalização não documentados.");
+      if (row.valueBasis !== "normalized") blockers.push(component.id + ": valor não identificado como normalizado.");
       if (row.definitionApproved !== true) blockers.push(component.id + ": definição individual não aprovada.");
       if (!["observed","derived","proxy_estimate"].includes(row.dataClass)) blockers.push(component.id + ": classe de dado ausente ou não elegível para cálculo.");
     }
     if (blockers.length) return { status: "blocked", score: null, blockers, componentsExpected: 11, componentsPresent: byId.size };
-    const rComponents = COMPONENTS.filter(x => x.block === "R");
-    const fComponents = COMPONENTS.filter(x => x.block === "F");
+    const rComponents = COMPONENTS.filter(component => component.block === "R");
+    const fComponents = COMPONENTS.filter(component => component.block === "F");
     const r = rComponents.reduce((sum, component) => sum + byId.get(component.id).value, 0) / rComponents.length;
     const f = fComponents.reduce((sum, component) => sum + byId.get(component.id).value, 0) / fComponents.length;
     return { status: "calculated_in_controlled_run", score: 0.5 * r + 0.5 * f, R: r, F: f, blockers: [], componentsExpected: 11, componentsPresent: 11, methodologyVersion: methodology.version };
   }
+
+  function buildIcehMasterResultsTable(workspace, methodology) {
+    const data = validateWorkspace(workspace);
+    const assessment = assessIceh(data, methodology);
+    const byId = new Map();
+    for (const row of data.icehInputs) {
+      if (!byId.has(row.componentId)) byId.set(row.componentId, row);
+    }
+    const sources = new Map(data.sources.map(item => [item.id, item]));
+    const evidences = new Map(data.evidences.map(item => [item.id, item]));
+    const preliminaryByComponent = new Map((methodology && Array.isArray(methodology.preliminaryResults) ? methodology.preliminaryResults : []).map(item => [item.component, item]));
+    const preliminarySource = methodology && methodology.preliminarySource ? methodology.preliminarySource : null;
+    const rows = COMPONENTS.map(component => {
+      const input = byId.get(component.id) || null;
+      const evidence = input && input.evidenceId ? evidences.get(input.evidenceId) || null : null;
+      const source = input && input.sourceId
+        ? sources.get(input.sourceId) || null
+        : evidence && evidence.sourceId ? sources.get(evidence.sourceId) || null : null;
+      const componentBlockers = assessment.blockers.filter(message => message.startsWith(component.id + ":"));
+      const hasValue = !!input && finite(input.value);
+      const includedInScore = assessment.status === "calculated_in_controlled_run";
+      return {
+        componentId: component.id,
+        block: component.block,
+        withinBlockWeight: component.withinBlockWeight,
+        overallWeight: component.overallWeight,
+        resultValue: hasValue ? input.value : null,
+        preliminaryResult: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).displayValue : null,
+        preliminaryStatus: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).status : null,
+        preliminaryDescription: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).description : null,
+        preliminaryLimitations: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).limitations : null,
+        preliminarySourceId: preliminaryByComponent.has(component.id) && preliminarySource ? preliminarySource.id : null,
+        preliminarySourceTitle: preliminaryByComponent.has(component.id) && preliminarySource ? preliminarySource.title : null,
+        preliminarySourceUrl: preliminaryByComponent.has(component.id) && preliminarySource ? preliminarySource.url : null,
+        valueBasis: input && input.valueBasis || null,
+        unit: input && input.unit || null,
+        period: input && input.period || null,
+        method: input && input.method || null,
+        dataClass: input && input.dataClass || null,
+        inputStatus: input && input.status || "missing",
+        sourceId: input && input.sourceId || (evidence && evidence.sourceId) || null,
+        sourceTitle: input && input.sourceTitle || (source && source.title) || null,
+        sourceUrl: input && input.sourceUrl || (source && source.url) || null,
+        evidenceId: input && input.evidenceId || null,
+        evidenceReferenceId: input && input.originalEvidenceId || null,
+        evidenceTitle: input && input.evidenceTitle || (evidence && evidence.title) || null,
+        evidenceLocator: input && input.evidenceLocator || (evidence && evidence.locator) || null,
+        specificationVersion: input && input.specificationVersion || null,
+        normalizationVersion: input && input.normalizationVersion || null,
+        includedInScore,
+        weightedContribution: includedInScore && hasValue ? input.value * component.overallWeight : null,
+        status: !input ? "missing" : !hasValue ? "value_missing" : componentBlockers.length || !includedInScore ? "present_blocked" : "included",
+        blockers: componentBlockers
+      };
+    });
+    return {
+      schemaVersion: "1.0.0",
+      tableId: "ICEH-MASTER-RESULTS",
+      generatedFrom: "workspace.icehInputs + assessIceh",
+      formula: "ICEH = 0.5R + 0.5F",
+      blockWeights: { R: 0.5, F: 0.5 },
+      componentCountExpected: COMPONENTS.length,
+      componentCountPresent: byId.size,
+      calculationStatus: assessment.status,
+      aggregate: {
+        R: assessment.status === "calculated_in_controlled_run" ? assessment.R : null,
+        F: assessment.status === "calculated_in_controlled_run" ? assessment.F : null,
+        ICEH: assessment.status === "calculated_in_controlled_run" ? assessment.score : null
+      },
+      blockers: assessment.blockers,
+      preliminaryContext: methodology && methodology.preliminaryContext ? methodology.preliminaryContext : null,
+      candidateContext: methodology && methodology.candidateContext ? methodology.candidateContext : null,
+      rows
+    };
+  }
+
+
+  function icehMasterResultsToCsv(table) {
+    if (!table || table.tableId !== "ICEH-MASTER-RESULTS" || !Array.isArray(table.rows) || table.rows.length !== COMPONENTS.length) {
+      throw new Error("Tabela-Mestre ICEH inválida ou incompleta para exportação.");
+    }
+    const cell = value => {
+      if (value === null || value === undefined) return '""';
+      const raw = typeof value === "object" ? JSON.stringify(value) : String(value);
+      // Quoting alone does not prevent spreadsheet formula injection in CSV cells.
+      // Prefix dangerous text values, but leave genuine numeric values unchanged.
+      const safe = typeof value === "string" && /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const records = [
+      ["Tipo", "Tabela-Mestre de Resultados ICEH"],
+      ["Versão do esquema", table.schemaVersion],
+      ["Gerado em UTC", new Date().toISOString()],
+      ["Fórmula", table.formula],
+      ["Peso bloco R", table.blockWeights.R],
+      ["Peso bloco F", table.blockWeights.F],
+      ["Estado do cálculo", table.calculationStatus],
+      ["Componentes com entrada candidata", table.componentCountPresent],
+      ["Componentes esperados", table.componentCountExpected],
+      ["Contexto dos candidatos", table.candidateContext],
+      ["Contexto dos preliminares históricos", table.preliminaryContext],
+      ["Agregado R", table.aggregate.R],
+      ["Agregado F", table.aggregate.F],
+      ["Agregado ICEH", table.aggregate.ICEH],
+      [],
+      ["Componente","Bloco","Peso no total","Peso dentro do bloco","Valor candidato","Base do valor","Unidade","Período","Método","Classe do dado","Estado da entrada","Fonte ID","Fonte","URL da fonte","Evidência ID","Evidência original ID","Evidência","Localizador","Versão da especificação","Versão da normalização","Estado da linha","Contribuição ponderada","Preliminar histórico","Estado do preliminar","Descrição do preliminar","Limitações do preliminar","Fonte do preliminar ID","Fonte do preliminar","URL da fonte do preliminar"],
+      ...table.rows.map(row => [
+        row.componentId,row.block,row.overallWeight,row.withinBlockWeight,row.resultValue,row.valueBasis,row.unit,row.period,row.method,row.dataClass,row.inputStatus,
+        row.sourceId,row.sourceTitle,row.sourceUrl,row.evidenceId,row.evidenceReferenceId,row.evidenceTitle,row.evidenceLocator,row.specificationVersion,row.normalizationVersion,row.status,row.weightedContribution,
+        row.preliminaryResult,row.preliminaryStatus,row.preliminaryDescription,row.preliminaryLimitations,row.preliminarySourceId,row.preliminarySourceTitle,row.preliminarySourceUrl
+      ]),
+      [],
+      ["Bloqueios"],
+      ...((table.blockers || []).map(item => [item]))
+    ];
+    return "\uFEFF" + records.map(row => row.map(cell).join(";")).join("\r\n") + "\r\n";
+  }
+
   function consequenceLedgerSummary(workspace, eventId) {
     const data = validateWorkspace(workspace);
     if (!nonBlank(eventId) || !data.events.some(event => event.id === eventId)) throw new Error("Evento do livro de consequências inexistente.");
@@ -147,5 +295,5 @@
       icehBlockers: iceh.blockers
     };
   }
-  root.ProjectIntegratedCore = Object.freeze({ COMPONENTS, COLLECTIONS, emptyWorkspace, validateWorkspace, assessIceh, consequenceLedgerSummary, panelSummary });
+  root.ProjectIntegratedCore = Object.freeze({ COMPONENTS, COLLECTIONS, emptyWorkspace, validateWorkspace, assessIceh, buildIcehMasterResultsTable, icehMasterResultsToCsv, consequenceLedgerSummary, panelSummary });
 })(typeof globalThis !== "undefined" ? globalThis : this);
