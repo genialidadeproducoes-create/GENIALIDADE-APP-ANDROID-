@@ -111,6 +111,10 @@
  function getSpecification(){
   return {
    formula:FORMULA,
+   specificationId:MASTER.version,
+   // These are the only per-component rules admitted by the methodological gate.
+   // The list remains empty until all eleven rules are reconciled and approved.
+   componentSpecifications:RECONCILED_COMPONENT_RULES.map(x=>({...x})),
    components:COMPONENTS.map(x=>({...x})),
    preliminaryResults:PRELIMINARY_RESULTS.map(x=>({...x})),
    pendingComponents:PENDING_COMPONENTS.map(x=>({...x})),
