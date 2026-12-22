@@ -63,7 +63,7 @@ test("execução sintética validada aplica a fórmula e os pesos oficiais sem a
   assert.equal(table.aggregate.F, 100);
   assert.equal(table.aggregate.ICEH, 100);
   assert.equal(table.rows.find(row => row.componentId === "R1").weightedContribution, 10);
-  assert.equal(table.rows.find(row => row.componentId === "F1").weightedContribution, 100 / 12);
+  assert.ok(Math.abs(table.rows.find(row => row.componentId === "F1").weightedContribution - (100 / 12)) < 1e-12);
 });
 
 test("componente duplicado bloqueia o agregado e fica explícito nos bloqueios", () => {
