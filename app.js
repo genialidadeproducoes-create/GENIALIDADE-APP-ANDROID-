@@ -514,6 +514,62 @@ function initCatalog(){
 }
 
 
+
+function buildIcehMasterTableForSelectedContext(){
+ const context=selectedIcehCandidateContext();
+ const candidates=context?(db.icehCandidates||[]).filter(row=>icehCandidateContextKey(row)===JSON.stringify(context)):[];
+ const workspace=window.ProjectIntegratedCore.emptyWorkspace();
+ const classMap={observado:"observed",derivado:"derived",estimativa:"proxy_estimate",proxy:"proxy_estimate"};
+ for(const row of candidates){
+  const linkedEvidence=(db.evidences||[]).find(item=>item.id===row.evidenceId);
+  const sourceId=String(row.source||"").trim()?"SRC-"+row.id:null;
+  const evidenceId=linkedEvidence&&sourceId?"EVD-"+row.id:null;
+  const dataClass=classMap[String(row.classification||"").toLocaleLowerCase("pt-BR")]||"pending";
+  if(sourceId)workspace.sources.push({id:sourceId,title:String(row.source).trim(),kind:linkedEvidence?.kind||"documento",url:safeHref(row.sourceUrl)});
+  if(evidenceId)workspace.evidences.push({id:evidenceId,title:linkedEvidence.title||"Documento vinculado",locator:String(row.evidence||"").trim()||"Localizador pendente",claim:"Entrada candidata registrada; afirmação documental ainda não validada.",sourceId,dataClass});
+  workspace.icehInputs.push({
+   id:row.id,componentId:row.componentId,
+   value:typeof row.value==="number"&&Number.isFinite(row.value)?row.value:null,
+   valueBasis:row.classification||null,status:"candidate",sourceId,
+   sourceUrl:safeHref(row.sourceUrl)||null,evidenceId,
+   originalEvidenceId:linkedEvidence?.id||row.evidenceId||null,
+   evidenceLocator:row.evidence||null,unit:row.unit||null,period:row.period||null,
+   method:row.method||null,dataClass,
+   specificationVersion:row.approvalVersion||null,
+   normalizationVersion:row.normalizationReference||row.approvalVersion||null,
+   definitionApproved:false
+  });
+ }
+ const master=window.ICEHIntegrity?.getTrustedMasterReference?.();
+ const methodology={approved:!!master,version:master?.version||master?.masterVersion||"ICEH-MESTRE-1.0"};
+ return window.ProjectIntegratedCore.buildIcehMasterResultsTable(workspace,methodology);
+}
+function renderIcehMasterResults(){
+ const panel=document.querySelector("#icehMasterResults");
+ if(!panel||!window.ProjectIntegratedCore?.buildIcehMasterResultsTable)return;
+ try{
+  const context=selectedIcehCandidateContext();
+  const table=buildIcehMasterTableForSelectedContext();
+  const event=context?findEvent(context[0]):null;
+  const contextLabel=context?((event?.title||"Acontecimento não localizado")+" · "+context[1]+" · "+context[2]):"Nenhum contexto selecionado";
+  const fmt=value=>value===null||value===undefined?"—":new Intl.NumberFormat("pt-BR",{maximumFractionDigits:8}).format(value);
+  const classLabel={observed:"Observado",derived:"Derivado",proxy_estimate:"Estimativa/proxy",pending:"Classificação pendente"};
+  const statusLabel={missing:"Sem registro",value_missing:"Valor ausente",present_blocked:"Registrado · bloqueado",included:"Incluído no cálculo"};
+  const rows=table.rows.map(row=>{
+   const weight=row.block==="R"?"10%":"1/12 (8,333…%)";
+   const provenance=[row.sourceTitle?esc(row.sourceTitle):"Fonte pendente",row.sourceUrl?'<a href="'+esc(safeHref(row.sourceUrl))+'" target="_blank" rel="noopener noreferrer">abrir fonte</a>':"URL não disponível",row.evidenceTitle?esc(row.evidenceTitle):"Evidência pendente",row.evidenceLocator?esc(row.evidenceLocator):"localizador pendente",row.evidenceReferenceId?"ID "+esc(row.evidenceReferenceId):"ID documental pendente"].join(" · ");
+   return '<tr><th scope="row">'+esc(row.componentId)+'</th><td>'+weight+'</td><td>'+fmt(row.resultValue)+'</td><td>'+esc(row.unit||"—")+'</td><td>'+esc(row.period||"—")+'</td><td>'+provenance+'</td><td>'+esc(classLabel[row.dataClass]||"—")+'</td><td>'+esc(statusLabel[row.status]||row.status)+'</td><td>'+fmt(row.weightedContribution)+'</td></tr>';
+  }).join("");
+  const aggregate=table.calculationStatus==="calculated_in_controlled_run"
+   ?'<p><b>R:</b> '+fmt(table.aggregate.R)+' · <b>F:</b> '+fmt(table.aggregate.F)+' · <b>ICEH:</b> '+fmt(table.aggregate.ICEH)+'</p>'
+   :'<p class="notice"><b>Agregado bloqueado.</b> R, F, ICEH e contribuições ponderadas permanecem ausentes; nenhum valor faltante foi convertido em zero ou teve peso redistribuído.</p>';
+  const blockers=table.blockers.length?'<details class="advanced-analysis"><summary>Bloqueios do mecanismo ('+table.blockers.length+')</summary><ul>'+table.blockers.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></details>':'<p class="muted">Nenhum bloqueio informado pelo mecanismo.</p>';
+  panel.innerHTML='<h3>Tabela-Mestre de Resultados ICEH</h3><p><b>Contexto:</b> '+esc(contextLabel)+'</p><p><b>Origem:</b> mecanismo ProjectIntegratedCore · <b>Componentes:</b> '+esc(table.componentCountPresent)+' de 11 · <b>Estado:</b> '+esc(table.calculationStatus)+'</p><p class="muted">Os valores apresentados são registros candidatos preservados do contexto selecionado. Eles não são normalizados nem validados por esta visualização. Resultados preliminares históricos permanecem em seção separada e não são somados a esta tabela.</p>'+aggregate+'<div class="table-scroll" role="region" aria-label="Tabela-mestre de resultados ICEH" tabindex="0"><table class="iceh-table"><thead><tr><th>Componente</th><th>Peso no total</th><th>Valor registrado</th><th>Unidade</th><th>Período</th><th>Fonte e evidência</th><th>Classe</th><th>Estado</th><th>Contribuição ponderada</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+blockers;
+ }catch(error){
+  panel.innerHTML='<p class="notice"><b>Tabela-Mestre indisponível nesta leitura.</b> '+esc(error.message||"Falha de validação.")+' Nenhum dado local foi alterado.</p>';
+ }
+}
+
 function initIcehIntegrity(){
  const panel=document.querySelector("#icehIntegrity");
  if(!panel||!window.ICEHIntegrity)return;
@@ -533,6 +589,7 @@ function initIcehIntegrity(){
  const coverageLimits=(coverage.limitations||[]).map(item=>'<li>'+esc(item)+'</li>').join("");
  const coverageHtml='<h4>Cobertura financeira bruta — caso 2008</h4><p><b>'+esc(coverage.observationCount)+' observações</b> em <b>'+esc(coverage.indicatorCount)+' indicadores</b>, nas planilhas '+esc((coverage.workbookVersions||[]).join(" e "))+'. Pontuações oficiais F1–F6 calculadas: <b>'+esc(coverage.officialScoresCalculated)+'</b>.</p><p class="notice">Estado: '+esc(coverage.status)+'. Dados brutos organizados não são scores, não estão automaticamente validados e não entram no cálculo ICEH.</p><div class="table-wrap"><table><thead><tr><th>Componente</th><th>Observações</th><th>Frequência</th><th>Descrição da cobertura</th></tr></thead><tbody>'+coverageRows+'</tbody></table></div><p class="muted">Fonte: '+coverageSource+'.</p><ul>'+coverageLimits+'</ul>';
  panel.innerHTML='<h3>Integridade metodológica do ICEH</h3><p><b>'+esc(spec.formula)+'</b></p><p>Bloco R: 50% · Bloco F: 50% · Total estrutural: 100%.</p><ul>'+rows+'</ul><p><b>Pesos:</b> '+esc(spec.individualWeightsStatus)+'</p><p><b>Versão-Mestre:</b> '+esc(spec.masterRegistryStatus)+'</p><p><b>Estado do motor:</b> '+esc(audit.status)+'</p><p class="muted">A autoridade metodológica está estabelecida. Os resultados preliminares recuperados abaixo permanecem separados do cálculo. Nenhum componente ausente é convertido em zero e nenhum peso é redistribuído.</p><h4>Resultados preliminares recuperados — não validados</h4><p class="muted">Os valores abaixo foram transcritos da matriz histórica de rastreabilidade. Não foram recalculados nas fontes primárias, não são score final e não entram na fórmula nesta etapa. Fonte: '+sourceLink+'.</p><div class="records">'+preliminaryRows+'</div><h4>Componentes com regra/dados ainda pendentes</h4><ul>'+pendingRows+'</ul>'+inputAuditHtml+coverageHtml+'<p class="notice"><b>Resultado ICEH:</b> '+esc(audit.status)+' — score não calculado. A reconciliação de regras, fontes, unidades, períodos, transformação e cobertura continua necessária.</p>';
+ renderIcehMasterResults();
 }
 function initTemporalIndex(){
  const cadence=document.querySelector("#icehCadence");
