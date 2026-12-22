@@ -130,6 +130,10 @@ function render(){
   const old=candidateContext.value;
   candidateContext.innerHTML='<option value="">Selecione acontecimento, país e período</option>'+Array.from(candidateGroups.entries()).map(([key,row])=>'<option value="'+esc(key)+'">'+esc(findEvent(row.eventId)?.title||row.eventId)+' · '+esc(row.country)+' · '+esc(row.period)+'</option>').join("");
   candidateContext.value=candidateGroups.has(old)?old:(candidateGroups.size?Array.from(candidateGroups.keys()).at(-1):"");
+  if(!candidateContext.dataset.icehContextRefresh){
+   candidateContext.addEventListener("change",initIcehIntegrity);
+   candidateContext.dataset.icehContextRefresh="true";
+  }
  }
  const candidateRows=(db.icehCandidates||[]).slice().reverse();
  const candidateList=document.querySelector("#icehCandidateList");
