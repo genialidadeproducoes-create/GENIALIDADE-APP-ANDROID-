@@ -316,7 +316,7 @@ test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas
 
 
 test("safeHref rejeita URLs HTTP(S) com usuário ou senha embutidos", () => {
-  const functionSource = appSource.match(/function safeHref\\(value\\)\\{[^\\n]*\\}/)?.[0];
+  const functionSource = appSource.match(/function safeHref\(value\)\{[^\n]*\}/)?.[0];
   assert.ok(functionSource, "safeHref deve existir como função isolada");
   const safeHref = vm.runInNewContext("(" + functionSource + ")", { URL });
 
