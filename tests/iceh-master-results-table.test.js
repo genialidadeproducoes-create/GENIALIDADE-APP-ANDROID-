@@ -174,3 +174,18 @@ test("interface do aplicativo apresenta a tabela e separa preliminares históric
   assert.ok(html.indexOf('id="icehCandidateContext"') < html.indexOf('id="icehMasterResults"'));
   assert.ok(html.indexOf('id="icehMasterResults"') < html.indexOf('id="icehCandidateRegistry"'));
 });
+
+
+test("CSV neutraliza textos que poderiam ser interpretados como fórmulas de planilha", () => {
+  const workspace = makeWorkspace("candidate", 12);
+  workspace.sources[0].title = "=HYPERLINK(1,1)";
+  workspace.evidences[1].title = "+CMD";
+  workspace.icehInputs[2].sourceUrl = "@SUM(1,1)";
+  const table = Core.buildIcehMasterResultsTable(workspace, { approved: true, version: "1.0" });
+  const csv = Core.icehMasterResultsToCsv(table);
+  const prefix = String.fromCharCode(34, 39);
+  assert.ok(csv.includes(prefix + "=HYPERLINK"));
+  assert.ok(csv.includes(prefix + "+CMD"));
+  assert.ok(csv.includes(prefix + "@SUM"));
+  assert.ok(csv.includes(String.fromCharCode(34) + "12" + String.fromCharCode(34)));
+});
