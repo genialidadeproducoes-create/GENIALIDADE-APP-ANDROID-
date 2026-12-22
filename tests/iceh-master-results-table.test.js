@@ -47,11 +47,21 @@ test("Tabela-Mestre sempre apresenta os 11 componentes e preserva ausências com
 });
 
 test("valores candidatos são preservados, mas não entram no agregado nem recebem contribuição", () => {
-  const table = Core.buildIcehMasterResultsTable(makeWorkspace("candidate", 42.5), { approved: true, version: "1.0" });
+  const workspace = makeWorkspace("candidate", 42.5);
+  workspace.sources[0].url = "https://example.org/source-1";
+  workspace.evidences[0].locator = "p. 12, tabela 3";
+  workspace.icehInputs[0].sourceUrl = "https://example.org/source-1";
+  workspace.icehInputs[0].originalEvidenceId = "DOC-EVD-001";
+  workspace.icehInputs[0].evidenceLocator = "p. 12, tabela 3";
+  const table = Core.buildIcehMasterResultsTable(workspace, { approved: true, version: "1.0" });
   assert.equal(table.rows.length, 11);
   assert.equal(table.rows.find(row => row.componentId === "R1").resultValue, 42.5);
   assert.equal(table.rows.find(row => row.componentId === "R1").status, "present_blocked");
-  assert.equal(table.rows.find(row => row.componentId === "R1").weightedContribution, null);
+  const r1 = table.rows.find(row => row.componentId === "R1");
+  assert.equal(r1.weightedContribution, null);
+  assert.equal(r1.sourceUrl, "https://example.org/source-1");
+  assert.equal(r1.evidenceReferenceId, "DOC-EVD-001");
+  assert.equal(r1.evidenceLocator, "p. 12, tabela 3");
   assert.equal(table.aggregate.ICEH, null);
   assert.equal(table.calculationStatus, "blocked");
 });
