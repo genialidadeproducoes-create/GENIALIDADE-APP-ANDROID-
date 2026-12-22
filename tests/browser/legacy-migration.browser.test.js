@@ -119,3 +119,64 @@ test("duas abas reais compartilham Web Locks; apenas uma grava e rollback preser
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test("exporta backup pela interface e restaura o conteúdo em armazenamento local real", { timeout: 120000 }, async () => {
+  const { server, url } = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ acceptDownloads: true });
+    const page = await context.newPage();
+    const original = {
+      events: [{ id: "event-original", title: "Registro original recuperável" }],
+      evidences: [], causes: [], impacts: [], assessments: [], countryStudies: [], icehCandidates: []
+    };
+    const changed = {
+      events: [{ id: "event-temporario", title: "Registro temporário" }],
+      evidences: [], causes: [], impacts: [], assessments: [], countryStudies: [], icehCandidates: []
+    };
+    await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
+      { key: SOURCE_KEY, value: original });
+    await page.goto(url + "/index.html");
+    await page.locator("#exportBtn").waitFor({ state: "visible" });
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#exportBtn").click()
+    ]);
+    const backupPath = await download.path();
+    assert.ok(backupPath, "O navegador deve gerar um arquivo de backup baixável.");
+    const backupText = fs.readFileSync(backupPath, "utf8");
+    const parsed = JSON.parse(backupText);
+    assert.equal(parsed.format, "GENIALIDADE-PROJETO-INTEGRADO");
+    assert.deepEqual(parsed.data.events, original.events);
+
+    await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
+      { key: SOURCE_KEY, value: changed });
+    await page.reload();
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).events, SOURCE_KEY),
+      changed.events);
+
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#importFile").setInputFiles({
+      name: "backup-genialidade-projeto.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(backupText, "utf8")
+    });
+    await page.waitForFunction(() =>
+      document.querySelector("#backupMsg")?.textContent.includes("Backup importado e salvo")
+    );
+    const restored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SOURCE_KEY);
+    assert.deepEqual(restored.events, original.events);
+    assert.deepEqual(restored.evidences, original.evidences);
+    assert.deepEqual(restored.causes, original.causes);
+    assert.deepEqual(restored.impacts, original.impacts);
+    assert.deepEqual(restored.assessments, original.assessments);
+    assert.deepEqual(restored.countryStudies, original.countryStudies);
+    assert.deepEqual(restored.icehCandidates, original.icehCandidates);
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
