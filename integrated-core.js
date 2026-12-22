@@ -118,6 +118,67 @@
     const f = fComponents.reduce((sum, component) => sum + byId.get(component.id).value, 0) / fComponents.length;
     return { status: "calculated_in_controlled_run", score: 0.5 * r + 0.5 * f, R: r, F: f, blockers: [], componentsExpected: 11, componentsPresent: 11, methodologyVersion: methodology.version };
   }
+
+  function buildIcehMasterResultsTable(workspace, methodology) {
+    const data = validateWorkspace(workspace);
+    const assessment = assessIceh(data, methodology);
+    const byId = new Map();
+    for (const row of data.icehInputs) {
+      if (!byId.has(row.componentId)) byId.set(row.componentId, row);
+    }
+    const sources = new Map(data.sources.map(item => [item.id, item]));
+    const evidences = new Map(data.evidences.map(item => [item.id, item]));
+    const rows = COMPONENTS.map(component => {
+      const input = byId.get(component.id) || null;
+      const componentBlockers = assessment.blockers.filter(message => message.startsWith(component.id + ":"));
+      const hasValue = !!input && finite(input.value);
+      const includedInScore = assessment.status === "calculated_in_controlled_run";
+      return {
+        componentId: component.id,
+        block: component.block,
+        withinBlockWeight: component.withinBlockWeight,
+        overallWeight: component.overallWeight,
+        resultValue: hasValue ? input.value : null,
+        valueBasis: input && input.valueBasis || null,
+        unit: input && input.unit || null,
+        period: input && input.period || null,
+        method: input && input.method || null,
+        dataClass: input && input.dataClass || null,
+        inputStatus: input && input.status || "missing",
+        sourceId: input && input.sourceId || null,
+        sourceTitle: input && sources.get(input.sourceId) ? sources.get(input.sourceId).title : null,
+        sourceUrl: input && input.sourceUrl || null,
+        evidenceId: input && input.evidenceId || null,
+        evidenceReferenceId: input && input.originalEvidenceId || null,
+        evidenceTitle: input && evidences.get(input.evidenceId) ? evidences.get(input.evidenceId).title : null,
+        evidenceLocator: input && input.evidenceLocator || null,
+        specificationVersion: input && input.specificationVersion || null,
+        normalizationVersion: input && input.normalizationVersion || null,
+        includedInScore,
+        weightedContribution: includedInScore && hasValue ? input.value * component.overallWeight : null,
+        status: !input ? "missing" : !hasValue ? "value_missing" : componentBlockers.length || !includedInScore ? "present_blocked" : "included",
+        blockers: componentBlockers
+      };
+    });
+    return {
+      schemaVersion: "1.0.0",
+      tableId: "ICEH-MASTER-RESULTS",
+      generatedFrom: "workspace.icehInputs + assessIceh",
+      formula: "ICEH = 0.5R + 0.5F",
+      blockWeights: { R: 0.5, F: 0.5 },
+      componentCountExpected: COMPONENTS.length,
+      componentCountPresent: byId.size,
+      calculationStatus: assessment.status,
+      aggregate: {
+        R: assessment.status === "calculated_in_controlled_run" ? assessment.R : null,
+        F: assessment.status === "calculated_in_controlled_run" ? assessment.F : null,
+        ICEH: assessment.status === "calculated_in_controlled_run" ? assessment.score : null
+      },
+      blockers: assessment.blockers,
+      rows
+    };
+  }
+
   function consequenceLedgerSummary(workspace, eventId) {
     const data = validateWorkspace(workspace);
     if (!nonBlank(eventId) || !data.events.some(event => event.id === eventId)) throw new Error("Evento do livro de consequências inexistente.");
@@ -147,5 +208,5 @@
       icehBlockers: iceh.blockers
     };
   }
-  root.ProjectIntegratedCore = Object.freeze({ COMPONENTS, COLLECTIONS, emptyWorkspace, validateWorkspace, assessIceh, consequenceLedgerSummary, panelSummary });
+  root.ProjectIntegratedCore = Object.freeze({ COMPONENTS, COLLECTIONS, emptyWorkspace, validateWorkspace, assessIceh, buildIcehMasterResultsTable, consequenceLedgerSummary, panelSummary });
 })(typeof globalThis !== "undefined" ? globalThis : this);
