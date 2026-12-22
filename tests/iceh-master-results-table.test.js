@@ -83,4 +83,5 @@ test("interface do aplicativo apresenta a tabela e separa preliminares históric
   assert.match(app, /function renderIcehMasterResults/);
   assert.match(app, /Resultados preliminares históricos permanecem em seção separada/);
   assert.match(html, /id="icehMasterResults"/);
+  assert.ok(html.indexOf('id="icehCandidateContext"') < html.indexOf('id="icehCandidateRegistry"'));
 });
