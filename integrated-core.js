@@ -128,6 +128,8 @@
     }
     const sources = new Map(data.sources.map(item => [item.id, item]));
     const evidences = new Map(data.evidences.map(item => [item.id, item]));
+    const preliminaryByComponent = new Map((methodology && Array.isArray(methodology.preliminaryResults) ? methodology.preliminaryResults : []).map(item => [item.component, item]));
+    const preliminarySource = methodology && methodology.preliminarySource ? methodology.preliminarySource : null;
     const rows = COMPONENTS.map(component => {
       const input = byId.get(component.id) || null;
       const componentBlockers = assessment.blockers.filter(message => message.startsWith(component.id + ":"));
@@ -139,6 +141,13 @@
         withinBlockWeight: component.withinBlockWeight,
         overallWeight: component.overallWeight,
         resultValue: hasValue ? input.value : null,
+        preliminaryResult: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).displayValue : null,
+        preliminaryStatus: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).status : null,
+        preliminaryDescription: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).description : null,
+        preliminaryLimitations: preliminaryByComponent.has(component.id) ? preliminaryByComponent.get(component.id).limitations : null,
+        preliminarySourceId: preliminaryByComponent.has(component.id) && preliminarySource ? preliminarySource.id : null,
+        preliminarySourceTitle: preliminaryByComponent.has(component.id) && preliminarySource ? preliminarySource.title : null,
+        preliminarySourceUrl: preliminaryByComponent.has(component.id) && preliminarySource ? preliminarySource.url : null,
         valueBasis: input && input.valueBasis || null,
         unit: input && input.unit || null,
         period: input && input.period || null,
