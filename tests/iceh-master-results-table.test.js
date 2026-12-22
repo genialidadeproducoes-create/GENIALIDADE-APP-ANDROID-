@@ -75,6 +75,27 @@ test("componente duplicado bloqueia o agregado e fica explícito nos bloqueios",
   assert.ok(table.blockers.includes("Componente duplicado: R1"));
 });
 
+test("resultados históricos preliminares aparecem em campo separado e não alteram o score", () => {
+  const methodology = {
+    approved: true,
+    version: "1.0",
+    preliminaryResults: [
+      { component: "R4", parameter: "U4", displayValue: "86,88/100", status: "PRELIMINAR_NAO_VALIDADO", description: "Teste histórico", limitations: "Não validado" },
+      { component: "F1", parameter: "U6", displayValue: "100/100", status: "PRELIMINAR_NAO_VALIDADO", description: "Teste histórico", limitations: "Não validado" }
+    ],
+    preliminarySource: { id: "DOC-ICEH-003", title: "Matriz de rastreabilidade", url: "https://example.org/matriz" }
+  };
+  const table = Core.buildIcehMasterResultsTable(Core.emptyWorkspace(), methodology);
+  const r4 = table.rows.find(row => row.componentId === "R4");
+  assert.equal(r4.preliminaryResult, "86,88/100");
+  assert.equal(r4.preliminaryStatus, "PRELIMINAR_NAO_VALIDADO");
+  assert.equal(r4.preliminarySourceId, "DOC-ICEH-003");
+  assert.equal(r4.resultValue, null);
+  assert.equal(r4.weightedContribution, null);
+  assert.equal(table.aggregate.ICEH, null);
+  assert.equal(table.rows.find(row => row.componentId === "R1").preliminaryResult, null);
+});
+
 test("interface do aplicativo apresenta a tabela e separa preliminares históricos", () => {
   const fs = require("node:fs");
   const app = fs.readFileSync(require.resolve("../app.js"), "utf8");
