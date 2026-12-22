@@ -136,7 +136,7 @@ test("exporta backup pela interface e restaura o conteúdo em armazenamento loca
       events: [{ id: "event-temporario", title: "Registro temporário" }],
       evidences: [], causes: [], impacts: [], assessments: [], countryStudies: [], icehCandidates: []
     };
-    await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
+    await page.addInitScript(({ key, value }) => { if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value)); },
       { key: SOURCE_KEY, value: original });
     await page.goto(url + "/index.html");
     await page.locator("#exportBtn").waitFor({ state: "visible" });
