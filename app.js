@@ -522,18 +522,21 @@ function buildIcehMasterTableForSelectedContext(){
  const classMap={observado:"observed",derivado:"derived",estimativa:"proxy_estimate",proxy:"proxy_estimate"};
  for(const row of candidates){
   const linkedEvidence=(db.evidences||[]).find(item=>item.id===row.evidenceId);
-  const sourceId=String(row.source||"").trim()?"SRC-"+row.id:null;
-  const evidenceId=linkedEvidence&&sourceId?"EVD-"+row.id:null;
+  // Não fabricar IDs de fonte/evidência a partir do ID do candidato.
+  // A origem textual e o ID documental original são exibidos separadamente;
+  // só referências canônicas presentes no workspace podem satisfazer o gate.
+  const sourceId=null;
+  const evidenceId=null;
   const dataClass=classMap[String(row.classification||"").toLocaleLowerCase("pt-BR")]||"pending";
-  if(sourceId)workspace.sources.push({id:sourceId,title:String(row.source).trim(),kind:linkedEvidence?.kind||"documento",url:safeHref(row.sourceUrl)});
-  if(evidenceId)workspace.evidences.push({id:evidenceId,title:linkedEvidence.title||"Documento vinculado",locator:String(row.evidence||"").trim()||"Localizador pendente",claim:"Entrada candidata registrada; afirmação documental ainda não validada.",sourceId,dataClass});
   workspace.icehInputs.push({
    id:row.id,componentId:row.componentId,
    value:typeof row.value==="number"&&Number.isFinite(row.value)?row.value:null,
    valueBasis:row.classification||null,status:"candidate",sourceId,
+   sourceTitle:String(row.source||"").trim()||null,
    sourceUrl:safeHref(row.sourceUrl)||null,evidenceId,
+   evidenceTitle:linkedEvidence?.title||null,
    originalEvidenceId:linkedEvidence?.id||row.evidenceId||null,
-   evidenceLocator:row.evidence||null,unit:row.unit||null,period:row.period||null,
+   evidenceLocator:row.evidence||linkedEvidence?.locator||null,unit:row.unit||null,period:row.period||null,
    method:row.method||null,dataClass,
    specificationVersion:row.approvalVersion||null,
    normalizationVersion:row.normalizationReference||row.approvalVersion||null,
