@@ -542,7 +542,7 @@ function buildIcehMasterTableForSelectedContext(){
  }
  const master=window.ICEHIntegrity?.getTrustedMasterReference?.();
  const specification=window.ICEHIntegrity?.getSpecification?.()||{};
- const methodology={approved:!!master,version:master?.version||master?.masterVersion||"ICEH-MESTRE-1.0",preliminaryResults:specification.preliminaryResults||[],preliminarySource:specification.preliminarySource||null,preliminaryContext:specification.preliminarySource?{eventTitle:specification.preliminarySource.eventTitle||null,country:specification.preliminarySource.country||null,period:specification.preliminarySource.period||null}:null};
+ const methodology={approved:!!master,version:master?.version||master?.masterVersion||"ICEH-MESTRE-1.0",preliminaryResults:specification.preliminaryResults||[],preliminarySource:specification.preliminarySource||null,preliminaryContext:specification.preliminarySource?{eventTitle:specification.preliminarySource.eventTitle||null,country:specification.preliminarySource.country||null,period:specification.preliminarySource.period||null}:null,candidateContext:context?{eventTitle:findEvent(context[0])?.title||context[0],eventId:context[0],country:context[1],period:context[2]}:null};
  return window.ProjectIntegratedCore.buildIcehMasterResultsTable(workspace,methodology);
 }
 function renderIcehMasterResults(){
@@ -568,7 +568,23 @@ function renderIcehMasterResults(){
    ?'<p><b>R:</b> '+fmt(table.aggregate.R)+' · <b>F:</b> '+fmt(table.aggregate.F)+' · <b>ICEH:</b> '+fmt(table.aggregate.ICEH)+'</p>'
    :'<p class="notice"><b>Agregado bloqueado.</b> R, F, ICEH e contribuições ponderadas permanecem ausentes; nenhum valor faltante foi convertido em zero ou teve peso redistribuído.</p>';
   const blockers=table.blockers.length?'<details class="advanced-analysis"><summary>Bloqueios do mecanismo ('+table.blockers.length+')</summary><ul>'+table.blockers.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></details>':'<p class="muted">Nenhum bloqueio informado pelo mecanismo.</p>';
-  panel.innerHTML='<h3>Tabela-Mestre de Resultados ICEH</h3><p><b>Contexto dos candidatos:</b> '+esc(contextLabel)+'</p><p><b>Contexto dos preliminares históricos:</b> '+esc(preliminaryContextLabel)+'</p><p><b>Origem:</b> mecanismo ProjectIntegratedCore · <b>Componentes:</b> '+esc(table.componentCountPresent)+' de 11 · <b>Estado:</b> '+esc(table.calculationStatus)+'</p><p class="muted">Os valores apresentados são registros candidatos preservados do contexto selecionado. Eles não são normalizados nem validados por esta visualização. Resultados preliminares históricos permanecem em seção separada e não são somados a esta tabela.</p>'+aggregate+'<div class="table-scroll" role="region" aria-label="Tabela-mestre de resultados ICEH" tabindex="0"><table class="iceh-table"><thead><tr><th>Componente</th><th>Peso no total</th><th>Valor candidato registrado</th><th>Resultado histórico preliminar (não validado)</th><th>Unidade</th><th>Período</th><th>Fonte e evidência</th><th>Classe</th><th>Estado</th><th>Contribuição ponderada</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+blockers;
+  panel.innerHTML='<h3>Tabela-Mestre de Resultados ICEH</h3><p><button type="button" id="icehMasterExportCsv">Exportar tabela completa em CSV</button></p><p><b>Contexto dos candidatos:</b> '+esc(contextLabel)+'</p><p><b>Contexto dos preliminares históricos:</b> '+esc(preliminaryContextLabel)+'</p><p><b>Origem:</b> mecanismo ProjectIntegratedCore · <b>Componentes:</b> '+esc(table.componentCountPresent)+' de 11 · <b>Estado:</b> '+esc(table.calculationStatus)+'</p><p class="muted">Os valores apresentados são registros candidatos preservados do contexto selecionado. Eles não são normalizados nem validados por esta visualização. Resultados preliminares históricos permanecem em seção separada e não são somados a esta tabela.</p>'+aggregate+'<div class="table-scroll" role="region" aria-label="Tabela-mestre de resultados ICEH" tabindex="0"><table class="iceh-table"><thead><tr><th>Componente</th><th>Peso no total</th><th>Valor candidato registrado</th><th>Resultado histórico preliminar (não validado)</th><th>Unidade</th><th>Período</th><th>Fonte e evidência</th><th>Classe</th><th>Estado</th><th>Contribuição ponderada</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+blockers;
+  const exportButton=panel.querySelector("#icehMasterExportCsv");
+  if(exportButton)exportButton.addEventListener("click",()=>{
+   try{
+    const csv=window.ProjectIntegratedCore.icehMasterResultsToCsv(table);
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="ICEH_Tabela_Mestre_"+new Date().toISOString().slice(0,10)+".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+   }catch(exportError){alert("Não foi possível exportar a Tabela-Mestre: "+(exportError.message||"erro desconhecido"));}
+  });
+
  }catch(error){
   panel.innerHTML='<p class="notice"><b>Tabela-Mestre indisponível nesta leitura.</b> '+esc(error.message||"Falha de validação.")+' Nenhum dado local foi alterado.</p>';
  }
