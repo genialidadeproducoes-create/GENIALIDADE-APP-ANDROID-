@@ -175,6 +175,9 @@ test("interface do aplicativo apresenta a tabela e separa preliminares históric
   const app = fs.readFileSync(require.resolve("../app.js"), "utf8");
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   assert.match(app, /function buildIcehMasterTableForSelectedContext/);
+  assert.match(app, /valueBasis:row\.normalized===true&&row\.valueBasis==="normalized"\?"normalized":null/);
+  assert.doesNotMatch(app, /valueBasis:row\.classification/);
+  assert.match(app, /approved:!!master&&specification\.calculationEnabled===true/);
   assert.match(app, /function renderIcehMasterResults/);
   assert.match(app, /candidateContext\.addEventListener\("change",initIcehIntegrity\)/);
   assert.match(app, /dataset\.icehContextRefresh="true"/);
