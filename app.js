@@ -40,7 +40,7 @@ function canMutate(){
 }
 function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function safeHref(value){try{const url=new URL(String(value||""));return url.protocol==="https:"||url.protocol==="http:"?url.href:""}catch{return ""}}
+function safeHref(value){try{const url=new URL(String(value||""));return (url.protocol==="https:"||url.protocol==="http:")&&!url.username&&!url.password?url.href:""}catch{return ""}}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
 function findEvent(eventId){
  return window.EventReference.findEvent(eventId,db.events,window.EVENT_CATALOG||[]);
