@@ -95,25 +95,55 @@
     const data = validateWorkspace(workspace);
     const blockers = [];
     if (!isObject(methodology) || methodology.approved !== true || !nonBlank(methodology.version)) blockers.push("Versão metodológica aprovada não identificada.");
+    if (!nonBlank(methodology && methodology.specificationId)) blockers.push("Identificador da especificação-mestre ICEH ausente.");
     const byId = new Map();
     for (const row of data.icehInputs) {
       if (byId.has(row.componentId)) blockers.push("Componente duplicado: " + row.componentId);
       else byId.set(row.componentId, row);
     }
+    const specifications = isObject(methodology) && Array.isArray(methodology.componentSpecifications)
+      ? methodology.componentSpecifications : [];
+    const specificationById = new Map();
+    for (const specification of specifications) {
+      if (!isObject(specification) || !nonBlank(specification.componentId)) {
+        blockers.push("Especificação ICEH sem identificador de componente.");
+        continue;
+      }
+      if (!COMPONENTS.some(component => component.id === specification.componentId)) {
+        blockers.push("Especificação ICEH para componente desconhecido: " + specification.componentId);
+        continue;
+      }
+      if (specificationById.has(specification.componentId)) blockers.push("Especificação ICEH duplicada: " + specification.componentId);
+      else specificationById.set(specification.componentId, specification);
+    }
     for (const component of COMPONENTS) {
       const row = byId.get(component.id);
+      const specification = specificationById.get(component.id);
       if (!row) { blockers.push(component.id + ": entrada ausente."); continue; }
+      if (!specification) blockers.push(component.id + ": especificação individual ausente.");
+      else {
+        for (const field of ["version","definition","unit","direction","limits","scale","normalization","sourceId","evidenceId","approvedBy","approvedAt"]) {
+          if (!nonBlank(specification[field])) blockers.push(component.id + ": especificação sem " + field + ".");
+        }
+        if (specification.status !== "approved") blockers.push(component.id + ": especificação individual não aprovada.");
+        if (nonBlank(specification.sourceId) && !data.sources.some(item => item.id === specification.sourceId)) blockers.push(component.id + ": fonte da especificação inexistente.");
+        if (nonBlank(specification.evidenceId) && !data.evidences.some(item => item.id === specification.evidenceId)) blockers.push(component.id + ": evidência da especificação inexistente.");
+        if (row.specificationVersion !== specification.version) blockers.push(component.id + ": versão da especificação não corresponde à entrada.");
+        if (row.unit !== specification.unit) blockers.push(component.id + ": unidade da entrada diverge da especificação.");
+        if (row.normalizationVersion !== specification.normalization) blockers.push(component.id + ": normalização da entrada diverge da especificação.");
+      }
       if (row.status !== "validated") blockers.push(component.id + ": entrada não validada.");
       if (!finite(row.value)) blockers.push(component.id + ": valor ausente ou não numérico.");
-      if (!nonBlank(row.sourceId) || !data.sources.some(x => x.id === row.sourceId)) blockers.push(component.id + ": fonte rastreável ausente.");
-      if (!nonBlank(row.evidenceId) || !data.evidences.some(x => x.id === row.evidenceId)) blockers.push(component.id + ": evidência rastreável ausente.");
+      if (!nonBlank(row.sourceId) || !data.sources.some(item => item.id === row.sourceId)) blockers.push(component.id + ": fonte rastreável ausente.");
+      if (!nonBlank(row.evidenceId) || !data.evidences.some(item => item.id === row.evidenceId)) blockers.push(component.id + ": evidência rastreável ausente.");
       if (!nonBlank(row.unit) || !nonBlank(row.period) || !nonBlank(row.method) || !nonBlank(row.normalizationVersion)) blockers.push(component.id + ": unidade, período, método ou normalização não documentados.");
+      if (row.valueBasis !== "normalized") blockers.push(component.id + ": valor não identificado como normalizado.");
       if (row.definitionApproved !== true) blockers.push(component.id + ": definição individual não aprovada.");
       if (!["observed","derived","proxy_estimate"].includes(row.dataClass)) blockers.push(component.id + ": classe de dado ausente ou não elegível para cálculo.");
     }
     if (blockers.length) return { status: "blocked", score: null, blockers, componentsExpected: 11, componentsPresent: byId.size };
-    const rComponents = COMPONENTS.filter(x => x.block === "R");
-    const fComponents = COMPONENTS.filter(x => x.block === "F");
+    const rComponents = COMPONENTS.filter(component => component.block === "R");
+    const fComponents = COMPONENTS.filter(component => component.block === "F");
     const r = rComponents.reduce((sum, component) => sum + byId.get(component.id).value, 0) / rComponents.length;
     const f = fComponents.reduce((sum, component) => sum + byId.get(component.id).value, 0) / fComponents.length;
     return { status: "calculated_in_controlled_run", score: 0.5 * r + 0.5 * f, R: r, F: f, blockers: [], componentsExpected: 11, componentsPresent: 11, methodologyVersion: methodology.version };
