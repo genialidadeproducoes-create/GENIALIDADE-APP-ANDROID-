@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -311,4 +312,18 @@ test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas
  assert.match(integrationSource,/ID_EVIDENCIA_AMBIGUO/);
  assert.match(integrationSource,/icehContext/);
  assert.match(appSource,/selectedIcehIntegrationContext/);
+});
+
+
+test("safeHref rejeita URLs HTTP(S) com usuário ou senha embutidos", () => {
+  const functionSource = appSource.match(/function safeHref\\(value\\)\\{[^\\n]*\\}/)?.[0];
+  assert.ok(functionSource, "safeHref deve existir como função isolada");
+  const safeHref = vm.runInNewContext("(" + functionSource + ")", { URL });
+
+  assert.equal(safeHref("https://example.org/source"), "https://example.org/source");
+  assert.equal(safeHref("http://example.org/source"), "http://example.org/source");
+  assert.equal(safeHref("https://user:password@example.org/source"), "");
+  assert.equal(safeHref("https://user@example.org/source"), "");
+  assert.equal(safeHref("https://:password@example.org/source"), "");
+  assert.equal(safeHref("javascript:alert(1)"), "");
 });
