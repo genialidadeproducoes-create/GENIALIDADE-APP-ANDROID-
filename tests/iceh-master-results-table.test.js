@@ -178,6 +178,8 @@ test("interface do aplicativo apresenta a tabela e separa preliminares históric
   assert.match(app, /valueBasis:row\.normalized===true&&row\.valueBasis==="normalized"\?"normalized":null/);
   assert.doesNotMatch(app, /valueBasis:row\.classification/);
   assert.match(app, /approved:!!master&&specification\.calculationEnabled===true/);
+  assert.match(app, /specificationId:specification\.specificationId\|\|null/);
+  assert.match(app, /componentSpecifications:specification\.componentSpecifications\|\|\[\]/);
   assert.match(app, /function renderIcehMasterResults/);
   assert.match(app, /candidateContext\.addEventListener\("change",initIcehIntegrity\)/);
   assert.match(app, /dataset\.icehContextRefresh="true"/);
