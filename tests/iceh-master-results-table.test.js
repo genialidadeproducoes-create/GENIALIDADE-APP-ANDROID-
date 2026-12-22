@@ -30,10 +30,38 @@ function makeWorkspace(status = "candidate", value = 100) {
       method: "Método sintético de teste",
       dataClass: "observed",
       normalizationVersion: "normalizacao-teste-1",
+      specificationVersion: "spec-teste-1",
+      valueBasis: "normalized",
       definitionApproved: status === "validated"
     });
   }
   return workspace;
+}
+
+function makeApprovedMethodology(workspace) {
+  return {
+    approved: true,
+    version: "1.0",
+    specificationId: "ICEH-SPEC-TEST-1",
+    componentSpecifications: Core.COMPONENTS.map(component => {
+      const row = workspace.icehInputs.find(item => item.componentId === component.id);
+      return {
+        componentId: component.id,
+        version: "spec-teste-1",
+        definition: "Definição sintética exclusiva de teste",
+        unit: row.unit,
+        direction: "higher_is_worse",
+        limits: "0 a 100 (teste)",
+        scale: "0 a 100 (teste)",
+        normalization: row.normalizationVersion,
+        sourceId: row.sourceId,
+        evidenceId: row.evidenceId,
+        approvedBy: "Revisor de teste",
+        approvedAt: "2026-12-22T00:00:00Z",
+        status: "approved"
+      };
+    })
+  };
 }
 
 test("Tabela-Mestre sempre apresenta os 11 componentes e preserva ausências como null", () => {
@@ -67,7 +95,7 @@ test("valores candidatos são preservados, mas não entram no agregado nem receb
 });
 
 test("execução sintética validada aplica a fórmula e os pesos oficiais sem arredondar F", () => {
-  const table = Core.buildIcehMasterResultsTable(makeWorkspace("validated", 100), { approved: true, version: "1.0" });
+  const table = Core.buildIcehMasterResultsTable(makeWorkspace("validated", 100), makeApprovedMethodology(makeWorkspace("validated", 100)));
   assert.equal(table.calculationStatus, "calculated_in_controlled_run");
   assert.equal(table.aggregate.R, 100);
   assert.equal(table.aggregate.F, 100);
@@ -79,7 +107,7 @@ test("execução sintética validada aplica a fórmula e os pesos oficiais sem a
 test("componente duplicado bloqueia o agregado e fica explícito nos bloqueios", () => {
   const workspace = makeWorkspace("validated", 100);
   workspace.icehInputs.push({ ...workspace.icehInputs[0], id: "input-R1-duplicate", value: 90 });
-  const table = Core.buildIcehMasterResultsTable(workspace, { approved: true, version: "1.0" });
+  const table = Core.buildIcehMasterResultsTable(workspace, makeApprovedMethodology(workspace));
   assert.equal(table.calculationStatus, "blocked");
   assert.equal(table.aggregate.ICEH, null);
   assert.ok(table.blockers.includes("Componente duplicado: R1"));
