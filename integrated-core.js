@@ -189,6 +189,45 @@
     };
   }
 
+
+  function icehMasterResultsToCsv(table) {
+    if (!table || table.tableId !== "ICEH-MASTER-RESULTS" || !Array.isArray(table.rows) || table.rows.length !== COMPONENTS.length) {
+      throw new Error("Tabela-Mestre ICEH inválida ou incompleta para exportação.");
+    }
+    const cell = value => {
+      if (value === null || value === undefined) return '""';
+      const raw = typeof value === "object" ? JSON.stringify(value) : String(value);
+      return '"' + raw.replace(/"/g, '""') + '"';
+    };
+    const records = [
+      ["Tipo", "Tabela-Mestre de Resultados ICEH"],
+      ["Versão do esquema", table.schemaVersion],
+      ["Gerado em UTC", new Date().toISOString()],
+      ["Fórmula", table.formula],
+      ["Peso bloco R", table.blockWeights.R],
+      ["Peso bloco F", table.blockWeights.F],
+      ["Estado do cálculo", table.calculationStatus],
+      ["Componentes com entrada candidata", table.componentCountPresent],
+      ["Componentes esperados", table.componentCountExpected],
+      ["Contexto dos candidatos", table.candidateContext],
+      ["Contexto dos preliminares históricos", table.preliminaryContext],
+      ["Agregado R", table.aggregate.R],
+      ["Agregado F", table.aggregate.F],
+      ["Agregado ICEH", table.aggregate.ICEH],
+      [],
+      ["Componente","Bloco","Peso no total","Peso dentro do bloco","Valor candidato","Base do valor","Unidade","Período","Método","Classe do dado","Estado da entrada","Fonte ID","Fonte","URL da fonte","Evidência ID","Evidência original ID","Evidência","Localizador","Versão da especificação","Versão da normalização","Estado da linha","Contribuição ponderada","Preliminar histórico","Estado do preliminar","Descrição do preliminar","Limitações do preliminar","Fonte do preliminar ID","Fonte do preliminar","URL da fonte do preliminar"],
+      ...table.rows.map(row => [
+        row.componentId,row.block,row.overallWeight,row.withinBlockWeight,row.resultValue,row.valueBasis,row.unit,row.period,row.method,row.dataClass,row.inputStatus,
+        row.sourceId,row.sourceTitle,row.sourceUrl,row.evidenceId,row.evidenceReferenceId,row.evidenceTitle,row.evidenceLocator,row.specificationVersion,row.normalizationVersion,row.status,row.weightedContribution,
+        row.preliminaryResult,row.preliminaryStatus,row.preliminaryDescription,row.preliminaryLimitations,row.preliminarySourceId,row.preliminarySourceTitle,row.preliminarySourceUrl
+      ]),
+      [],
+      ["Bloqueios"],
+      ...((table.blockers || []).map(item => [item]))
+    ];
+    return "\uFEFF" + records.map(row => row.map(cell).join(";")).join("\r\n") + "\r\n";
+  }
+
   function consequenceLedgerSummary(workspace, eventId) {
     const data = validateWorkspace(workspace);
     if (!nonBlank(eventId) || !data.events.some(event => event.id === eventId)) throw new Error("Evento do livro de consequências inexistente.");
@@ -218,5 +257,5 @@
       icehBlockers: iceh.blockers
     };
   }
-  root.ProjectIntegratedCore = Object.freeze({ COMPONENTS, COLLECTIONS, emptyWorkspace, validateWorkspace, assessIceh, buildIcehMasterResultsTable, consequenceLedgerSummary, panelSummary });
+  root.ProjectIntegratedCore = Object.freeze({ COMPONENTS, COLLECTIONS, emptyWorkspace, validateWorkspace, assessIceh, buildIcehMasterResultsTable, icehMasterResultsToCsv, consequenceLedgerSummary, panelSummary });
 })(typeof globalThis !== "undefined" ? globalThis : this);
