@@ -8,6 +8,7 @@
   const VERSION = 1;
   const TARGET_KEY = "genialidade-projeto-integrado-core-migration-v1";
   const LOCK_KEY = "genialidade-projeto-integrado-core-migration-lock-v1";
+  const EXCLUSIVE_LOCK_NAME = "genialidade-projeto-integrado-core-migration-v1";
   const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"];
   const ABSENT_SOURCE = "__GENIALIDADE_SOURCE_ABSENT__";
 
@@ -245,6 +246,28 @@
   }
 
   async function commitMigration(options) {
+    const locks = options?.locks || root.navigator?.locks;
+    if (!locks || typeof locks.request !== "function") {
+      return {
+        success: false,
+        status: "exclusive_lock_unavailable",
+        message: "Web Locks API indisponível; migração bloqueada para evitar concorrência entre abas ou contextos."
+      };
+    }
+    try {
+      return await locks.request(EXCLUSIVE_LOCK_NAME, { mode: "exclusive" }, () =>
+        commitMigrationWithLocalLock(options)
+      );
+    } catch (error) {
+      return {
+        success: false,
+        status: "exclusive_lock_failed",
+        message: error && error.message ? error.message : "Não foi possível obter exclusividade para a migração."
+      };
+    }
+  }
+
+  async function commitMigrationWithLocalLock(options) {
     if (!options || options.approvalText !== "MIGRAR" || options.confirmed !== true) {
       return { success: false, status: "approval_required", message: "Digite MIGRAR e marque a confirmação explícita." };
     }
@@ -369,6 +392,28 @@
   }
 
   async function rollbackMigration(options) {
+    const locks = options?.locks || root.navigator?.locks;
+    if (!locks || typeof locks.request !== "function") {
+      return {
+        success: false,
+        status: "exclusive_lock_unavailable",
+        message: "Web Locks API indisponível; rollback bloqueado para evitar concorrência entre abas ou contextos."
+      };
+    }
+    try {
+      return await locks.request(EXCLUSIVE_LOCK_NAME, { mode: "exclusive" }, () =>
+        rollbackMigrationWithLocalLock(options)
+      );
+    } catch (error) {
+      return {
+        success: false,
+        status: "exclusive_lock_failed",
+        message: error && error.message ? error.message : "Não foi possível obter exclusividade para o rollback."
+      };
+    }
+  }
+
+  async function rollbackMigrationWithLocalLock(options) {
     if (!options || options.approvalText !== "REVERTER" || options.confirmed !== true) {
       return { success: false, status: "approval_required", message: "Digite REVERTER e marque a confirmação explícita." };
     }
@@ -425,7 +470,7 @@
   }
 
   return Object.freeze({
-    FORMAT, VERSION, TARGET_KEY, LOCK_KEY,
+    FORMAT, VERSION, TARGET_KEY, LOCK_KEY, EXCLUSIVE_LOCK_NAME,
     prepareMigration, commitMigration, inspectMigration, rollbackMigration
   });
 });
