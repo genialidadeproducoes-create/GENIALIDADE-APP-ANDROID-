@@ -184,6 +184,7 @@
         ICEH: assessment.status === "calculated_in_controlled_run" ? assessment.score : null
       },
       blockers: assessment.blockers,
+      preliminaryContext: methodology && methodology.preliminaryContext ? methodology.preliminaryContext : null,
       rows
     };
   }
