@@ -94,6 +94,23 @@ test("valores candidatos são preservados, mas não entram no agregado nem receb
   assert.equal(table.calculationStatus, "blocked");
 });
 
+test("Tabela-Mestre recupera URL da fonte e localizador da evidência vinculada", () => {
+  const workspace = makeWorkspace("candidate", 18);
+  delete workspace.icehInputs[0].sourceUrl;
+  delete workspace.icehInputs[0].evidenceLocator;
+  workspace.sources[0].url = "https://example.org/registro-primario";
+  workspace.icehInputs[0].sourceId = null;
+  const table = Core.buildIcehMasterResultsTable(workspace, { approved: true, version: "1.0" });
+  const r1 = table.rows.find(row => row.componentId === "R1");
+  assert.equal(r1.sourceId, "source-R1");
+  assert.equal(r1.sourceTitle, "Fonte sintética R1");
+  assert.equal(r1.sourceUrl, "https://example.org/registro-primario");
+  assert.equal(r1.evidenceTitle, "Evidência sintética R1");
+  assert.equal(r1.evidenceLocator, "Tabela de teste");
+  assert.equal(r1.weightedContribution, null);
+  assert.equal(table.aggregate.ICEH, null);
+});
+
 test("execução sintética validada aplica a fórmula e os pesos oficiais sem arredondar F", () => {
   const table = Core.buildIcehMasterResultsTable(makeWorkspace("validated", 100), makeApprovedMethodology(makeWorkspace("validated", 100)));
   assert.equal(table.calculationStatus, "calculated_in_controlled_run");
