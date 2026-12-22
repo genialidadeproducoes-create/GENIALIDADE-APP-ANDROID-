@@ -549,7 +549,7 @@ function buildIcehMasterTableForSelectedContext(){
  }
  const master=window.ICEHIntegrity?.getTrustedMasterReference?.();
  const specification=window.ICEHIntegrity?.getSpecification?.()||{};
- const methodology={approved:!!master&&specification.calculationEnabled===true,version:master?.version||master?.masterVersion||"ICEH-MESTRE-1.0",preliminaryResults:specification.preliminaryResults||[],preliminarySource:specification.preliminarySource||null,preliminaryContext:specification.preliminarySource?{eventTitle:specification.preliminarySource.eventTitle||null,country:specification.preliminarySource.country||null,period:specification.preliminarySource.period||null}:null,candidateContext:context?{eventTitle:findEvent(context[0])?.title||context[0],eventId:context[0],country:context[1],period:context[2]}:null};
+ const methodology={approved:!!master&&specification.calculationEnabled===true,version:master?.version||master?.masterVersion||"ICEH-MESTRE-1.0",specificationId:specification.specificationId||null,componentSpecifications:specification.componentSpecifications||[],preliminaryResults:specification.preliminaryResults||[],preliminarySource:specification.preliminarySource||null,preliminaryContext:specification.preliminarySource?{eventTitle:specification.preliminarySource.eventTitle||null,country:specification.preliminarySource.country||null,period:specification.preliminarySource.period||null}:null,candidateContext:context?{eventTitle:findEvent(context[0])?.title||context[0],eventId:context[0],country:context[1],period:context[2]}:null};
  return window.ProjectIntegratedCore.buildIcehMasterResultsTable(workspace,methodology);
 }
 function renderIcehMasterResults(){
