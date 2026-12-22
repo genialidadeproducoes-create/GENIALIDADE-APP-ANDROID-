@@ -230,7 +230,7 @@
       const raw = typeof value === "object" ? JSON.stringify(value) : String(value);
       // Quoting alone does not prevent spreadsheet formula injection in CSV cells.
       // Prefix dangerous text values, but leave genuine numeric values unchanged.
-      const safe = typeof value === "string" && /^[\\s]*[=+\\-@]/.test(raw) ? "'" + raw : raw;
+      const safe = typeof value === "string" && /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
       return '"' + safe.replace(/"/g, '""') + '"';
     };
     const records = [
