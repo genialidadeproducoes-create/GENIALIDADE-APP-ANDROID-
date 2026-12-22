@@ -63,7 +63,8 @@ test("não grava sem aprovação explícita MIGRAR e confirmação", async () =>
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
-    storage: state.storage, preview, core: Core, locks: state.locks, approvalText: "MIGRAR", confirmed: false
+    locks: state.locks,
+    storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: false
   });
   assert.equal(result.success, false);
   assert.equal(result.status, "approval_required");
@@ -77,6 +78,7 @@ test("recusa prévia obsoleta quando a origem muda antes do commit", async () =>
   state.storage.setItem("legacy-db", JSON.stringify({ ...state.data, events: [] }));
   const changed = state.storage.getItem("legacy-db");
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, false);
@@ -89,6 +91,7 @@ test("grava apenas pacote staged verificado e mantém as seis coleções no arqu
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, true);
@@ -119,6 +122,7 @@ test("não sobrescreve pacote staged existente", async () => {
   const old = state.storage.getItem(Transaction.TARGET_KEY);
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, false);
@@ -134,6 +138,7 @@ test("remove e verifica o candidato parcialmente gravado quando setItem falha ap
   };
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, false);
@@ -147,10 +152,12 @@ test("rollback staged exige frase REVERTER e confirmação", async () => {
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   const result = await Transaction.rollbackMigration({
-    storage: state.storage, core: Core, locks: state.locks, approvalText: "REVERTER", confirmed: false
+    locks: state.locks,
+    storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: false
   });
   assert.equal(result.success, false);
   assert.notEqual(state.storage.getItem(Transaction.TARGET_KEY), null);
@@ -160,9 +167,11 @@ test("rollback remove somente o candidato staged e confirma preservação da ori
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   const result = await Transaction.rollbackMigration({
+    locks: state.locks,
     storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
   });
   assert.equal(result.success, true);
@@ -175,6 +184,7 @@ test("recusa rollback quando a origem legada mudou depois do staging", async () 
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   state.storage.setItem("legacy-db", JSON.stringify({ ...state.data, events: [] }));
@@ -182,6 +192,7 @@ test("recusa rollback quando a origem legada mudou depois do staging", async () 
   assert.equal(inspected.sourceUnchanged, false);
   assert.equal(inspected.sourceState, "changed");
   const result = await Transaction.rollbackMigration({
+    locks: state.locks,
     storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
   });
   assert.equal(result.success, false);
@@ -194,6 +205,7 @@ test("preserva registro staged inválido em vez de apagá-lo", async () => {
   const corrupt = "{malformado";
   state.storage.setItem(Transaction.TARGET_KEY, corrupt);
   const result = await Transaction.rollbackMigration({
+    locks: state.locks,
     storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
   });
   assert.equal(result.success, false);
@@ -205,6 +217,7 @@ test("bloqueia nova transação enquanto há lock local ativo", async () => {
   state.storage.setItem(Transaction.LOCK_KEY, "other-operation");
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, false);
@@ -222,6 +235,7 @@ test("interrompe commit se outra operação assumir o bloqueio antes da gravaç�
     }
   };
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: racingCore, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, false);
@@ -235,6 +249,7 @@ test("interrompe rollback se a posse do bloqueio mudar durante a verificação",
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   const stagedBefore = state.storage.getItem(Transaction.TARGET_KEY);
@@ -245,7 +260,8 @@ test("interrompe rollback se a posse do bloqueio mudar durante a verificação",
     }
   };
   const result = await Transaction.rollbackMigration({
-    storage: state.storage, core: racingCore, locks: state.locks, approvalText: "REVERTER", confirmed: true
+    locks: state.locks,
+    storage: state.storage, core: racingCore, approvalText: "REVERTER", confirmed: true
   });
   assert.equal(result.success, false);
   assert.equal(result.status, "locked");
@@ -269,6 +285,7 @@ test("bloqueia alterações no workspace candidato depois da prévia", async () 
   const preview = await prepare(state.storage, state.data);
   preview.candidateWorkspace.events[0].title = "alterado após prévia";
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, false);
@@ -281,6 +298,7 @@ test("detecta alteração de metadados no pacote staged e preserva o registro pa
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   const stored = JSON.parse(state.storage.getItem(Transaction.TARGET_KEY));
@@ -291,6 +309,7 @@ test("detecta alteração de metadados no pacote staged e preserva o registro pa
   assert.equal(inspected.sourceUnchanged, true);
   assert.equal(inspected.sourceState, "unchanged");
   const result = await Transaction.rollbackMigration({
+    locks: state.locks,
     storage: state.storage, core: Core, approvalText: "REVERTER", confirmed: true
   });
   assert.equal(result.success, false);
@@ -306,6 +325,7 @@ test("confirma ausência do candidato quando a gravação falha antes de persist
   };
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
+    locks: state.locks,
     storage: state.storage, preview, core: Core, approvalText: "MIGRAR", confirmed: true
   });
   assert.equal(result.success, false);
@@ -336,7 +356,8 @@ test("serializa duas tentativas concorrentes com um único bloqueio exclusivo co
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   const attempt = () => Transaction.commitMigration({
-    storage: state.storage, preview, core: Core, locks: state.locks,
+    locks: state.locks,
+    storage: state.storage, preview, core: Core,
     approvalText: "MIGRAR", confirmed: true
   });
   const results = await Promise.all([attempt(), attempt()]);
