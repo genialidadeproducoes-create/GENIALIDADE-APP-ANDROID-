@@ -31,7 +31,7 @@
         </div>
       </details>`).join("") : '<p class="muted">Nenhum componente corresponde à busca.</p>';
     const count=document.getElementById("icehCount");
-    if(count)count.textContent=`${selected.length} de 11 componentes exibidos. Conteúdo documental de 22/12/2026.`;
+    if(count)count.textContent=`${selected.length} de 11 componentes exibidos. Conteúdo documental de 23/12/2026.`;
   };
   const filter=document.getElementById("icehFilter");
   const search=document.getElementById("icehSearch");
