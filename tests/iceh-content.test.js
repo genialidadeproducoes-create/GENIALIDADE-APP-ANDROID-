@@ -36,7 +36,7 @@ test("o módulo ICEH faz parte do build e do cache offline", () => {
 test("configuração Wrangler declara diretório correto do Cloudflare Pages", () => {
   assert.match(wranglerConfig, /"pages_build_output_dir": "\.\/www"/);
   assert.match(wranglerConfig, /"name": "genialidade-producoes-app"/);
-  assert.doesNotMatch(wranglerConfig, /"assets"\s*:/);
+  assert.match(wranglerConfig, /"assets"\s*:\s*\{[\s\S]*?"directory"\s*:\s*"\.\/www"/);\n  assert.match(wranglerConfig, /"previews"\s*:\s*\{\s*\}/);
 });
 
 test("registros numéricos exigem metadados mínimos de rastreabilidade", () => {
@@ -72,7 +72,7 @@ test("o APK Beta 3 permanece indisponível até a validação da assinatura pers
   assert.match(workflowSource, /if: steps\.signing\.outputs\.configured == 'false'[\s\S]*?Beta 3 compilada apenas para validação interna/);
 });
 test("o shell offline recebe uma versão nova para atualização atômica", () => {
-  assert.match(serviceWorker, /const CACHE="genialidade-app-shell-v40"/);
+  assert.match(serviceWorker, /const CACHE="genialidade-app-shell-v41"/);
 });
 
 test("a ativação do PWA remove apenas caches antigos do GENIALIDADE", () => {
