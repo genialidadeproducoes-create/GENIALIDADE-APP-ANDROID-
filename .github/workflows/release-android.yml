@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
             if [[ -z "${!name:-}" ]]; then
-              echo "::error::Secret obrigatório ausente: $name. Cadastre-o no GitHub Actions Secrets/Environment e execute novamente."
+              echo "::error::Secret obrigatório ausente: $name. Cadastre-o em Settings > Secrets and variables > Actions > Repository secrets e execute novamente."
               exit 1
             fi
           done
@@ -125,7 +125,7 @@ jobs:
           set -euo pipefail
           apk="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$apk"
-          apksigner verify --verbose --print-certs "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk"
           sha256sum "$apk" | tee android-release-sha256.txt
 
       - name: Arquivar APK Release para revisão (sem publicar)
