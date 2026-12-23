@@ -135,7 +135,7 @@ test("U10 distingue FSI até novembro de 2025 do Risk Map de dezembro de 2025", 
 test("U9 localiza o código regulatório S240 sem tratar a regra como série observada", () => {
   assert.ok(moduleSource.includes("S240 é prazo remanescente, distinto de S180 (prazo original) e S241 (agregado curto/longo)"));
   assert.ok(moduleSource.includes("O PDF consolidado exato efetivo em 2022 e seu hash ainda precisam ser preservados"));
-  assert.ok(moduleSource.includes("as consolidações oficiais das Regras NBU nº 120 de 01/03/2021 e 10/04/2024 listam AA7F40/A7X com T070 e parâmetros R020, R011/R013, R030, K030, S181, S190 e S240"));
+  assert.ok(moduleSource.includes("As consolidações oficiais das Regras NBU nº 120 de 01/03/2021 e 10/04/2024 listam AA7F40/A7X com T070 e parâmetros R020, R011/R013, R030, K030, S181, S190 e S240"));
   assert.ok(moduleSource.includes("K030 é residência, não setor; R020 é conta contábil"));
   assert.ok(moduleSource.includes("2627 é juros acumulados de overdraft, não principal"));
   assert.match(moduleSource, /A alteração NBU nº 126\/2023 só incluiu S240 em A7H001 a partir de 01\/11\/2023/);
@@ -156,7 +156,7 @@ test("README publica a distribuição correta da suíte automatizada", () => {
   const readme = fs.readFileSync(path.join(__dirname, "../README.md"), "utf8");
   const summaryLine = readme.split("\n").find(line => line.startsWith("A suíte contém "));
   assert.ok(summaryLine, "A distribuição dos testes deve estar documentada no README.");
-  assert.ok(summaryLine.includes("19 de conteúdo e módulos ICEH"));
+  assert.ok(summaryLine.includes("20 de conteúdo e módulos ICEH"));
   assert.ok(summaryLine.includes("2 de proteção do Service Worker/cache"));
   const counts = [...summaryLine.matchAll(/\d+/g)].map(match => Number(match[0]));
   assert.deepEqual(counts.slice(0, 7), [80, 11, 27, 7, 20, 13, 2]);
