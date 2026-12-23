@@ -110,7 +110,7 @@ test("grava apenas pacote staged verificado e mantém SRC e as demais coleções
   assert.deepEqual(stored.archive.collectionNames, [
     "events", "sources", "evidences", "causes", "impacts", "assessments", "countryStudies"
   ]);
-  assert.deepEqual(stored.archive.sources, []);
+  assert.deepEqual(preview.archive.sources, []);
   assert.equal(stored.blockers.length, 5);
   const inspected = await Transaction.inspectMigration({ storage: state.storage, core: Core });
   assert.equal(inspected.valid, true);
