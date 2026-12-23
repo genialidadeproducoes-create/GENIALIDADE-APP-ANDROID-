@@ -18,7 +18,7 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/build-android.yml'
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   build-apk:
@@ -127,6 +127,14 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publicar APK beta em link direto e estável
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="android-debug-latest"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "GENIALIDADE PRODUÇÕES — APK Android Beta" --notes "Versão beta de depuração para testes. Não é uma versão final assinada. Instale apenas se confiar na origem e mantenha a proteção do Android ativada."
+          gh release upload "$TAG" android/app/build/outputs/apk/debug/app-debug.apk#genialidade-iceh-debug.apk --clobber
       - name: Publicar diagnóstico de dependências
         if: always()
         uses: actions/upload-artifact@v4
