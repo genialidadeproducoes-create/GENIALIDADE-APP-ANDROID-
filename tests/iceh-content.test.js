@@ -33,12 +33,15 @@ test("o módulo ICEH faz parte do build e do cache offline", () => {
   assert.match(serviceWorker, /"\.\/iceh\.js"/);
 });
 
-test("configuração Wrangler declara Pages e Worker Preview com o mesmo diretório", () => {
-  const config = JSON.parse(wranglerConfig);
-  assert.equal(config.name, "genialidade-producoes-app");
-  assert.equal(config.pages_build_output_dir, "./www");
-  assert.equal(config.assets.directory, "./www");
-  assert.deepEqual(config.previews, {});
+test("configuração Wrangler separa Pages de Worker Preview", () => {
+  const pagesConfig = JSON.parse(wranglerConfig);
+  const workerConfig = JSON.parse(fs.readFileSync(path.join(__dirname, "../wrangler.worker.jsonc"), "utf8"));
+  assert.equal(pagesConfig.name, "genialidade-producoes-app");
+  assert.equal(pagesConfig.pages_build_output_dir, "./www");
+  assert.equal(Object.hasOwn(pagesConfig, "assets"), false);
+  assert.equal(Object.hasOwn(pagesConfig, "previews"), false);
+  assert.equal(workerConfig.assets.directory, "./www");
+  assert.deepEqual(workerConfig.previews, {});
 });
 
 test("registros numéricos exigem metadados mínimos de rastreabilidade", () => {

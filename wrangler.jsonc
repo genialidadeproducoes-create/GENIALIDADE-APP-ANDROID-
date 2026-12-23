@@ -2,9 +2,5 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "genialidade-producoes-app",
   "compatibility_date": "2026-12-18",
-  "pages_build_output_dir": "./www",
-  "assets": {
-    "directory": "./www"
-  },
-  "previews": {}
+  "pages_build_output_dir": "./www"
 }
