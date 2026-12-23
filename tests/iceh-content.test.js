@@ -77,10 +77,9 @@ test("U9 distingue taxas diretas, derivadas e escopo de overdrafts", () => {
   assert.match(moduleSource, /não prova que toda a diferença seja overdrafts/);
   assert.match(moduleSource, /maturidade média remanescente m_t/);
   assert.match(moduleSource, /gross Q1–Q4 = 896\.633/);
-  assert.match(moduleSource, /net = 876\\.461 \/ 829\\.194 \/ 1\\.006\\.192 \/ 1\\.135\\.603/);
+  assert.match(moduleSource, /net = 876\.461 \/ 829\.194 \/ 1\.006\.192 \/ 1\.135\.603/);
   assert.match(moduleSource, /27,1126 milhões UAH/);
   assert.match(moduleSource, /Q1 em reconciliação/);
-  assert.match(moduleSource, /maturidade média remanescente m_t/);
   assert.match(moduleSource, /Sem score U9 validado/i);
 });
 
