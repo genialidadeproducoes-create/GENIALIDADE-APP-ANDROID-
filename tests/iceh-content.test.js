@@ -10,6 +10,11 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.
 const serviceWorker = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
 const wranglerConfig = fs.readFileSync(path.join(__dirname, "../wrangler.jsonc"), "utf8");
 
+test("subtelas abertas pelo menu Mais mantêm a aba-pai ativa", () => {
+  assert.match(appSource, /const navTab=\["eventos","evidencias","calculadora","sobre"\]\.includes\(viewId\)\?"mais":viewId/);
+  assert.match(appSource, /button\.dataset\.tab===navTab/);
+});
+
 test("painel ICEH inclui exatamente os onze componentes documentados", () => {
   const ids = [...moduleSource.matchAll(/id:"(R[1-5]|F[1-6])"/g)].map(match => match[1]);
   assert.deepEqual(ids, ["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"]);
