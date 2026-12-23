@@ -18,7 +18,7 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/build-android.yml'
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   build-apk:
@@ -41,6 +41,18 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Instalar dependências
         run: npm install
+      - name: Validar identidade exclusiva do aplicativo Beta
+        run: |
+          node - <<'NODE'
+          const config = require('./capacitor.config.json');
+          const expectedId = 'br.com.genialidadeproducoes.projetointegrado.beta2';
+          const expectedName = 'GENIALIDADE PRODUÇÕES Beta';
+          if (config.appId !== expectedId || config.appName !== expectedName) {
+            console.error({ actualAppId: config.appId, actualAppName: config.appName });
+            process.exit(1);
+          }
+          console.log(`Identidade Beta validada: ${config.appId} — ${config.appName}`);
+          NODE
       - name: Registrar diagnóstico de dependências npm
         if: always()
         run: |
@@ -120,6 +132,12 @@ jobs:
             fi
           done
           exit "$result"
+      - name: Conferir applicationId gravado no APK
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='br.com.genialidadeproducoes.projetointegrado.beta2'"
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
@@ -127,6 +145,14 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publicar APK beta em link direto e estável
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="android-debug-latest"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "GENIALIDADE PRODUÇÕES — APK Android Beta" --notes "Versão beta de depuração para testes. Não é uma versão final assinada. Instale apenas se confiar na origem e mantenha a proteção do Android ativada."
+          gh release upload "$TAG" android/app/build/outputs/apk/debug/app-debug.apk#genialidade-iceh-debug.apk --clobber
       - name: Publicar diagnóstico de dependências
         if: always()
         uses: actions/upload-artifact@v4

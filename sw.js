@@ -1,4 +1,4 @@
-const CACHE="genialidade-app-shell-v34";
+const CACHE="genialidade-app-shell-v35";
 const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -14,6 +14,8 @@ self.addEventListener("fetch",event=>{
  if(event.request.method!=="GET")return;
  const url=new URL(event.request.url);
  if(url.origin!==self.location.origin)return;
+ // Downloads APK devem seguir diretamente pelo navegador, sem cache do PWA.
+ if(/\.apk$/i.test(url.pathname))return;
  const refreshFirst=event.request.mode==="navigate"||/\.(?:html|js|css|webmanifest)$/.test(url.pathname);
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);

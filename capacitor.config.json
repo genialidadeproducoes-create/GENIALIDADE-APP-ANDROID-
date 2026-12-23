@@ -1,6 +1,6 @@
 {
-  "appId": "br.com.genialidadeproducoes.projetointegrado",
-  "appName": "GENIALIDADE PRODUÇÕES",
+  "appId": "br.com.genialidadeproducoes.projetointegrado.beta2",
+  "appName": "GENIALIDADE PRODUÇÕES Beta",
   "webDir": "www",
   "bundledWebRuntime": false
 }
