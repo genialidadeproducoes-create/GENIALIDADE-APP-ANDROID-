@@ -1,6 +1,9 @@
 name: Auditar candidato de lockfile npm
 
 on:
+  push:
+    branches:
+      - 'audit/lockfile-candidate-node22-npm10'
   pull_request:
     paths:
       - 'package.json'
