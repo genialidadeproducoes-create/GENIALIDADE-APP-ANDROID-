@@ -167,7 +167,7 @@ jobs:
           if pos < 0:
               raise SystemExit("Bloco buildTypes não encontrado")
           s = s[:pos] + signing + "\n" + s[pos:]
-          m = re.search("buildTypes[ ]*[{][ ]*release[ ]*[{]", s)
+          m = re.search("buildTypes[ \\n]*[{][ \\n]*release[ \\n]*[{]", s)
           if not m:
               raise SystemExit("Bloco buildTypes.release não encontrado")
           s = s[:m.end()] + "\n            signingConfig signingConfigs.release" + s[m.end():]
