@@ -1,6 +1,6 @@
 // Interface v34: cadastro canônico SRC/EVD e validação de backups legados.
 const KEY="genialidade-projeto-integrado-v1";
-const empty=()=>({events:[],sources:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[]});
+const empty=()=>({events:[],sources:[],evidences:[],agents:[],evidenceAgentLinks:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
 function findUniqueById(rows,recordId){
  const matches=(Array.isArray(rows)?rows:[]).filter(item=>item&&item.id===recordId);
@@ -190,6 +190,8 @@ function renderProjectIntegration(){
   events:db.events||[],
   sources:db.sources||[],
   evidences:db.evidences||[],
+  agents:db.agents||[],
+  evidenceAgentLinks:db.evidenceAgentLinks||[],
   causes:db.causes||[],
   impacts:db.impacts||[],
   countryStudies:db.countryStudies||[],
