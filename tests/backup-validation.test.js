@@ -94,7 +94,7 @@ test("preserva grupo/instituição e estado não aplicável em backups sem conve
 
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
-  for (const key of ["events", "sources", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"]) {
+  for (const key of ["events", "sources", "evidences", "agents", "evidenceAgentLinks", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"]) {
     assert.deepEqual(result[key], []);
   }
   assert.equal(Object.hasOwn(result, "icehScore"), false);
@@ -294,4 +294,65 @@ test("aceita vínculos de evidência, causalidade e impacto diretamente a evento
   for (const collection of ["evidences","causes","impacts","assessments"]) {
     assert.equal(result[collection][0].eventId, "catalog-event-1");
   }
+});
+
+test("valida relação associativa EVD-AGENTE com referência existente e sem inferir culpa", () => {
+  const data = {
+    events: [{ id: "event-1" }],
+    evidences: [{ id: "ev-1", eventId: "event-1" }],
+    agents: [{ id: "agent-1" }],
+    evidenceAgentLinks: [{
+      id: "link-1", eventId: "event-1", evidenceId: "ev-1", agentId: "agent-1",
+      relationType: "papel institucional", role: "autoridade supervisora",
+      period: "2008", locator: "Relatório, seção 3", status: "PAPEL_DOCUMENTADO",
+      validated: false
+    }]
+  };
+  const result = validateBackupData(data, catalog);
+  assert.equal(result.evidenceAgentLinks.length, 1);
+  assert.equal(result.agents[0].id, "agent-1");
+  assert.equal(result.evidenceAgentLinks[0].validated, false);
+});
+
+test("rejeita referências EVD-AGENTE órfãs, status inválido, duplicidade e promoção causal", () => {
+  const base = {
+    events: [{ id: "event-1" }],
+    evidences: [{ id: "ev-1", eventId: "event-1" }],
+    agents: [{ id: "agent-1" }],
+    evidenceAgentLinks: [{
+      id: "link-1", eventId: "event-1", evidenceId: "ev-1", agentId: "agent-1",
+      relationType: "papel institucional", role: "supervisão", period: "2008",
+      locator: "Relatório, seção 3", status: "PAPEL_DOCUMENTADO"
+    }]
+  };
+  assert.throws(() => validateBackupData({
+    ...base, evidenceAgentLinks: [{ ...base.evidenceAgentLinks[0], evidenceId: "ev-missing" }]
+  }, catalog), /evidência inexistente/);
+  assert.throws(() => validateBackupData({
+    ...base, evidenceAgentLinks: [{ ...base.evidenceAgentLinks[0], agentId: "agent-missing" }]
+  }, catalog), /agente inexistente/);
+  assert.throws(() => validateBackupData({
+    ...base, evidenceAgentLinks: [{ ...base.evidenceAgentLinks[0], status: "CULPADO" }]
+  }, catalog), /Status inválido/);
+  assert.throws(() => validateBackupData({
+    ...base, evidenceAgentLinks: [
+      base.evidenceAgentLinks[0],
+      { ...base.evidenceAgentLinks[0], id: "link-2" }
+    ]
+  }, catalog), /duplicado para evidência/);
+  assert.throws(() => validateBackupData({
+    ...base, evidenceAgentLinks: [{ ...base.evidenceAgentLinks[0], causalAttribution: true }]
+  }, catalog), /não pode promover atribuição causal/);
+});
+
+test("permite reutilizar uma evidência com agentes distintos e papéis/períodos distintos", () => {
+  const data = {
+    evidences: [{ id: "ev-1" }],
+    agents: [{ id: "agent-1" }, { id: "agent-2" }],
+    evidenceAgentLinks: [
+      { id: "link-1", evidenceId: "ev-1", agentId: "agent-1", relationType: "papel", role: "emissor", period: "2008", locator: "p. 1", status: "PAPEL_DOCUMENTADO" },
+      { id: "link-2", evidenceId: "ev-1", agentId: "agent-2", relationType: "papel", role: "beneficiário", period: "2009", locator: "p. 2", status: "PAPEL_ALEGADO" }
+    ]
+  };
+  assert.equal(validateBackupData(data, catalog).evidenceAgentLinks.length, 2);
 });
