@@ -186,7 +186,7 @@
     const archived = archiveFromRaw(record.source.rawJson);
     if (!Array.isArray(record.archive.collectionNames) ||
         !sameJson(record.archive.collectionNames, COLLECTIONS)) {
-      throw new Error("A estrutura das seis coleções do arquivo está incompleta.");
+      throw new Error("A estrutura das coleções do arquivo está incompleta.");
     }
     core.validateWorkspace(record.candidateWorkspace);
     const computed = await makeIntegrity(
