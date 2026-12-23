@@ -1,11 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 
-const moduleSource = fs.readFileSync(new URL("../iceh.js", import.meta.url), "utf8");
-const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const serviceWorker = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const moduleSource = fs.readFileSync(path.join(__dirname, "../iceh.js"), "utf8");
+const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
+const serviceWorker = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
 
 test("painel ICEH inclui exatamente os onze componentes documentados", () => {
   const ids = [...moduleSource.matchAll(/id:"(R[1-5]|F[1-6])"/g)].map(match => match[1]);
