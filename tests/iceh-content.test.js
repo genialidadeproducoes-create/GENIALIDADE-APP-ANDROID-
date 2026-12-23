@@ -62,3 +62,12 @@ test("o link usa o nome real do ativo; o rótulo de exibição não é confundid
   assert.match(workflowSource, /app-debug\.apk#genialidade-iceh-debug\.apk/);
   assert.doesNotMatch(html, /releases\/download\/android-debug-latest\/genialidade-iceh-debug\.apk/);
 });
+test("a ativação do PWA remove apenas caches antigos do GENIALIDADE", () => {
+  assert.match(serviceWorker, /key\.startsWith\("genialidade-app-shell-"\)&&key!==CACHE/);
+  assert.doesNotMatch(serviceWorker, /keys\.filter\(key=>key!==CACHE\)/);
+});
+
+test("downloads APK não entram no cache offline do PWA", () => {
+  assert.match(serviceWorker, /if\(/);
+  assert.match(serviceWorker, /\.apk\$\/i\.test\(url\.pathname\)\)return/);
+});
