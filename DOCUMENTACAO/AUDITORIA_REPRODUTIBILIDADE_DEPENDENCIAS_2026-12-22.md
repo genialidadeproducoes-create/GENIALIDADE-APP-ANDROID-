@@ -48,3 +48,14 @@ A execução #974 foi identificada e o pipeline concluiu com sucesso, mas não d
 - Nenhum XLSX original, fórmula, peso, dado histórico ou score ICEH foi alterado/liberado.
 - Nenhuma PR foi mesclada; nenhuma implantação Cloudflare de produção foi realizada.
 - APK Debug não deve ser distribuído publicamente nem apresentado como Release assinado.
+
+
+## Detalhamento do relatório npm audit da execução #974
+A saída JSON resumida presente nos logs confirma:
+- Auditoria completa da árvore instalada: 5 altas, 0 críticas, 0 moderadas e 0 baixas.
+- Pacotes listados: `@capacitor/cli`, `native-run`, `plist`, `simple-plist` e `xcode`.
+- Para `plist`, o relatório identifica GHSA-rwwr-mcmf-whxp (recursão não controlada no parser de binary property-list) e faixa afetada `<5.0.1`.
+- A auditoria de dependências de produção (`npm audit --omit=dev`) registrou 0 vulnerabilidades.
+- O npm indicou que a correção sugerida para os cinco itens passaria por alteração major de `@capacitor/cli`; isso não foi aplicado. Não executar `npm audit fix --force` sem análise de compatibilidade, testes e revisão do impacto no Capacitor.
+- A classificação do relatório completo não deve ser confundida com exposição em runtime: a verificação `--omit=dev` foi limpa nesta execução, mas isso não substitui revisão de cadeia de build, proveniência e lockfile.
+
