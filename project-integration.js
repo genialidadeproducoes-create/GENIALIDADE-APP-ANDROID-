@@ -12,7 +12,7 @@
  function hasExplicitBaseline(indicator){
   return isObject(indicator)&&Object.prototype.hasOwnProperty.call(indicator,"baselineValue")&&indicator.baselineValue!==null&&indicator.baselineValue!==undefined&&indicator.baselineValue!=="";
  }
- function collectIcehComponents(countryStudies,evidences,specification,context){
+ function collectIcehComponents(countryStudies,evidences,specification,context,sources){
   const expected=new Set(list(specification?.components).map(item=>item.id));
   let scopedStudies=list(countryStudies);
   if(isObject(context)){
@@ -39,6 +39,14 @@
   }
   const evidenceById=new Map([...evidenceGroups].filter(([,items])=>items.length===1).map(([id,items])=>[id,items[0]]));
   const ambiguousEvidenceIds=new Set([...evidenceGroups].filter(([,items])=>items.length>1).map(([id])=>id));
+  const sourceGroups=new Map();
+  for(const source of list(sources)){
+   if(!source||typeof source.id!=="string")continue;
+   if(!sourceGroups.has(source.id))sourceGroups.set(source.id,[]);
+   sourceGroups.get(source.id).push(source);
+  }
+  const sourceById=new Map([...sourceGroups].filter(([,items])=>items.length===1).map(([id,items])=>[id,items[0]]));
+  const ambiguousSourceIds=new Set([...sourceGroups].filter(([,items])=>items.length>1).map(([id])=>id));
   const candidates=new Map(),rejected=[];
   for(const study of scopedStudies)for(const indicator of list(study?.indicatorData)){
    const component=String(indicator?.icehComponent||indicator?.componentId||"").trim();
@@ -47,14 +55,32 @@
     rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO"});continue;
    }
    const evidence=evidenceById.get(indicator.evidenceId);
+   if(!evidence){
+    rejected.push({component,reason:"EVIDENCIA_CANONICA_AUSENTE"});continue;
+   }
+   if(!evidence.sourceId||typeof evidence.sourceId!=="string"){
+    rejected.push({component,reason:"EVIDENCIA_LEGADA_SEM_VINCULO_SRC"});continue;
+   }
+   if(ambiguousSourceIds.has(evidence.sourceId)){
+    rejected.push({component,reason:"ID_FONTE_AMBIGUO"});continue;
+   }
+   const source=sourceById.get(evidence.sourceId);
+   if(!source||!source.title||!source.kind||!source.responsible||!source.locator||!isHttpUrl(source.url)){
+    rejected.push({component,reason:"FONTE_SRC_AUSENTE_OU_METADADOS_INCOMPLETOS"});continue;
+   }
+   if(!evidence.title||!evidence.claim||!evidence.locator||
+      !["observed","derived","proxy_estimate","projection","hypothesis","pending","inconclusive"].includes(evidence.dataClass)){
+    rejected.push({component,reason:"EVIDENCIA_EVD_SEM_METADADOS_CANONICOS"});continue;
+   }
    const entry={value:indicator.value,normalized:indicator.normalized===true,
     validation:indicator.validation==="Validado"?"Validado":"Pendente",evidence:indicator.evidenceId||"",
-    evidenceId:indicator.evidenceId||"",
-    evidenceLocator:indicator.evidenceLocator||evidence?.locator||indicator.locator||"",
+    evidenceId:evidence.id,sourceId:source.id,
+    evidenceTitle:evidence.title,evidenceClaim:evidence.claim,
+    evidenceLocator:indicator.evidenceLocator||evidence.locator||indicator.locator||"",
     normalizationReference:indicator.normalizationReference||"",unit:indicator.unit||"",
-    period:indicator.period||study.periodLabel||"",source:evidence?.author||evidence?.title||indicator.source||"",
-    sourceUrl:isHttpUrl(evidence?.url)?evidence.url:"",method:indicator.method||"",
-    classification:indicator.classification||"",limitations:indicator.limitations||evidence?.notes||"",
+    period:indicator.period||study.periodLabel||"",source:source.responsible||source.title,
+    sourceUrl:source.url,method:indicator.method||"",
+    classification:indicator.classification||"",limitations:indicator.limitations||evidence.notes||"",
     ruleDefinition:indicator.ruleDefinition||"",universe:indicator.universe||"",
     indicatorId:indicator.indicatorId||"",vintage:indicator.vintage||"",frequency:indicator.frequency||"",
     direction:indicator.direction||"",transformation:indicator.transformation||"",
@@ -66,10 +92,7 @@
     reproductionReference:indicator.reproductionReference||"",testReference:indicator.testReference||"",
     responsibleApprover:indicator.responsibleApprover||"",approvalDate:indicator.approvalDate||"",
     approvalVersion:indicator.approvalVersion||"",approvalReference:indicator.approvalReference||""};
-   if(evidence?.url&&!entry.sourceUrl){
-    rejected.push({component,reason:"URL_DA_EVIDENCIA_INVALIDA"});continue;
-   }
-   if(!evidence||!entry.evidence||!entry.sourceUrl||!entry.method||!entry.limitations){
+   if(!entry.evidence||!entry.sourceId||!entry.sourceUrl||!entry.method||!entry.limitations){
     rejected.push({component,reason:"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS"});continue;
    }
    if(!candidates.has(component))candidates.set(component,[]);
@@ -148,7 +171,7 @@
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
   const master=data.master||icehIntegrity.getTrustedMasterReference();
-  const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification(),data.icehContext);
+  const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification(),data.icehContext,data.sources);
   const components={...extracted.components};
   const integrationConflicts=[];
   const candidateComponents=isObject(data.icehComponents)?data.icehComponents:{};
@@ -177,6 +200,15 @@
    isObject(item)&&typeof item.evidenceId==="string"&&item.evidenceId.trim()&&
    item.evidence===item.evidenceId&&evidenceIdCounts.get(item.evidenceId)===1
   ).length;
+  const sourceIdCounts=new Map();
+  for(const source of list(data.sources)){
+   if(typeof source?.id!=="string"||!source.id.trim())continue;
+   sourceIdCounts.set(source.id,(sourceIdCounts.get(source.id)||0)+1);
+  }
+  const linkedSourceComponentCount=Object.values(components).filter(item=>
+   isObject(item)&&typeof item.sourceId==="string"&&item.sourceId.trim()&&
+   sourceIdCounts.get(item.sourceId)===1
+  ).length;
   const icehResult=icehIntegrity.evaluate({master,components});
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
   const icehSpecification=icehIntegrity.getSpecification();
@@ -196,6 +228,7 @@
   const exposedIcehScore=validCalculatedIceh?icehResult.score:null;
 
   const events=list(data.events);
+  const sources=list(data.sources);
   const evidences=list(data.evidences);
   const countryStudies=list(data.countryStudies);
   const studyIndicators=countryStudies.reduce((sum,study)=>sum+list(study?.indicatorData).length,0);
@@ -235,12 +268,14 @@
     pendingRuleComponents:pendingIceh,
     missingComponents:missingIceh,
     linkedEvidenceComponentCount,
+    linkedSourceComponentCount,
     rejectedCandidates:[...extracted.rejected,...integrationConflicts],
     invalidComponents:invalidIceh,
     masterVersion:icehResult.masterVersion||null
    },
    panel:{
     eventCount:events.length,
+    sourceCount:sources.length,
     evidenceCount:evidences.length,
     countryStudyCount:countryStudies.length,
     countryStudyIndicatorCount:studyIndicators
