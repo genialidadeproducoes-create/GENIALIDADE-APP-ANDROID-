@@ -68,6 +68,17 @@ test("a apresentação preserva bloqueio de score e não cria normalizações", 
   assert.match(moduleSource, /nenhum score U10 validado/i);
   assert.match(moduleSource, /não usar Q\.US\.P como proxy ucraniana/i);
 });
+test("U9 distingue taxas diretas, derivadas e escopo de overdrafts", () => {
+  assert.match(moduleSource, /abr 26,13%/);
+  assert.match(moduleSource, /mai 26,99%/);
+  assert.match(moduleSource, /Fev e mar\/2022 estão indisponíveis/);
+  assert.match(moduleSource, /Set\/2022 29,85% e dez\/2022 31,82% são derivados/);
+  assert.match(moduleSource, /MFS Tabela 13 usa 268,0 bi/);
+  assert.match(moduleSource, /não prova que toda a diferença seja overdrafts/);
+  assert.match(moduleSource, /maturidade média remanescente m_t/);
+  assert.match(moduleSource, /gross Q1–Q4 = 896\.633/);
+});
+
 test("o APK Beta 3 permanece indisponível até a validação da assinatura persistente", () => {
   assert.match(html, /Beta 3 está em preparação/i);
   assert.match(html, /somente depois da verificação do certificado/i);
