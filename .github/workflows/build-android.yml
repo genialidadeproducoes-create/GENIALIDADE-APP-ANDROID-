@@ -128,16 +128,16 @@ jobs:
           gradle_file = Path("android/app/build.gradle")
           gradle = gradle_file.read_text(encoding="utf-8")
           if 'applicationIdSuffix ".preview"' not in gradle:
-              match = re.search(r"(?m)^(\\s*)buildTypes\\s*\\{", gradle)
+              match = re.search(r"(?m)^(\s*)buildTypes\s*\{", gradle)
               if not match:
                   raise SystemExit("Não foi possível localizar buildTypes em android/app/build.gradle")
               indent = match.group(1) + "    "
               block = (
-                  f"{indent}debug {{\\n"
-                  f"{indent}    applicationIdSuffix \".preview\"\\n"
-                  f"{indent}}}\\n"
+                  f"{indent}debug {{\n"
+                  f"{indent}    applicationIdSuffix \".preview\"\n"
+                  f"{indent}}}\n"
               )
-              gradle = gradle[:match.end()] + "\\n" + block + gradle[match.end():]
+              gradle = gradle[:match.end()] + "\n" + block + gradle[match.end():]
               gradle_file.write_text(gradle, encoding="utf-8")
           if 'applicationIdSuffix ".preview"' not in gradle_file.read_text(encoding="utf-8"):
               raise SystemExit("O sufixo .preview não foi aplicado à variante Debug")
