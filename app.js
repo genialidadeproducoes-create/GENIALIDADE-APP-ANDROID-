@@ -124,7 +124,23 @@ function activateView(viewId){
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
-document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
+document.querySelector("#evidenceForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form);
+ if(String(x.value||"").trim()){
+  const required=[["author","instituição ou autor"],["period","período"],["unit","unidade"],["method","método ou transformação"],["classification","classificação do dado"]];
+  const missing=required.filter(([key])=>!String(x[key]||"").trim());
+  if(missing.length){
+   alert("Para registrar um valor numérico, complete: "+missing.map(([,label])=>label).join(", ")+". A fonte/título já foi informado no campo principal.");
+   const first=form.querySelector('[name="'+missing[0][0]+'"]');
+   if(first)first.focus();
+   return;
+  }
+ }
+ db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});
+ if(save())form.reset();
+});
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 const recoveryBtn=document.querySelector("#exportRecoveryBtn");
