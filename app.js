@@ -1,7 +1,11 @@
-// Interface v33: validação de backups e recuperação segura dos dados locais.
+// Interface v34: cadastro canônico SRC/EVD e validação de backups legados.
 const KEY="genialidade-projeto-integrado-v1";
-const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[]});
+const empty=()=>({events:[],sources:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
+function findUniqueById(rows,recordId){
+ const matches=(Array.isArray(rows)?rows:[]).filter(item=>item&&item.id===recordId);
+ return matches.length===1?matches[0]:null;
+}
 let loadIssue=null,loadIssueRaw=null,persistedSnapshot=null;
 let db=load();
 function load(){
@@ -70,7 +74,7 @@ function icehCandidateAuditForSelectedContext(){
    value:row.value,normalized:false,validation:"Pendente",
    evidence:row.evidenceId||"",evidenceId:row.evidenceId||"",evidenceLocator:row.evidence||"",
    normalizationReference:row.normalizationReference||"",unit:row.unit,period:row.period,
-   source:row.source,sourceUrl:row.sourceUrl,method:row.method,
+   sourceId:row.sourceId||"",source:row.source,sourceUrl:row.sourceUrl,method:row.method,
    classification:row.classification,limitations:row.limitations,
    evidenceLocator:row.evidence||"",ruleDefinition:row.ruleDefinition||"",
    universe:row.universe||"",indicatorId:row.indicatorId||"",vintage:row.vintage||"",
@@ -98,28 +102,39 @@ function selectedIcehIntegrationContext(){
 }
 function render(){
  const put=(sel,val)=>{const el=document.querySelector(sel);if(el)el.textContent=val};
- put("#nEventos",db.events.length);put("#nEvidencias",db.evidences.length);put("#nFontes",db.evidences.filter(x=>x.kind!=="Registro / evidência").length);put("#nCausas",db.causes.length);
+ put("#nEventos",db.events.length);put("#nEvidencias",db.evidences.length);put("#nFontes",(db.sources||[]).length);put("#nCausas",db.causes.length);
  put("#nPendentes",[...db.events,...db.causes].filter(x=>/pendente|hipótese|investigação|parcial/i.test(x.status||"")).length);
  ["eventSelect","causeEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
  const candidateEvent=document.querySelector("#icehCandidateEvent");
  if(candidateEvent){const old=candidateEvent.value;candidateEvent.innerHTML=options();candidateEvent.value=old;}
+ const sourceSelect=document.querySelector("#evidenceSourceSelect");
+ if(sourceSelect){
+  const old=sourceSelect.value;
+  const validSources=(db.sources||[]).filter(item=>item&&typeof item.id==="string"&&findUniqueById(db.sources,item.id)===item);
+  sourceSelect.innerHTML='<option value="">Selecione uma fonte SRC cadastrada</option>'+validSources.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.title||"Fonte sem título")+' · '+esc(item.id)+'</option>').join("");
+  sourceSelect.value=validSources.some(item=>item.id===old)?old:"";
+ }
+ const sourceList=document.querySelector("#sourceList");
+ if(sourceList)sourceList.innerHTML=(db.sources||[]).slice().reverse().map(source=>'<article class="record"><b>'+esc(source.title||"Fonte sem título")+'</b><p><b>Tipo:</b> '+esc(source.kind||"Não informado")+' · <b>Responsável:</b> '+esc(source.responsible||"Não informado")+'</p><p><b>URL:</b> '+(safeHref(source.url)?'<a href="'+esc(safeHref(source.url))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':"URL pendente")+' · <b>Localizador:</b> '+esc(source.locator||"Não informado")+'</p><p><b>ID SRC:</b> '+esc(source.id)+'</p><button type="button" data-delete="source" data-id="'+esc(source.id)+'">Excluir SRC</button></article>').join("")||'<p class="muted">Nenhuma fonte canônica SRC cadastrada.</p>';
  const candidateEvidence=document.querySelector("#icehCandidateEvidence");
  if(candidateEvidence){
   const old=candidateEvidence.value;
-  const linkedEvidence=(db.evidences||[]).filter(item=>typeof item.url==="string"&&safeHref(item.url));
-  candidateEvidence.innerHTML='<option value="">Selecione uma evidência cadastrada</option>'+linkedEvidence.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.title||"Fonte sem título")+' · '+esc(item.id)+'</option>').join("");
-  candidateEvidence.value=linkedEvidence.some(item=>item.id===old)?old:"";
+  const candidateEvidenceRows=(db.evidences||[]).filter(item=>{
+   const source=item&&findUniqueById(db.sources,item.sourceId);
+   return !!source&&!!findUniqueById(db.evidences,item.id)&&!!safeHref(source.url);
+  });
+  candidateEvidence.innerHTML='<option value="">Selecione uma evidência EVD com fonte SRC vinculada</option>'+candidateEvidenceRows.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.title||"Evidência sem título")+' · '+esc(item.id)+'</option>').join("");
+  candidateEvidence.value=candidateEvidenceRows.some(item=>item.id===old)?old:"";
  }
  const candidateEvidenceSelect=document.querySelector("#icehCandidateEvidence");
  if(candidateEvidenceSelect&&!candidateEvidenceSelect.dataset.sourceAutofill){
   candidateEvidenceSelect.addEventListener("change",()=>{
-   const selected=(db.evidences||[]).find(item=>item.id===candidateEvidenceSelect.value);
+   const selected=findUniqueById(db.evidences,candidateEvidenceSelect.value);
+   const source=selected?findUniqueById(db.sources,selected.sourceId):null;
    const sourceInput=document.querySelector('#icehCandidateForm [name="source"]');
    const sourceUrlInput=document.querySelector('#icehCandidateForm [name="sourceUrl"]');
-   if(selected){
-    if(sourceInput)sourceInput.value=selected.author||selected.title||"";
-    if(sourceUrlInput)sourceUrlInput.value=selected.url||"";
-   }
+   if(sourceInput)sourceInput.value=source?(source.responsible||source.title||""):"";
+   if(sourceUrlInput)sourceUrlInput.value=source?(source.url||""):"";
   });
   candidateEvidenceSelect.dataset.sourceAutofill="true";
  }
@@ -137,11 +152,23 @@ function render(){
  }
  const candidateRows=(db.icehCandidates||[]).slice().reverse();
  const candidateList=document.querySelector("#icehCandidateList");
- if(candidateList)candidateList.innerHTML=candidateRows.map(row=>{const linkedEvidence=(db.evidences||[]).find(item=>item.id===row.evidenceId);const evidenceLink=linkedEvidence?("Vínculo documental confirmado: "+(linkedEvidence.title||linkedEvidence.id)+" · "+linkedEvidence.id):"VÍNCULO DOCUMENTAL POR ID PENDENTE — registro legado; requer reconciliação";return '<article class="record"><b>'+esc(row.componentId)+' — '+esc(findEvent(row.eventId)?.title||"Acontecimento não localizado")+' / '+esc(row.country)+'</b><p><b>Período:</b> '+esc(row.period)+' · <b>Valor candidato:</b> '+esc(row.value)+' '+esc(row.unit)+'</p><p><b>Fonte:</b> '+esc(row.source)+' · <a href="'+esc(safeHref(row.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a></p><p><b>Registro documental:</b> '+esc(evidenceLink)+'</p><p><b>Localizador:</b> '+esc(row.evidence)+'</p><p><b>Classe:</b> '+esc(row.classification)+' · <b>Estado:</b> PENDENTE DE RECONCILIAÇÃO</p><p><b>Limitações:</b> '+esc(row.limitations)+'</p><button type="button" data-delete="icehCandidate" data-id="'+esc(row.id)+'">Excluir candidato</button></article>'}).join("")||'<p class="muted">Nenhuma entrada candidata registrada. Os resultados preliminares continuam separados e não são importados automaticamente.</p>';
+ if(candidateList)candidateList.innerHTML=candidateRows.map(row=>{
+  const linkedEvidence=findUniqueById(db.evidences,row.evidenceId);
+  const linkedSource=linkedEvidence?findUniqueById(db.sources,linkedEvidence.sourceId):null;
+  const canonical=!!linkedEvidence&&!!linkedSource&&row.sourceId===linkedSource.id;
+  const evidenceLink=canonical
+   ?"SRC "+linkedSource.id+" → EVD "+linkedEvidence.id+" · vínculo canônico conferido"
+   :"VÍNCULO SRC/EVD PENDENTE — legado, ausente ou ambíguo; requer reconciliação";
+  return '<article class="record"><b>'+esc(row.componentId)+' — '+esc(findEvent(row.eventId)?.title||"Acontecimento não localizado")+' / '+esc(row.country)+'</b><p><b>Período:</b> '+esc(row.period)+' · <b>Valor candidato:</b> '+esc(row.value)+' '+esc(row.unit)+'</p><p><b>Fonte declarada:</b> '+esc(row.source)+' · <a href="'+esc(safeHref(row.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a></p><p><b>Rastreabilidade:</b> '+esc(evidenceLink)+'</p><p><b>Localizador:</b> '+esc(row.evidence)+'</p><p><b>Classe:</b> '+esc(row.classification)+' · <b>Estado:</b> PENDENTE DE RECONCILIAÇÃO</p><p><b>Limitações:</b> '+esc(row.limitations)+'</p><button type="button" data-delete="icehCandidate" data-id="'+esc(row.id)+'">Excluir candidato</button></article>';
+ }).join("")||'<p class="muted">Nenhuma entrada candidata registrada. Os resultados preliminares continuam separados e não são importados automaticamente.</p>';
  const candidateStatus=document.querySelector("#icehCandidateStatus");
  if(candidateStatus){const audit=icehCandidateAuditForSelectedContext();candidateStatus.textContent=candidateRows.length+" entrada(s) candidata(s) preservada(s). Contexto selecionado: "+audit.presentCount+"/11 componentes com registro único; "+audit.duplicates.length+" componente(s) duplicado(s) excluído(s) da integração. Nenhuma entrada está validada ou normalizada."; }
  const eventList=document.querySelector("#eventList");if(eventList)eventList.innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
- const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.url,e.notes].filter(Boolean).join(" · "),findEvent(e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
+ const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>{
+  const source=e.sourceId?findUniqueById(db.sources,e.sourceId):null;
+  const provenance=source?"SRC "+source.id+" · "+(source.title||"Fonte"):"LEGADO — sem vínculo SRC";
+  return card(e.title,[e.dataClass||"Classificação pendente",provenance,e.period,e.locator,e.notes].filter(Boolean).join(" · "),findEvent(e.eventId)?.title||"Sem evento vinculado","evidence",e.id);
+ }).join("");
  const causeList=document.querySelector("#causeList");if(causeList)causeList.innerHTML=db.causes.slice().reverse().map(x=>card(x.mechanism,[x.impact,x.evidence,x.limits].filter(Boolean).join(" · "),x.status,"cause",x.id)).join("");
  const causalEvent=document.querySelector("#causalEvent");if(causalEvent){const old=causalEvent.value;causalEvent.innerHTML=options();causalEvent.value=old;}
  const causalRecords=document.querySelector("#causalRecords"),causalStatus=document.querySelector("#causalRecordStatus");
@@ -161,6 +188,7 @@ function renderProjectIntegration(){
  const snapshot=window.ProjectIntegration.build({
   catalog:window.EVENT_CATALOG||[],
   events:db.events||[],
+  sources:db.sources||[],
   evidences:db.evidences||[],
   causes:db.causes||[],
   impacts:db.impacts||[],
@@ -312,7 +340,27 @@ function activateView(viewId){
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
-document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
+const sourceForm=document.querySelector("#sourceForm");
+if(sourceForm)sourceForm.addEventListener("submit",e=>{
+ e.preventDefault();if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form),url=safeHref(x.url);
+ if(!url){alert("A fonte SRC exige uma URL HTTP(S) válida e sem credenciais.");return;}
+ const record={...x,url,id:id(),createdAt:new Date().toISOString()};
+ try{validateBackupData({...db,sources:[...(db.sources||[]),record]});}
+ catch(error){alert("Fonte SRC recusada: "+error.message);return;}
+ db.sources.push(record);
+ if(save()){form.reset();const status=document.querySelector("#sourceStatus");if(status)status.textContent="Fonte SRC cadastrada. Ainda não é uma evidência nem valida qualquer indicador.";}
+});
+document.querySelector("#evidenceForm").addEventListener("submit",e=>{
+ e.preventDefault();if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form),source=findUniqueById(db.sources,x.sourceId);
+ if(!source){alert("Selecione uma única fonte SRC cadastrada e íntegra.");return;}
+ const record={...x,sourceId:source.id,id:id(),createdAt:new Date().toISOString()};
+ try{validateBackupData({...db,evidences:[...(db.evidences||[]),record]});}
+ catch(error){alert("Evidência EVD recusada: "+error.message);return;}
+ db.evidences.push(record);
+ if(save()){form.reset();const status=document.querySelector("#evidenceStatus");if(status)status.textContent="Evidência EVD cadastrada e vinculada à SRC "+source.id+"; a classificação não significa validação metodológica.";}
+});
  const impactForm=document.querySelector("#impactRecordForm");
  if(impactForm)impactForm.addEventListener("submit",e=>{
   e.preventDefault();if(!canMutate())return;
@@ -341,19 +389,38 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventD
   const form=e.currentTarget,x=formData(form),raw=String(x.value||"").trim(),value=raw?Number(raw):NaN;
   if(!findEvent(x.eventId)){alert("Selecione um acontecimento válido para esta entrada ICEH.");return;}
   if(!raw||!Number.isFinite(value)){alert("Informe um valor numérico explícito; ausência não será convertida em zero.");return;}
-  const linkedEvidence=(db.evidences||[]).find(item=>item.id===x.evidenceId);
-  if(!linkedEvidence){alert("Selecione uma fonte já cadastrada para criar o vínculo documental por ID.");return;}
-  const linkedUrl=safeHref(linkedEvidence.url),candidateUrl=safeHref(x.sourceUrl);
-  if(!linkedUrl||!candidateUrl||linkedUrl!==candidateUrl){alert("A URL candidata deve corresponder exatamente à URL da fonte documental selecionada.");return;}
-  if(linkedEvidence.eventId&&linkedEvidence.eventId!==x.eventId){alert("A fonte selecionada está vinculada a outro acontecimento. Escolha uma fonte compatível.");return;}
-  const record={...x,id:id(),value,evidenceId:linkedEvidence.id,normalizationReference:String(x.normalizationReference||""),normalized:false,validation:"Pendente",status:"PENDENTE_RECONCILIACAO",validated:false,createdAt:new Date().toISOString()};
+  const linkedEvidence=findUniqueById(db.evidences,x.evidenceId);
+  if(!linkedEvidence){alert("Selecione uma evidência EVD única já cadastrada.");return;}
+  const linkedSource=findUniqueById(db.sources,linkedEvidence.sourceId);
+  if(!linkedSource){alert("A evidência selecionada não possui uma única fonte SRC canônica vinculada.");return;}
+  if(!linkedEvidence.title||!linkedEvidence.claim||!linkedEvidence.locator||!linkedEvidence.dataClass){
+   alert("Complete e confira os metadados da evidência EVD antes de criar o vínculo.");return;
+  }
+  const sourceUrl=safeHref(linkedSource.url),candidateUrl=safeHref(x.sourceUrl);
+  if(!sourceUrl||!candidateUrl||sourceUrl!==candidateUrl){alert("A URL candidata deve corresponder exatamente à URL da fonte SRC vinculada à evidência.");return;}
+  if(linkedEvidence.eventId&&linkedEvidence.eventId!==x.eventId){alert("A evidência EVD está vinculada a outro acontecimento. Escolha uma evidência compatível.");return;}
+  const record={...x,id:id(),value,sourceId:linkedSource.id,evidenceId:linkedEvidence.id,normalizationReference:String(x.normalizationReference||""),normalized:false,validation:"Pendente",status:"PENDENTE_RECONCILIACAO",validated:false,createdAt:new Date().toISOString()};
   try{validateBackupData({...db,icehCandidates:[...(db.icehCandidates||[]),record]});}
   catch(error){alert("Entrada candidata recusada: "+error.message);return;}
   db.icehCandidates.push(record);
   if(save()){form.reset();const status=document.querySelector("#icehCandidateStatus");if(status)status.textContent="Entrada registrada como candidata pendente. A regra oficial ainda não foi reconciliada; nenhum score foi liberado.";}
  });
  document.querySelector("#icehCandidateContext")?.addEventListener("change",()=>{initIcehIntegrity();renderDashboard();});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies",icehCandidate:"icehCandidates"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[]),...(db.icehCandidates||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;
+ const type=b.dataset.delete,k={event:"events",source:"sources",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies",icehCandidate:"icehCandidates"}[type];
+ if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}
+ const recordId=b.dataset.id;
+ if(type==="event"){
+  const event=db.events.find(x=>x.id===recordId);
+  const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[]),...(db.icehCandidates||[])].filter(x=>x.eventId===recordId).length;
+  const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;
+  if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}
+ }
+ if(type==="source"&&(db.evidences||[]).some(x=>x.sourceId===recordId)){alert("Esta SRC possui evidência(s) EVD vinculada(s). Reassocie ou arquive as evidências antes de excluir a fonte.");return;}
+ if(type==="evidence"&&(db.icehCandidates||[]).some(x=>x.evidenceId===recordId)){alert("Esta EVD está vinculada a uma entrada candidata ICEH. Reassocie ou arquive os candidatos antes de excluir a evidência.");return;}
+ if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==recordId);save();}
+});
 const recoveryBtn=document.querySelector("#exportRecoveryBtn");
 const normalExportBtn=document.querySelector("#exportBtn");
 if(normalExportBtn)normalExportBtn.disabled=!!loadIssue;
@@ -524,21 +591,30 @@ function buildIcehMasterTableForSelectedContext(){
  const candidates=context?(db.icehCandidates||[]).filter(row=>icehCandidateContextKey(row)===JSON.stringify(context)):[];
  const workspace=window.ProjectIntegratedCore.emptyWorkspace();
  const classMap={observado:"observed",derivado:"derived",estimativa:"proxy_estimate",proxy:"proxy_estimate"};
+ const uniqueSources=(db.sources||[]).filter(source=>source&&findUniqueById(db.sources,source.id)===source&&source.title&&source.kind&&source.responsible&&source.locator&&safeHref(source.url));
+ const uniqueSourceIds=new Set(uniqueSources.map(source=>source.id));
+ workspace.sources=uniqueSources.map(source=>({...source,url:safeHref(source.url)}));
+ const uniqueEvidence=(db.evidences||[]).filter(evidence=>{
+  const source=findUniqueById(db.sources,evidence?.sourceId);
+  return evidence&&findUniqueById(db.evidences,evidence.id)===evidence&&!!source&&uniqueSourceIds.has(source.id)&&
+   evidence.title&&evidence.claim&&evidence.locator&&evidence.dataClass;
+ });
+ workspace.evidences=uniqueEvidence.map(evidence=>({...evidence}));
  for(const row of candidates){
-  const linkedEvidence=(db.evidences||[]).find(item=>item.id===row.evidenceId);
-  // Não fabricar IDs de fonte/evidência a partir do ID do candidato.
-  // A origem textual e o ID documental original são exibidos separadamente;
-  // só referências canônicas presentes no workspace podem satisfazer o gate.
-  const sourceId=null;
-  const evidenceId=null;
+  const linkedEvidence=findUniqueById(db.evidences,row.evidenceId);
+  const linkedSource=linkedEvidence?findUniqueById(db.sources,linkedEvidence.sourceId):null;
+  const canonical=!!linkedEvidence&&!!linkedSource&&row.sourceId===linkedSource.id&&
+   linkedEvidence.sourceId===linkedSource.id&&uniqueSourceIds.has(linkedSource.id);
+  const sourceId=canonical?linkedSource.id:null;
+  const evidenceId=canonical?linkedEvidence.id:null;
   const dataClass=classMap[String(row.classification||"").toLocaleLowerCase("pt-BR")]||"pending";
   workspace.icehInputs.push({
    id:row.id,componentId:row.componentId,
    value:typeof row.value==="number"&&Number.isFinite(row.value)?row.value:null,
    valueBasis:row.normalized===true&&row.valueBasis==="normalized"?"normalized":null,status:"candidate",sourceId,
-   sourceTitle:String(row.source||"").trim()||null,
-   sourceUrl:safeHref(row.sourceUrl)||null,evidenceId,
-   evidenceTitle:linkedEvidence?.title||null,
+   sourceTitle:canonical?(linkedSource.responsible||linkedSource.title):String(row.source||"").trim()||null,
+   sourceUrl:canonical?safeHref(linkedSource.url):safeHref(row.sourceUrl)||null,evidenceId,
+   evidenceTitle:canonical?linkedEvidence.title:null,
    originalEvidenceId:linkedEvidence?.id||row.evidenceId||null,
    evidenceLocator:row.evidence||linkedEvidence?.locator||null,unit:row.unit||null,period:row.period||null,
    method:row.method||null,dataClass,
