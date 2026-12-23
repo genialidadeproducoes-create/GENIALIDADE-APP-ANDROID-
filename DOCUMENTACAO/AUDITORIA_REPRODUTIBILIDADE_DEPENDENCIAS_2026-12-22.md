@@ -88,3 +88,35 @@ Portanto, não é APK Release assinado para distribuição.
 
 ### Decisão de engenharia
 O próximo PR de implementação deve adicionar um lockfile revisado, fixar a versão do Node/npm usada para gerá-lo e substituir `npm install` por `npm ci` em branch isolada. A auditoria de cinco vulnerabilidades de desenvolvimento deve ser tratada separadamente, sem `npm audit fix --force` ou salto major automático. Só depois de confirmar compatibilidade e obter duas execuções limpas equivalentes, considerar a instalação reproduzível comprovada.
+
+
+## Aditivo de verificação do candidato de lockfile — 23/12/2026 UTC
+
+### Execução isolada da PR #44
+- PR: https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/44
+- Branch: `audit/lockfile-candidate-node22-npm10`.
+- Workflow run: https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/actions/runs/51227167433
+- Run ID: `51227167433`; job `lockfile-candidate`, ID `158231301462`; conclusão `success`.
+- Node `v22.24.0`; npm `10.9.9`.
+- Candidato gerado sem alterar `package.json`; lockfileVersion 3.
+- SHA-256 do candidato: `19d4e8639871bb3967e9793a830faeb9e3c08abed0cacee44d2f0743aa0b8f1f`, idêntico ao lockfile temporário inspecionado no artefato da execução #974.
+- SHA-256 da árvore após a primeira instalação limpa: `9a4f29bdcc1d33d3d2ff01f0414c45f88a1870b4c7e27d0462704e6aa0c2865e`.
+- SHA-256 da árvore após remover `node_modules` e executar a segunda instalação limpa: `9a4f29bdcc1d33d3d2ff01f0414c45f88a1870b4c7e27d0462704e6aa0c2865e`.
+- A comparação `diff` entre os hashes terminou com sucesso. Isso confirma duas instalações limpas equivalentes dentro desta execução e deste ambiente fixado; não equivale ainda a prova entre runners independentes nem à adoção do lockfile pelo workflow Android.
+- O artefato de auditoria `candidato-lockfile-node22-npm10`, ID `17618382150`, SHA-256 do ZIP `7564aba2f2520609bec3895d02f2852a8669fe5ec7107169cf44e856e1a3f263`, foi baixado e inspecionado. Inclui lockfile, duas árvores JSON, hashes, relatórios npm e relatório de catálogo.
+- Auditoria completa: 5 altas, 0 críticas, 0 moderadas, 0 baixas. Auditoria `--omit=dev`: 0 vulnerabilidades.
+- Os cinco itens continuam na árvore de desenvolvimento: `@capacitor/cli`, `native-run`, `plist`, `simple-plist` e `xcode`. O relatório aponta correção geral sugerida com alteração major de `@capacitor/cli`; nenhuma correção foi aplicada.
+- Sintaxe, testes unitários, auditoria estrita do catálogo e build web passaram nesta execução.
+
+### Decisão atualizada
+1. O candidato é reproduzível no escopo limitado das duas instalações limpas no mesmo job, e seu hash coincide com o lockfile observado na execução #974.
+2. O candidato ainda não foi aprovado para versionamento. Antes disso, revisar o diff completo do lockfile, compatibilidade com os manifests e resultado em runner/execução independente.
+3. Não trocar `npm install` por `npm ci` nos workflows do aplicativo até que a revisão independente aprove a adoção do lockfile em PR própria.
+4. Tratar os cinco avisos HIGH de desenvolvimento em trilha separada, sem `npm audit fix --force`, sem salto major automático e sem ocultar os resultados.
+5. APK Release assinado, instalação em aparelho físico, hospedagem do binário no Preview e publicação em produção permanecem pendentes/bloqueados conforme seus gates próprios.
+
+### Integridade e limites
+- PR #44 permanece Draft e isolada; seu workflow tem permissão `contents: read`.
+- Nenhum arquivo de dependência foi gravado no branch de aplicação por esta auditoria.
+- Nenhum XLSX original, fórmula, peso, dado histórico ou score ICEH foi alterado.
+- Nenhuma PR foi integrada; nenhuma publicação de produção foi autorizada ou executada.
