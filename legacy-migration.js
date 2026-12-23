@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
-  const LEGACY_COLLECTIONS=Object.freeze(["events","evidences","causes","impacts","assessments","countryStudies"]);
+  const LEGACY_COLLECTIONS=Object.freeze(["events","sources","evidences","causes","impacts","assessments","countryStudies"]);
   const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
   function deepFreeze(value){
     if(value===null||typeof value!=="object"||Object.isFrozen(value))return value;
@@ -11,10 +11,12 @@
   function planLegacyMigration(legacy,core){
     if(!isRecord(legacy))throw new Error("Banco legado inválido.");
     for(const key of LEGACY_COLLECTIONS){
+      // Backups anteriores ao SRC não tinham esta coleção; preservá-los como sources: [].
+      if(key==="sources"&&legacy.sources===undefined)continue;
       if(!Array.isArray(legacy[key]))throw new Error("Coleção legada ausente ou inválida: "+key);
     }
     if(!core||typeof core.emptyWorkspace!=="function"||typeof core.validateWorkspace!=="function")throw new Error("Núcleo integrado indisponível.");
-    const sourceCollections=Object.fromEntries(LEGACY_COLLECTIONS.map(key=>[key,legacy[key]]));
+    const sourceCollections=Object.fromEntries(LEGACY_COLLECTIONS.map(key=>[key,key==="sources"?(legacy.sources||[]):legacy[key]]));
     let sourceSnapshot,archive;
     try{
       sourceSnapshot=JSON.stringify(sourceCollections);
@@ -25,7 +27,7 @@
     }
     const archiveChecks=Object.fromEntries(LEGACY_COLLECTIONS.map(key=>[key,JSON.stringify(archive[key])===JSON.stringify(sourceCollections[key])]));
     const archiveVerified=Object.values(archiveChecks).every(Boolean);
-    if(!archiveVerified)throw new Error("A cópia de segurança não corresponde às seis coleções originais; prévia bloqueada.");
+    if(!archiveVerified)throw new Error("A cópia de segurança não corresponde às coleções originais; prévia bloqueada.");
     const blockers=[];
     const seen=new Set();
     const events=[];
@@ -42,6 +44,7 @@
     const candidate=core.emptyWorkspace();
     candidate.events=events;
     const reasons={
+      sources:"Fontes SRC precisam ser preservadas e revisadas; nenhum vínculo antigo é inferido ou promovido automaticamente.",
       evidences:"Esquema legado não comprova afirmação delimitada, localizador verificável, fonte vinculada e classificação epistemológica.",
       causes:"Relação causal precisa ser reconciliada com agentes, papéis, evidências e identificadores do núcleo.",
       impacts:"Impacto precisa ser reconciliado com evento, unidade, período, método, fonte e evidência.",
