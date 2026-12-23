@@ -1,10 +1,11 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import vm from "node:vm";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 
 function loadFetchHandler() {
-  const source = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
   let fetchHandler;
   const cache = {
     async match() { return undefined; },
