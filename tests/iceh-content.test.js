@@ -141,6 +141,16 @@ test("U9 localiza o código regulatório S240 sem tratar a regra como série obs
   assert.ok(moduleSource.includes("ativos problemáticos/não performantes") || moduleSource.includes("ativos problemáticos"), "A ficha U9 deve registrar a necessidade de separar ativos problemáticos de overdrafts.");
 });
 
+
+test("U9 especifica AA7F40 decendial, dimensões e limites da extração S240", () => {
+  assert.ok(moduleSource.includes("AA7F40/A7X é o indicador decendial de soma de empréstimos por lista de contas"));
+  assert.ok(moduleSource.includes("T070 (soma em moeda nacional equivalente/UAH)"));
+  assert.ok(moduleSource.includes("K030 é residência, não setor institucional"));
+  assert.ok(moduleSource.includes("cada parcela deve ser classificada pelo prazo residual contratual correspondente"));
+  assert.ok(moduleSource.includes("A7H001/7HX não pode ser usado para recuperar S240 da carteira total de 2022"));
+  assert.ok(moduleSource.includes("m_t continua sem observação e regra de ponderação aprovadas"));
+});
+
 test("README publica a distribuição correta da suíte automatizada", () => {
   const readme = fs.readFileSync(path.join(__dirname, "../README.md"), "utf8");
   const summaryLine = readme.split("\n").find(line => line.startsWith("A suíte contém "));
@@ -148,6 +158,6 @@ test("README publica a distribuição correta da suíte automatizada", () => {
   assert.ok(summaryLine.includes("19 de conteúdo e módulos ICEH"));
   assert.ok(summaryLine.includes("2 de proteção do Service Worker/cache"));
   const counts = [...summaryLine.matchAll(/\d+/g)].map(match => Number(match[0]));
-  assert.deepEqual(counts.slice(0, 7), [79, 11, 27, 7, 19, 13, 2]);
-  assert.equal(counts.slice(1, 7).reduce((sum, value) => sum + value, 0), 79);
+  assert.deepEqual(counts.slice(0, 7), [80, 11, 27, 7, 20, 13, 2]);
+  assert.equal(counts.slice(1, 7).reduce((sum, value) => sum + value, 0), 80);
 });
