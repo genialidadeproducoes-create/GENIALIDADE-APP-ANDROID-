@@ -8,6 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
 const appSource = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
 const serviceWorker = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
+const workflowSource = fs.readFileSync(path.join(__dirname, "../.github/workflows/build-android.yml"), "utf8");
 const wranglerConfig = fs.readFileSync(path.join(__dirname, "../wrangler.jsonc"), "utf8");
 
 test("subtelas abertas pelo menu Mais mantêm a aba-pai ativa", () => {
@@ -56,7 +57,8 @@ test("a apresentação preserva bloqueio de score e não cria normalizações", 
   assert.match(moduleSource, /nenhum score U10 validado/i);
   assert.match(moduleSource, /não usar Q\.US\.P como proxy ucraniana/i);
 });
-test("o link de download usa o mesmo nome do ativo publicado pela Release Beta", () => {
-  assert.match(html, /releases\/download\/android-debug-latest\/genialidade-iceh-debug\.apk/);
-  assert.doesNotMatch(html, /releases\/download\/android-debug-latest\/app-debug\.apk/);
+test("o link usa o nome real do ativo; o rótulo de exibição não é confundido com o nome", () => {
+  assert.match(html, /releases\/download\/android-debug-latest\/app-debug\.apk/);
+  assert.match(workflowSource, /app-debug\.apk#genialidade-iceh-debug\.apk/);
+  assert.doesNotMatch(html, /releases\/download\/android-debug-latest\/genialidade-iceh-debug\.apk/);
 });
