@@ -12,6 +12,19 @@
   const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
   const nonBlank = value => typeof value === "string" && value.trim().length > 0;
   const finite = value => typeof value === "number" && Number.isFinite(value);
+  const isHttpUrl = value => {
+    if (!nonBlank(value) || value !== value.trim()) return false;
+    try {
+      const parsed = new URL(value);
+      return (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        Boolean(parsed.hostname) && !parsed.username && !parsed.password;
+    } catch (_) {
+      return false;
+    }
+  };
+  const EVIDENCE_DATA_CLASSES = new Set([
+    "observed","derived","proxy_estimate","projection","hypothesis","pending","inconclusive"
+  ]);
   const emptyWorkspace = () => Object.fromEntries(COLLECTIONS.map(name => [name, []]));
   function validateWorkspace(input) {
     if (!isObject(input)) throw new Error("Workspace inválido.");
@@ -34,12 +47,15 @@
       if (!nonBlank(id) || !ids.get(collection).has(id)) throw new Error("Referência " + label + " inexistente.");
     };
     for (const source of data.sources) {
-      if (!nonBlank(source.title) || !nonBlank(source.kind)) throw new Error("Fonte sem título ou tipo.");
+      for (const field of ["title", "kind", "responsible", "locator"]) {
+        if (!nonBlank(source[field])) throw new Error("Fonte SRC sem metadado obrigatório: " + field);
+      }
+      if (!isHttpUrl(source.url)) throw new Error("URL HTTP(S) inválida em fonte SRC.");
     }
     for (const evidence of data.evidences) {
       if (!nonBlank(evidence.title) || !nonBlank(evidence.locator) || !nonBlank(evidence.claim)) throw new Error("Evidência exige título, afirmação delimitada e localizador.");
       requireRef("sources", evidence.sourceId, "de fonte da evidência");
-      if (!nonBlank(evidence.dataClass)) throw new Error("Classificação epistemológica da evidência ausente.");
+      if (!EVIDENCE_DATA_CLASSES.has(evidence.dataClass)) throw new Error("Classificação epistemológica da evidência inválida.");
     }
     for (const relation of data.relationships) {
       if (!nonBlank(relation.fromType) || !nonBlank(relation.fromId) || !nonBlank(relation.toType) || !nonBlank(relation.toId) || !nonBlank(relation.role)) throw new Error("Vínculo sem origem, destino ou papel explícito.");

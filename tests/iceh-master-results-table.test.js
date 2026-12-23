@@ -9,7 +9,14 @@ function makeWorkspace(status = "candidate", value = 100) {
   for (const component of Core.COMPONENTS) {
     const sourceId = "source-" + component.id;
     const evidenceId = "evidence-" + component.id;
-    workspace.sources.push({ id: sourceId, title: "Fonte sintética " + component.id, kind: "test" });
+    workspace.sources.push({
+      id: sourceId,
+      title: "Fonte sintética " + component.id,
+      kind: "test",
+      responsible: "Responsável sintético",
+      url: "https://example.org/source-" + component.id,
+      locator: "Registro sintético exclusivo de teste"
+    });
     workspace.evidences.push({
       id: evidenceId,
       title: "Evidência sintética " + component.id,
@@ -212,4 +219,37 @@ test("CSV neutraliza textos que poderiam ser interpretados como fórmulas de pla
   assert.ok(csv.includes(prefix + "+CMD"));
   assert.ok(csv.includes(prefix + "@SUM"));
   assert.ok(csv.includes(String.fromCharCode(34) + "12" + String.fromCharCode(34)));
+});
+
+
+test("núcleo integrado exige metadados canônicos e URL segura para cada fonte SRC", () => {
+  const missingResponsible = makeWorkspace();
+  missingResponsible.sources[0].responsible = " ";
+  assert.throws(
+    () => Core.validateWorkspace(missingResponsible),
+    /Fonte SRC sem metadado obrigatório: responsible/
+  );
+
+  const invalidUrl = makeWorkspace();
+  invalidUrl.sources[0].url = "javascript:alert(1)";
+  assert.throws(
+    () => Core.validateWorkspace(invalidUrl),
+    /URL HTTP\(S\) inválida em fonte SRC/
+  );
+
+  const credentialUrl = makeWorkspace();
+  credentialUrl.sources[0].url = "https://usuario:senha@example.org/fonte";
+  assert.throws(
+    () => Core.validateWorkspace(credentialUrl),
+    /URL HTTP\(S\) inválida em fonte SRC/
+  );
+});
+
+test("núcleo integrado rejeita classe epistemológica fora do vocabulário EVD canônico", () => {
+  const workspace = makeWorkspace();
+  workspace.evidences[0].dataClass = "observado-sem-definição";
+  assert.throws(
+    () => Core.validateWorkspace(workspace),
+    /Classificação epistemológica da evidência inválida/
+  );
 });
