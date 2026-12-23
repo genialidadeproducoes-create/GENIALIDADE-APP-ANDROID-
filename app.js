@@ -69,7 +69,7 @@ function renderDashboard(){
   const catalogIndicators=catalogCountries.flatMap(item=>item.indicators);
   const unclassifiedIndicators=catalogIndicators.filter(item=>!String(item.classification||"").trim()).length;
   const classificationCounts={observado:0,derivado:0,estimativa:0,proxy:0,parametro:0};
-  catalogIndicators.forEach(item=>{const raw=String(item.classification||"").toLowerCase();const kind=raw.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");const canonical=kind.startsWith("proxy")?"proxy":kind;if(Object.prototype.hasOwnProperty.call(classificationCounts,canonical))classificationCounts[canonical]++;});
+  catalogIndicators.forEach(item=>{const raw=String(item.classification||"").toLowerCase();const kind=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"");const canonical=kind.startsWith("proxy")?"proxy":kind;if(Object.prototype.hasOwnProperty.call(classificationCounts,canonical))classificationCounts[canonical]++;});
   const classificationSummary=Object.entries(classificationCounts).map(([kind,count])=>kind+": "+count).join(" · ");
   const dimensionLabels={macroeconomia:"Macroeconomia",emprego_renda:"Emprego e renda",comercio:"Comércio",financeiro:"Financeiro",social_humano:"Social e humano",custos_danos:"Custos e danos",recuperacao:"Recuperação"};
   const categoryMatchers=window.CATALOG_INDICATOR_CATEGORIES||{};
