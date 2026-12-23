@@ -36,7 +36,8 @@ test("o módulo ICEH faz parte do build e do cache offline", () => {
 test("configuração Wrangler declara diretório correto do Cloudflare Pages", () => {
   assert.match(wranglerConfig, /"pages_build_output_dir": "\.\/www"/);
   assert.match(wranglerConfig, /"name": "genialidade-producoes-app"/);
-  assert.match(wranglerConfig, /"assets"\s*:\s*\{[\s\S]*?"directory"\s*:\s*"\.\/www"/);\n  assert.match(wranglerConfig, /"previews"\s*:\s*\{\s*\}/);
+  assert.match(wranglerConfig, /"assets"\s*:\s*\{[\s\S]*?"directory"\s*:\s*"\.\/www"/);
+  assert.match(wranglerConfig, /"previews"\s*:\s*\{\s*\}/);
 });
 
 test("registros numéricos exigem metadados mínimos de rastreabilidade", () => {
