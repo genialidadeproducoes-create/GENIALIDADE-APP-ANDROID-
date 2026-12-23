@@ -75,7 +75,7 @@ test("U9 distingue taxas diretas, derivadas e escopo de overdrafts", () => {
   assert.match(moduleSource, /set\/2022 29,85% e dez\/2022 31,82% são derivados/i);
   assert.match(moduleSource, /MFS Tabela 13 usa 268,0 bi/);
   assert.match(moduleSource, /não prova que toda a diferença seja overdrafts/);
-  assert.match(moduleSource, /Código S240 localizado; valores S240 2022, setor familiar, cobertura e método ponderado continuam pendentes/);
+  assert.match(moduleSource, /A alteração NBU nº 126\/2023 incluiu S240 no indicador A7H001 a partir de 01\/11\/2023/);
   assert.match(moduleSource, /DSR e score bloqueados/);
   assert.match(moduleSource, /gross Q1–Q4 = 896\.633/);
   assert.match(moduleSource, /net = 876\.461 \/ 829\.194 \/ 1\.006\.192 \/ 1\.135\.603/);
@@ -133,8 +133,8 @@ test("U10 distingue FSI até novembro de 2025 do Risk Map de dezembro de 2025", 
 
 
 test("U9 localiza o código regulatório S240 sem tratar a regra como série observada", () => {
-  assert.ok(moduleSource.includes("A Resolução NBU nº 120, edição 01/07/2022, já lista S240"));
-  assert.ok(moduleSource.includes("Código S240 localizado; valores S240 2022, setor familiar, cobertura e método ponderado continuam pendentes"));
+  assert.ok(moduleSource.includes("S240 é prazo remanescente, distinto de S180 (prazo original) e S241 (agregado curto/longo)"));
+  assert.ok(moduleSource.includes("a linha A7H001 na alteração de 25/01/2022 não lista S240"));
   assert.ok(moduleSource.includes("ativos problemáticos/não performantes"));
 });
 
