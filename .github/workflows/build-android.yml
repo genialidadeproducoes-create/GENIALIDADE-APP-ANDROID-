@@ -178,7 +178,18 @@ jobs:
             fi
             echo
             echo "Certificado de assinatura:"
-            "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -E 'Signer #1 certificate (DN|SHA-256 digest)' || true
+            SIGNATURE_REPORT="$(mktemp)"
+            if ! "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" > "$SIGNATURE_REPORT" 2>&1; then
+              cat "$SIGNATURE_REPORT"
+              echo "Falha na verificação criptográfica da assinatura do APK" >&2
+              exit 1
+            fi
+            cat "$SIGNATURE_REPORT"
+            if ! grep -q "Signer #1 certificate" "$SIGNATURE_REPORT"; then
+              echo "A verificação não retornou a identidade do certificado do APK" >&2
+              exit 1
+            fi
+            grep -E "Signer #1 certificate (DN|SHA-256 digest)" "$SIGNATURE_REPORT"
           } | tee reports/android-signing.txt
       - name: Publicar diagnóstico de identidade e assinatura
         if: always()
