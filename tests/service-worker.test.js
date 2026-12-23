@@ -65,7 +65,7 @@ test("same-origin static assets remain handled by the service worker", async () 
       response = value;
     }
   });
-  assert.ok(response instanceof Promise);
+  assert.equal(typeof response?.then, "function");
   await response;
 });
 
@@ -82,7 +82,7 @@ test("navigation requests retain the network-first fallback path", async () => {
       response = value;
     }
   });
-  assert.ok(response instanceof Promise);
+  assert.equal(typeof response?.then, "function");
   await response;
   assert.equal(calls.length, 1);
   assert.equal(calls[0][1].cache, "no-store");
