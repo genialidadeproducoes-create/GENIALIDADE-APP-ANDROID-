@@ -15,7 +15,7 @@ self.addEventListener("fetch",event=>{
  const url=new URL(event.request.url);
  if(url.origin!==self.location.origin)return;
  // Downloads APK devem seguir diretamente pelo navegador, sem cache do PWA.
- if(/\\.apk$/i.test(url.pathname))return;
+ if(/\.apk$/i.test(url.pathname))return;
  const refreshFirst=event.request.mode==="navigate"||/\.(?:html|js|css|webmanifest)$/.test(url.pathname);
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
