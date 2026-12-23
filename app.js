@@ -483,7 +483,7 @@ document.querySelector("#importFile").addEventListener("change",async e=>{
    "Estrutura do backup inválida",
    "Estrutura principal inválida"
   ];
-  const structural=/^(Lista inválida|Registro inválido|Identificador duplicado|Registro vinculado|Ficha nacional|País da ficha)/.test(error.message||"");
+  const structural=/^(Lista inválida|Registro inválido|Identificador duplicado|Registro vinculado|Ficha nacional|País da ficha|Vínculo EVD-AGENTE|Campo obrigatório ausente em vínculo EVD-AGENTE|Status inválido em vínculo EVD-AGENTE)/.test(error.message||"");
   const reason=known.includes(error.message)||structural?error.message:"arquivo inválido ou danificado";
   msg.textContent="Não foi possível importar: "+reason+".";
   console.error(error);
