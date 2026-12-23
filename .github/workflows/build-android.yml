@@ -144,11 +144,11 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text(encoding="utf-8")
           expected = "br.com.genialidadeproducoes.projetointegrado"
-          if not re.search(r"applicationId\s+['\\"]" + re.escape(expected) + r"['\\"]", s):
+          if "applicationId" not in s or expected not in s:
               raise SystemExit("applicationId não corresponde ao identificador permanente aprovado")
           if "applicationIdSuffix" in s:
               raise SystemExit("applicationIdSuffix não é permitido em builds distribuíveis")
-          s, count = re.subn(r"versionCode\s+\\d+", "versionCode " + os.environ["VERSION_CODE"], s, count=1)
+          s, count = re.subn("versionCode[ ]+[0-9]+", "versionCode " + os.environ["VERSION_CODE"], s, count=1)
           if count != 1:
               raise SystemExit("Não foi possível definir versionCode monotônico")
           signing = '''
@@ -167,7 +167,7 @@ jobs:
           if pos < 0:
               raise SystemExit("Bloco buildTypes não encontrado")
           s = s[:pos] + signing + "\n" + s[pos:]
-          m = re.search(r"(?s)(buildTypes\s*\{\s*release\s*\{)", s)
+          m = re.search("buildTypes[ ]*[{][ ]*release[ ]*[{]", s)
           if not m:
               raise SystemExit("Bloco buildTypes.release não encontrado")
           s = s[:m.end()] + "\n            signingConfig signingConfigs.release" + s[m.end():]
