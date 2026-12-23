@@ -36,6 +36,18 @@ test("interface usa o mesmo armazenamento local e conecta a prévia staged ao n�
   assert.match(app, /sourceKey:KEY/);
 });
 
+test("cadastros SRC e EVD são separados e não convertem vínculos legados por semelhança",()=>{
+  assert.match(html,/id="sourceForm"/);
+  assert.match(html,/id="evidenceForm"/);
+  assert.match(html,/name="sourceId" id="evidenceSourceSelect"/);
+  assert.match(html,/name="claim"/);
+  assert.match(html,/name="locator"/);
+  assert.match(app,/function findUniqueById/);
+  assert.match(app,/row\.sourceId===linkedSource\.id/);
+  assert.match(app,/VÍNCULO SRC\/EVD PENDENTE/);
+  assert.match(app,/if\(type==="source"&&\(db\.evidences/);
+});
+
 test("aprovação explícita é nomeada, acessível e reiniciada a cada nova prévia", () => {
   assert.match(html, /id="migrationApprovalInput"[^>]*aria-label=/);
   assert.match(html, /id="migrationApprovalCheck"[^>]*type="checkbox"/);
