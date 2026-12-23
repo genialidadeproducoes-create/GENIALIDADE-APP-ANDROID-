@@ -16,7 +16,7 @@
 <label>Situação<select name="status"><option value="Em investigação">Em investigação</option><option>Hipótese</option><option>Parcialmente validado</option><option>Validado</option><option>Inconclusivo</option></select></label>
 </details>
 <button class="primary">Registrar acontecimento</button></form><div id="eventList" class="records"></div></section>
-<section id="evidencias" class="view"><h1>Fontes e documentos</h1><p class="muted">Área opcional para guardar documentos adicionais. As fontes já associadas ao catálogo aparecem na consulta de cada acontecimento.</p><form id="evidenceForm">
+<section id="evidencias" class="view"><h1>Fontes e documentos</h1><p class="muted">Área para registrar fontes, evidências e valores com rastreabilidade. As fontes já associadas ao catálogo aparecem na consulta de cada acontecimento.</p><form id="evidenceForm">
 <label>Qual é a fonte ou documento?<input name="title" required placeholder="Ex.: Relatório do Banco Mundial"></label>
 <details class="more"><summary>Adicionar detalhes (opcional)</summary>
 <label>Evento relacionado<select name="eventId" id="eventSelect"><option value="">Sem vínculo por enquanto</option></select></label>
@@ -24,6 +24,11 @@
 <label>Instituição ou autor<input name="author" placeholder="Quem publicou?"></label>
 <label>Link da fonte<input name="url" type="url" placeholder="https://"></label>
 <label>Data ou período<input name="period" placeholder="Ex.: 2007–2010"></label>
+<label>Valor numérico observado (opcional)<input name="value" placeholder="Ex.: −3,1% ou 97,4 bilhões"></label>
+<label>Unidade (quando houver valor)<input name="unit" placeholder="Ex.: %, US$ bilhões, índice 2010=100"></label>
+<label>Método / transformação<textarea name="method" rows="2" placeholder="Como o valor foi medido, calculado ou transformado?"></textarea></label>
+<label>Classificação do dado<select name="classification"><option value="">Não informado</option><option>Observado</option><option>Derivado</option><option>Proxy-estimado</option><option>Parâmetro</option><option>Não numérico</option></select></label>
+<p class="muted">Se registrar um valor numérico, informe também fonte/autoria, período, unidade, método e classificação. A ausência de qualquer campo não será preenchida automaticamente.</p>
 <label>Observações<textarea name="notes" rows="3"></textarea></label>
 </details>
 <button class="primary">Salvar fonte</button></form><div id="evidenceList" class="records"></div></section>
