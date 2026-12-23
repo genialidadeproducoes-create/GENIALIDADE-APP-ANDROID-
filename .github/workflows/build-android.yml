@@ -144,11 +144,11 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text(encoding="utf-8")
           expected = "br.com.genialidadeproducoes.projetointegrado"
-          if not re.search(r"applicationId\\s+['\\"]" + re.escape(expected) + r"['\\"]", s):
+          if not re.search(r"applicationId\s+['\\"]" + re.escape(expected) + r"['\\"]", s):
               raise SystemExit("applicationId não corresponde ao identificador permanente aprovado")
           if "applicationIdSuffix" in s:
               raise SystemExit("applicationIdSuffix não é permitido em builds distribuíveis")
-          s, count = re.subn(r"versionCode\\s+\\d+", "versionCode " + os.environ["VERSION_CODE"], s, count=1)
+          s, count = re.subn(r"versionCode\s+\\d+", "versionCode " + os.environ["VERSION_CODE"], s, count=1)
           if count != 1:
               raise SystemExit("Não foi possível definir versionCode monotônico")
           signing = '''
@@ -166,11 +166,11 @@ jobs:
           pos = s.find("    buildTypes {")
           if pos < 0:
               raise SystemExit("Bloco buildTypes não encontrado")
-          s = s[:pos] + signing + "\\n" + s[pos:]
-          m = re.search(r"(?s)(buildTypes\\s*\\{\\s*release\\s*\\{)", s)
+          s = s[:pos] + signing + "\n" + s[pos:]
+          m = re.search(r"(?s)(buildTypes\s*\{\s*release\s*\{)", s)
           if not m:
               raise SystemExit("Bloco buildTypes.release não encontrado")
-          s = s[:m.end()] + "\\n            signingConfig signingConfigs.release" + s[m.end():]
+          s = s[:m.end()] + "\n            signingConfig signingConfigs.release" + s[m.end():]
           p.write_text(s, encoding="utf-8")
           PY
       - name: Compilar APK assinado para atualização
