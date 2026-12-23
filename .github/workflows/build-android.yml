@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'README.md'
       - 'style.css'
       - 'app.js'
       - 'backup-validation.js'
