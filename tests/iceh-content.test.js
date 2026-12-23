@@ -28,7 +28,8 @@ test("o módulo ICEH faz parte do build e do cache offline", () => {
 test("a apresentação preserva bloqueio de score e não cria normalizações", () => {
   assert.match(html, /score integral bloqueado/i);
   assert.match(html, /Gates de conclusão G1–G6 por componente/);
-  assert.equal((html.match(/<tr><th>(?:R[1-5]|F[1-6])\\/U\\d+/g)||[]).length, 11);
+  const componentRows = ["R1/U1","R2/U2","R3/U3","R4/U4","R5/U5","F1/U6","F2/U7","F3/U8","F4/U9","F5/U10","F6/U11"].filter(label => html.includes("<tr><th>"+label+"</th>"));
+  assert.equal(componentRows.length, 11);
   assert.match(html, /Piloto histórico separado — Estados Unidos, 2007–2010/);
   assert.match(html, /Data de início do projeto/);
   assert.match(moduleSource, /não validado/i);
