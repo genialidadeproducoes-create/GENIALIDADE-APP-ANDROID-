@@ -129,3 +129,12 @@ test("U10 distingue FSI até novembro de 2025 do Risk Map de dezembro de 2025", 
   assert.ok(moduleSource.includes("Risk Map separado do FSI"));
   assert.ok(moduleSource.includes("8 macro, 4 crédito familiar, 4 crédito corporativo, 5 capital, 2 rentabilidade, 3 liquidez e 4 câmbio"));
 });
+
+test("README publica a distribuição correta da suíte automatizada", () => {
+  const readme = fs.readFileSync(path.join(__dirname, "../README.md"), "utf8");
+  const summary = readme.match(/A suíte contém (\\d+) testes automatizados[\\s\\S]*?: (\\d+) de navegação\/acessibilidade, (\\d+) de formato e integridade de backup, (\\d+) de conversão monetária, (\\d+) de conteúdo e módulos ICEH, (\\d+) de persistência\/recuperação e (\\d+) de proteção do Service Worker\/cache/);
+  assert.ok(summary, "A distribuição dos testes deve estar documentada no README.");
+  const groups = summary.slice(2).map(Number);
+  assert.equal(groups.reduce((sum, value) => sum + value, 0), Number(summary[1]));
+  assert.equal(Number(summary[1]), 78);
+});
