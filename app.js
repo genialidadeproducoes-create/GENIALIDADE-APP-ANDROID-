@@ -58,7 +58,7 @@ function renderDashboard(){
  if(list)list.innerHTML=studies.length?studies.slice().reverse().map(x=>card(x.eventTitle+" — "+x.country,[x.periodLabel||[x.startDate,x.endDate].filter(Boolean).join(" a ")||"período não definido",(x.indicatorData||[]).map(v=>v.name+": "+v.value+" "+v.unit).join(" | "),x.durationText||"duração cronológica não consolidada",x.status].join(" · "),x.status||"Em investigação","study",x.id)).join(""):'<p class="muted">Nenhuma investigação nacional salva. Abra um acontecimento no catálogo e escolha um país.</p>';
  if(quality){
   const baseFields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
-  const audited=(db.evidences||[]).map(e=>{const fields=baseFields.slice();if(String(e.value||"").trim())fields.push(["unidade",x=>x.unit],["método",x=>x.method],["classificação",x=>x.classification]);return {e,missing:fields.filter(([,get])=>!String(get(e)||"").trim()).map(([name])=>name)};});
+  const audited=(db.evidences||[]).map(e=>{const fields=baseFields.slice();if(e.value!==undefined&&e.value!==null&&String(e.value).trim()!=="")fields.push(["unidade",x=>x.unit],["método",x=>x.method],["classificação",x=>x.classification]);return {e,missing:fields.filter(([,get])=>!String(get(e)||"").trim()).map(([name])=>name)};});
   const ready=audited.filter(x=>x.missing.length===0).length;
   const pending=audited.length-ready;
   const rows=audited.filter(x=>x.missing.length).map(({e,missing})=>'<article class="record"><b>'+esc(e.title||"Fonte sem título")+'</b><p>Campos ainda não informados: '+esc(missing.join(", "))+'</p></article>').join("");
