@@ -111,3 +111,21 @@ test("a aba ICEH mantém exatamente onze links documentais únicos", () => {
   assert.equal(new Set(links).size, 11);
   assert.ok(links.every(link => link.endsWith(".md")));
 });
+
+test("U6–U8 incorporam a revisão de fontes IMF de 2026 sem misturar indicadores", () => {
+  assert.ok(moduleSource.includes("Country Report 26/188, julho/2026, mantém para 2022 crédito nominal à economia em −3,1% e crédito real em −23,5%"));
+  assert.ok(moduleSource.includes("64,3% para 2022 continua sendo o último valor numérico comparável localizado"));
+  assert.ok(moduleSource.includes("REER CPI-based e narrativa de NEER em 2026; são medidas/períodos distintos"));
+});
+
+test("U9 mantém NDI como candidata, explicita a janela móvel e o canal de maturidade", () => {
+  assert.ok(moduleSource.includes("NDI/S.14 (renda disponível líquida) é a candidata preferencial para I_t, mas não está aprovada"));
+  assert.ok(moduleSource.includes("Q2–Q4/2021 mais Q1/2022"));
+  assert.ok(moduleSource.includes("reporte mensal NBU–FMI de empréstimos familiares por moeda e faixas de maturidade"));
+});
+
+test("U10 distingue FSI até novembro de 2025 do Risk Map de dezembro de 2025", () => {
+  assert.ok(moduleSource.includes("gráfico do FSI cobre jul/2008–nov/2025, escala 0–1"));
+  assert.ok(moduleSource.includes("Risk Map separado do FSI"));
+  assert.ok(moduleSource.includes("8 macro, 4 crédito familiar, 4 crédito corporativo, 5 capital, 2 rentabilidade, 3 liquidez e 4 câmbio"));
+});
