@@ -2,7 +2,7 @@ name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
   pull_request:
-    branches: [feat/canonical-source-evidence-links-v1, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
+    branches: [feat/evidence-agent-association-gate-v1, feat/canonical-source-evidence-links-v1, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
   push:
     paths:
       - 'index.html'
@@ -221,7 +221,6 @@ jobs:
               exit 1
             fi
             echo "versionCode: $(grep -oE 'versionCode [0-9]+' android/app/build.gradle | head -n1 | awk '{print $2}')"
-
           } | tee reports/android-signing.txt
       - name: Publicar diagnóstico de identidade e assinatura
         if: always()
