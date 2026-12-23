@@ -41,6 +41,18 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Instalar dependências
         run: npm install
+      - name: Validar identidade exclusiva do aplicativo Beta
+        run: |
+          node - <<'NODE'
+          const config = require('./capacitor.config.json');
+          const expectedId = 'br.com.genialidadeproducoes.projetointegrado.beta';
+          const expectedName = 'GENIALIDADE PRODUÇÕES Beta';
+          if (config.appId !== expectedId || config.appName !== expectedName) {
+            console.error({ actualAppId: config.appId, actualAppName: config.appName });
+            process.exit(1);
+          }
+          console.log(`Identidade Beta validada: ${config.appId} — ${config.appName}`);
+          NODE
       - name: Registrar diagnóstico de dependências npm
         if: always()
         run: |
@@ -120,6 +132,12 @@ jobs:
             fi
           done
           exit "$result"
+      - name: Conferir applicationId gravado no APK
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='br.com.genialidadeproducoes.projetointegrado.beta'"
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
