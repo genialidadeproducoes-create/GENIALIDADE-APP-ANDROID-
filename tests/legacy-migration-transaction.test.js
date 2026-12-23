@@ -87,7 +87,7 @@ test("recusa prévia obsoleta quando a origem muda antes do commit", async () =>
   assert.equal(state.storage.getItem("legacy-db"), changed);
 });
 
-test("grava apenas pacote staged verificado e mantém as seis coleções no arquivo integral", async () => {
+test("grava apenas pacote staged verificado e mantém SRC e as demais coleções no arquivo integral", async () => {
   const state = seeded();
   const preview = await prepare(state.storage, state.data);
   const result = await Transaction.commitMigration({
@@ -108,8 +108,9 @@ test("grava apenas pacote staged verificado e mantém as seis coleções no arqu
   assert.equal(archived.assessments.length, 1);
   assert.equal(archived.countryStudies.length, 1);
   assert.deepEqual(stored.archive.collectionNames, [
-    "events", "evidences", "causes", "impacts", "assessments", "countryStudies"
+    "events", "sources", "evidences", "causes", "impacts", "assessments", "countryStudies"
   ]);
+  assert.deepEqual(stored.archive.sources, []);
   assert.equal(stored.blockers.length, 5);
   const inspected = await Transaction.inspectMigration({ storage: state.storage, core: Core });
   assert.equal(inspected.valid, true);
