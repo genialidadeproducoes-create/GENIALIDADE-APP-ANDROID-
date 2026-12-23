@@ -4,26 +4,47 @@
 Auditoria somente leitura da branch `audit/iceh-reproducible-builds-2026-12-22`.
 Arquivo examinado: `package.json` (blob SHA `e0fdbdf4cd4b6ba810a9ab7338620a9e5a662e72`).
 
-## Achados verificáveis
+## Achados verificáveis do manifesto
 1. `package.json` declara intervalos semver com caret para:
    - `@capacitor/android: ^8.7.1`
    - `@capacitor/core: ^8.7.1`
    - `@capacitor/cli: ^8.7.1`
-2. Não foi localizado `package-lock.json`, `pnpm-lock.yaml` ou `yarn.lock` na raiz dessa branch.
-3. Sem lockfile versionado, a resolução transitiva pode variar entre execuções; os intervalos caret também permitem atualizações compatíveis dentro do major. Assim, o manifesto isolado não fixa uma árvore de dependências reproduzível.
-4. Não foi possível confirmar, nesta auditoria, a execução identificada pelo usuário como #974 nem inspecionar os comandos efetivos do workflow. Esse ponto permanece explicitamente não verificado; não atribuir causa à execução #974 sem seus logs e metadados.
+2. Não foi localizado lockfile versionado na raiz da branch auditada.
+3. Sem lockfile versionado e instalação baseada em `npm install`, a resolução transitiva pode variar entre execuções. O manifesto isolado não fixa uma árvore de dependências reproduzível.
+
+## Execução #974 — identificada e inspecionada
+- Run ID: `51223661800`
+- URL: https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/actions/runs/51223661800
+- Workflow: `.github/workflows/build-android.yml` (workflow ID `458656069`)
+- Evento: `pull_request`, PR #42.
+- Branch: `feat/iceh-pages-apk-download-2026-12-22`.
+- Commit de merge efetivamente compilado: `45671efdc885cd26dbc2ab1f22974a358f8310e3` (merge do HEAD `ed8ec11d8b2b890f2eb1144bb3f7407271596beb` com a base `ab5208e3446e234d3e9891cbb9106d4bd5bf243d`).
+- Job `build-apk`, ID `158219599247`: concluído com sucesso; todos os steps listados concluíram com sucesso.
+- Ambiente observado: Node `v22.24.0`, npm `10.9.9`, Java Temurin `21.0.13+2`.
+- O workflow executa `npm install`, não `npm ci`.
+- O log de instalação registra 92 pacotes adicionados e **5 vulnerabilidades de severidade alta** no resultado resumido do npm. Os relatórios detalhados de auditoria foram enviados no artefato `diagnostico-dependencias-npm`; os nomes, faixas afetadas e possibilidade de correção não foram confirmados nesta leitura de logs e não devem ser presumidos.
+- O workflow executa testes de sintaxe, testes unitários de integridade/acessibilidade e auditoria do catálogo; esses steps terminaram com sucesso. Isso não substitui auditoria independente nem validação metodológica do ICEH.
+- O build Android executou `assembleDebug` e terminou com `BUILD SUCCESSFUL`.
+- O diagnóstico de assinatura confirma pacote `br.com.genialidadeproducoes.projetointegrado`, versão `1.0`, certificado `CN=Android Debug`; portanto, o artefato é **APK Debug**, não Release assinado para distribuição.
+- O APK foi enviado como artefato Actions `genialidade-producoes-android-apk` (artifact ID `17617236371`, SHA-256 do arquivo compactado do artefato: `7c700940e3b2d6e9ff7fa6d2e8aa5dc0dd8685707f25e12f899500ca6a127916`). Isso não significa que esteja incorporado à pasta de downloads do site.
+- O step de diagnóstico de dependências incluiu `package-lock.json` entre os arquivos enviados ao artefato. Isso evidencia a geração/uso de lockfile no workspace da execução, mas não sua inclusão versionada na branch. O artefato precisa ser inspecionado para confirmar o conteúdo e a proveniência exatos do lockfile.
+- Artefatos Actions expiram em 30 dias, conforme metadados da execução.
+
+## Conclusão técnica limitada
+A execução #974 foi identificada e o pipeline concluiu com sucesso, mas não demonstrou instalação reproduzível: a etapa usa `npm install`, o lockfile não foi confirmado como versionado na branch, e o resumo do npm registrou cinco vulnerabilidades altas. Não atribuir essas vulnerabilidades a pacotes específicos sem ler o relatório detalhado. O sucesso de build comprova somente que o APK Debug foi produzido nessa execução.
 
 ## Próximas verificações obrigatórias
-- Identificar o run ID/URL correspondente à execução #974 e capturar status, commit, workflow, tentativa, jobs, steps e logs.
-- Inspecionar todos os workflows que instalam dependências e confirmar se usam `npm ci` ou instalação não bloqueada.
-- Verificar versão do Node/npm e configuração de cache; evitar cache que substitua a autoridade do lockfile.
-- Gerar/validar lockfile com a versão de npm definida pelo projeto, revisar o diff da árvore resolvida e confirmar integridade/ausência de dependências inesperadas.
-- Em branch isolada, executar instalação limpa com `npm ci`, testes, auditorias e builds; repetir em ambiente limpo para comparar os resultados e hashes dos artefatos.
-- Só considerar a correção reprodutível depois de duas execuções limpas equivalentes e revisão do diff.
+1. Inspecionar os artefatos `diagnostico-dependencias-npm` e `diagnostico-identidade-assinatura-android`; extrair o lockfile e os relatórios JSON para análise, sem publicar artefatos Debug como distribuição.
+2. Mapear os workflows que instalam dependências e definir explicitamente versões de Node e npm compatíveis com o projeto.
+3. Em branch isolada, revisar e versionar um lockfile apropriado; não atualizar versões transitivas ou corrigir vulnerabilidades automaticamente sem analisar impacto, compatibilidade e origem.
+4. Substituir instalação não bloqueada por `npm ci` somente após o lockfile estar revisado e coerente com o manifesto.
+5. Executar instalação limpa, testes, auditorias e builds em pelo menos duas execuções independentes; comparar versões resolvidas e hashes dos artefatos.
+6. Preparar pipeline Release separado, com assinatura segura via segredos protegidos, sem expor chaves; validar APK Release em aparelho Android físico antes de qualquer distribuição.
+7. Manter a PR #42 em Draft até que o binário esteja presente no Preview, verificado por hash e claramente identificado como Debug ou Release.
 
 ## Salvaguardas
-- Nenhum arquivo de dependência foi alterado nesta auditoria.
-- Nenhuma instalação, build, alteração de código de produto ou atualização automática foi executada.
+- Nenhum arquivo de dependência foi alterado nesta atualização documental.
+- Nenhuma instalação, build novo, atualização automática ou alteração de código de produto foi executada nesta atualização.
 - Nenhum XLSX original, fórmula, peso, dado histórico ou score ICEH foi alterado/liberado.
 - Nenhuma PR foi mesclada; nenhuma implantação Cloudflare de produção foi realizada.
 - APK Debug não deve ser distribuído publicamente nem apresentado como Release assinado.
