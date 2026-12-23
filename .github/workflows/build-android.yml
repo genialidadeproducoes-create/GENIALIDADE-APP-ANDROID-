@@ -80,7 +80,7 @@ jobs:
           node - <<'NODE'
           const config = require('./capacitor.config.json');
           const expectedId = 'br.com.genialidadeproducoes.projetointegrado.beta3';
-          const expectedName = 'GENIALIDADE PRODUÇÕES Beta';
+          const expectedName = 'GENIALIDADE PRODUÇÕES Beta 3';
           if (config.appId !== expectedId || config.appName !== expectedName) {
             console.error({ actualAppId: config.appId, actualAppName: config.appName });
             process.exit(1);
