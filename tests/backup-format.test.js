@@ -131,7 +131,7 @@ test("carrega módulos de catálogo, validação e formato antes da aplicação"
 
 test("inclui o módulo de formato no cache offline versionado", () => {
   const sw = fs.readFileSync(path.join(projectRoot, "sw.js"), "utf8");
-  assert.match(sw, /genialidade-app-shell-v\\d+/);
+  assert.match(sw, /genialidade-app-shell-v[0-9]+/);
   assert.match(sw, /["']\.\/backup-format\.js["']/);
   assert.match(sw, /["']\.\/storage-safety\.js["']/);
 });
