@@ -256,7 +256,7 @@ test("ICEH não aceita URL solta no indicador como substituta da URL da evidênc
  const extracted=collectHistorical(studies,evidences,spec);
  assert.equal(extracted.matchedCount,0);
  assert.equal(extracted.missing.includes("R2"),true);
- assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS");
+ assert.equal(extracted.rejected[0].reason,"URL_DA_FONTE_INVALIDA");
 });
 
 test("ICEH rejeita IDs de evidência duplicados em vez de escolher um registro silenciosamente",()=>{
