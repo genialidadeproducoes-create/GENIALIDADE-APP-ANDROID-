@@ -1,0 +1,139 @@
+name: Release Android assinada (manual e protegida)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Compilar, verificar assinatura e arquivar APK Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Validar e preparar keystore sem revelar credenciais
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Secret obrigatório ausente: $name. Cadastre-o em Settings > Secrets and variables > Actions > Repository secrets e execute novamente."
+              exit 1
+            fi
+          done
+          key_path="$RUNNER_TEMP/genialidade-android-release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key_path"
+          test -s "$key_path"
+          chmod 600 "$key_path"
+          echo "ANDROID_KEYSTORE_PATH=$key_path" >> "$GITHUB_ENV"
+
+      - name: Instalar dependências e executar verificações
+        run: |
+          npm install
+          npm run check:syntax
+          npm run test:unit
+          AUDIT_STRICT=1 npm run audit:catalog
+
+      - name: Preparar aplicativo e sincronizar Android
+        run: |
+          npm run build:web
+          npx cap add android
+          npx cap sync android
+
+      - name: Configurar assinatura Release apenas no runner
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$ANDROID_KEYSTORE_PATH"
+          export ANDROID_KEYSTORE_PATH
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          if not p.is_file():
+              raise SystemExit("Arquivo android/app/build.gradle não encontrado; template Android inesperado.")
+          original = p.read_text()
+          if "signingConfigs" in original and "genialidadeReleaseSigning" in original:
+              raise SystemExit("Configuração de assinatura já presente; revisão manual necessária.")
+          block = r"""
+          // Configuração efêmera: lê credenciais apenas do ambiente do runner.
+          afterEvaluate {
+              android {
+                  signingConfigs {
+                      genialidadeReleaseSigning {
+                          storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                          storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                          keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                          keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                      }
+                  }
+                  buildTypes {
+                      release {
+                          signingConfig signingConfigs.genialidadeReleaseSigning
+                      }
+                  }
+              }
+          }
+          """
+          p.write_text(original + "\n" + block)
+          PY
+          grep -q 'genialidadeReleaseSigning' android/app/build.gradle
+
+      - name: Compilar APK Release
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=2 assembleRelease
+
+      - name: Verificar assinatura e calcular SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk"
+          sha256sum "$apk" | tee android-release-sha256.txt
+
+      - name: Arquivar APK Release para revisão (sem publicar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: genialidade-producoes-android-release-candidate
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android-release-sha256.txt
+          if-no-files-found: error
+          retention-days: 30
