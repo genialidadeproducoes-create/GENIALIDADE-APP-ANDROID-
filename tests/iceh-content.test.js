@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const moduleSource = fs.readFileSync(path.join(__dirname, "../iceh.js"), "utf8");
 const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+const appSource = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
 const serviceWorker = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
 
@@ -23,6 +24,13 @@ test("o módulo ICEH faz parte do build e do cache offline", () => {
   assert.match(packageJson.scripts["build:web"], /iceh\.js/);
   assert.match(packageJson.scripts["check:syntax"], /node --check iceh\.js/);
   assert.match(serviceWorker, /"\.\/iceh\.js"/);
+});
+
+test("registros numéricos exigem metadados mínimos de rastreabilidade", () => {
+  for (const field of ["value","unit","method","classification"]) assert.match(html, new RegExp("name=\"" + field + "\""));
+  assert.match(appSource, /Para registrar um valor numérico/);
+  assert.match(appSource, /\["period","período"\]/);
+  assert.match(appSource, /\["unit","unidade"\]/);
 });
 
 test("a apresentação preserva bloqueio de score e não cria normalizações", () => {
