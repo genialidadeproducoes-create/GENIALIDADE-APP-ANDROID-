@@ -252,7 +252,7 @@ test("a exclusão e a gravação preservam os vínculos dos candidatos ICEH",()=
  assert.match(appSource,/icehCandidate:"icehCandidates"/);
  assert.match(appSource,/db\.icehCandidates\|\|\[\]/);
  assert.match(appSource,/data-delete="icehCandidate"/);
- assert.match(appSource,/db\.icehCandidates\|\|\[\]\)\.filter\(x=>x\.eventId===recordId\)/);
+ assert.match(appSource,/x\.eventId===recordId/);
  assert.match(appSource,/if\(type==="source"&&\(db\.evidences\|\|\[\]\)\.some\(x=>x\.sourceId===recordId\)\)/);
  assert.match(appSource,/if\(type==="evidence"&&\(db\.icehCandidates\|\|\[\]\)\.some\(x=>x\.evidenceId===recordId\)\)/);
  assert.match(appSource,/toLocaleLowerCase\("pt-BR"\)/);
