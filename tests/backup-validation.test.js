@@ -356,3 +356,86 @@ test("permite reutilizar uma evidência com agentes distintos e papéis/período
   };
   assert.equal(validateBackupData(data, catalog).evidenceAgentLinks.length, 2);
 });
+
+
+test("rejeita coleção EVD-AGENTE nula ou não-array e normaliza somente a coleção ausente", () => {
+  const legacy = validateBackupData({ evidences: [{ id: "legacy-ev" }] }, catalog);
+  assert.deepEqual(legacy.evidenceAgentLinks, []);
+  assert.deepEqual(legacy.agents, []);
+  for (const invalid of [null, {}, "links"]) {
+    assert.throws(
+      () => validateBackupData({ evidenceAgentLinks: invalid }, catalog),
+      /Lista inválida: evidenceAgentLinks/
+    );
+  }
+});
+
+test("rejeita IDs duplicados em agentes e evidências antes de resolver vínculos", () => {
+  assert.throws(
+    () => validateBackupData({ agents: [{ id: "agent-x" }, { id: "agent-x" }] }, catalog),
+    /Identificador duplicado em agents/
+  );
+  assert.throws(
+    () => validateBackupData({ evidences: [{ id: "ev-x" }, { id: "ev-x" }] }, catalog),
+    /Identificador duplicado em evidences/
+  );
+});
+
+test("rejeita eventId inexistente ou divergente em vínculo EVD-AGENTE", () => {
+  const evidence = { id: "ev-event", eventId: "event-1" };
+  const agent = { id: "agent-event" };
+  const link = {
+    id: "link-event", eventId: "event-1", evidenceId: evidence.id, agentId: agent.id,
+    relationType: "papel institucional", role: "supervisão", period: "2008",
+    locator: "Relatório, seção 3", status: "PAPEL_DOCUMENTADO"
+  };
+  assert.throws(() => validateBackupData({
+    events: [{ id: "event-1" }], evidences: [evidence], agents: [agent],
+    evidenceAgentLinks: [{ ...link, eventId: "event-missing" }]
+  }, catalog), /acontecimento inexistente: evidenceAgentLinks/);
+  assert.throws(() => validateBackupData({
+    events: [{ id: "event-1" }, { id: "event-2" }],
+    evidences: [evidence], agents: [agent],
+    evidenceAgentLinks: [{ ...link, eventId: "event-2" }]
+  }, catalog), /diverge do acontecimento da evidência/);
+});
+
+test("aceita status NAO_APLICAVEL sem converter o vínculo em causalidade", () => {
+  const result = validateBackupData({
+    evidences: [{ id: "ev-na" }],
+    agents: [{ id: "agent-na" }],
+    evidenceAgentLinks: [{
+      id: "link-na", evidenceId: "ev-na", agentId: "agent-na",
+      relationType: "classificação documental", role: "não aplicável",
+      period: "não aplicável", locator: "Nota metodológica, seção 1",
+      status: "NAO_APLICAVEL", validated: false,
+      causalAttribution: false, legalResponsibility: false
+    }]
+  }, catalog);
+  assert.equal(result.evidenceAgentLinks[0].status, "NAO_APLICAVEL");
+  assert.equal(result.evidenceAgentLinks[0].causalAttribution, false);
+  assert.equal(result.evidenceAgentLinks[0].legalResponsibility, false);
+});
+
+test("a chave natural do vínculo ignora caixa em tipo e papel, mas preserva períodos distintos", () => {
+  const base = {
+    evidenceId: "ev-key", agentId: "agent-key",
+    relationType: "Papel Institucional", role: "Autoridade Supervisora",
+    period: "2008", locator: "Relatório, seção 2", status: "PAPEL_DOCUMENTADO"
+  };
+  const data = {
+    evidences: [{ id: "ev-key" }], agents: [{ id: "agent-key" }],
+    evidenceAgentLinks: [
+      { ...base, id: "link-key-1" },
+      { ...base, id: "link-key-2", relationType: "papel institucional", role: "autoridade supervisora", period: "2009" }
+    ]
+  };
+  assert.equal(validateBackupData(data, catalog).evidenceAgentLinks.length, 2);
+  assert.throws(() => validateBackupData({
+    ...data,
+    evidenceAgentLinks: [
+      data.evidenceAgentLinks[0],
+      { ...data.evidenceAgentLinks[1], period: "2008" }
+    ]
+  }, catalog), /Vínculo EVD-AGENTE duplicado/);
+});
