@@ -59,3 +59,32 @@ A saída JSON resumida presente nos logs confirma:
 - O npm indicou que a correção sugerida para os cinco itens passaria por alteração major de `@capacitor/cli`; isso não foi aplicado. Não executar `npm audit fix --force` sem análise de compatibilidade, testes e revisão do impacto no Capacitor.
 - A classificação do relatório completo não deve ser confundida com exposição em runtime: a verificação `--omit=dev` foi limpa nesta execução, mas isso não substitui revisão de cadeia de build, proveniência e lockfile.
 
+
+
+## Inspeção direta dos artefatos da execução #974
+Os artefatos foram baixados e inspecionados, não apenas inferidos pelos logs.
+
+### Lockfile temporário gerado no runner
+- Arquivo: `package-lock.json`, presente no artefato `diagnostico-dependencias-npm`, mas não versionado na branch.
+- SHA-256: `19d4e8639871bb3967e9793a830faeb9e3c08abed0cacee44d2f0743aa0b8f1f`.
+- Tamanho: 40.130 bytes; `lockfileVersion: 3`.
+- A seção raiz corresponde ao `package.json` examinado: nome `genialidade-projeto-integrado`, versão `1.0.1`, dependências diretas Capacitor Android/Core `^8.7.1` e CLI `^8.7.1`.
+- Resolução observada no runner: `@capacitor/android 8.7.2`, `@capacitor/core 8.7.2`, `@capacitor/cli 8.7.2`.
+- O arquivo demonstra uma resolução concreta daquela execução, mas não deve ser considerado lockfile aprovado até revisão do diff, proveniência, compatibilidade com a branch-base e execução independente com `npm ci`.
+
+### Árvore de dependências e auditoria
+- `plist 3.1.1`, `simple-plist 1.3.1`, `xcode 4.0.0` e `native-run 2.1.0` aparecem como dependências de desenvolvimento na árvore observada.
+- `tar 8.1.12` aparece sob `@capacitor/cli 8.7.2`; o relatório de auditoria não o lista entre os cinco pacotes vulneráveis.
+- O JSON de auditoria confirma 5 altas, 0 críticas, 0 moderadas e 0 baixas no conjunto completo. A vulnerabilidade diretamente descrita é GHSA-rwwr-mcmf-whxp em `plist` (<5.0.1), CVSS 7.5 no relatório npm.
+- `npm audit --omit=dev` confirma 0 vulnerabilidades na árvore de produção desta execução.
+- `npm audit fix --dry-run` propôs mudanças em `simple-plist` e dependências relacionadas, mas manteve as cinco vulnerabilidades no relatório simulado e indicou que a correção geral sugerida envolveria atualização major de `@capacitor/cli`. Nenhuma dessas mudanças foi aplicada.
+
+### Identidade do APK
+O artefato `diagnostico-identidade-assinatura-android` confirma:
+- applicationId: `br.com.genialidadeproducoes.projetointegrado`;
+- versionCode `1`, versionName `1.0`, compileSdk `36`;
+- certificado `CN=Android Debug`, SHA-256 `21f010d4dd1e1fee6e4af403fcb9cfc742af77745dcafe3ca398fd14900c439a`.
+Portanto, não é APK Release assinado para distribuição.
+
+### Decisão de engenharia
+O próximo PR de implementação deve adicionar um lockfile revisado, fixar a versão do Node/npm usada para gerá-lo e substituir `npm install` por `npm ci` em branch isolada. A auditoria de cinco vulnerabilidades de desenvolvimento deve ser tratada separadamente, sem `npm audit fix --force` ou salto major automático. Só depois de confirmar compatibilidade e obter duas execuções limpas equivalentes, considerar a instalação reproduzível comprovada.
