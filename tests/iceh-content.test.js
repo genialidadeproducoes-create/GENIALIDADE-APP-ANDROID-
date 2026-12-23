@@ -46,6 +46,10 @@ test("registros numéricos exigem metadados mínimos de rastreabilidade", () => 
   assert.match(appSource, /\["unit","unidade"\]/);
 });
 
+test("valor numérico zero também exige unidade, método e classificação", () => {
+  assert.match(appSource, /e\.value!==undefined&&e\.value!==null&&String\(e\.value\)\.trim\(\)!==\"\"/);
+});
+
 test("a apresentação preserva bloqueio de score e não cria normalizações", () => {
   assert.match(html, /score integral bloqueado/i);
   assert.match(html, /Gates de liberação G1–G6 por componente/);
