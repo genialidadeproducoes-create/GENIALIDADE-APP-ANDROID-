@@ -29,36 +29,42 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
-      - name: Integrar lockfile auditado por dois runners independentes
-        if: github.ref_name == 'feature/iceh-tabs-completas-2026-12-23' && hashFiles('package-lock.json') == ''
+      - name: Validar lockfile versionado contra auditoria independente
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           CANDIDATE="$RUNNER_TEMP/lockfile-candidate"
           mkdir -p "$CANDIDATE"
-          gh run download 51248301340 --name candidato-lockfile-node22-npm10-independent --dir "$CANDIDATE"
+          RUNS_JSON="$RUNNER_TEMP/lockfile-audit-runs.json"
+          RUN_ID=""
+          # O build só prossegue quando houver auditoria bem-sucedida do mesmo commit.
+          for attempt in $(seq 1 20); do
+            gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/audit-lockfile-candidate.yml/runs?head_sha=${GITHUB_SHA}&per_page=50" > "$RUNS_JSON"
+            RUN_ID="$(jq -r --arg sha "$GITHUB_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty' "$RUNS_JSON")"
+            if [ -n "$RUN_ID" ]; then
+              break
+            fi
+            echo "Aguardando auditoria independente do commit ${GITHUB_SHA} (tentativa $attempt/20)..."
+            sleep 30
+          done
+          test -n "$RUN_ID"
+          gh run download "$RUN_ID" --name candidato-lockfile-node22-npm10-independent --dir "$CANDIDATE"
           LOCK="$CANDIDATE/package-lock.json"
           COMPARISON="$CANDIDATE/reports/independent-comparison.txt"
           PROVENANCE="$CANDIDATE/reports/runner-a/provenance.txt"
           test -s "$LOCK"
+          test -s "$COMPARISON"
+          test -s "$PROVENANCE"
           grep -qx 'result=IDENTICAL' "$COMPARISON"
-          EXPECTED_LOCK="5ef18943266e563d031c5e8f29b87e24ced57541be10646351c6330a3dce1a73"
-          ACTUAL_LOCK="$(sha256sum "$LOCK" | cut -d ' ' -f 1)"
-          test "$ACTUAL_LOCK" = "$EXPECTED_LOCK"
           EXPECTED_MANIFEST="$(grep '^manifest_sha256=' "$PROVENANCE" | cut -d= -f2)"
           ACTUAL_MANIFEST="$(sha256sum package.json | cut -d ' ' -f 1)"
+          test -n "$EXPECTED_MANIFEST"
           test "$ACTUAL_MANIFEST" = "$EXPECTED_MANIFEST"
-          cp "$LOCK" package-lock.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "build: adiciona lockfile npm reproduzível"
-            git fetch origin "$GITHUB_REF_NAME"
-            git rebase "origin/$GITHUB_REF_NAME"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+          # O lockfile versionado precisa ser exatamente o candidato aprovado.
+          cmp -s "$LOCK" package-lock.json
+          echo "Lockfile versionado coincide byte a byte com candidato auditado."
+          sha256sum package-lock.json "$LOCK"
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
