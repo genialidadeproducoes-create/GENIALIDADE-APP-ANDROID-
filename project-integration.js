@@ -65,8 +65,14 @@
     rejected.push({component,reason:"ID_FONTE_AMBIGUO"});continue;
    }
    const source=sourceById.get(evidence.sourceId);
-   if(!source||!source.title||!source.kind||!source.responsible||!source.locator||!isHttpUrl(source.url)){
-    rejected.push({component,reason:"FONTE_SRC_AUSENTE_OU_METADADOS_INCOMPLETOS"});continue;
+   if(!source){
+    rejected.push({component,reason:"FONTE_SRC_AUSENTE_OU_ID_NAO_UNICO"});continue;
+   }
+   if(!isHttpUrl(source.url)){
+    rejected.push({component,reason:"URL_DA_FONTE_INVALIDA"});continue;
+   }
+   if(!source.title||!source.kind||!source.responsible||!source.locator){
+    rejected.push({component,reason:"FONTE_SRC_COM_METADADOS_INCOMPLETOS"});continue;
    }
    if(!evidence.title||!evidence.claim||!evidence.locator||
       !["observed","derived","proxy_estimate","projection","hypothesis","pending","inconclusive"].includes(evidence.dataClass)){
@@ -192,19 +198,37 @@
    components[componentId]=candidate;
   }
   const evidenceIdCounts=new Map();
+  const evidenceById=new Map();
   for(const evidence of list(data.evidences)){
    if(typeof evidence?.id!=="string"||!evidence.id.trim())continue;
    evidenceIdCounts.set(evidence.id,(evidenceIdCounts.get(evidence.id)||0)+1);
+   if(!evidenceById.has(evidence.id))evidenceById.set(evidence.id,evidence);
+  }
+  const sourceIdCounts=new Map();
+  const sourceById=new Map();
+  for(const source of list(data.sources)){
+   if(typeof source?.id!=="string"||!source.id.trim())continue;
+   sourceIdCounts.set(source.id,(sourceIdCounts.get(source.id)||0)+1);
+   if(!sourceById.has(source.id))sourceById.set(source.id,source);
+  }
+  const rejectedLinkComponents=[];
+  for(const [componentId,item] of Object.entries(components)){
+   const evidence=evidenceById.get(item?.evidenceId);
+   const source=sourceById.get(item?.sourceId);
+   const validLink=isObject(item)&&typeof item.evidenceId==="string"&&item.evidenceId.trim()&&
+    item.evidence===item.evidenceId&&evidenceIdCounts.get(item.evidenceId)===1&&
+    typeof item.sourceId==="string"&&item.sourceId.trim()&&sourceIdCounts.get(item.sourceId)===1&&
+    evidence?.sourceId===item.sourceId&&source?.id===item.sourceId&&
+    (!item.sourceUrl||item.sourceUrl===source.url)&&isHttpUrl(source?.url);
+   if(!validLink){
+    delete components[componentId];
+    rejectedLinkComponents.push({component:componentId,reason:"VINCULO_CANONICO_SRC_EVD_AUSENTE_AMBIGUO_O_DIVERGENTE"});
+   }
   }
   const linkedEvidenceComponentCount=Object.values(components).filter(item=>
    isObject(item)&&typeof item.evidenceId==="string"&&item.evidenceId.trim()&&
    item.evidence===item.evidenceId&&evidenceIdCounts.get(item.evidenceId)===1
   ).length;
-  const sourceIdCounts=new Map();
-  for(const source of list(data.sources)){
-   if(typeof source?.id!=="string"||!source.id.trim())continue;
-   sourceIdCounts.set(source.id,(sourceIdCounts.get(source.id)||0)+1);
-  }
   const linkedSourceComponentCount=Object.values(components).filter(item=>
    isObject(item)&&typeof item.sourceId==="string"&&item.sourceId.trim()&&
    sourceIdCounts.get(item.sourceId)===1
@@ -269,7 +293,7 @@
     missingComponents:missingIceh,
     linkedEvidenceComponentCount,
     linkedSourceComponentCount,
-    rejectedCandidates:[...extracted.rejected,...integrationConflicts],
+    rejectedCandidates:[...extracted.rejected,...integrationConflicts,...rejectedLinkComponents],
     invalidComponents:invalidIceh,
     masterVersion:icehResult.masterVersion||null
    },
