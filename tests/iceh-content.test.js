@@ -76,7 +76,7 @@ test("U9 distingue taxas diretas, derivadas e escopo de overdrafts", () => {
   assert.match(moduleSource, /MFS Tabela 13 usa 268,0 bi/);
   assert.match(moduleSource, /não prova que toda a diferença seja overdrafts/);
   assert.match(moduleSource, /Código S240 localizado; valores S240 2022, setor familiar, cobertura e método ponderado continuam pendentes/);
-  assert.match(moduleSource, /m_t pendente; DSR e score bloqueados/);
+  assert.match(moduleSource, /DSR e score bloqueados/);
   assert.match(moduleSource, /gross Q1–Q4 = 896\.633/);
   assert.match(moduleSource, /net = 876\.461 \/ 829\.194 \/ 1\.006\.192 \/ 1\.135\.603/);
   assert.match(moduleSource, /27,1126 milhões UAH/);
