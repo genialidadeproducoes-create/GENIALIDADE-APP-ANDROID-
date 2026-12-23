@@ -1,4 +1,4 @@
-// Interface v33: validação de backups e recuperação segura dos dados locais.
+// Interface v34: fichas ICEH, rastreabilidade numérica e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
 const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
@@ -48,7 +48,7 @@ function render(){
  put("#nPendentes",[...db.events,...db.causes].filter(x=>/pendente|hipótese|investigação|parcial/i.test(x.status||"")).length);
  ["eventSelect","causeEvent"].forEach(id=>{const el=document.getElementById(id);if(el){const old=el.value;el.innerHTML=options();el.value=old}});
  const eventList=document.querySelector("#eventList");if(eventList)eventList.innerHTML=db.events.slice().reverse().map(e=>card(e.title,[e.start,e.end,e.places,e.description].filter(Boolean).join(" · "),e.status,"event",e.id)).join("");
- const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.url,e.notes].filter(Boolean).join(" · "),db.events.find(x=>x.id===e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
+ const evidenceList=document.querySelector("#evidenceList");if(evidenceList)evidenceList.innerHTML=db.evidences.slice().reverse().map(e=>card(e.title,[e.kind,e.author,e.period,e.value!==undefined&&String(e.value).trim()?"Valor: "+e.value+" "+(e.unit||"unidade pendente"):"",e.method?"Método: "+e.method:"",e.classification?"Classificação: "+e.classification:"",e.url,e.notes].filter(Boolean).join(" · "),db.events.find(x=>x.id===e.eventId)?.title||"Sem evento vinculado","evidence",e.id)).join("");
  const causeList=document.querySelector("#causeList");if(causeList)causeList.innerHTML=db.causes.slice().reverse().map(x=>card(x.mechanism,[x.impact,x.evidence,x.limits].filter(Boolean).join(" · "),x.status,"cause",x.id)).join("");
  renderDashboard();
 }
@@ -57,8 +57,8 @@ function renderDashboard(){
  if(summary)summary.innerHTML=[["ACONTECIMENTOS",db.events.length],["PAÍSES INVESTIGADOS",new Set(studies.map(x=>x.country)).size],["EVIDÊNCIAS REGISTRADAS",db.evidences.length],["RELAÇÕES CAUSAIS",db.causes.length],["INVESTIGAÇÕES POR PAÍS",studies.length],["PENDÊNCIAS",studies.filter(x=>x.status!=="Validado").length]].map(x=>'<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong></article>').join("");
  if(list)list.innerHTML=studies.length?studies.slice().reverse().map(x=>card(x.eventTitle+" — "+x.country,[x.periodLabel||[x.startDate,x.endDate].filter(Boolean).join(" a ")||"período não definido",(x.indicatorData||[]).map(v=>v.name+": "+v.value+" "+v.unit).join(" | "),x.durationText||"duração cronológica não consolidada",x.status].join(" · "),x.status||"Em investigação","study",x.id)).join(""):'<p class="muted">Nenhuma investigação nacional salva. Abra um acontecimento no catálogo e escolha um país.</p>';
  if(quality){
-  const fields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
-  const audited=(db.evidences||[]).map(e=>({e,missing:fields.filter(([,get])=>!String(get(e)||"").trim()).map(([name])=>name)}));
+  const baseFields=[["tipo",e=>e.kind],["instituição ou autor",e=>e.author],["período",e=>e.period],["link da fonte",e=>e.url]];
+  const audited=(db.evidences||[]).map(e=>{const fields=baseFields.slice();if(e.value!==undefined&&e.value!==null&&String(e.value).trim()!=="")fields.push(["unidade",x=>x.unit],["método",x=>x.method],["classificação",x=>x.classification]);return {e,missing:fields.filter(([,get])=>!String(get(e)||"").trim()).map(([name])=>name)};});
   const ready=audited.filter(x=>x.missing.length===0).length;
   const pending=audited.length-ready;
   const rows=audited.filter(x=>x.missing.length).map(({e,missing})=>'<article class="record"><b>'+esc(e.title||"Fonte sem título")+'</b><p>Campos ainda não informados: '+esc(missing.join(", "))+'</p></article>').join("");
@@ -68,8 +68,8 @@ function renderDashboard(){
   const coveredCountries=catalogCountries.filter(item=>item.indicators.length).length;
   const catalogIndicators=catalogCountries.flatMap(item=>item.indicators);
   const unclassifiedIndicators=catalogIndicators.filter(item=>!String(item.classification||"").trim()).length;
-  const classificationCounts={observado:0,derivado:0,estimativa:0,proxy:0};
-  catalogIndicators.forEach(item=>{const kind=String(item.classification||"").toLowerCase();if(Object.prototype.hasOwnProperty.call(classificationCounts,kind))classificationCounts[kind]++;});
+  const classificationCounts={observado:0,derivado:0,estimativa:0,proxy:0,parametro:0};
+  catalogIndicators.forEach(item=>{const raw=String(item.classification||"").toLowerCase();const kind=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"");const canonical=kind.startsWith("proxy")?"proxy":kind;if(Object.prototype.hasOwnProperty.call(classificationCounts,canonical))classificationCounts[canonical]++;});
   const classificationSummary=Object.entries(classificationCounts).map(([kind,count])=>kind+": "+count).join(" · ");
   const dimensionLabels={macroeconomia:"Macroeconomia",emprego_renda:"Emprego e renda",comercio:"Comércio",financeiro:"Financeiro",social_humano:"Social e humano",custos_danos:"Custos e danos",recuperacao:"Recuperação"};
   const categoryMatchers=window.CATALOG_INDICATOR_CATEGORIES||{};
@@ -108,8 +108,10 @@ function activateView(viewId){
  const target=document.getElementById(viewId);
  if(!target||!target.classList.contains("view"))return;
  document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===target));
+ // Subtelas abertas pelo menu Mais mantêm a aba-pai selecionada e anunciada.
+ const navTab=["eventos","evidencias","calculadora","sobre"].includes(viewId)?"mais":viewId;
  document.querySelectorAll("nav button[data-tab]").forEach(button=>{
-  const isCurrent=button.dataset.tab===viewId;
+  const isCurrent=button.dataset.tab===navTab;
   button.classList.toggle("active",isCurrent);
   if(isCurrent)button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
@@ -124,7 +126,23 @@ function activateView(viewId){
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
-document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
+document.querySelector("#evidenceForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ if(!canMutate())return;
+ const form=e.currentTarget,x=formData(form);
+ if(String(x.value||"").trim()){
+  const required=[["author","instituição ou autor"],["period","período"],["unit","unidade"],["method","método ou transformação"],["classification","classificação do dado"]];
+  const missing=required.filter(([key])=>!String(x[key]||"").trim());
+  if(missing.length){
+   alert("Para registrar um valor numérico, complete: "+missing.map(([,label])=>label).join(", ")+". A fonte/título já foi informado no campo principal.");
+   const first=form.querySelector('[name="'+missing[0][0]+'"]');
+   if(first)first.focus();
+   return;
+  }
+ }
+ db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});
+ if(save())form.reset();
+});
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;const type=b.dataset.delete,k={event:"events",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies"}[type];if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}if(type==="event"){const event=db.events.find(x=>x.id===b.dataset.id);const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[])].filter(x=>x.eventId===b.dataset.id).length;const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}}if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==b.dataset.id);save()}});
 const recoveryBtn=document.querySelector("#exportRecoveryBtn");

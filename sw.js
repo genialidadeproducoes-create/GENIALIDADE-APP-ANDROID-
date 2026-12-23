@@ -1,5 +1,5 @@
-const CACHE="genialidade-app-shell-v35";
-const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="genialidade-app-shell-v41";
+const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./iceh.js","./catalogo.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(FILES);
@@ -7,7 +7,7 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
  const keys=await caches.keys();
- await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));
+ await Promise.all(keys.filter(key=>key.startsWith("genialidade-app-shell-")&&key!==CACHE).map(key=>caches.delete(key)));
  await self.clients.claim();
 })()));
 self.addEventListener("fetch",event=>{

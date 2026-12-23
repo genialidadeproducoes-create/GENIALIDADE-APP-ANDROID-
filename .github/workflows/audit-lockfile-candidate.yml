@@ -7,11 +7,24 @@ on:
   pull_request:
     paths:
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/audit-lockfile-candidate.yml'
+      - '.github/workflows/build-android.yml'
       - 'tests/**'
       - 'scripts/**'
       - 'app.js'
+      - 'backup-validation.js'
+      - 'backup-format.js'
+      - 'storage-safety.js'
+      - 'currency-reference.js'
+      - 'iceh.js'
       - 'catalogo.js'
+      - 'index.html'
+      - 'style.css'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'capacitor.config.json'
+      - 'wrangler.jsonc'
   workflow_dispatch:
 
 permissions:

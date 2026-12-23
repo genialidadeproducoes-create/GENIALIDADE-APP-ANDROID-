@@ -1,9 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "genialidade-app-android",
-  "compatibility_date": "2026-12-17",
-  "assets": {
-    "directory": "./www"
-  },
-  "previews": {}
+  "name": "genialidade-producoes-app",
+  "compatibility_date": "2026-12-18",
+  "pages_build_output_dir": "./www"
 }
