@@ -68,6 +68,5 @@ test("a ativação do PWA remove apenas caches antigos do GENIALIDADE", () => {
 });
 
 test("downloads APK não entram no cache offline do PWA", () => {
-  assert.match(serviceWorker, /if\(/);
-  assert.match(serviceWorker, /\.apk\$\/i\.test\(url\.pathname\)\)return/);
+  assert.match(serviceWorker, /if\(\/\\\.apk\$\/i\.test\(url\.pathname\)\)return/);
 });
