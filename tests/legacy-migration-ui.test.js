@@ -52,11 +52,13 @@ test("todos os módulos staged fazem parte do pacote web e do cache offline v53"
     assert.ok(packageJson.scripts["check:syntax"].includes(file), "check de sintaxe não inclui " + file);
     assert.ok(serviceWorker.includes('"./' + file + '"'), 'cache offline não inclui ' + file);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v53/);
+  assert.match(serviceWorker, /genialidade-app-shell-v54/);
 });
 
-test("migração arquiva as seis coleções e mantém conversões não verificadas como bloqueios", () => {
-  assert.match(planner, /LEGACY_COLLECTIONS=Object\.freeze\(\["events","evidences","causes","impacts","assessments","countryStudies"\]\)/);
+test("migração arquiva as sete coleções e mantém SRC/EVD legados sem conversão automática", () => {
+  assert.match(planner, /LEGACY_COLLECTIONS=Object\.freeze\(\["events","sources","evidences","causes","impacts","assessments","countryStudies"\]\)/);
+  assert.match(planner, /legacy\.sources===undefined/);
+  assert.match(planner, /sources:"Fontes SRC precisam ser preservadas/);
   assert.match(planner, /canCommit:false/);
   assert.match(planner, /legacyArchive:deepFreeze\(archive\)/);
   assert.match(planner, /Esquema legado não comprova afirmação delimitada/);
