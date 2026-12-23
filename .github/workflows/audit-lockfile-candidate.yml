@@ -1,0 +1,98 @@
+name: Auditar candidato de lockfile npm
+
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - '.github/workflows/audit-lockfile-candidate.yml'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'app.js'
+      - 'catalogo.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fixar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+
+      - name: Fixar npm
+        run: |
+          npm install --global npm@10.9.9
+          test "$(node --version)" = "v22.24.0"
+          test "$(npm --version)" = "10.9.9"
+
+      - name: Gerar candidato de lockfile sem alterar manifesto
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          test -s package-lock.json
+          node -e "const p=require('./package-lock.json'); if(p.lockfileVersion!==3) process.exit(1); if(p.packages?.['']?.name!==require('./package.json').name) process.exit(2)"
+          mkdir -p reports
+
+      - name: Primeira instalação limpa
+        run: |
+          npm ci --no-audit --no-fund
+          npm ls --all --json > reports/dependency-tree-first.json
+          sha256sum reports/dependency-tree-first.json | awk '{print $1}' > reports/dependency-tree-first.sha256
+
+      - name: Segunda instalação limpa
+        run: |
+          rm -rf node_modules
+          npm ci --no-audit --no-fund
+          npm ls --all --json > reports/dependency-tree-second.json
+          sha256sum reports/dependency-tree-second.json | awk '{print $1}' > reports/dependency-tree-second.sha256
+          diff -u reports/dependency-tree-first.sha256 reports/dependency-tree-second.sha256
+
+      - name: Auditoria npm completa e de produção
+        if: always()
+        run: |
+          npm audit --json > reports/npm-audit-full.json || audit_full=$?
+          npm audit --omit=dev --json > reports/npm-audit-production.json || audit_prod=$?
+          node - <<'NODE'
+          const fs = require('node:fs');
+          for (const file of ['reports/npm-audit-full.json', 'reports/npm-audit-production.json']) {
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            console.log(JSON.stringify({file, totals: report.metadata?.vulnerabilities || null}, null, 2));
+          }
+          NODE
+
+      - name: Verificar sintaxe, testes e catálogo
+        run: |
+          npm run check:syntax
+          npm run test:unit
+          AUDIT_STRICT=1 npm run audit:catalog
+          npm run build:web
+
+      - name: Registrar proveniência do candidato
+        if: always()
+        run: |
+          {
+            echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
+            echo "lockfile_sha256=$(sha256sum package-lock.json | awk '{print $1}')"
+            echo "first_tree_sha256=$(cat reports/dependency-tree-first.sha256 2>/dev/null || true)"
+            echo "second_tree_sha256=$(cat reports/dependency-tree-second.sha256 2>/dev/null || true)"
+            echo "manifest_sha256=$(sha256sum package.json | awk '{print $1}')"
+          } > reports/provenance.txt
+
+      - name: Publicar candidato e relatórios para revisão
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidato-lockfile-node22-npm10
+          path: |
+            package-lock.json
+            reports/
+          if-no-files-found: error
+          retention-days: 14
