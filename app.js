@@ -443,15 +443,17 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{
  document.querySelector("#icehCandidateContext")?.addEventListener("change",()=>{initIcehIntegrity();renderDashboard();});
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;
- const type=b.dataset.delete,k={event:"events",source:"sources",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies",icehCandidate:"icehCandidates"}[type];
+ const type=b.dataset.delete,k={event:"events",source:"sources",evidence:"evidences",agent:"agents",evidenceAgentLink:"evidenceAgentLinks",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies",icehCandidate:"icehCandidates"}[type];
  if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}
  const recordId=b.dataset.id;
  if(type==="event"){
   const event=db.events.find(x=>x.id===recordId);
-  const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[]),...(db.icehCandidates||[])].filter(x=>x.eventId===recordId).length;
+  const related=[...(db.evidences||[]),...(db.evidenceAgentLinks||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[]),...(db.icehCandidates||[])].filter(x=>x.eventId===recordId).length;
   const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;
   if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}
  }
+ if(type==="agent"&&(db.evidenceAgentLinks||[]).some(x=>x.agentId===recordId)){alert("Este agente possui vínculo(s) EVD–AGENTE. Exclua ou reassocie os vínculos antes de excluir o agente.");return;}
+ if(type==="evidence"&&(db.evidenceAgentLinks||[]).some(x=>x.evidenceId===recordId)){alert("Esta EVD possui vínculo(s) com agentes. Exclua ou reassocie os vínculos antes de excluir a evidência.");return;}
  if(type==="source"&&(db.evidences||[]).some(x=>x.sourceId===recordId)){alert("Esta SRC possui evidência(s) EVD vinculada(s). Reassocie ou arquive as evidências antes de excluir a fonte.");return;}
  if(type==="evidence"&&(db.icehCandidates||[]).some(x=>x.evidenceId===recordId)){alert("Esta EVD está vinculada a uma entrada candidata ICEH. Reassocie ou arquive os candidatos antes de excluir a evidência.");return;}
  if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==recordId);save();}
