@@ -139,7 +139,39 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           "$AAPT" dump badging "$APK" | grep -F "package: name='br.com.genialidadeproducoes.projetointegrado.beta2'"
-      - name: Disponibilizar APK para download
+      - name: Verificar disponibilidade da chave de assinatura persistente
+        id: signing
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_SIGNING_KEYSTORE_BASE64" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Chave persistente não configurada. APK não será publicado no link estável para evitar atualização com certificado diferente e possível perda de continuidade de instalação."
+          fi
+      - name: Assinar APK com chave Beta persistente
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEYSTORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_SIGNING_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_SIGNING_KEY_ALIAS"
+          test -n "$ANDROID_SIGNING_KEY_PASSWORD"
+          KEYSTORE="$RUNNER_TEMP/genialidade-beta.jks"
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          SIGNED="android/app/build/outputs/apk/debug/app-beta-signed.apk"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" --ks-pass env:ANDROID_SIGNING_KEYSTORE_PASSWORD --key-pass env:ANDROID_SIGNING_KEY_PASSWORD --out "$SIGNED" "$APK"
+          mv "$SIGNED" "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+      - name: Disponibilizar APK assinado para download
+        if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: genialidade-producoes-android-apk
@@ -147,12 +179,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publicar APK beta em link direto e estável
+        if: steps.signing.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           TAG="android-debug-latest"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "GENIALIDADE PRODUÇÕES — APK Android Beta" --notes "Versão beta de depuração para testes. Não é uma versão final assinada. Instale apenas se confiar na origem e mantenha a proteção do Android ativada."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "GENIALIDADE PRODUÇÕES — APK Android Beta" --notes "Beta assinada com chave persistente. Versão de testes; não é distribuição final."
           gh release upload "$TAG" android/app/build/outputs/apk/debug/app-debug.apk#genialidade-iceh-debug.apk --clobber
       - name: Publicar diagnóstico de dependências
         if: always()
