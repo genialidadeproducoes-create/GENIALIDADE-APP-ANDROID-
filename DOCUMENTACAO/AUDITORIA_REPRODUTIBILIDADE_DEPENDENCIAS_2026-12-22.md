@@ -120,3 +120,57 @@ O próximo PR de implementação deve adicionar um lockfile revisado, fixar a ve
 - Nenhum arquivo de dependência foi gravado no branch de aplicação por esta auditoria.
 - Nenhum XLSX original, fórmula, peso, dado histórico ou score ICEH foi alterado.
 - Nenhuma PR foi integrada; nenhuma publicação de produção foi autorizada ou executada.
+
+
+## Aditivo — reprodução entre runners independentes e triagem do advisory — 23/12/2026 UTC
+
+### 1. Reprodução independente concluída
+A PR #44 foi aperfeiçoada para gerar e testar o candidato em dois runners GitHub Actions independentes, com duas instalações limpas consecutivas em cada runner e uma etapa agregadora que compara lockfile, árvores de dependências e toolchain.
+
+- Workflow: https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/actions/runs/51228364029
+- Run ID: `51228364029`; conclusão geral: `success`; três jobs concluídos com sucesso.
+- Node.js: `v22.24.0`; npm: `10.9.9`.
+- SHA-256 do `package-lock.json` em ambos os runners: `19d4e8639871bb3967e9793a830faeb9e3c08abed0cacee44d2f0743aa0b8f1f`.
+- SHA-256 da árvore de dependências em ambos os runners e nas duas instalações de cada runner: `9a4f29bdcc1d33d3d2ff01f0414c45f88a1870b4c7e27d0462704e6aa0c2865e`.
+- SHA-256 do manifesto `package.json`, idêntico nos dois runners: `c85b1c39a29678effb5286958b4e22ddab3a3352331dd1d3588bb3697479d645`.
+- O comparador confirmou `result=IDENTICAL`.
+- Sintaxe, testes unitários, auditoria estrita do catálogo e build web passaram nos dois runners.
+- Auditoria completa em cada runner: 5 HIGH, 0 CRITICAL, 0 MODERATE, 0 LOW. Auditoria de produção em cada runner: 0 vulnerabilidades.
+
+Artefato consolidado para revisão: https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/actions/runs/51228364029/artifacts/17618809112  
+SHA-256 do ZIP: `555ea69be61a5effc4190b32f93e19f57c7ff9c5ccb3c3b737aaa07341ba3a05`.
+
+A evidência foi baixada e inspecionada; o relatório `independent-comparison.txt` contém os dois hashes de árvore idênticos e o hash do lockfile. Isso resolve a lacuna anterior de não haver comparação entre runners independentes, mas não aprova automaticamente a adoção do lockfile pelo aplicativo.
+
+### 2. Triagem técnica do advisory
+A árvore candidata identifica os seguintes pacotes de desenvolvimento:
+- `@capacitor/cli@8.7.2`;
+- `native-run@2.1.0`;
+- `plist@3.1.1`;
+- `simple-plist@1.3.1`;
+- `xcode@4.0.0`.
+
+A auditoria npm agrupa cinco entradas de pacote HIGH associadas à cadeia transitiva. O advisory técnico identificado é **GHSA-rwwr-mcmf-whxp / CVE-2026-124078**, relativo à recursão não controlada no parser de binary property lists em `plist` antes de `5.0.1`. A versão corrigida indicada pelo advisory é `5.0.1`: https://github.com/advisories/GHSA-rwwr-mcmf-whxp.
+
+A inspeção do lockfile confirma as restrições de dependência:
+- `@capacitor/cli@8.7.2` declara `plist ^3.1.0`, `native-run ^2.1.0` e `xcode ^4.0.0`;
+- `native-run@2.1.0` declara `plist ^3.1.0`;
+- `xcode@4.0.0` depende de `simple-plist ^1.3.1`;
+- `simple-plist@1.3.1` declara `plist ^3.0.5`.
+
+Esses intervalos não aceitam `plist@5.0.1` por atualização semver ordinária. A correção automática sugerida pelo npm aponta para mudança major de `@capacitor/cli`; a atualização de versão major não foi executada. O código-fonte atual do CLI consultado ainda declara `plist ^3.1.0` e `xcode ^4.0.0`: https://github.com/ionic-team/capacitor/blob/main/cli/package.json. Um relato upstream do ecossistema Expo descreve a mesma cadeia `xcode → simple-plist → plist@3` sem caminho de atualização compatível disponível: https://github.com/expo/expo/issues/55922.
+
+### 3. Decisão de segurança e mitigação
+1. **Não aplicar override para `plist@5`** enquanto os consumidores que declaram `^3` não forem compatíveis e testados; forçar uma versão major pode quebrar o tooling.
+2. **Não executar `npm audit fix --force`** nem migrar Capacitor 8 para 9 como correção automática.
+3. Manter o alerta visível e classificado como risco de ferramenta de desenvolvimento/CI; a árvore de produção permanece com zero vulnerabilidades nesta auditoria. Isso reduz a exposição do artefato publicado, mas não elimina o risco durante operações de build.
+4. Restringir o uso do tooling a runners efêmeros e confiáveis; não processar arquivos plist/binários não confiáveis em tarefas de build; manter tokens e segredos fora de processos que não precisem deles.
+5. Acompanhar releases de `plist`, `native-run`, `simple-plist`, `xcode` e `@capacitor/cli`. Reabrir a correção somente quando houver cadeia compatível ou patch upstream, seguida de testes de integração Android.
+
+**Estado da vulnerabilidade:** identificada e triada; sem correção segura compatível demonstrada nesta execução. Não marcar como resolvida.
+
+### 4. Estado de adoção do lockfile
+A reprodução em dois runners independentes foi comprovada. O candidato ainda permanece fora do manifesto e do branch principal; nenhuma adoção de `npm ci` foi realizada. A revisão do diff e a decisão técnica independente continuam necessárias antes de uma PR separada de adoção.
+
+### 5. Salvaguardas preservadas
+Nenhuma dependência do manifesto, fórmula, peso, dado histórico, XLSX original, APK ou configuração de produção foi alterada. PR #44 permanece Draft; nenhuma PR foi integrada e nenhuma publicação de produção foi executada.
