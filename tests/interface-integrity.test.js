@@ -252,7 +252,9 @@ test("a exclusão e a gravação preservam os vínculos dos candidatos ICEH",()=
  assert.match(appSource,/icehCandidate:"icehCandidates"/);
  assert.match(appSource,/db\.icehCandidates\|\|\[\]/);
  assert.match(appSource,/data-delete="icehCandidate"/);
- assert.match(appSource,/db\.icehCandidates\|\|\[\]\)\]\.filter\(x=>x\.eventId===b\.dataset\.id\)/);
+ assert.match(appSource,/db\.icehCandidates\|\|\[\]\)\.filter\(x=>x\.eventId===recordId\)/);
+ assert.match(appSource,/if\(type==="source"&&\(db\.evidences\|\|\[\]\)\.some\(x=>x\.sourceId===recordId\)\)/);
+ assert.match(appSource,/if\(type==="evidence"&&\(db\.icehCandidates\|\|\[\]\)\.some\(x=>x\.evidenceId===recordId\)\)/);
  assert.match(appSource,/toLocaleLowerCase\("pt-BR"\)/);
 });
 test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e alimenta o contexto selecionado sem liberar score",()=>{
@@ -270,13 +272,13 @@ test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e aliment
 });
 test("o módulo de integração está disponível no cache offline atualizado",()=>{
   const serviceWorker=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-  assert.match(serviceWorker,/genialidade-app-shell-v53/);
+  assert.match(serviceWorker,/genialidade-app-shell-v54/);
   assert.match(serviceWorker,/"\.\/project-integration\.js"/);
 });
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v53/);
+  assert.match(serviceWorker, /genialidade-app-shell-v54/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -300,7 +302,7 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v53/);
+  assert.match(serviceWorker, /genialidade-app-shell-v54/);
 });
 
 test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas do ICEH",()=>{
