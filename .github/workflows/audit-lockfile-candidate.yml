@@ -9,6 +9,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/audit-lockfile-candidate.yml'
+      - '.github/workflows/build-android.yml'
       - 'tests/**'
       - 'scripts/**'
       - 'app.js'
