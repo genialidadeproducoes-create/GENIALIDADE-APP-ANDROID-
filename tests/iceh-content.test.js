@@ -56,3 +56,7 @@ test("a apresentação preserva bloqueio de score e não cria normalizações", 
   assert.match(moduleSource, /nenhum score U10 validado/i);
   assert.match(moduleSource, /não usar Q\.US\.P como proxy ucraniana/i);
 });
+test("o link de download usa o mesmo nome do ativo publicado pela Release Beta", () => {
+  assert.match(html, /releases\/download\/android-debug-latest\/genialidade-iceh-debug\.apk/);
+  assert.doesNotMatch(html, /releases\/download\/android-debug-latest\/app-debug\.apk/);
+});
