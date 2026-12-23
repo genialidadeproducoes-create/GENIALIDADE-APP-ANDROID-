@@ -83,3 +83,11 @@ test("a ativação do PWA remove apenas caches antigos do GENIALIDADE", () => {
 test("downloads APK não entram no cache offline do PWA", () => {
   assert.match(serviceWorker, /if\(\/\\\.apk\$\/i\.test\(url\.pathname\)\)return/);
 });
+
+test("a aba ICEH mantém exatamente onze links documentais únicos", () => {
+  const links = [...html.matchAll(/<a href="(https:\/\/github\.com\/genialidadeproducoes-create\/GENIALIDADE-PROJETO-INTEGRADO\/blob\/docs\/iceh-fase2-recovery-validation-2026-12-22\/[^"]+)" target="_blank"/g)]
+    .map(match => match[1]);
+  assert.equal(links.length, 11);
+  assert.equal(new Set(links).size, 11);
+  assert.ok(links.every(link => link.endsWith(".md")));
+});
