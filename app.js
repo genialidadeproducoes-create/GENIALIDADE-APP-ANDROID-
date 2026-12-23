@@ -513,7 +513,7 @@ function initCatalog(){
    '<h3>9. Investigação por país</h3><p>Selecione um país para abrir uma ficha própria. As datas e os resultados não são copiados automaticamente do período mundial: precisam ser verificados para aquele país.</p><div class="module"><label>País a investigar<select id="studyCountry"><option value="">Selecione um país</option>'+(x.countries||[]).filter(c=>!/(global|países? de|outros países|a definir|todos os continentes|efeitos internacionais|países importadores)/i.test(c)).map(c=>'<option>'+esc(c)+'</option>').join("")+'</select></label><button class="primary" id="openCountryStudy" type="button">Abrir ficha deste país</button><div id="countryStudyForm"></div><div id="countryStudyHistory"></div></div>'+
    '<div class="module"><button class="primary" id="useCatalogEvent" type="button">Salvar este evento na minha investigação</button><p id="catalogEventSaveStatus" class="muted" aria-live="polite"></p></div>'+
    '<h3>10. Registrar uma fonte ou documento deste evento</h3><p class="muted">Você pode incluir outra fonte encontrada ou trazida para a investigação. O registro ficará vinculado a este acontecimento, com instituição, tipo, período e link.</p>'+
-   '<form id="catalogEvidenceForm" class="module"><label>Nome do documento ou série<input name="title" required placeholder="Ex.: Contas Nacionais Trimestrais — 2008 a 2009"></label><label>Instituição ou autor<input name="author" placeholder="Ex.: IBGE, Banco Central, FMI"></label><label>Tipo de fonte<select name="kind"><option>Fonte primária</option><option>Documento oficial</option><option>Série estatística</option><option>Fonte secundária</option><option>Registro / evidência</option></select></label><label>Link da fonte<input name="url" type="url" placeholder="https://"></label><label>Data ou período<input name="period" placeholder="Ex.: 2007–2010"></label><label>O que esta fonte pode comprovar?<textarea name="notes" rows="2" placeholder="Ex.: PIB trimestral, crédito, desemprego, custo fiscal..."></textarea></label><button class="primary" type="submit">Salvar fonte neste evento</button></form><div id="catalogEventEvidenceList" class="records"></div>';
+   '<form id="catalogEvidenceForm" class="module"><label>Nome do documento ou série<input name="title" required placeholder="Ex.: Contas Nacionais Trimestrais — 2008 a 2009"></label><label>Instituição ou responsável<input name="responsible" required placeholder="Ex.: IBGE, Banco Central, FMI"></label><label>Tipo de fonte<select name="kind" required><option>Fonte primária</option><option>Documento oficial</option><option>Série estatística</option><option>Fonte secundária</option></select></label><label>Link oficial da fonte<input name="url" type="url" required placeholder="https://"></label><label>Localizador institucional<input name="sourceLocator" required placeholder="Identificador da série, catálogo ou seção"></label><label>Período/data<input name="period" placeholder="Ex.: 2007–2010"></label><label>O que esta evidência sustenta?<textarea name="claim" rows="2" required placeholder="Afirmação delimitada sustentada pelo documento."></textarea></label><label>Localizador da evidência<input name="locator" required placeholder="Página, tabela, linha, célula ou seção"></label><label>Classificação epistemológica<select name="dataClass" required><option value="observed">Observado</option><option value="derived">Derivado</option><option value="proxy_estimate">Proxy/estimativa</option><option value="projection">Projeção</option><option value="hypothesis">Hipótese</option><option value="pending">Pendente</option><option value="inconclusive">Inconclusivo</option></select></label><button class="primary" type="submit">Salvar SRC e EVD neste evento</button></form><div id="catalogEventEvidenceList" class="records"></div>';
 
   document.querySelector("#backCatalog").addEventListener("click",()=>{detail.hidden=true;list.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"})});
   const studyBox=document.querySelector("#countryStudyForm"),historyBox=document.querySelector("#countryStudyHistory"),countrySelect=document.querySelector("#studyCountry");
@@ -557,7 +557,12 @@ function initCatalog(){
    const saved=db.events.find(e=>e.catalogId===x.id);
    const box=document.querySelector("#catalogEventEvidenceList");
    const rows=saved?(db.evidences||[]).filter(e=>e.eventId===saved.id):[];
-   if(box)box.innerHTML=rows.length?'<h4>Fontes já registradas neste evento</h4>'+rows.map(e=>{const href=safeHref(e.url);return '<article class="record"><b>'+esc(e.title)+'</b><p>'+esc([e.author,e.kind,e.period,e.notes].filter(Boolean).join(" · "))+'</p>'+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a>':'')+'</article>'}).join(""):'<p class="muted">Nenhuma fonte adicional registrada neste evento.</p>';
+   if(box)box.innerHTML=rows.length?'<h4>Evidências deste evento</h4>'+rows.map(e=>{
+    const source=findUniqueById(db.sources,e.sourceId);
+    const href=source?safeHref(source.url):"";
+    const provenance=source?"SRC "+source.id+" · "+(source.title||"Fonte"):"EVD legado sem vínculo SRC";
+    return '<article class="record"><b>'+esc(e.title)+'</b><p>'+esc([provenance,e.dataClass,e.period,e.claim,e.locator].filter(Boolean).join(" · "))+'</p>'+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a>':'')+'</article>';
+   }).join(""):'<p class="muted">Nenhuma evidência EVD registrada neste evento.</p>';
   }
   const savedEvent=db.events.find(e=>e.catalogId===x.id);
   if(savedEvent&&saveStatus)saveStatus.textContent="Este evento já está salvo em Meus eventos.";
@@ -568,11 +573,21 @@ function initCatalog(){
   });
   document.querySelector("#catalogEvidenceForm").addEventListener("submit",e=>{
    e.preventDefault();
+   if(!canMutate())return;
    const saved=ensureCatalogEvent();
    if(!saved)return;
-   const form=e.currentTarget,record=formData(form);
-   db.evidences.push({...record,eventId:saved.id,catalogId:x.id,kind:record.kind||"Fonte primária",id:id(),createdAt:new Date().toISOString()});
-   if(save()){form.reset();drawCatalogEvidence();}else{drawCatalogEvidence();}
+   const form=e.currentTarget,xRecord=formData(form),url=safeHref(xRecord.url);
+   if(!url){alert("A fonte SRC precisa de uma URL HTTP(S) válida e sem credenciais.");return;}
+   const source={id:id(),title:xRecord.title,kind:xRecord.kind,responsible:xRecord.responsible,
+    url,locator:xRecord.sourceLocator,period:xRecord.period||"",notes:"",createdAt:new Date().toISOString()};
+   const evidence={id:id(),sourceId:source.id,title:xRecord.title,claim:xRecord.claim,
+    locator:xRecord.locator,dataClass:xRecord.dataClass,eventId:saved.id,period:xRecord.period||"",
+    notes:"",catalogId:x.id,createdAt:new Date().toISOString()};
+   try{validateBackupData({...db,sources:[...(db.sources||[]),source],evidences:[...(db.evidences||[]),evidence]});}
+   catch(error){alert("Registro SRC/EVD recusado: "+error.message);return;}
+   db.sources.push(source);db.evidences.push(evidence);
+   if(save()){form.reset();drawCatalogEvidence();}
+   else drawCatalogEvidence();
   });
   drawCatalogEvidence();
   detail.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});
