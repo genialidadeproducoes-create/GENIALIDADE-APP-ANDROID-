@@ -108,8 +108,10 @@ function activateView(viewId){
  const target=document.getElementById(viewId);
  if(!target||!target.classList.contains("view"))return;
  document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===target));
+ // Subtelas abertas pelo menu Mais mantêm a aba-pai selecionada e anunciada.
+ const navTab=["eventos","evidencias","calculadora","sobre"].includes(viewId)?"mais":viewId;
  document.querySelectorAll("nav button[data-tab]").forEach(button=>{
-  const isCurrent=button.dataset.tab===viewId;
+  const isCurrent=button.dataset.tab===navTab;
   button.classList.toggle("active",isCurrent);
   if(isCurrent)button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
