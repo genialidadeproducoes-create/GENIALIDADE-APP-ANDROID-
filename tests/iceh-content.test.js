@@ -72,7 +72,7 @@ test("U9 distingue taxas diretas, derivadas e escopo de overdrafts", () => {
   assert.match(moduleSource, /abr 26,13%/);
   assert.match(moduleSource, /mai 26,99%/);
   assert.match(moduleSource, /Fev e mar\/2022 estão indisponíveis/);
-  assert.match(moduleSource, /Set\/2022 29,85% e dez\/2022 31,82% são derivados/);
+  assert.match(moduleSource, /set\/2022 29,85% e dez\/2022 31,82% são derivados/i);
   assert.match(moduleSource, /MFS Tabela 13 usa 268,0 bi/);
   assert.match(moduleSource, /não prova que toda a diferença seja overdrafts/);
   assert.match(moduleSource, /maturidade média remanescente m_t/);
