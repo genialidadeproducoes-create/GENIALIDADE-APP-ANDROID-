@@ -1,0 +1,154 @@
+name: Auditar candidato de lockfile npm
+
+on:
+  push:
+    branches:
+      - 'audit/lockfile-candidate-node22-npm10'
+  pull_request:
+    paths:
+      - 'package.json'
+      - '.github/workflows/audit-lockfile-candidate.yml'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'app.js'
+      - 'catalogo.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile-candidate:
+    name: Reprodutibilidade — ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [runner-a, runner-b]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Fixar Node.js e npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.24.0'
+
+      - name: Verificar toolchain
+        run: |
+          npm install --global npm@10.9.9
+          test "$(node --version)" = "v22.24.0"
+          test "$(npm --version)" = "10.9.9"
+
+      - name: Gerar candidato de lockfile sem alterar manifesto
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          test -s package-lock.json
+          node -e "const p=require('./package-lock.json'); if(p.lockfileVersion!==3) process.exit(1); if(p.packages?.['']?.name!==require('./package.json').name) process.exit(2)"
+          mkdir -p reports
+
+      - name: Primeira instalação limpa
+        run: |
+          npm ci --no-audit --no-fund
+          npm ls --all --json > reports/dependency-tree-first.json
+          sha256sum reports/dependency-tree-first.json | awk '{print $1}' > reports/dependency-tree-first.sha256
+
+      - name: Segunda instalação limpa no mesmo runner
+        run: |
+          rm -rf node_modules
+          npm ci --no-audit --no-fund
+          npm ls --all --json > reports/dependency-tree-second.json
+          sha256sum reports/dependency-tree-second.json | awk '{print $1}' > reports/dependency-tree-second.sha256
+          diff -u reports/dependency-tree-first.sha256 reports/dependency-tree-second.sha256
+
+      - name: Auditoria npm completa e de produção
+        if: always()
+        run: |
+          npm audit --json > reports/npm-audit-full.json || audit_full=$?
+          npm audit --omit=dev --json > reports/npm-audit-production.json || audit_prod=$?
+          node - <<'NODE'
+          const fs = require('node:fs');
+          for (const file of ['reports/npm-audit-full.json', 'reports/npm-audit-production.json']) {
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            console.log(JSON.stringify({file, totals: report.metadata?.vulnerabilities || null}, null, 2));
+          }
+          NODE
+
+      - name: Verificar sintaxe, testes, catálogo e build
+        run: |
+          npm run check:syntax
+          npm run test:unit
+          AUDIT_STRICT=1 npm run audit:catalog
+          npm run build:web
+
+      - name: Registrar proveniência do runner
+        if: always()
+        run: |
+          {
+            echo "runner=${{ matrix.runner }}"
+            echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
+            echo "lockfile_sha256=$(sha256sum package-lock.json | awk '{print $1}')"
+            echo "first_tree_sha256=$(cat reports/dependency-tree-first.sha256 2>/dev/null || true)"
+            echo "second_tree_sha256=$(cat reports/dependency-tree-second.sha256 2>/dev/null || true)"
+            echo "manifest_sha256=$(sha256sum package.json | awk '{print $1}')"
+          } > reports/provenance.txt
+
+      - name: Publicar evidência individual do runner
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidato-lockfile-${{ matrix.runner }}
+          path: |
+            package-lock.json
+            reports/
+          if-no-files-found: error
+          retention-days: 14
+
+  compare-independent-runners:
+    name: Comparar resultados dos runners independentes
+    needs: lockfile-candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar evidências dos dois runners
+        uses: actions/download-artifact@v7
+        with:
+          pattern: candidato-lockfile-*
+          path: independent-runners
+
+      - name: Comparar lockfiles, árvores e toolchain
+        run: |
+          set -euo pipefail
+          a="independent-runners/candidato-lockfile-runner-a"
+          b="independent-runners/candidato-lockfile-runner-b"
+          test -s "$a/package-lock.json"
+          test -s "$b/package-lock.json"
+          sha256sum "$a/package-lock.json" "$b/package-lock.json"
+          diff -u "$a/package-lock.json" "$b/package-lock.json"
+          diff -u "$a/reports/dependency-tree-first.sha256" "$b/reports/dependency-tree-first.sha256"
+          diff -u "$a/reports/dependency-tree-second.sha256" "$b/reports/dependency-tree-second.sha256"
+          diff -u "$a/reports/provenance.txt" "$b/reports/provenance.txt" || true
+          grep -E '^node=|^npm=|^manifest_sha256=' "$a/reports/provenance.txt" > /tmp/toolchain-a.txt
+          grep -E '^node=|^npm=|^manifest_sha256=' "$b/reports/provenance.txt" > /tmp/toolchain-b.txt
+          diff -u /tmp/toolchain-a.txt /tmp/toolchain-b.txt
+          mkdir -p final/reports/runner-a final/reports/runner-b
+          cp "$a/package-lock.json" final/package-lock.json
+          cp "$a"/reports/* final/reports/runner-a/
+          cp "$b"/reports/* final/reports/runner-b/
+          {
+            echo "independent_runners=2"
+            echo "lockfile_sha256=$(sha256sum final/package-lock.json | awk '{print $1}')"
+            echo "runner_a_tree_sha256=$(cat "$a/reports/dependency-tree-first.sha256")"
+            echo "runner_b_tree_sha256=$(cat "$b/reports/dependency-tree-first.sha256")"
+            echo "result=IDENTICAL"
+          } > final/reports/independent-comparison.txt
+
+      - name: Publicar pacote consolidado para revisão
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidato-lockfile-node22-npm10-independent
+          path: final/
+          if-no-files-found: error
+          retention-days: 14
