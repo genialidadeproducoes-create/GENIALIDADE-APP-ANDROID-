@@ -57,10 +57,13 @@ test("a apresentação preserva bloqueio de score e não cria normalizações", 
   assert.match(moduleSource, /nenhum score U10 validado/i);
   assert.match(moduleSource, /não usar Q\.US\.P como proxy ucraniana/i);
 });
-test("o link usa o nome real do ativo; o rótulo de exibição não é confundido com o nome", () => {
-  assert.match(html, /releases\/download\/android-debug-latest\/app-debug\.apk/);
+test("o APK Beta 3 permanece indisponível até a validação da assinatura persistente", () => {
+  assert.match(html, /Beta 3 está em preparação/i);
+  assert.match(html, /somente depois da verificação do certificado/i);
+  assert.doesNotMatch(html, /releases\/download\/android-debug-latest\//);
+  assert.match(workflowSource, /if: steps\.signing\.outputs\.configured == 'true'[\s\S]*?uses: actions\/upload-artifact/);
   assert.match(workflowSource, /app-debug\.apk#genialidade-iceh-debug\.apk/);
-  assert.doesNotMatch(html, /releases\/download\/android-debug-latest\/genialidade-iceh-debug\.apk/);
+  assert.match(workflowSource, /if: steps\.signing\.outputs\.configured == 'false'[\s\S]*?Beta 3 compilada apenas para validação interna/);
 });
 test("o shell offline recebe uma versão nova para atualização atômica", () => {
   assert.match(serviceWorker, /const CACHE="genialidade-app-shell-v40"/);
