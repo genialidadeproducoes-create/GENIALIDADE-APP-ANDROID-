@@ -1,5 +1,5 @@
 /* Painel ICEH — conteúdo documental da Versão-Mestre 1.0.
-   Atualização informativa: não calcula nem libera scores. Dados-base documentais: 22/12/2026. */
+   Atualização informativa: não calcula nem libera scores. Evidências-base documentais: 22/12/2026; reconciliação de governança: 23/12/2026. */
 (() => {
   const root = document.getElementById("icehContent");
   if (!root) return;
