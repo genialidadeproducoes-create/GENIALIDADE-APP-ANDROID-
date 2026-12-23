@@ -13,7 +13,18 @@ on:
       - 'tests/**'
       - 'scripts/**'
       - 'app.js'
+      - 'backup-validation.js'
+      - 'backup-format.js'
+      - 'storage-safety.js'
+      - 'currency-reference.js'
+      - 'iceh.js'
       - 'catalogo.js'
+      - 'index.html'
+      - 'style.css'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'capacitor.config.json'
+      - 'wrangler.jsonc'
   workflow_dispatch:
 
 permissions:
