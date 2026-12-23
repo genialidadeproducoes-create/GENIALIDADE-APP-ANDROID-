@@ -17,6 +17,7 @@ on:
       - 'sw.js'
       - 'package.json'
       - 'capacitor.config.json'
+      - 'wrangler.jsonc'
       - '.github/workflows/build-android.yml'
 permissions:
   contents: write
