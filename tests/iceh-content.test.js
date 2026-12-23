@@ -8,6 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
 const appSource = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
 const serviceWorker = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
+const wranglerConfig = fs.readFileSync(path.join(__dirname, "../wrangler.jsonc"), "utf8");
 
 test("painel ICEH inclui exatamente os onze componentes documentados", () => {
   const ids = [...moduleSource.matchAll(/id:"(R[1-5]|F[1-6])"/g)].map(match => match[1]);
@@ -24,6 +25,12 @@ test("o módulo ICEH faz parte do build e do cache offline", () => {
   assert.match(packageJson.scripts["build:web"], /iceh\.js/);
   assert.match(packageJson.scripts["check:syntax"], /node --check iceh\.js/);
   assert.match(serviceWorker, /"\.\/iceh\.js"/);
+});
+
+test("configuração Wrangler declara diretório correto do Cloudflare Pages", () => {
+  assert.match(wranglerConfig, /"pages_build_output_dir": "\.\/www"/);
+  assert.match(wranglerConfig, /"name": "genialidade-producoes-app"/);
+  assert.doesNotMatch(wranglerConfig, /"assets"\s*:/);
 });
 
 test("registros numéricos exigem metadados mínimos de rastreabilidade", () => {
