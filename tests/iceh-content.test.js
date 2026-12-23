@@ -137,7 +137,9 @@ test("U9 localiza o código regulatório S240 sem tratar a regra como série obs
   assert.ok(moduleSource.includes("O PDF consolidado exato efetivo em 2022 e seu hash ainda precisam ser preservados"));
   assert.ok(moduleSource.includes("As consolidações oficiais das Regras NBU nº 120 de 01/03/2021 e 10/04/2024 listam AA7F40/A7X com T070 e parâmetros R020, R011/R013, R030, K030, S181, S190 e S240"));
   assert.ok(moduleSource.includes("K030 é residência, não setor; R020 é conta contábil"));
-  assert.ok(moduleSource.includes("2627 é juros acumulados de overdraft, não principal"));
+  assert.ok(moduleSource.includes("Seção 22 a seção de créditos concedidos a pessoas físicas ao custo amortizado"));
+  assert.ok(moduleSource.includes("Grupo 262 de fundos à ordem de pessoas físicas"));
+  assert.ok(moduleSource.includes("2627 registra juros/receitas acumulados de overdraft, não principal"));
   assert.match(moduleSource, /A alteração NBU nº 126\/2023 só incluiu S240 em A7H001 a partir de 01\/11\/2023/);
   assert.ok(moduleSource.includes("ativos problemáticos/não performantes") || moduleSource.includes("ativos problemáticos"), "A ficha U9 deve registrar a necessidade de separar ativos problemáticos de overdrafts.");
 });
