@@ -9,7 +9,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createBackupValidation() {
   "use strict";
 
-  const COLLECTIONS = ["events", "sources", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"];
+  const COLLECTIONS = ["events", "sources", "evidences", "agents", "evidenceAgentLinks", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"];
   const CANONICAL_DATA_CLASSES = new Set(["observed", "derived", "proxy_estimate", "projection", "hypothesis", "pending", "inconclusive"]);
   function isHttpUrl(value) {
     if (typeof value !== "string" || !value.trim() || value !== value.trim()) return false;
@@ -21,13 +21,15 @@
       return false;
     }
   }
-  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "icehCandidates"];
+  const EVENT_LINKED_COLLECTIONS = ["evidences", "evidenceAgentLinks", "causes", "impacts", "assessments", "icehCandidates"];
 
   function emptyData() {
     return {
       events: [],
       sources: [],
       evidences: [],
+      agents: [],
+      evidenceAgentLinks: [],
       causes: [],
       impacts: [],
       assessments: [],
@@ -105,6 +107,43 @@
       if (!CANONICAL_DATA_CLASSES.has(evidence.dataClass)) {
         throw new Error("Classificação epistemológica inválida em evidência EVD");
       }
+    }
+
+    // Explicit EVD-agent association. This records a documented role, not causal or legal attribution.
+    const evidenceById = new Map((data.evidences || []).map(row => [row.id, row]));
+    const agentById = new Map((data.agents || []).map(row => [row.id, row]));
+    const associationKeys = new Set();
+    const allowedAssociationStatuses = new Set([
+      "PAPEL_DOCUMENTADO", "PAPEL_ALEGADO", "PENDENTE_REVISAO", "CONTESTADO", "NAO_APLICAVEL"
+    ]);
+    for (const link of data.evidenceAgentLinks || []) {
+      if (typeof link.evidenceId !== "string" || !link.evidenceId.trim() || !evidenceById.has(link.evidenceId)) {
+        throw new Error("Vínculo EVD-AGENTE aponta para evidência inexistente");
+      }
+      if (typeof link.agentId !== "string" || !link.agentId.trim() || !agentById.has(link.agentId)) {
+        throw new Error("Vínculo EVD-AGENTE aponta para agente inexistente");
+      }
+      for (const field of ["relationType", "role", "period", "locator"]) {
+        if (typeof link[field] !== "string" || !link[field].trim()) {
+          throw new Error("Campo obrigatório ausente em vínculo EVD-AGENTE: " + field);
+        }
+      }
+      if (!allowedAssociationStatuses.has(link.status)) {
+        throw new Error("Status inválido em vínculo EVD-AGENTE");
+      }
+      if (link.validated === true || link.causalAttribution === true || link.legalResponsibility === true) {
+        throw new Error("Vínculo EVD-AGENTE não pode promover atribuição causal ou responsabilidade jurídica");
+      }
+      const evidence = evidenceById.get(link.evidenceId);
+      if (link.eventId && evidence.eventId && link.eventId !== evidence.eventId) {
+        throw new Error("Vínculo EVD-AGENTE diverge do acontecimento da evidência");
+      }
+      const naturalKey = [link.evidenceId, link.agentId, link.relationType.trim().toLocaleLowerCase("pt-BR"),
+        link.role.trim().toLocaleLowerCase("pt-BR"), link.period.trim()].join("::");
+      if (associationKeys.has(naturalKey)) {
+        throw new Error("Vínculo EVD-AGENTE duplicado para evidência, agente, papel e período");
+      }
+      associationKeys.add(naturalKey);
     }
 
     const impactCategories = new Set([
@@ -251,6 +290,8 @@
       events: data.events || [],
       sources: data.sources || [],
       evidences: data.evidences || [],
+      agents: data.agents || [],
+      evidenceAgentLinks: data.evidenceAgentLinks || [],
       causes: data.causes || [],
       impacts: data.impacts || [],
       assessments: data.assessments || [],
