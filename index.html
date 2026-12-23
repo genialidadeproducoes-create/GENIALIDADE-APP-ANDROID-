@@ -49,17 +49,36 @@
 <label>Situação<select name="status"><option value="Em investigação">Em investigação</option><option>Hipótese</option><option>Parcialmente validado</option><option>Validado</option><option>Inconclusivo</option></select></label>
 </details>
 <button class="primary">Registrar acontecimento</button></form><div id="eventList" class="records"></div></section>
-<section id="evidencias" class="view"><h1>Fontes e documentos</h1><p class="muted">Área opcional para guardar documentos adicionais. As fontes já associadas ao catálogo aparecem na consulta de cada acontecimento.</p><form id="evidenceForm">
-<label>Qual é a fonte ou documento?<input name="title" required placeholder="Ex.: Relatório do Banco Mundial"></label>
-<details class="more"><summary>Adicionar detalhes (opcional)</summary>
-<label>Evento relacionado<select name="eventId" id="eventSelect"><option value="">Sem vínculo por enquanto</option></select></label>
-<label>Tipo<select name="kind"><option>Fonte primária</option><option>Fonte secundária</option><option>Documento oficial</option><option>Série estatística</option><option>Registro / evidência</option></select></label>
-<label>Instituição ou autor<input name="author" placeholder="Quem publicou?"></label>
-<label>Link da fonte<input name="url" type="url" placeholder="https://"></label>
-<label>Data ou período<input name="period" placeholder="Ex.: 2007–2010"></label>
-<label>Observações<textarea name="notes" rows="3"></textarea></label>
-</details>
-<button class="primary">Salvar fonte</button></form><div id="evidenceList" class="records"></div></section>
+<section id="evidencias" class="view"><h1>Fontes e documentos</h1>
+<p class="muted">Cadastro separado de fontes SRC e evidências EVD. Uma fonte pode sustentar várias evidências; nenhuma evidência antiga será vinculada automaticamente por título, autor ou URL.</p>
+<h2>Cadastro de fonte SRC</h2>
+<form id="sourceForm" class="module">
+<label>Título da fonte<input name="title" required placeholder="Ex.: Relatório estatístico oficial"></label>
+<label>Tipo de fonte<select name="kind" required><option value="Fonte primária">Fonte primária</option><option value="Fonte secundária">Fonte secundária</option><option value="Documento oficial">Documento oficial</option><option value="Série estatística">Série estatística</option><option value="Base de dados">Base de dados</option></select></label>
+<label>Instituição ou responsável<input name="responsible" required placeholder="Instituição/publicador responsável"></label>
+<label>URL oficial<input name="url" type="url" required placeholder="https://"></label>
+<label>Localizador institucional<input name="locator" required placeholder="Identificador, catálogo, série ou seção do documento"></label>
+<label>Período/data da publicação<input name="period" placeholder="Período coberto ou data de publicação"></label>
+<label>Observações<textarea name="notes" rows="2"></textarea></label>
+<button class="primary" type="submit">Salvar fonte SRC</button>
+</form>
+<p id="sourceStatus" class="notice" role="status" aria-live="polite">Nenhuma fonte SRC cadastrada.</p>
+<div id="sourceList" class="records"></div>
+<h2>Cadastro de evidência EVD</h2>
+<form id="evidenceForm" class="module">
+<label>Fonte SRC vinculada<select name="sourceId" id="evidenceSourceSelect" required><option value="">Cadastre ou selecione uma fonte SRC</option></select></label>
+<label>Título da evidência<input name="title" required placeholder="Ex.: Tabela 4 — crédito por setor"></label>
+<label>Afirmação delimitada<textarea name="claim" rows="2" required placeholder="Qual afirmação específica este registro sustenta?"></textarea></label>
+<label>Localizador verificável<input name="locator" required placeholder="Página, tabela, linha, célula, série ou URL/fragmento"></label>
+<label>Classificação epistemológica<select name="dataClass" required><option value="observed">Observado</option><option value="derived">Derivado</option><option value="proxy_estimate">Proxy/estimativa</option><option value="projection">Projeção</option><option value="hypothesis">Hipótese</option><option value="pending">Pendente</option><option value="inconclusive">Inconclusivo</option></select></label>
+<label>Evento relacionado (opcional)<select name="eventId" id="eventSelect"><option value="">Sem vínculo por enquanto</option></select></label>
+<label>Período/data da evidência<input name="period" placeholder="Período de referência"></label>
+<label>Observações e limitações<textarea name="notes" rows="2"></textarea></label>
+<button class="primary" type="submit">Salvar evidência EVD</button>
+</form>
+<p id="evidenceStatus" class="notice" role="status" aria-live="polite">Nenhuma evidência EVD cadastrada.</p>
+<div id="evidenceList" class="records"></div>
+</section>
 <section id="calculadora" class="view"><h1>Calculadora das Consequências e Causalidade</h1><p class="muted">Esta área reúne critérios, causas, relações causais e limitações da análise. A consulta comum não exige que você entre aqui.</p><details class="advanced-analysis"><summary>Ver análise completa, fontes e metodologia</summary><p class="muted">Esta área apresenta os detalhes usados para conferir os resultados. Ela não é necessária para fazer uma consulta simples.</p><h2>Como os cálculos são demonstrados</h2><p class="muted">Cada resultado deve mostrar indicador, período, unidade, valor de referência, valor observado, fórmula, fonte e limitações. Índices com base 1929 = 100 permitem calcular variação percentual em relação à base. Taxas médias anuais não devem ser confundidas com queda acumulada.</p><h2>Causas e relações causais documentadas</h2><p class="muted">As causas, os mecanismos de propagação e as consequências já registrados serão apresentados automaticamente quando você selecionar um acontecimento.</p><div id="causeCatalogResults" class="records"><p class="muted">Selecione um acontecimento para consultar a cadeia causal registrada.</p></div><h2>Registro estruturado de relação causal</h2>
 <p class="muted">Registre o que está documentado e identifique o que ainda falta. O sistema mede a completude dos campos, não confirma que a causa foi comprovada. Se a evidência não identificar um agente, marque esse estado e explique a limitação; não preencha um nome por suposição. Múltiplos agentes exigem vínculos individuais e papéis discriminados. Os códigos C1–C8 não são redefinidos por este formulário.</p>
 <form id="causalRecordForm" class="module">
@@ -169,7 +188,7 @@
 <label>URL da fonte<input name="sourceUrl" type="url" required></label>
 <label>Método ou transformação utilizada<input name="method" required></label>
 <label>Classificação do dado<select name="classification" required><option value="observado">Observado</option><option value="derivado">Derivado</option><option value="estimativa">Estimativa</option><option value="proxy">Proxy</option></select></label>
-<label>Registro documental vinculado<select name="evidenceId" id="icehCandidateEvidence" required><option value="">Cadastre ou selecione uma fonte documental com URL</option></select></label>
+<label>Registro documental vinculado<select name="evidenceId" id="icehCandidateEvidence" required><option value="">Selecione uma evidência EVD ligada a uma fonte SRC</option></select></label>
 <label>Identificação/localizador da evidência<input name="evidence" required placeholder="Tabela, página, série, código ou trecho"></label>
 <label>Referência da regra de normalização (se recuperada)<input name="normalizationReference" placeholder="Deixe em branco se ainda não estiver identificada"></label>
 <details class="more"><summary>Metadados para reconciliação metodológica (não aprovam a regra)</summary>
