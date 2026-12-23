@@ -10,6 +10,7 @@ on:
       - 'backup-format.js'
       - 'storage-safety.js'
       - 'currency-reference.js'
+      - 'iceh.js'
       - 'catalogo.js'
       - 'tests/**'
       - 'manifest.webmanifest'
