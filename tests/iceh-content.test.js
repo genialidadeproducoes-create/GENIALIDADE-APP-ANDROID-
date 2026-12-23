@@ -130,13 +130,20 @@ test("U10 distingue FSI até novembro de 2025 do Risk Map de dezembro de 2025", 
   assert.ok(moduleSource.includes("8 macro, 4 crédito familiar, 4 crédito corporativo, 5 capital, 2 rentabilidade, 3 liquidez e 4 câmbio"));
 });
 
+
+test("U9 localiza o código regulatório S240 sem tratar a regra como série observada", () => {
+  assert.ok(moduleSource.includes("A Resolução NBU nº 120, edição 01/07/2022, já lista S240"));
+  assert.ok(moduleSource.includes("Código S240 localizado; valores S240 2022, setor familiar, cobertura e método ponderado continuam pendentes"));
+  assert.ok(moduleSource.includes("ativos problemáticos/não performantes"));
+});
+
 test("README publica a distribuição correta da suíte automatizada", () => {
   const readme = fs.readFileSync(path.join(__dirname, "../README.md"), "utf8");
   const summaryLine = readme.split("\n").find(line => line.startsWith("A suíte contém "));
   assert.ok(summaryLine, "A distribuição dos testes deve estar documentada no README.");
-  assert.ok(summaryLine.includes("18 de conteúdo e módulos ICEH"));
+  assert.ok(summaryLine.includes("19 de conteúdo e módulos ICEH"));
   assert.ok(summaryLine.includes("2 de proteção do Service Worker/cache"));
   const counts = [...summaryLine.matchAll(/\d+/g)].map(match => Number(match[0]));
-  assert.deepEqual(counts.slice(0, 7), [78, 11, 27, 7, 18, 13, 2]);
-  assert.equal(counts.slice(1, 7).reduce((sum, value) => sum + value, 0), 78);
+  assert.deepEqual(counts.slice(0, 7), [79, 11, 27, 7, 19, 13, 2]);
+  assert.equal(counts.slice(1, 7).reduce((sum, value) => sum + value, 0), 79);
 });
