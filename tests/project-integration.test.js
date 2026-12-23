@@ -388,32 +388,37 @@ test("a ponte preserva o ID e os metadados metodológicos explícitos da evidên
  assert.equal(row.normalized,false);
 });
 
-test("a contagem do Painel inclui candidatos selecionados só quando o ID aponta para uma evidência única",()=>{
- const candidate={value:1,evidence:"ev-candidate",evidenceId:"ev-candidate",normalized:false,validation:"Pendente"};
+test("o Painel conta SRC e EVD somente quando a cadeia canônica é única",()=>{
+ const bundle=canonicalEvidenceFixture([{id:"ev-candidate",author:"Instituição",url:"https://example.org/candidate"}]);
+ const sourceId=bundle.sources[0].id;
+ const candidate={value:1,evidence:"ev-candidate",evidenceId:"ev-candidate",sourceId,sourceUrl:"https://example.org/candidate",normalized:false,validation:"Pendente"};
  const unique=build({
-  evidences:[{id:"ev-candidate",title:"Evidência cadastrada"}],
-  icehContext:{selected:false},
-  icehComponents:{R1:candidate}
+  sources:bundle.sources,evidences:bundle.evidences,
+  icehContext:{selected:false},icehComponents:{R1:candidate}
  },services);
  assert.equal(unique.iceh.linkedEvidenceComponentCount,1);
+ assert.equal(unique.iceh.linkedSourceComponentCount,1);
  assert.equal(unique.iceh.score,null);
  const duplicate=build({
-  evidences:[{id:"ev-candidate",title:"Evidência A"},{id:"ev-candidate",title:"Evidência B"}],
-  icehContext:{selected:false},
-  icehComponents:{R1:candidate}
+  sources:bundle.sources,
+  evidences:[bundle.evidences[0],{...bundle.evidences[0],title:"Evidência duplicada"}],
+  icehContext:{selected:false},icehComponents:{R1:candidate}
  },services);
  assert.equal(duplicate.iceh.linkedEvidenceComponentCount,0);
+ assert.equal(duplicate.iceh.linkedSourceComponentCount,0);
  assert.equal(duplicate.iceh.score,null);
 });
 
 test("candidatura manual e ficha histórica divergentes não são mescladas silenciosamente",()=>{
+ const bundle=canonicalEvidenceFixture([{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}]);
+ const sourceId=bundle.sources[0].id;
  const data={
   catalog:[],countryStudies:[{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
    {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Método histórico",classification:"observado",limitations:"Limite"}
   ]}],
-  evidences:[{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
+  sources:bundle.sources,evidences:bundle.evidences,
   icehContext:{selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"},
-  icehComponents:{F1:{value:11,evidence:"ev-1",evidenceId:"ev-1",unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método manual",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
+  icehComponents:{F1:{value:11,evidence:"ev-1",evidenceId:"ev-1",sourceId,unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método manual",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
  };
  const result=build(data,services);
  assert.equal(result.iceh.score,null);
@@ -427,16 +432,19 @@ test("candidatura manual e ficha histórica divergentes não são mescladas sile
 });
 
 test("candidatura manual consistente complementa metadados sem esconder evidência histórica",()=>{
+ const bundle=canonicalEvidenceFixture([{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}]);
+ const sourceId=bundle.sources[0].id;
  const data={
   countryStudies:[{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
    {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",method:"Método documentado",classification:"observado",limitations:"Limite"}
   ]}],
-  evidences:[{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
+  sources:bundle.sources,evidences:bundle.evidences,
   icehContext:{selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"},
-  icehComponents:{F1:{value:10,evidence:"ev-1",evidenceId:"ev-1",unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método documentado",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
+  icehComponents:{F1:{value:10,evidence:"ev-1",evidenceId:"ev-1",sourceId,unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método documentado",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
  };
  const result=build(data,services);
  assert.equal(result.iceh.score,null);
  assert.equal(result.iceh.rejectedCandidates.length,0);
  assert.equal(result.iceh.linkedEvidenceComponentCount,1);
+ assert.equal(result.iceh.linkedSourceComponentCount,1);
 });
