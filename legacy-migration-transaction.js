@@ -9,7 +9,7 @@
   const TARGET_KEY = "genialidade-projeto-integrado-core-migration-v1";
   const LOCK_KEY = "genialidade-projeto-integrado-core-migration-lock-v1";
   const EXCLUSIVE_LOCK_NAME = "genialidade-projeto-integrado-core-migration-v1";
-  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies"];
+  const COLLECTIONS = ["events", "sources", "evidences", "causes", "impacts", "assessments", "countryStudies"];
   const ABSENT_SOURCE = "__GENIALIDADE_SOURCE_ABSENT__";
 
   function isRecord(value) {
