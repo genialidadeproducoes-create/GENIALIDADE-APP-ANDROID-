@@ -18,6 +18,7 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - 'wrangler.jsonc'
+      - 'package-lock.json'
       - '.github/workflows/build-android.yml'
 permissions:
   contents: write
@@ -28,6 +29,34 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
+      - name: Integrar lockfile auditado por dois runners independentes
+        if: github.ref_name == 'feature/iceh-tabs-completas-2026-12-23' && hashFiles('package-lock.json') == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CANDIDATE="$RUNNER_TEMP/lockfile-candidate"
+          mkdir -p "$CANDIDATE"
+          gh run download 51248301340 --name candidato-lockfile-node22-npm10-independent --dir "$CANDIDATE"
+          LOCK="$CANDIDATE/package-lock.json"
+          COMPARISON="$CANDIDATE/reports/independent-comparison.txt"
+          PROVENANCE="$CANDIDATE/reports/runner-a/provenance.txt"
+          test -s "$LOCK"
+          grep -qx 'result=IDENTICAL' "$COMPARISON"
+          EXPECTED_LOCK="5ef18943266e563d031c5e8f29b87e24ced57541be10646351c6330a3dce1a73"
+          ACTUAL_LOCK="$(sha256sum "$LOCK" | cut -d ' ' -f 1)"
+          test "$ACTUAL_LOCK" = "$EXPECTED_LOCK"
+          EXPECTED_MANIFEST="$(grep '^manifest_sha256=' "$PROVENANCE" | cut -d= -f2)"
+          ACTUAL_MANIFEST="$(sha256sum package.json | cut -d ' ' -f 1)"
+          test "$ACTUAL_MANIFEST" = "$EXPECTED_MANIFEST"
+          cp "$LOCK" package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "build: adiciona lockfile npm reproduzível"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
@@ -42,7 +71,8 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Instalar dependências
-        run: npm install
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
       - name: Validar identidade exclusiva do aplicativo Beta
         run: |
           node - <<'NODE'
