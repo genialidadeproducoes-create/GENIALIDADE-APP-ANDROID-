@@ -94,10 +94,49 @@ test("preserva grupo/instituição e estado não aplicável em backups sem conve
 
 test("normaliza backup vazio sem transformar ausência em valor numérico", () => {
   const result = validateBackupData({}, catalog);
-  for (const key of ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"]) {
+  for (const key of ["events", "sources", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"]) {
     assert.deepEqual(result[key], []);
   }
   assert.equal(Object.hasOwn(result, "icehScore"), false);
+});
+
+test("valida fonte SRC e vínculo explícito EVD→SRC sem promover EVD legado",()=>{
+ const source={id:"src-1",title:"Série oficial",kind:"Série estatística",responsible:"Instituição",url:"https://example.org/serie",locator:"Série X, tabela 2"};
+ const evidence={id:"ev-1",sourceId:"src-1",title:"Tabela 2",claim:"O indicador observado foi publicado nesta tabela.",locator:"Tabela 2, linha 4",dataClass:"observed"};
+ const result=validateBackupData({sources:[source],evidences:[evidence]},catalog);
+ assert.equal(result.sources[0].id,"src-1");
+ assert.equal(result.evidences[0].sourceId,"src-1");
+ const legacy=validateBackupData({evidences:[{id:"ev-legacy",title:"Documento antigo",url:"https://example.org/old"}]},catalog);
+ assert.equal(legacy.evidences[0].sourceId,undefined);
+});
+
+test("rejeita SRC inválida, EVD sem SRC referenciada e EVD com metadados incompletos",()=>{
+ const source={id:"src-1",title:"Série oficial",kind:"Série estatística",responsible:"Instituição",url:"https://example.org/serie",locator:"Série X"};
+ const evidence={id:"ev-1",sourceId:"src-1",title:"Tabela",claim:"Afirmação delimitada",locator:"Tabela 2",dataClass:"observed"};
+ assert.throws(()=>validateBackupData({sources:[{...source,url:"javascript:alert(1)"}]},catalog),/URL HTTP\(S\) inválida em fonte SRC/);
+ assert.throws(()=>validateBackupData({sources:[source],evidences:[{...evidence,sourceId:"missing"}]},catalog),/Vínculo EVD→SRC inexistente/);
+ assert.throws(()=>validateBackupData({sources:[source],evidences:[{...evidence,claim:" "}]},catalog),/Campo obrigatório ausente em evidência EVD/);
+ assert.throws(()=>validateBackupData({sources:[source],evidences:[{...evidence,dataClass:"not-a-class"}]},catalog),/Classificação epistemológica inválida/);
+});
+
+test("candidato ICEH com SRC precisa corresponder simultaneamente ao SRC e ao EVD",()=>{
+ const source={id:"src-1",title:"Série oficial",kind:"Série estatística",responsible:"Instituição",url:"https://example.org/serie",locator:"Série X"};
+ const evidence={id:"ev-1",sourceId:"src-1",title:"Tabela",claim:"Afirmação delimitada",locator:"Tabela 2",dataClass:"observed"};
+ const candidate={
+  id:"iceh-1",eventId:"event-1",country:"Brasil",componentId:"R1",value:2,unit:"índice",period:"2022",
+  source:"Instituição",sourceUrl:source.url,method:"Método",classification:"observado",evidence:"Tabela 2",
+  limitations:"Limitação",evidenceId:evidence.id,sourceId:source.id,normalized:false,validation:"Pendente",
+  status:"PENDENTE_RECONCILIACAO",validated:false
+ };
+ assert.equal(validateBackupData({events:[{id:"event-1"}],sources:[source],evidences:[evidence],icehCandidates:[candidate]},catalog).icehCandidates[0].sourceId,"src-1");
+ assert.throws(()=>validateBackupData({
+  events:[{id:"event-1"}],sources:[source],evidences:[evidence],
+  icehCandidates:[{...candidate,sourceId:"src-inexistente"}]
+ },catalog),/Vínculo SRC por ID inválido/);
+ assert.throws(()=>validateBackupData({
+  events:[{id:"event-1"}],sources:[{...source,url:"https://other.example.org/"}],evidences:[evidence],
+  icehCandidates:[candidate]
+ },catalog),/URL do candidato diverge da fonte SRC/);
 });
 
 test("preserva candidatos ICEH rastreáveis sem permitir promoção a dados validados", () => {
