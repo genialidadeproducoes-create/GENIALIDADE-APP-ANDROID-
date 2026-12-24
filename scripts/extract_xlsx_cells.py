@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Read-only, deterministic cell-level XLSX extractor for ICEH reconciliation.
+"""Read-only, reproducible cell-level XLSX extractor for ICEH reconciliation.
 
-This tool never edits the source workbook and never calculates formulas. Formula
-text and cached results are recorded separately; missing values are never coerced
-to zero. Only cells stored in the worksheet XML/openpyxl cell map are emitted.
+The source workbook is never saved or modified. Formula text and cached results
+are recorded separately; missing values are never coerced to zero. Stored cells
+are enumerated through openpyxl's private worksheet cell map to avoid expanding
+formatted ranges; this dependency is isolated and must be regression-tested.
 """
 from __future__ import annotations
 
@@ -11,13 +12,12 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import platform
 from pathlib import Path
 from typing import Any
 
 import openpyxl
 
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 
 
 def sha256_file(path: Path) -> str:
@@ -48,8 +48,8 @@ def extract_workbook(source: Path) -> dict[str, Any]:
             ws = formulas_book[sheet_name]
             cached_ws = cached_book[sheet_name]
             cells: list[dict[str, Any]] = []
-            # _cells enumerates stored cells only; this avoids expanding large
-            # formatted ranges and preserves the distinction from absent cells.
+            # Private openpyxl API: emits instantiated/stored cells only.
+            # Keep this access isolated here and covered by compatibility tests.
             for (row, column), cell in sorted(ws._cells.items()):
                 cached_cell = cached_ws.cell(row=row, column=column)
                 value = cell.value
@@ -83,14 +83,14 @@ def extract_workbook(source: Path) -> dict[str, Any]:
         formulas_book.close()
         cached_book.close()
 
+    # No wall-clock timestamp or host-specific Python patch version is embedded:
+    # identical input bytes + pinned extractor/dependency yield stable JSON.
     return {
         "schema_version": "iceh-xlsx-extract/1",
         "extractor": {
             "name": "genialidade-xlsx-cell-extractor",
             "version": EXTRACTOR_VERSION,
-            "python": platform.python_version(),
             "openpyxl": openpyxl.__version__,
-            "extracted_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         },
         "source": {
             "file_name": source.name,
@@ -101,7 +101,8 @@ def extract_workbook(source: Path) -> dict[str, Any]:
         "stored_cell_count": sum(sheet["stored_cell_count"] for sheet in sheets),
         "sheets": sheets,
         "limitations": [
-            "The source workbook is opened read-only in intent and is never saved or modified.",
+            "The source workbook is opened without saving; the extractor invokes no workbook write operation.",
+            "Stored-cell enumeration relies on the private openpyxl worksheet _cells API and is regression-tested.",
             "Formula results are read only from cached values stored in the XLSX; formulas are never recalculated.",
             "A missing coordinate is not emitted as a cell and is not converted to zero.",
             "Source IDs, evidence IDs, documentary links and causal attribution are not inferred.",
