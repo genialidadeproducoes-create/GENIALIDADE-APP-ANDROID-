@@ -41,8 +41,17 @@
    if(evidence?.url&&!entry.sourceUrl){
     rejected.push({component,reason:"URL_DA_EVIDENCIA_INVALIDA"});continue;
    }
-   if(!evidence||!entry.evidence||!entry.sourceUrl||!entry.method||!entry.limitations){
-    rejected.push({component,reason:"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS"});continue;
+   if(!evidence||typeof indicator.evidenceId!=="string"||!entry.evidence||!entry.sourceUrl){
+    rejected.push({component,reason:"EVIDENCIA_VINCULADA_OU_URL_AUSENTE"});continue;
+   }
+   if(typeof entry.value!=="number"||!Number.isFinite(entry.value)){
+    rejected.push({component,reason:"VALOR_AUSENTE_OU_NAO_NUMERICO"});continue;
+   }
+   if(!String(entry.unit).trim()||!String(entry.period).trim()||
+      !String(entry.method).trim()||!String(entry.limitations).trim()||
+      !["observado","derivado","estimativa","proxy"].includes(entry.classification)||
+      !(evidence.author||evidence.title)){
+    rejected.push({component,reason:"METADADOS_OBRIGATORIOS_INCOMPLETOS"});continue;
    }
    if(!candidates.has(component))candidates.set(component,[]);
    candidates.get(component).push(entry);
