@@ -149,3 +149,33 @@ test("superseded U/R/F revisions remain in history without becoming active dupli
   assert.equal(restored.icehInputs[1].componentId, "U1");
   assert.equal(restored.icehInputs[1].revision, 1);
 });
+
+
+test("local read preserves the exact raw backup when integrated reference validation fails", () => {
+  const { readValidatedData } = require("../storage-safety.js");
+  const invalid = integratedBackup();
+  invalid.relationships[0].toId = "missing-agent";
+  const raw = JSON.stringify(invalid);
+  const storage = {
+    value: raw,
+    writes: 0,
+    getItem() { return this.value; },
+    setItem(_key, value) { this.writes += 1; this.value = value; }
+  };
+  const result = readValidatedData(storage, "db", value => validateBackupData(value, [], integratedCore), () => ({ events: [] }));
+  assert.equal(result.raw, raw);
+  assert.equal(storage.value, raw);
+  assert.equal(storage.writes, 0);
+  assert.match(result.issue, /Referência de destino inexistente/);
+});
+
+test("import path validates the backup before asking to replace local records", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const validationIndex = app.indexOf("const restored=validateBackupData(parsed.data)");
+  const confirmationIndex = app.indexOf("if(confirm(\"A importação substituirá os registros locais atuais.");
+  const replacementIndex = app.indexOf("db=restored");
+  assert.ok(validationIndex >= 0 && confirmationIndex > validationIndex && replacementIndex > confirmationIndex);
+  assert.match(app, /StorageSafety\.readValidatedData\(\(\)=>localStorage,KEY,validateBackupData,empty\)/);
+});
