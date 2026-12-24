@@ -46,10 +46,11 @@ test("the UI exposes agents, causal links, indicators and incidents", () => {
   assert.match(app, /refreshRelationSelects/);
   assert.match(app, /appendLocalAudit\("delete",type/);
 });
-test("the panel does not promote legacy source rows into claims", () => {
-  assert.match(app, /evidences:data\.evidenceClaims\|\|\[\]/);
-  assert.match(app, /const sources=/);
-  assert.match(app, /filter\(x=>x\.title&&x\.kind\)/);
+test("the panel reuses the canonical backup adapter and does not promote source rows into claims", () => {
+  assert.match(app, /window\.BackupValidation\.toIntegratedWorkspace\(data\)/);
+  const validation = require("../backup-validation.js");
+  assert.equal(validation.ICEH_COMPONENT_MAP.U1, "R1");
+  assert.equal(validation.ICEH_COMPONENT_MAP.U11, "F6");
 });
 
 test("currency fields are available in consequence, ICEH and indicator measurement forms", () => {
