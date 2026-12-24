@@ -104,3 +104,26 @@ test("integrated backup preserves unknown extension fields and history records",
   assert.equal(restored.icehInputs[1].revision, 1);
   assert.equal(restored.icehInputs[1].status, "superseded");
 });
+
+
+test("U1-U11 operational identifiers map one-to-one to R1-R5 and F1-F6 while raw IDs remain unchanged", () => {
+  const input = integratedBackup();
+  input.icehInputs = Array.from({ length: 11 }, (_, index) => ({
+    id: "u-input-" + (index + 1),
+    componentId: "U" + (index + 1),
+    value: index + 1,
+    sourceId: "source-1",
+    evidenceId: "claim-1"
+  }));
+  const restored = validateBackupData(input, [], integratedCore);
+  const workspace = require("../backup-validation.js").toIntegratedWorkspace(restored);
+  assert.deepEqual(workspace.icehInputs.map(row => row.componentId), [
+    "R1", "R2", "R3", "R4", "R5", "F1", "F2", "F3", "F4", "F5", "F6"
+  ]);
+  assert.deepEqual(workspace.icehInputs.map(row => row.sourceComponentId), [
+    "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10", "U11"
+  ]);
+  assert.deepEqual(restored.icehInputs.map(row => row.componentId), [
+    "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10", "U11"
+  ]);
+});
