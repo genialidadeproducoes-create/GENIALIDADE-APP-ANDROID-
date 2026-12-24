@@ -11,29 +11,32 @@
 
   const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "evidenceClaims", "agents", "relationships", "indicators", "consequenceCases", "icehInputs", "auditEvents", "incidents"];
   const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "evidenceClaims", "consequenceCases"];
+  const INTEGRATED_COLLECTIONS = ["evidenceClaims", "agents", "relationships", "indicators", "consequenceCases", "icehInputs", "auditEvents", "incidents"];
 
   function emptyData() {
+    return Object.fromEntries(COLLECTIONS.map(key => [key, []]));
+  }
+
+  function toIntegratedWorkspace(data) {
     return {
-      events: [],
-      evidences: [],
-      causes: [],
-      impacts: [],
-      assessments: [],
-      countryStudies: [],
-      evidenceClaims: [],
-      agents: [],
-      relationships: [],
-      indicators: [],
-      consequenceCases: [],
-      icehInputs: [],
-      auditEvents: [],
-      incidents: []
+      events: (data.events || []).map(row => ({ id: row.id, title: row.title || row.name || row.id })),
+      sources: (data.evidences || [])
+        .filter(row => typeof row.title === "string" && row.title.trim() && typeof row.kind === "string" && row.kind.trim())
+        .map(row => ({ id: row.id, title: row.title, kind: row.kind })),
+      evidences: data.evidenceClaims || [],
+      agents: data.agents || [],
+      relationships: data.relationships || [],
+      indicators: data.indicators || [],
+      consequenceCases: data.consequenceCases || [],
+      icehInputs: data.icehInputs || [],
+      auditEvents: data.auditEvents || [],
+      incidents: data.incidents || []
     };
   }
 
-  // Valida e normaliza um backup sem modificar o objeto recebido.
-  // A lista do catálogo é fornecida pelo aplicativo para validar as fichas nacionais.
-  function validateBackupData(data, catalog) {
+  // Valida e normaliza sem modificar o objeto recebido.
+  // core é opcional para manter compatibilidade com consumidores/testes legados.
+  function validateBackupData(data, catalog, core) {
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("Estrutura principal inválida");
     }
@@ -104,25 +107,24 @@
       studyKeys.add(key);
     }
 
-    return {
+    const normalized = {
       ...emptyData(),
       ...data,
-      events: data.events || [],
-      evidences: data.evidences || [],
-      causes: data.causes || [],
-      impacts: data.impacts || [],
-      assessments: data.assessments || [],
-      countryStudies: data.countryStudies || [],
-      evidenceClaims: data.evidenceClaims || [],
-      agents: data.agents || [],
-      relationships: data.relationships || [],
-      indicators: data.indicators || [],
-      consequenceCases: data.consequenceCases || [],
-      icehInputs: data.icehInputs || [],
-      auditEvents: data.auditEvents || [],
-      incidents: data.incidents || []
+      ...Object.fromEntries(COLLECTIONS.map(key => [key, data[key] || []]))
     };
+
+    if (core) {
+      if (typeof core.validateWorkspace !== "function") {
+        throw new Error("Núcleo integrado indisponível para validar o backup");
+      }
+      const hasIntegratedRecords = INTEGRATED_COLLECTIONS.some(key => normalized[key].length > 0);
+      if (hasIntegratedRecords) {
+        core.validateWorkspace(toIntegratedWorkspace(normalized));
+      }
+    }
+
+    return normalized;
   }
 
-  return { validateBackupData };
+  return { validateBackupData, toIntegratedWorkspace };
 });
