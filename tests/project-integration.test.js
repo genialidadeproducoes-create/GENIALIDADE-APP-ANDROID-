@@ -322,3 +322,24 @@ test("ICEH rejeita valor não numérico, unidade vazia e classificação fora do
   "METADADOS_OBRIGATORIOS_INCOMPLETOS"
  ]);
 });
+
+
+test("ICEH rejeita ID de evidência com espaços externos e nome de fonte vazio",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[
+  {icehComponent:"R4",value:4,unit:"índice",period:"2022",evidenceId:" ev-r4 ",method:"Método",classification:"observado",limitations:"Limite"},
+  {icehComponent:"F4",value:4,unit:"índice",period:"2022",evidenceId:"ev-f4",method:"Método",classification:"observado",limitations:"Limite"}
+ ]}];
+ const evidences=[
+  {id:" ev-r4 ",author:"Fonte",url:"https://example.org/r4",notes:"Limite"},
+  {id:"ev-f4",author:"   ",title:" ",url:"https://example.org/f4",notes:"Limite"}
+ ];
+ const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("R4"),true);
+ assert.equal(extracted.missing.includes("F4"),true);
+ assert.deepEqual(extracted.rejected.map(item=>item.reason),[
+  "EVIDENCIA_VINCULADA_OU_URL_AUSENTE",
+  "METADADOS_OBRIGATORIOS_INCOMPLETOS"
+ ]);
+});
