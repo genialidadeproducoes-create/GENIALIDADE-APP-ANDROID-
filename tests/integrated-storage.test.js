@@ -216,7 +216,7 @@ test("all 14 backup collections round-trip through the versioned envelope withou
   assert.deepEqual(restored, input);
   assert.deepEqual(Object.keys(restored).filter(key => Array.isArray(restored[key])).sort(), [
     "agents", "assessments", "auditEvents", "causes", "consequenceCases",
-    "countryStudies", "evidenceClaims", "evidences", "events", "icehInputs",
+    "countryStudies", "events", "evidenceClaims", "evidences", "icehInputs",
     "impacts", "incidents", "indicators", "relationships"
   ]);
   assert.equal(restored.relationships.length, 2);
