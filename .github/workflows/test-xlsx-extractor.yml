@@ -1,0 +1,52 @@
+name: Validação do extrator XLSX ICEH
+
+on:
+  push:
+    branches: ["feat/xlsx-cell-extractor-iceh-2026-12-23"]
+    paths:
+      - "scripts/extract_xlsx_cells.py"
+      - "tests/test_xlsx_extractor.py"
+      - "tests/fixtures/**"
+      - "requirements-iceh.txt"
+      - ".github/workflows/test-xlsx-extractor.yml"
+  pull_request:
+    paths:
+      - "scripts/extract_xlsx_cells.py"
+      - "tests/test_xlsx_extractor.py"
+      - "tests/fixtures/**"
+      - "requirements-iceh.txt"
+      - ".github/workflows/test-xlsx-extractor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xlsx-extractor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependência fixada
+        run: python -m pip install -r requirements-iceh.txt
+      - name: Executar testes do extrator e fixture binária versionada
+        run: python -m unittest discover -s tests -p "test_xlsx_extractor.py" -v
+      - name: Verificar sintaxe do extrator
+        run: python -m py_compile scripts/extract_xlsx_cells.py tests/test_xlsx_extractor.py
+      - name: Gerar manifesto da fixture binária
+        run: |
+          mkdir -p artifacts
+          python scripts/extract_xlsx_cells.py tests/fixtures/iceh-xlsx-extractor-fixture-1.0.0.xlsx -o artifacts/fixture-manifest.json
+      - name: Publicar manifesto e checksum da fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: iceh-xlsx-fixture-validation
+          path: |
+            artifacts/fixture-manifest.json
+            tests/fixtures/iceh-xlsx-extractor-fixture-1.0.0.sha256
+          if-no-files-found: error
+          retention-days: 30
