@@ -17,6 +17,7 @@ class ExtractorTests(unittest.TestCase):
         ws["A2"] = 12
         ws["A3"] = True
         ws["A4"] = dt.date(2022, 12, 31)
+        ws["A4"].number_format = "yyyy-mm-dd"
         ws["A5"] = "=1+1"
         ws["A6"] = "#N/A"
         ws["A6"].data_type = "e"
