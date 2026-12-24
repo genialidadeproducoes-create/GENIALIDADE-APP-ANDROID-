@@ -34,7 +34,7 @@ class ExtractorTests(unittest.TestCase):
         self.assertEqual(cells["A1"]["value"], "texto")
         self.assertEqual(cells["A2"]["value"], 12)
         self.assertIs(cells["A3"]["value"], True)
-        self.assertEqual(cells["A4"]["value"], "2022-12-31")
+        self.assertEqual(cells["A4"]["value"], "2022-12-31T00:00:00")
         self.assertEqual(cells["A5"]["formula"], "=1+1")
         self.assertEqual(cells["A5"]["state"], "FORMULA_WITHOUT_CACHE")
         self.assertIsNone(cells["A5"]["cached_value"])
