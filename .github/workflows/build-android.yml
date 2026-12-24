@@ -20,6 +20,7 @@ on:
       - 'causal-record.js'
       - 'diagnostics.js'
       - 'impact-cost-integrity.js'
+      - 'project-integration.js'
       - 'event-reference.js'
       - 'dimension-status.js'
       - 'iceh-integrity.js'

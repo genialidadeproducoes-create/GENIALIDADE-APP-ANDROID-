@@ -271,3 +271,12 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   }
   assert.match(serviceWorker, /genialidade-app-shell-v47/);
 });
+
+test("o Painel ICEH expõe vínculos de evidência, componentes ausentes e candidaturas rejeitadas",()=>{
+ assert.match(appSource,/iceh\.linkedEvidenceComponentCount/);
+ assert.match(appSource,/iceh\.missingComponents\.join/);
+ assert.match(appSource,/iceh\.rejectedCandidates/);
+ assert.match(appSource,/Candidaturas rejeitadas e motivos/);
+ const integrationSource=fs.readFileSync(path.join(root,"project-integration.js"),"utf8");
+ assert.match(integrationSource,/URL_DA_EVIDENCIA_INVALIDA/);
+});

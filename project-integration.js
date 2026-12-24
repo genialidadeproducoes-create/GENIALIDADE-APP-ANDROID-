@@ -2,8 +2,69 @@
 (function(root){
  function list(value){return Array.isArray(value)?value:[];}
  function isObject(value){return Boolean(value&&typeof value==="object"&&!Array.isArray(value));}
+ function isHttpUrl(value){
+  if(typeof value!=="string"||!value||value!==value.trim())return false;
+  try{
+   const parsed=new URL(value);
+   return (parsed.protocol==="https:"||parsed.protocol==="http:")&&Boolean(parsed.hostname)&&!parsed.username&&!parsed.password;
+  }catch{return false;}
+ }
  function hasExplicitBaseline(indicator){
   return isObject(indicator)&&Object.prototype.hasOwnProperty.call(indicator,"baselineValue")&&indicator.baselineValue!==null&&indicator.baselineValue!==undefined&&indicator.baselineValue!=="";
+ }
+ function collectIcehComponents(countryStudies,evidences,specification){
+  const expected=new Set(list(specification?.components).map(item=>item.id));
+  const evidenceGroups=new Map();
+  for(const evidence of list(evidences)){
+   if(!evidence||typeof evidence.id!=="string")continue;
+   if(!evidenceGroups.has(evidence.id))evidenceGroups.set(evidence.id,[]);
+   evidenceGroups.get(evidence.id).push(evidence);
+  }
+  const evidenceById=new Map([...evidenceGroups].filter(([,items])=>items.length===1).map(([id,items])=>[id,items[0]]));
+  const ambiguousEvidenceIds=new Set([...evidenceGroups].filter(([,items])=>items.length>1).map(([id])=>id));
+  const candidates=new Map(),rejected=[];
+  for(const study of list(countryStudies))for(const indicator of list(study?.indicatorData)){
+   const component=String(indicator?.icehComponent||indicator?.componentId||"").trim();
+   if(!expected.has(component))continue;
+   if(ambiguousEvidenceIds.has(indicator.evidenceId)){
+    rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO"});continue;
+   }
+   const evidence=evidenceById.get(indicator.evidenceId);
+   // User-entered flags are not proof of independent review or normalization.
+   // Keep extracted records pending until a separately governed review record exists.
+   const entry={value:indicator.value,normalized:false,
+    validation:"Pendente",evidence:indicator.evidenceId||"",
+    normalizationReference:indicator.normalizationReference||"",unit:indicator.unit||"",
+    period:indicator.period||study.periodLabel||"",source:evidence?.author||evidence?.title||indicator.source||"",
+    sourceUrl:isHttpUrl(evidence?.url)?evidence.url:"",method:indicator.method||"",
+    classification:indicator.classification||"",limitations:indicator.limitations||evidence?.notes||""};
+   if(evidence?.url&&!entry.sourceUrl){
+    rejected.push({component,reason:"URL_DA_EVIDENCIA_INVALIDA"});continue;
+   }
+   if(!evidence||typeof indicator.evidenceId!=="string"||
+      !indicator.evidenceId.trim()||indicator.evidenceId!==indicator.evidenceId.trim()||
+      !entry.evidence||!entry.sourceUrl){
+    rejected.push({component,reason:"EVIDENCIA_VINCULADA_OU_URL_AUSENTE"});continue;
+   }
+   if(typeof entry.value!=="number"||!Number.isFinite(entry.value)){
+    rejected.push({component,reason:"VALOR_AUSENTE_OU_NAO_NUMERICO"});continue;
+   }
+   if(!String(entry.unit).trim()||!String(entry.period).trim()||
+      !String(entry.method).trim()||!String(entry.limitations).trim()||
+      !["observado","derivado","estimativa","proxy"].includes(entry.classification)||
+      !String(evidence.author||evidence.title||"").trim()){
+    rejected.push({component,reason:"METADADOS_OBRIGATORIOS_INCOMPLETOS"});continue;
+   }
+   if(!candidates.has(component))candidates.set(component,[]);
+   candidates.get(component).push(entry);
+  }
+  const components={};
+  for(const [id,entries] of candidates){
+   if(entries.length===1)components[id]=entries[0];
+   else rejected.push({component:id,reason:"MULTIPLAS_CANDIDATURAS_EXIGEM_REVISAO",candidateCount:entries.length});
+  }
+  return {components,matchedCount:Object.keys(components).length,
+   missing:[...expected].filter(id=>!components[id]),rejected};
  }
  function build(input,services){
   const data=isObject(input)?input:{};
@@ -70,10 +131,11 @@
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
   const master=data.master||icehIntegrity.getTrustedMasterReference();
-  const icehResult=icehIntegrity.evaluate({
-   master,
-   components:isObject(data.icehComponents)?data.icehComponents:{}
-  });
+  const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification());
+  // The evidence-linked extraction is the only input to the ICEH engine.
+  // Ignore the legacy parallel object so it cannot override audited records.
+  const components=extracted.components;
+  const icehResult=icehIntegrity.evaluate({master,components});
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
   const icehSpecification=icehIntegrity.getSpecification();
   const masterTrusted=icehIntegrity.isTrustedMaster(master)===true;
@@ -130,6 +192,8 @@
     specificationMatchesMaster:specMatchesMaster,
     pendingRuleComponents:pendingIceh,
     missingComponents:missingIceh,
+    linkedEvidenceComponentCount:extracted.matchedCount,
+    rejectedCandidates:extracted.rejected,
     invalidComponents:invalidIceh,
     masterVersion:icehResult.masterVersion||null
    },
@@ -148,6 +212,6 @@
    ]
   };
  }
- root.ProjectIntegration={build,hasExplicitBaseline};
+ root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
 })(typeof window!=="undefined"?window:globalThis);
