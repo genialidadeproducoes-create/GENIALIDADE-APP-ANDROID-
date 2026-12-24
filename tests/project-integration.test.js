@@ -259,7 +259,7 @@ test("ICEH aceita URL HTTP(S) absoluta e sem credenciais no próprio registro da
  const spec=icehIntegrity.getSpecification();
  const studies=[{indicatorData:[{
   icehComponent:"R5",value:1,unit:"índice",period:"2022",evidenceId:"ev-http",
-  method:"Método",limitations:"Limite"
+  method:"Método",classification:"observado",limitations:"Limite"
  }]}];
  const extracted=require("../project-integration.js").collectIcehComponents(
   studies,[{id:"ev-http",author:"Fonte",url:"https://example.org/evidencia",notes:"Limitação"}],spec
