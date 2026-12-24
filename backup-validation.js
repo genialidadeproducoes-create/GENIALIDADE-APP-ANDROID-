@@ -19,6 +19,19 @@
   }
 
   function toIntegratedWorkspace(data) {
+    const icehInputs = (data.icehInputs || []).map(row => ({
+      ...row,
+      sourceComponentId: row.componentId,
+      componentId: ICEH_COMPONENT_MAP[row.componentId] || row.componentId
+    }));
+    const activeComponents = new Set();
+    for (const row of icehInputs) {
+      if (row.status === "superseded") continue;
+      if (activeComponents.has(row.componentId)) {
+        throw new Error("Componente ICEH duplicado após normalização: " + row.componentId);
+      }
+      activeComponents.add(row.componentId);
+    }
     return {
       events: (data.events || []).map(row => ({ id: row.id, title: row.title || row.name || row.id })),
       sources: (data.evidences || [])
@@ -29,7 +42,7 @@
       relationships: data.relationships || [],
       indicators: data.indicators || [],
       consequenceCases: data.consequenceCases || [],
-      icehInputs: (data.icehInputs || []).map(row => ({ ...row, sourceComponentId: row.componentId, componentId: ICEH_COMPONENT_MAP[row.componentId] || row.componentId })),
+      icehInputs,
       auditEvents: data.auditEvents || [],
       incidents: data.incidents || []
     };
