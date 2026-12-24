@@ -61,19 +61,9 @@ function refreshRelationSelects(){
  });
 }
 function coreWorkspace(data=db){
- const sources=(data.evidences||[]).filter(x=>x.title&&x.kind).map(x=>({id:x.id,title:x.title,kind:x.kind}));
  return {
   ...ProjectIntegratedCore.emptyWorkspace(),
-  events:(data.events||[]).map(x=>({id:x.id,title:x.title})),
-  sources,
-  evidences:data.evidenceClaims||[],
-  agents:data.agents||[],
-  relationships:data.relationships||[],
-  indicators:data.indicators||[],
-  consequenceCases:data.consequenceCases||[],
-  icehInputs:data.icehInputs||[],
-  auditEvents:data.auditEvents||[],
-  incidents:data.incidents||[]
+  ...window.BackupValidation.toIntegratedWorkspace(data)
  };
 }
 function appendLocalAudit(action,entityType,entityId){
