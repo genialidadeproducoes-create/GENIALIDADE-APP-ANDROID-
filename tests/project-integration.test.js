@@ -185,7 +185,7 @@ test("ICEH rejeita evidência ausente e múltiplas candidaturas para o mesmo com
  const studies=[{indicatorData:[
   {icehComponent:"R1",value:1,unit:"u",period:"2022",evidenceId:"missing",method:"m",limitations:"l"},
   {icehComponent:"F2",value:2,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",classification:"observado",limitations:"l"},
-  {icehComponent:"F2",value:3,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",limitations:"l"}
+  {icehComponent:"F2",value:3,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",classification:"observado",limitations:"l"}
  ]}];
  const extracted=require("../project-integration.js").collectIcehComponents(studies,[{id:"ev-2",author:"Fonte",url:"https://example.org/2",notes:"Limite"}],spec);
  assert.equal(extracted.matchedCount,0);
