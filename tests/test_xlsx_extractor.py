@@ -1,5 +1,4 @@
-"import datetime as dt
-import json
+import datetime as dt
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,11 +36,10 @@ class ExtractorTests(unittest.TestCase):
         self.assertEqual(cells["A4"]["value"], "2022-12-31")
         self.assertEqual(cells["A5"]["formula"], "=1+1")
         self.assertEqual(cells["A5"]["state"], "FORMULA_WITHOUT_CACHE")
-        self.assertEqual(cells["A5"]["cached_value"], None)
+        self.assertIsNone(cells["A5"]["cached_value"])
         self.assertEqual(cells["A6"]["state"], "ERROR")
         self.assertEqual(cells["B2"]["state"], "EMPTY")
         self.assertNotIn("C3", cells)
-        self.assertNotEqual(cells.get("C3", {}).get("value"), 0)
 
     def test_hash_and_manifest_are_present(self):
         with tempfile.TemporaryDirectory() as directory:
