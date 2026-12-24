@@ -12,6 +12,7 @@
   const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "evidenceClaims", "agents", "relationships", "indicators", "consequenceCases", "icehInputs", "auditEvents", "incidents"];
   const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "evidenceClaims", "consequenceCases"];
   const INTEGRATED_COLLECTIONS = ["evidenceClaims", "agents", "relationships", "indicators", "consequenceCases", "icehInputs", "auditEvents", "incidents"];
+  const ICEH_COMPONENT_MAP = Object.freeze({ U1: "R1", U2: "R2", U3: "R3", U4: "R4", U5: "R5", U6: "F1", U7: "F2", U8: "F3", U9: "F4", U10: "F5", U11: "F6" });
 
   function emptyData() {
     return Object.fromEntries(COLLECTIONS.map(key => [key, []]));
@@ -28,7 +29,7 @@
       relationships: data.relationships || [],
       indicators: data.indicators || [],
       consequenceCases: data.consequenceCases || [],
-      icehInputs: data.icehInputs || [],
+      icehInputs: (data.icehInputs || []).map(row => ({ ...row, sourceComponentId: row.componentId, componentId: ICEH_COMPONENT_MAP[row.componentId] || row.componentId })),
       auditEvents: data.auditEvents || [],
       incidents: data.incidents || []
     };
@@ -126,5 +127,5 @@
     return normalized;
   }
 
-  return { validateBackupData, toIntegratedWorkspace };
+  return { validateBackupData, toIntegratedWorkspace, ICEH_COMPONENT_MAP };
 });
