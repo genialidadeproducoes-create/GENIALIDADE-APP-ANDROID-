@@ -30,8 +30,10 @@
     rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO"});continue;
    }
    const evidence=evidenceById.get(indicator.evidenceId);
-   const entry={value:indicator.value,normalized:indicator.normalized===true,
-    validation:indicator.validation==="Validado"?"Validado":"Pendente",evidence:indicator.evidenceId||"",
+   // User-entered flags are not proof of independent review or normalization.
+   // Keep extracted records pending until a separately governed review record exists.
+   const entry={value:indicator.value,normalized:false,
+    validation:"Pendente",evidence:indicator.evidenceId||"",
     normalizationReference:indicator.normalizationReference||"",unit:indicator.unit||"",
     period:indicator.period||study.periodLabel||"",source:evidence?.author||evidence?.title||indicator.source||"",
     sourceUrl:isHttpUrl(evidence?.url)?evidence.url:"",method:indicator.method||"",
