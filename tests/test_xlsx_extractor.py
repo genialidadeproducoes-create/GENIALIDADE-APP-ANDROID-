@@ -1,4 +1,6 @@
 import datetime as dt
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,6 +23,9 @@ class ExtractorTests(unittest.TestCase):
         ws["A5"] = "=1+1"
         ws["A6"] = "#N/A"
         ws["A6"].data_type = "e"
+        ws["A7"] = 0
+        ws["A8"] = -17.5
+        ws["A9"] = "ação — 東京"
         ws["B2"].fill = openpyxl.styles.PatternFill(fill_type="solid", fgColor="FFFF00")
         wb.save(path)
         wb.close()
@@ -39,6 +44,10 @@ class ExtractorTests(unittest.TestCase):
         self.assertEqual(cells["A5"]["state"], "FORMULA_WITHOUT_CACHE")
         self.assertIsNone(cells["A5"]["cached_value"])
         self.assertEqual(cells["A6"]["state"], "ERROR")
+        self.assertEqual(cells["A7"]["value"], 0)
+        self.assertEqual(cells["A7"]["state"], "PRESENT")
+        self.assertEqual(cells["A8"]["value"], -17.5)
+        self.assertEqual(cells["A9"]["value"], "ação — 東京")
         self.assertEqual(cells["B2"]["state"], "EMPTY")
         self.assertNotIn("C3", cells)
 
@@ -51,6 +60,20 @@ class ExtractorTests(unittest.TestCase):
         self.assertEqual(result["sheet_count"], 1)
         self.assertGreater(result["stored_cell_count"], 0)
         self.assertEqual(result["schema_version"], "iceh-xlsx-extract/1")
+
+    def test_manifest_is_reproducible_and_source_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.xlsx"
+            self.make_book(path)
+            before = hashlib.sha256(path.read_bytes()).hexdigest()
+            first = extract_workbook(path)
+            second = extract_workbook(path)
+            after = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.assertEqual(before, after)
+        self.assertEqual(
+            json.dumps(first, ensure_ascii=False, sort_keys=True),
+            json.dumps(second, ensure_ascii=False, sort_keys=True),
+        )
 
 
 if __name__ == "__main__":
