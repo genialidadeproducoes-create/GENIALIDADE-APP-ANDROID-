@@ -127,3 +127,25 @@ test("U1-U11 operational identifiers map one-to-one to R1-R5 and F1-F6 while raw
     "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10", "U11"
   ]);
 });
+
+
+test("U and R/F aliases cannot create duplicate active ICEH components", () => {
+  const input = integratedBackup();
+  input.icehInputs = [
+    { id: "u1", componentId: "U1", value: 1 },
+    { id: "r1", componentId: "R1", value: 1 }
+  ];
+  assert.throws(() => validateBackupData(input, [], integratedCore), /duplicado após normalização: R1/);
+});
+
+test("superseded U/R/F revisions remain in history without becoming active duplicates", () => {
+  const input = integratedBackup();
+  input.icehInputs = [
+    { id: "r1-current", componentId: "R1", value: 2, status: "pending" },
+    { id: "u1-old", componentId: "U1", value: 1, status: "superseded", revision: 1 }
+  ];
+  const restored = validateBackupData(input, [], integratedCore);
+  assert.equal(restored.icehInputs.length, 2);
+  assert.equal(restored.icehInputs[1].componentId, "U1");
+  assert.equal(restored.icehInputs[1].revision, 1);
+});
