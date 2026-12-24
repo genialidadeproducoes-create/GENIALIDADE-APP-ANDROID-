@@ -121,7 +121,9 @@
 
   const master=data.master||icehIntegrity.getTrustedMasterReference();
   const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification());
-  const components={...extracted.components,...(isObject(data.icehComponents)?data.icehComponents:{})};
+  // The evidence-linked extraction is the only input to the ICEH engine.
+  // Ignore the legacy parallel object so it cannot override audited records.
+  const components=extracted.components;
   const icehResult=icehIntegrity.evaluate({master,components});
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
   const icehSpecification=icehIntegrity.getSpecification();
