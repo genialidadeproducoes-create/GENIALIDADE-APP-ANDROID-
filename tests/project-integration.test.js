@@ -267,3 +267,37 @@ test("ICEH aceita URL HTTP(S) absoluta e sem credenciais no próprio registro da
  assert.equal(extracted.matchedCount,1);
  assert.equal(extracted.components.R5.sourceUrl,"https://example.org/evidencia");
 });
+
+
+test("a integração ignora overrides paralelos e não confia em flags autodeclaradas de validação ou normalização",()=>{
+ const study={id:"study-review-gate",periodLabel:"2022",indicatorData:[{
+  icehComponent:"F1",value:10,normalized:true,validation:"Validado",
+  evidenceId:"ev-review-gate",unit:"%",period:"2022",
+  method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"
+ }]};
+ const evidence={id:"ev-review-gate",author:"Instituição",url:"https://example.org/review-gate",notes:"Limitação da fonte"};
+ let receivedComponents=null;
+ const guardedIceh={
+  ...icehIntegrity,
+  evaluate(input){
+   receivedComponents=input.components;
+   return icehIntegrity.evaluate(input);
+  }
+ };
+ const result=build({
+  countryStudies:[study],evidences:[evidence],
+  icehComponents:{
+   F1:{value:999,normalized:true,validation:"Validado",evidence:"fake",
+    normalizationReference:"fake",unit:"fake",period:"fake",source:"fake",
+    sourceUrl:"https://attacker.example",method:"fake",classification:"observado",limitations:"fake"},
+   R1:{value:888}
+  }
+ },{...services,icehIntegrity:guardedIceh});
+ assert.deepEqual(Object.keys(receivedComponents),["F1"]);
+ assert.equal(receivedComponents.F1.value,10);
+ assert.equal(receivedComponents.F1.evidence,"ev-review-gate");
+ assert.equal(receivedComponents.F1.validation,"Pendente");
+ assert.equal(receivedComponents.F1.normalized,false);
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.status,"PENDENTE_REGRAS_COMPONENTE");
+});
