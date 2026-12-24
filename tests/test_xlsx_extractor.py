@@ -9,6 +9,9 @@ import openpyxl
 
 from scripts.extract_xlsx_cells import extract_workbook
 
+FIXTURE_PATH = Path(__file__).parent / "fixtures" / "iceh-xlsx-extractor-fixture-1.0.0.xlsx"
+FIXTURE_SHA256 = "e7092eab1cd1b728b45fca0241b92786c8d8ec69d20bb9aa2863b93108e424e1"
+
 
 class ExtractorTests(unittest.TestCase):
     def make_book(self, path: Path) -> None:
@@ -74,6 +77,27 @@ class ExtractorTests(unittest.TestCase):
             json.dumps(first, ensure_ascii=False, sort_keys=True),
             json.dumps(second, ensure_ascii=False, sort_keys=True),
         )
+
+    def test_versioned_binary_fixture_hash_and_extraction(self):
+        before = hashlib.sha256(FIXTURE_PATH.read_bytes()).hexdigest()
+        result = extract_workbook(FIXTURE_PATH)
+        after = hashlib.sha256(FIXTURE_PATH.read_bytes()).hexdigest()
+        self.assertEqual(before, FIXTURE_SHA256)
+        self.assertEqual(after, before)
+        self.assertEqual(result["source"]["sha256"], FIXTURE_SHA256)
+        self.assertEqual(result["source"]["size_bytes"], 5030)
+        self.assertEqual(result["sheet_count"], 1)
+        self.assertEqual(result["stored_cell_count"], 7)
+        cells = {cell["address"]: cell for cell in result["sheets"][0]["cells"]}
+        self.assertEqual(cells["A1"]["value"], "texto")
+        self.assertEqual(cells["A2"]["value"], 12)
+        self.assertIs(cells["A3"]["value"], True)
+        self.assertEqual(cells["A4"]["value"], "2022-12-31T00:00:00")
+        self.assertEqual(cells["A5"]["state"], "FORMULA_WITHOUT_CACHE")
+        self.assertEqual(cells["A5"]["formula"], "=1+1")
+        self.assertEqual(cells["A6"]["state"], "ERROR")
+        self.assertEqual(cells["B2"]["state"], "EMPTY")
+        self.assertNotIn("C3", cells)
 
 
 if __name__ == "__main__":
