@@ -184,7 +184,7 @@ test("ICEH rejeita evidência ausente e múltiplas candidaturas para o mesmo com
  const spec=icehIntegrity.getSpecification();
  const studies=[{indicatorData:[
   {icehComponent:"R1",value:1,unit:"u",period:"2022",evidenceId:"missing",method:"m",limitations:"l"},
-  {icehComponent:"F2",value:2,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",limitations:"l"},
+  {icehComponent:"F2",value:2,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",classification:"observado",limitations:"l"},
   {icehComponent:"F2",value:3,unit:"u",period:"2022",evidenceId:"ev-2",method:"m",limitations:"l"}
  ]}];
  const extracted=require("../project-integration.js").collectIcehComponents(studies,[{id:"ev-2",author:"Fonte",url:"https://example.org/2",notes:"Limite"}],spec);
@@ -197,20 +197,20 @@ test("ICEH não aceita URL solta no indicador como substituta da URL da evidênc
  const spec=icehIntegrity.getSpecification();
  const studies=[{indicatorData:[{
   icehComponent:"R2",value:5,unit:"índice",period:"2022",evidenceId:"ev-sem-url",
-  url:"https://example.org/solta",method:"Método",limitations:"Limite"
+  url:"https://example.org/solta",method:"Método",classification:"observado",limitations:"Limite"
  }]}];
  const evidences=[{id:"ev-sem-url",author:"Fonte sem URL",notes:"Registro incompleto"}];
  const extracted=require("../project-integration.js").collectIcehComponents(studies,evidences,spec);
  assert.equal(extracted.matchedCount,0);
  assert.equal(extracted.missing.includes("R2"),true);
- assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS");
+ assert.equal(extracted.rejected[0].reason,"EVIDENCIA_VINCULADA_OU_URL_AUSENTE");
 });
 
 test("ICEH rejeita IDs de evidência duplicados em vez de escolher um registro silenciosamente",()=>{
  const spec=icehIntegrity.getSpecification();
  const studies=[{indicatorData:[{
   icehComponent:"F3",value:7,unit:"índice",period:"2022",evidenceId:"ev-duplicada",
-  method:"Método",limitations:"Limite"
+  method:"Método",classification:"observado",limitations:"Limite"
  }]}];
  const evidences=[
   {id:"ev-duplicada",author:"Fonte A",url:"https://example.org/a",notes:"Limite A"},
@@ -225,7 +225,7 @@ test("ICEH rejeita IDs de evidência duplicados em vez de escolher um registro s
 test("ICEH aceita o campo componentId apenas com identificador exato do catálogo",()=>{
  const spec=icehIntegrity.getSpecification();
  const studies=[{indicatorData:[
-  {componentId:"R4",value:4,unit:"índice",period:"2022",evidenceId:"ev-r4",method:"Método",limitations:"Limite"},
+  {componentId:"R4",value:4,unit:"índice",period:"2022",evidenceId:"ev-r4",method:"Método",classification:"observado",limitations:"Limite"},
   {componentId:"R-4",value:9,unit:"índice",period:"2022",evidenceId:"ev-r4",method:"Método",limitations:"Limite"}
  ]}];
  const evidences=[{id:"ev-r4",author:"Fonte",url:"https://example.org/r4",notes:"Limite"}];
