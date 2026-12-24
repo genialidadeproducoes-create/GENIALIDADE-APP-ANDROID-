@@ -301,3 +301,24 @@ test("a integração ignora overrides paralelos e não confia em flags autodecla
  assert.equal(result.iceh.score,null);
  assert.equal(result.iceh.status,"PENDENTE_REGRAS_COMPONENTE");
 });
+
+
+test("ICEH rejeita valor não numérico, unidade vazia e classificação fora do vocabulário controlado",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const indicators=[
+  {icehComponent:"R1",value:"12",unit:"%",period:"2022",evidenceId:"ev-r1",method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"},
+  {icehComponent:"R2",value:12,unit:" ",period:"2022",evidenceId:"ev-r2",method:"Série oficial",classification:"observado",limitations:"Cobertura parcial"},
+  {icehComponent:"R3",value:12,unit:"%",period:"2022",evidenceId:"ev-r3",method:"Série oficial",classification:"confirmado",limitations:"Cobertura parcial"}
+ ];
+ const evidences=indicators.map(item=>({id:item.evidenceId,author:"Instituição",url:"https://example.org/"+item.evidenceId,notes:"Limitação da fonte"}));
+ const extracted=require("../project-integration.js").collectIcehComponents(
+  [{periodLabel:"2022",indicatorData:indicators}],evidences,spec
+ );
+ assert.equal(extracted.matchedCount,0);
+ assert.deepEqual(extracted.missing.slice(0,3),["R1","R2","R3"]);
+ assert.deepEqual(extracted.rejected.map(item=>item.reason),[
+  "VALOR_AUSENTE_OU_NAO_NUMERICO",
+  "METADADOS_OBRIGATORIOS_INCOMPLETOS",
+  "METADADOS_OBRIGATORIOS_INCOMPLETOS"
+ ]);
+});
