@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { validateBackupData } = require("../backup-validation.js");
+const BackupFormat = require("../backup-format.js");
 
 test("legacy backups receive empty integrated collections without losing old records", () => {
   const legacy = {
@@ -178,4 +179,47 @@ test("import path validates the backup before asking to replace local records", 
   const replacementIndex = app.indexOf("db=restored");
   assert.ok(validationIndex >= 0 && confirmationIndex > validationIndex && replacementIndex > confirmationIndex);
   assert.match(app, /StorageSafety\.readValidatedData\(\(\)=>localStorage,KEY,validateBackupData,empty\)/);
+});
+
+
+test("all 14 backup collections round-trip through the versioned envelope without field loss", () => {
+  const input = {
+    events: [{ id: "event-1", title: "Evento controlado", catalogId: "catalog-1" }],
+    evidences: [{ id: "source-1", title: "Fonte primária", kind: "documento oficial", author: "Instituição A", period: "2022", url: "https://example.org/source", notes: "Fonte preservada" }],
+    causes: [{ id: "cause-1", eventId: "event-1", mechanism: "Mecanismo documentado", status: "pending", extension: { keep: true } }],
+    impacts: [{ id: "impact-1", eventId: "event-1", impact: "Impacto delimitado", unit: "unidade", period: "2022" }],
+    assessments: [{ id: "assessment-1", eventId: "event-1", method: "Método em revisão", status: "pending", value: null }],
+    countryStudies: [{ id: "study-1", catalogId: "catalog-1", country: "Brasil", periodLabel: "2022", status: "Em investigação", indicatorData: [] }],
+    evidenceClaims: [{ id: "claim-1", sourceId: "source-1", title: "Afirmação", claim: "Trecho delimitado", locator: "p. 2, tabela 1", dataClass: "observed", period: "2022" }],
+    agents: [{ id: "agent-1", name: "Agente A", kind: "organization", role: "executor" }, { id: "agent-2", name: "Agente B", kind: "institution", role: "supervisor" }],
+    relationships: [
+      { id: "rel-1", fromType: "event", fromId: "event-1", toType: "agent", toId: "agent-1", role: "executor", evidenceId: "claim-1" },
+      { id: "rel-2", fromType: "event", fromId: "event-1", toType: "agent", toId: "agent-2", role: "supervisor", evidenceId: "claim-1" }
+    ],
+    indicators: [{ id: "indicator-1", name: "Indicador", value: 12, unit: "índice", period: "2022", method: "Método documentado", sourceId: "source-1", evidenceId: "claim-1", dataClass: "observed" }],
+    consequenceCases: [{ id: "case-1", eventId: "event-1", origin: "human", period: "2022", impactType: "economic", observedImpact: "Impacto documentado" }],
+    icehInputs: [{ id: "input-1", componentId: "R1", value: 12, sourceId: "source-1", evidenceId: "claim-1", unit: "índice", period: "2022", method: "Método documentado", status: "pending", dataClass: "observed" }],
+    auditEvents: [{ id: "audit-1", action: "create", entityType: "event", entityId: "event-1", occurredAt: "2026-12-24T12:00:00.000Z" }],
+    incidents: [{ id: "incident-1", title: "Incidente de teste", status: "open", detectedAt: "2026-12-24T12:00:00.000Z" }],
+    extensionMeta: { sourceDevice: "Celular 2", preserved: true }
+  };
+  const serialized = BackupFormat.stringifyBackup(input, "2026-12-24T12:00:00.000Z");
+  const parsed = BackupFormat.parseBackupText(serialized);
+  const restored = validateBackupData(
+    parsed.data,
+    [{ id: "catalog-1", countries: ["Brasil"] }],
+    integratedCore
+  );
+
+  assert.equal(parsed.format, BackupFormat.FORMAT);
+  assert.equal(parsed.version, BackupFormat.VERSION);
+  assert.deepEqual(restored, input);
+  assert.deepEqual(Object.keys(restored).filter(key => Array.isArray(restored[key])).sort(), [
+    "agents", "assessments", "auditEvents", "causes", "consequenceCases",
+    "countryStudies", "evidenceClaims", "evidences", "events", "icehInputs",
+    "impacts", "incidents", "indicators", "relationships"
+  ]);
+  assert.equal(restored.relationships.length, 2);
+  assert.equal(restored.causes[0].extension.keep, true);
+  assert.equal(restored.extensionMeta.sourceDevice, "Celular 2");
 });
