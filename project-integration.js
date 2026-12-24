@@ -41,7 +41,9 @@
    if(evidence?.url&&!entry.sourceUrl){
     rejected.push({component,reason:"URL_DA_EVIDENCIA_INVALIDA"});continue;
    }
-   if(!evidence||typeof indicator.evidenceId!=="string"||!entry.evidence||!entry.sourceUrl){
+   if(!evidence||typeof indicator.evidenceId!=="string"||
+      !indicator.evidenceId.trim()||indicator.evidenceId!==indicator.evidenceId.trim()||
+      !entry.evidence||!entry.sourceUrl){
     rejected.push({component,reason:"EVIDENCIA_VINCULADA_OU_URL_AUSENTE"});continue;
    }
    if(typeof entry.value!=="number"||!Number.isFinite(entry.value)){
@@ -50,7 +52,7 @@
    if(!String(entry.unit).trim()||!String(entry.period).trim()||
       !String(entry.method).trim()||!String(entry.limitations).trim()||
       !["observado","derivado","estimativa","proxy"].includes(entry.classification)||
-      !(evidence.author||evidence.title)){
+      !String(evidence.author||evidence.title||"").trim()){
     rejected.push({component,reason:"METADADOS_OBRIGATORIOS_INCOMPLETOS"});continue;
    }
    if(!candidates.has(component))candidates.set(component,[]);
