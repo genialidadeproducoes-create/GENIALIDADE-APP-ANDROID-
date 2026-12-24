@@ -37,3 +37,16 @@ jobs:
         run: python -m unittest discover -s tests -p "test_xlsx_extractor.py" -v
       - name: Verificar sintaxe do extrator
         run: python -m py_compile scripts/extract_xlsx_cells.py tests/test_xlsx_extractor.py
+      - name: Gerar manifesto da fixture binária
+        run: |
+          mkdir -p artifacts
+          python scripts/extract_xlsx_cells.py tests/fixtures/iceh-xlsx-extractor-fixture-1.0.0.xlsx -o artifacts/fixture-manifest.json
+      - name: Publicar manifesto e checksum da fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: iceh-xlsx-fixture-validation
+          path: |
+            artifacts/fixture-manifest.json
+            tests/fixtures/iceh-xlsx-extractor-fixture-1.0.0.sha256
+          if-no-files-found: error
+          retention-days: 30
