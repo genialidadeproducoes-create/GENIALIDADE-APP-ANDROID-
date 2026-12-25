@@ -99,7 +99,7 @@
 <label>Papel documentado<input name="role" required maxlength="240" placeholder="Descreva o papel sem inferir culpa"></label>
 <label>Período de referência<input name="period" required maxlength="120" placeholder="Ex.: junho de 2009"></label>
 <label>Localizador na evidência<input name="locator" required maxlength="500" placeholder="Página, nota, tabela, seção ou parágrafo"></label>
-<label>Estado documental<select name="status" required><option value="PAPEL_DOCUMENTADO">Papel documentado</option><option value="PAPEL_ALEGADO">Papel alegado</option><option value="PENDENTE_REVISAO">Pendente de revisão</option><option value="CONTESTADO">Contestado</option><option value="NAO_APLICAVEL">Não aplicável</option></select></label>
+<label>Código interno do vínculo<select name="status" required><option value="PAPEL_DOCUMENTADO">Papel documentado</option><option value="PAPEL_ALEGADO">Papel alegado</option><option value="PENDENTE_REVISAO">Pendente de revisão</option><option value="CONTESTADO">Contestado</option><option value="NAO_APLICAVEL">Não aplicável</option></select><small class="muted">Vocabulário interno do aplicativo. Em registros importados, este código não substitui o status literal da planilha nem indica uma correspondência aprovada. Consulte o rótulo original e o estado da crosswalk no vínculo.</small></label>
 <label>Observações e limitações<textarea name="notes" rows="2" placeholder="O que a fonte permite afirmar e o que não permite concluir."></textarea></label>
 <button class="primary" type="submit">Salvar vínculo EVD–AGENTE</button><button type="button" data-cancel-association-edit hidden>Cancelar edição</button>
 </form>
