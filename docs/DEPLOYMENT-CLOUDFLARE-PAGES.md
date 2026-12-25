@@ -60,7 +60,7 @@ A branch de testes não deve ser promovida silenciosamente. Alterar o campo de p
 
 - Projeto Cloudflare Pages: **criado e conectado**.
 - Build e diretório de saída: **configurados**.
-- Preview atual da branch do PR EVD–AGENTE: **build e deploy concluídos com sucesso em 25/12/2026**.
+- Preview atual da branch do PR EVD–AGENTE: **build e deploy concluídos com sucesso em 25/12/2026 04:09:25 UTC**, no commit `99e1532514ab7be4472498e1082fb989eb0df1e9`.
 - Produção: **existe e está implantada**, mas ainda aponta para o commit antigo `d0829a19ce7e0707733d29874d0de994cb0766c4` da branch de testes.
 - Produção com as mudanças recentes do Celular 2: **não publicada nem certificada**.
 - Branch de produção configurada: **divergente do plano anterior; decisão pendente**.
@@ -79,14 +79,16 @@ A API do Cloudflare foi consultada novamente em leitura, incluindo o objeto do p
 - Domínio registrado no projeto: `genialidade-producoes-app.pages.dev`.
 - Deployments de produção e preview habilitados; comentários automáticos em PR desabilitados.
 
-### Preview mais recente — 25/12/2026
+### Preview mais recente — 25/12/2026 04:09:25 UTC
 - Ambiente: `preview`.
-- URL: https://822e240e.genialidade-producoes-app.pages.dev
+- URL: https://90a09dbe.genialidade-producoes-app.pages.dev
 - Branch: `feat/evidence-agent-association-gate-v1`.
-- Commit: `0c9b008ff97c1dba5b70172ef1e0430299fc4a15`.
+- Commit: `99e1532514ab7be4472498e1082fb989eb0df1e9`.
 - Etapas `queued`, `initialize`, `clone_repo`, `build` e `deploy`: todas com status `success`.
-- Deploy concluído em 25/12/2026 às 04:01:59 UTC.
+- Deploy registrado em 25/12/2026 às 04:09:25 UTC.
 - Alias da branch: https://feat-evidence-agent-associat.genialidade-producoes-app.pages.dev
+
+O deployment anterior `822e240e` (commit `0c9b008ff97c1dba5b70172ef1e0430299fc4a15`) foi sucedido pelo deployment atual; não é mais a Preview mais recente.
 
 ### Deployment canônico de produção confirmado
 - Ambiente: `production`.
