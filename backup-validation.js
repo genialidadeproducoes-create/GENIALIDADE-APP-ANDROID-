@@ -179,6 +179,28 @@
       if (!allowedAssociationStatuses.has(link.status)) {
         throw new Error("Status inválido em vínculo EVD-AGENTE");
       }
+      const hasRawSourceStatus = Object.prototype.hasOwnProperty.call(link, "sourceStatusRaw");
+      const hasMappingMetadata =
+        Object.prototype.hasOwnProperty.call(link, "statusMappingApproved") ||
+        Object.prototype.hasOwnProperty.call(link, "statusMappingVersion");
+      if (hasRawSourceStatus) {
+        if (link.sourceStatusRaw !== null &&
+            (typeof link.sourceStatusRaw !== "string" || !link.sourceStatusRaw.trim())) {
+          throw new Error("Rótulo literal sourceStatusRaw inválido em vínculo EVD-AGENTE");
+        }
+        if (typeof link.statusMappingApproved !== "boolean") {
+          throw new Error("Estado de aprovação do mapeamento EVAG ausente ou inválido");
+        }
+        if (link.statusMappingApproved === true) {
+          if (typeof link.statusMappingVersion !== "string" || !link.statusMappingVersion.trim()) {
+            throw new Error("Mapeamento EVAG aprovado exige versão identificada");
+          }
+        } else if (link.statusMappingVersion !== null) {
+          throw new Error("Mapeamento EVAG não aprovado deve manter statusMappingVersion nula");
+        }
+      } else if (hasMappingMetadata) {
+        throw new Error("Metadados de mapeamento EVAG exigem sourceStatusRaw");
+      }
       if (link.validated === true || link.causalAttribution === true || link.legalResponsibility === true) {
         throw new Error("Vínculo EVD-AGENTE não pode promover atribuição causal ou responsabilidade jurídica");
       }
