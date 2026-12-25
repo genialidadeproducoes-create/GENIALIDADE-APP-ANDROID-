@@ -46,7 +46,7 @@ A função somente de leitura `auditEvidenceAgentConflicts(data)` compara o camp
 
 Quando o agente legado não aparece entre os vínculos explícitos, o diagnóstico retorna `EVIDENCE_AGENT_LINK_MISMATCH`, com o ID da evidência, o agente legado, os agentes vinculados e os IDs EVAG. A interface apresenta um aviso de revisão obrigatória.
 
-A função não altera dados, não rejeita o backup inteiro, não elege agente, não converte papel em causalidade e não libera pontuação. A divergência deve ser resolvida documentalmente, preservando os campos originais e a trilha de decisão. A evidência EVD-2008-005 e EVD-2008-006 deve continuar em revisão; EVD-2008-007 não apresenta conflito de pertença porque o agente legado consta entre os vínculos explícitos.
+A função não altera dados, não rejeita o backup inteiro, não elege agente, não converte papel em causalidade e não libera pontuação. A divergência deve ser resolvida documentalmente, preservando os campos originais e a trilha de decisão. A evidência EVD-2008-005 e EVD-2008-006 deve continuar em revisão; EVD-2008-007 não apresenta conflito de pertença porque o agente legado consta entre os vínculos explícitos. A fixture controlada também tem um teste de regressão com os IDs observados em v14.0/v14.1: EVD-2008-005 (AGT-2008-004 legado versus AGT-2008-006 explícito) e EVD-2008-006 (AGT-2008-003 legado versus AGT-2008-005 explícito) devem ser reportadas. EVD-2008-007 permanece sem conflito de pertença enquanto AGT-2008-005 estiver entre os três agentes explícitos; essa condição não declara um agente principal.
 
 
 ## Integridade do metadado de mapeamento
