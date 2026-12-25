@@ -79,16 +79,16 @@ A API do Cloudflare foi consultada novamente em leitura, incluindo o objeto do p
 - Domínio registrado no projeto: `genialidade-producoes-app.pages.dev`.
 - Deployments de produção e preview habilitados; comentários automáticos em PR desabilitados.
 
-### Preview mais recente — 25/12/2026 04:09:25 UTC
+### Preview mais recente — 25/12/2026 04:12:03 UTC
 - Ambiente: `preview`.
-- URL: https://90a09dbe.genialidade-producoes-app.pages.dev
+- URL: https://7dbed9b3.genialidade-producoes-app.pages.dev
 - Branch: `feat/evidence-agent-association-gate-v1`.
-- Commit: `99e1532514ab7be4472498e1082fb989eb0df1e9`.
+- Commit: `be646eb4d473ba3d7979f2f4e96d185fc4b2e9cd`.
 - Etapas `queued`, `initialize`, `clone_repo`, `build` e `deploy`: todas com status `success`.
-- Deploy registrado em 25/12/2026 às 04:09:25 UTC.
+- Deploy registrado em 25/12/2026 às 04:12:03 UTC.
 - Alias da branch: https://feat-evidence-agent-associat.genialidade-producoes-app.pages.dev
 
-O deployment anterior `822e240e` (commit `0c9b008ff97c1dba5b70172ef1e0430299fc4a15`) foi sucedido pelo deployment atual; não é mais a Preview mais recente.
+O deployment anterior `90a09dbe` (commit `99e1532514ab7be4472498e1082fb989eb0df1e9`) foi sucedido pelo deployment atual; não é mais a Preview mais recente.
 
 ### Deployment canônico de produção confirmado
 - Ambiente: `production`.
