@@ -36,3 +36,12 @@ Até que uma tabela de correspondência versionada tenha sido aprovada:
 - nenhum rótulo de origem pode ser convertido automaticamente para `PAPEL_DOCUMENTADO` ou outro estado.
 
 A fixture histórica mantém o código interno `PAPEL_DOCUMENTADO` apenas como estado legado já existente, com aprovação de mapeamento expressamente falsa; isto não autoriza sua utilização como classificação semântica do rótulo da planilha.
+
+
+## Diagnóstico de divergência entre agente legado e associação explícita
+
+A função somente de leitura `auditEvidenceAgentConflicts(data)` compara o campo legado `evidences[].agentId` (ou a chave bruta `agente_id`, quando aplicável) com os agentes presentes em `evidenceAgentLinks[]` da mesma evidência.
+
+Quando o agente legado não aparece entre os vínculos explícitos, o diagnóstico retorna `EVIDENCE_AGENT_LINK_MISMATCH`, com o ID da evidência, o agente legado, os agentes vinculados e os IDs EVAG. A interface apresenta um aviso de revisão obrigatória.
+
+A função não altera dados, não rejeita o backup inteiro, não elege agente, não converte papel em causalidade e não libera pontuação. A divergência deve ser resolvida documentalmente, preservando os campos originais e a trilha de decisão. A evidência EVD-2008-005 e EVD-2008-006 deve continuar em revisão; EVD-2008-007 não apresenta conflito de pertença porque o agente legado consta entre os vínculos explícitos.
