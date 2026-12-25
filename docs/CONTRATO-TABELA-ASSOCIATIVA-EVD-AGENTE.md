@@ -23,3 +23,16 @@ Este contrato protege a integridade EVD–AGENTE e não substitui a validação 
 
 ## Limites de validação desta PR
 A validação é estrutural e referencial. A suficiência documental, o significado do papel, a atribuição causal e qualquer responsabilidade exigem revisão humana independente.
+
+
+## Preservação do rótulo literal de origem (XLSX → fixture)
+
+Quando um vínculo é transcrito de uma fonte que contém um rótulo livre na coluna `status`, a fixture conserva o valor original em `sourceStatusRaw`. O campo interno `status` continua restrito ao vocabulário do aplicativo, mas não deve ser interpretado como uma crosswalk aprovada apenas por estar presente.
+
+Até que uma tabela de correspondência versionada tenha sido aprovada:
+- `statusMappingApproved` deve permanecer `false`;
+- `statusMappingVersion` deve permanecer `null`;
+- o rótulo original `sourceStatusRaw` deve sobreviver à exportação e à importação do backup sem normalização ou substituição;
+- nenhum rótulo de origem pode ser convertido automaticamente para `PAPEL_DOCUMENTADO` ou outro estado.
+
+A fixture histórica mantém o código interno `PAPEL_DOCUMENTADO` apenas como estado legado já existente, com aprovação de mapeamento expressamente falsa; isto não autoriza sua utilização como classificação semântica do rótulo da planilha.
