@@ -411,7 +411,8 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{
   if(!evidence||!findUniqueById(db.sources,evidence.sourceId)||!agent){alert("Selecione uma EVD com SRC íntegra e um agente único cadastrado.");return;}
   const existing=editingEvidenceAgentLinkId?findUniqueById(db.evidenceAgentLinks,editingEvidenceAgentLinkId):null;
   if(editingEvidenceAgentLinkId&&!existing){alert("O vínculo em edição não existe ou está duplicado. Nenhuma alteração foi salva.");cancelAssociationEdit();return;}
-  const mappingMetadata=existing?.statusMappingApproved===true&&x.status!==existing.status?{statusMappingApproved:false,statusMappingVersion:null}:{};
+  const sourceStatusRawChanged=!!existing&&Object.prototype.hasOwnProperty.call(x,"sourceStatusRaw")&&x.sourceStatusRaw!==existing.sourceStatusRaw;
+  const mappingMetadata=existing?.statusMappingApproved===true&&(x.status!==existing.status||sourceStatusRawChanged)?{statusMappingApproved:false,statusMappingVersion:null}:{};
   const record={...(existing||{}),...mappingMetadata,...x,eventId:evidence.eventId||"",validated:false,causalAttribution:false,legalResponsibility:false,
    id:existing?existing.id:id(),createdAt:existing?existing.createdAt:new Date().toISOString()};
   const nextLinks=(db.evidenceAgentLinks||[]).map(item=>item.id===record.id?record:item);
