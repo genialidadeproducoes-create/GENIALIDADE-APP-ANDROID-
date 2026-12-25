@@ -23,6 +23,10 @@
   }
   const EVENT_LINKED_COLLECTIONS = ["evidences", "evidenceAgentLinks", "causes", "impacts", "assessments", "icehCandidates"];
 
+  // Empty by design: no source-status crosswalk has been approved for this project yet.
+  // A future entry must be versioned and map each exact literal source label to one app status.
+  const APPROVED_EVAG_STATUS_CROSSWALKS = new Map();
+
   function emptyData() {
     return {
       events: [],
@@ -192,8 +196,15 @@
           throw new Error("Estado de aprovação do mapeamento EVAG ausente ou inválido");
         }
         if (link.statusMappingApproved === true) {
+          if (typeof link.sourceStatusRaw !== "string" || !link.sourceStatusRaw.trim()) {
+            throw new Error("Mapeamento EVAG aprovado exige rótulo literal de origem");
+          }
           if (typeof link.statusMappingVersion !== "string" || !link.statusMappingVersion.trim()) {
             throw new Error("Mapeamento EVAG aprovado exige versão identificada");
+          }
+          const approvedCrosswalk = APPROVED_EVAG_STATUS_CROSSWALKS.get(link.statusMappingVersion);
+          if (!approvedCrosswalk || approvedCrosswalk.get(link.sourceStatusRaw) !== link.status) {
+            throw new Error("Crosswalk EVAG não está registrada e aprovada para o rótulo literal e código interno informados");
           }
         } else if (link.statusMappingVersion !== null) {
           throw new Error("Mapeamento EVAG não aprovado deve manter statusMappingVersion nula");
