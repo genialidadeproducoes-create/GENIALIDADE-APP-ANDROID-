@@ -362,6 +362,7 @@ test("a edição EVD–AGENTE só altera o estado depois da validação e manté
 test("mostra no cadastro EVD-AGENTE alerta de conflitos sem escolher um agente", () => {
   assert.match(html, /id="evidenceAgentIntegrityStatus"[^>]*aria-live="polite"/);
   assert.match(appSource, /auditEvidenceAgentConflicts\(db\)/);
+  assert.match(appSource, /IDs EVAG \"\+\(item\.linkIds\|\|\[\]\)\.join\(\", \"\)/);
   assert.match(appSource, /Os registros foram preservados separadamente; nenhum agente foi escolhido ou corrigido/);
 });
 
