@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { validateBackupData } = require("../backup-validation.js");
+const { validateBackupData, auditEvidenceAgentConflicts } = require("../backup-validation.js");
 
 const catalog = [
   { id: "catalog-event-1", countries: ["Brasil", "Japão"] }
@@ -438,4 +438,41 @@ test("a chave natural do vínculo ignora caixa em tipo e papel, mas preserva per
       { ...data.evidenceAgentLinks[1], period: "2008" }
     ]
   }, catalog), /Vínculo EVD-AGENTE duplicado/);
+});
+
+
+test("detecta divergência entre agente legado e vínculo explícito sem alterar os registros", () => {
+  const data = {
+    evidences: [
+      { id: "EVD-1", agentId: "AGT-LEGACY-1" },
+      { id: "EVD-2", agentId: "AGT-2" }
+    ],
+    evidenceAgentLinks: [
+      { id: "EVAG-1", evidenceId: "EVD-1", agentId: "AGT-EXPLICIT-1" },
+      { id: "EVAG-2", evidenceId: "EVD-2", agentId: "AGT-2" }
+    ]
+  };
+  const snapshot = JSON.stringify(data);
+  const report = auditEvidenceAgentConflicts(data);
+
+  assert.equal(report.passed, false);
+  assert.equal(report.reviewRequired, true);
+  assert.deepEqual(report.conflicts, [{
+    code: "EVIDENCE_AGENT_LINK_MISMATCH",
+    evidenceId: "EVD-1",
+    directAgentId: "AGT-LEGACY-1",
+    linkedAgentIds: ["AGT-EXPLICIT-1"],
+    linkIds: ["EVAG-1"]
+  }]);
+  assert.equal(JSON.stringify(data), snapshot);
+});
+
+test("não inventa conflito quando não há agente legado ou vínculo explícito", () => {
+  const report = auditEvidenceAgentConflicts({
+    evidences: [{ id: "EVD-1" }, { id: "EVD-2", agentId: "AGT-2" }],
+    evidenceAgentLinks: [{ id: "EVAG-2", evidenceId: "EVD-2", agentId: "AGT-2" }]
+  });
+  assert.equal(report.passed, true);
+  assert.equal(report.reviewRequired, false);
+  assert.deepEqual(report.conflicts, []);
 });
