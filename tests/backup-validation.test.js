@@ -500,6 +500,17 @@ test("exige proveniência completa para status bruto e impede aprovar enum sem v
   badRaw.evidenceAgentLinks[0].sourceStatusRaw = "   ";
   assert.throws(() => validateBackupData(badRaw, []), /sourceStatusRaw inválido/);
 
+  const unregisteredCrosswalk = clone();
+  unregisteredCrosswalk.evidenceAgentLinks[0].statusMappingApproved = true;
+  unregisteredCrosswalk.evidenceAgentLinks[0].statusMappingVersion = "crosswalk-v1";
+  assert.throws(() => validateBackupData(unregisteredCrosswalk, []), /Crosswalk EVAG não está registrada e aprovada/);
+
+  const approvedWithoutRaw = clone();
+  approvedWithoutRaw.evidenceAgentLinks[0].sourceStatusRaw = null;
+  approvedWithoutRaw.evidenceAgentLinks[0].statusMappingApproved = true;
+  approvedWithoutRaw.evidenceAgentLinks[0].statusMappingVersion = "crosswalk-v1";
+  assert.throws(() => validateBackupData(approvedWithoutRaw, []), /exige rótulo literal de origem/);
+
   const metadataWithoutRaw = clone();
   delete metadataWithoutRaw.evidenceAgentLinks[0].sourceStatusRaw;
   assert.throws(() => validateBackupData(metadataWithoutRaw, []), /exigem sourceStatusRaw/);
