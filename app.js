@@ -124,6 +124,16 @@ function render(){
  const associationList=document.querySelector("#evidenceAgentLinkList");
  if(associationList)associationList.innerHTML=(db.evidenceAgentLinks||[]).slice().reverse().map(link=>{const evidence=findUniqueById(db.evidences,link.evidenceId),agent=findUniqueById(db.agents,link.agentId);return '<article class="record"><b>'+esc(agent?.name||"Agente não localizado")+' — '+esc(link.role)+'</b><p><b>Evidência:</b> '+esc(evidence?.title||"EVD não localizada")+' · '+esc(link.evidenceId)+'</p><p><b>Tipo:</b> '+esc(link.relationType)+' · <b>Período:</b> '+esc(link.period)+'</p><p><b>Localizador:</b> '+esc(link.locator)+' · <b>Estado:</b> '+esc(link.status)+'</p><p><b>Limite:</b> registro de papel documental; não representa atribuição causal ou responsabilidade jurídica.</p><p>'+esc(link.notes||"")+'</p><button type="button" data-edit-evidence-agent-link="true" data-id="'+esc(link.id)+'">Editar vínculo</button><button type="button" data-delete="evidenceAgentLink" data-id="'+esc(link.id)+'">Excluir vínculo</button></article>';}).join("")||'<p class="muted">Nenhum vínculo EVD–AGENTE cadastrado.</p>';
 
+ const evidenceAgentIntegrityStatus=document.querySelector("#evidenceAgentIntegrityStatus");
+ if(evidenceAgentIntegrityStatus){
+  const attributionAudit=window.BackupValidation.auditEvidenceAgentConflicts(db);
+  if(attributionAudit.reviewRequired){
+   const detail=attributionAudit.conflicts.map(item=>item.evidenceId+": agente legado "+item.directAgentId+"; vínculos explícitos "+item.linkedAgentIds.join(", ")).join("; ");
+   evidenceAgentIntegrityStatus.textContent="REVISÃO OBRIGATÓRIA — "+attributionAudit.conflicts.length+" divergência(s) entre o agente legado da evidência e a tabela EVD–AGENTE. "+detail+". Os registros foram preservados separadamente; nenhum agente foi escolhido ou corrigido.";
+  }else{
+   evidenceAgentIntegrityStatus.textContent="Nenhuma divergência entre agente legado e vínculos explícitos foi detectada nesta leitura.";
+  }
+ }
  const sourceList=document.querySelector("#sourceList");
  if(sourceList)sourceList.innerHTML=(db.sources||[]).slice().reverse().map(source=>'<article class="record"><b>'+esc(source.title||"Fonte sem título")+'</b><p><b>Tipo:</b> '+esc(source.kind||"Não informado")+' · <b>Responsável:</b> '+esc(source.responsible||"Não informado")+'</p><p><b>URL:</b> '+(safeHref(source.url)?'<a href="'+esc(safeHref(source.url))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':"URL pendente")+' · <b>Localizador:</b> '+esc(source.locator||"Não informado")+'</p><p><b>ID SRC:</b> '+esc(source.id)+'</p><button type="button" data-delete="source" data-id="'+esc(source.id)+'">Excluir SRC</button></article>').join("")||'<p class="muted">Nenhuma fonte canônica SRC cadastrada.</p>';
  const candidateEvidence=document.querySelector("#icehCandidateEvidence");
