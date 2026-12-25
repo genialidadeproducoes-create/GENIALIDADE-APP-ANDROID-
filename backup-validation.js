@@ -38,6 +38,54 @@
     };
   }
 
+  // Detect conflicts between legacy primary agent fields and explicit EVD-Agent associations.
+  // This diagnostic is read-only: it reports conflicts and never chooses or rewrites an agent.
+  function auditEvidenceAgentConflicts(data) {
+    const evidences = data && Array.isArray(data.evidences) ? data.evidences : [];
+    const links = data && Array.isArray(data.evidenceAgentLinks) ? data.evidenceAgentLinks : [];
+    const linksByEvidence = new Map();
+
+    for (const link of links) {
+      if (!link || typeof link.evidenceId !== "string" || !link.evidenceId.trim() ||
+          typeof link.agentId !== "string" || !link.agentId.trim()) {
+        continue;
+      }
+      if (!linksByEvidence.has(link.evidenceId)) {
+        linksByEvidence.set(link.evidenceId, []);
+      }
+      linksByEvidence.get(link.evidenceId).push(link);
+    }
+
+    const conflicts = [];
+    for (const evidence of evidences) {
+      if (!evidence || typeof evidence.id !== "string" || !evidence.id.trim()) continue;
+      const directAgentId = typeof evidence.agentId === "string" && evidence.agentId.trim()
+        ? evidence.agentId
+        : (typeof evidence.agente_id === "string" && evidence.agente_id.trim()
+          ? evidence.agente_id : null);
+      if (!directAgentId) continue;
+
+      const relatedLinks = linksByEvidence.get(evidence.id) || [];
+      if (relatedLinks.length === 0) continue;
+      const linkedAgentIds = [...new Set(relatedLinks.map(link => link.agentId))];
+      if (!linkedAgentIds.includes(directAgentId)) {
+        conflicts.push({
+          code: "EVIDENCE_AGENT_LINK_MISMATCH",
+          evidenceId: evidence.id,
+          directAgentId,
+          linkedAgentIds,
+          linkIds: relatedLinks.map(link => link.id).filter(id => typeof id === "string")
+        });
+      }
+    }
+
+    return {
+      passed: conflicts.length === 0,
+      reviewRequired: conflicts.length > 0,
+      conflicts
+    };
+  }
+
   // Valida e normaliza um backup sem modificar o objeto recebido.
   // A lista do catálogo é fornecida pelo aplicativo para validar as fichas nacionais.
   function validateBackupData(data, catalog) {
@@ -300,5 +348,5 @@
     };
   }
 
-  return { validateBackupData };
+  return { validateBackupData, auditEvidenceAgentConflicts };
 });
