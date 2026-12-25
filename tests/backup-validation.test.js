@@ -476,3 +476,31 @@ test("não inventa conflito quando não há agente legado ou vínculo explícito
   assert.equal(report.reviewRequired, false);
   assert.deepEqual(report.conflicts, []);
 });
+
+
+test("exige proveniência completa para status bruto e impede aprovar enum sem versão", () => {
+  const fixture = require("./fixtures/evag-2008-controlled-xlsx.json");
+  assert.equal(validateBackupData(fixture, []).evidenceAgentLinks.length, 5);
+
+  const clone = () => structuredClone(fixture);
+  const missingApproval = clone();
+  delete missingApproval.evidenceAgentLinks[0].statusMappingApproved;
+  assert.throws(() => validateBackupData(missingApproval, []), /aprovação do mapeamento EVAG/);
+
+  const missingVersion = clone();
+  missingVersion.evidenceAgentLinks[0].statusMappingApproved = true;
+  missingVersion.evidenceAgentLinks[0].statusMappingVersion = null;
+  assert.throws(() => validateBackupData(missingVersion, []), /exige versão identificada/);
+
+  const staleVersion = clone();
+  staleVersion.evidenceAgentLinks[0].statusMappingVersion = "crosswalk-v1";
+  assert.throws(() => validateBackupData(staleVersion, []), /não aprovado deve manter/);
+
+  const badRaw = clone();
+  badRaw.evidenceAgentLinks[0].sourceStatusRaw = "   ";
+  assert.throws(() => validateBackupData(badRaw, []), /sourceStatusRaw inválido/);
+
+  const metadataWithoutRaw = clone();
+  delete metadataWithoutRaw.evidenceAgentLinks[0].sourceStatusRaw;
+  assert.throws(() => validateBackupData(metadataWithoutRaw, []), /exigem sourceStatusRaw/);
+});
