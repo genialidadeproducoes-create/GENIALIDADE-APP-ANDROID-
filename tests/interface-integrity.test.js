@@ -372,7 +372,7 @@ test("a ficha EVD–AGENTE exibe o rótulo literal de origem e o estado de aprov
 });
 
 test("a edição de vínculo preserva metadados de proveniência não editáveis", () => {
-  assert.match(appSource, /const record=\{\.\.\.\(existing\|\|\{\}\),\.\.\.x,/);
+  assert.match(appSource, /const record=\{\.\.\.\(existing\|\|\{\}\),\.\.\.mappingMetadata,\.\.\.x,/);
   assert.match(appSource, /id:existing\?existing\.id:id\(\),createdAt:existing\?existing\.createdAt/);
   assert.match(appSource, /for\(const field of \["evidenceId","agentId","relationType","role","period","locator","status","notes"\]\)/);
 });
