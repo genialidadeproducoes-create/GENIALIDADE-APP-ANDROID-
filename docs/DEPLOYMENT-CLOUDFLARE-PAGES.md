@@ -1,11 +1,11 @@
 # Publicação do PWA no Cloudflare Pages
 
-**Auditoria de configuração:** 20/12/2026  
+**Rechecagem de configuração:** 25/12/2026 04:02 UTC (Celular 2)  
 **Escopo:** leitura da configuração do projeto Cloudflare Pages e dos deploys recentes. Nenhuma configuração de produção foi alterada nesta auditoria.
 
 ## Configuração confirmada na conta
 
-| Campo | Estado observado em 20/12/2026 |
+| Campo | Estado observado em 25/12/2026 |
 |---|---|
 | Projeto Cloudflare Pages | `genialidade-producoes-app` — criado |
 | Repositório Git conectado | `genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-` |
@@ -18,7 +18,7 @@
 
 O comando de build precisa copiar todos os módulos efetivamente carregados pelo `index.html` e pelo service worker. A configuração observada usa `npm run build:web`; a verificação da candidata deve confirmar que os arquivos listados no service worker existem dentro de `www/`.
 
-## Última implantação observada
+## Implantação observada na auditoria original (20/12/2026)
 
 A implantação mais recente consultada nesta auditoria foi:
 
@@ -29,7 +29,7 @@ A implantação mais recente consultada nesta auditoria foi:
 - Etapa final: `deploy — success`.
 - Momento registrado pela API: 20/12/2026 14:40:20 UTC.
 
-O projeto e o preview estão confirmados. A amostra dos 20 deploys mais recentes consultada nesta auditoria contém ambientes preview; portanto, este registro **não certifica uma implantação de produção atual**. Um endereço `.pages.dev` de preview não deve ser divulgado como versão de produção.
+Na auditoria original de 20/12/2026, a amostra recente observada era composta por previews. A rechecagem direta de 25/12/2026 abaixo agora confirma separadamente o deployment canônico de produção e o preview mais recente. Um endereço `.pages.dev` de preview não deve ser divulgado como versão de produção.
 
 ## Divergência operacional que permanece aberta
 
@@ -60,7 +60,44 @@ A branch de testes não deve ser promovida silenciosamente. Alterar o campo de p
 
 - Projeto Cloudflare Pages: **criado e conectado**.
 - Build e diretório de saída: **configurados**.
-- Preview recente da candidata de autodiagnóstico: **deploy concluído com sucesso**.
+- Preview atual da branch do PR EVD–AGENTE: **build e deploy concluídos com sucesso em 25/12/2026**.
+- Produção: **existe e está implantada**, mas ainda aponta para o commit antigo `d0829a19ce7e0707733d29874d0de994cb0766c4` da branch de testes.
+- Produção com as mudanças recentes do Celular 2: **não publicada nem certificada**.
 - Branch de produção configurada: **divergente do plano anterior; decisão pendente**.
-- Produção pública: **não certificada por esta auditoria**.
-- Mudança de configuração ou publicação de produção: **não executada**.
+- Mudança de configuração ou publicação de produção nesta rechecagem: **não executada**.
+
+## Rechecagem direta da configuração e dos deployments — 25/12/2026 (Celular 2)
+
+A API do Cloudflare foi consultada novamente em leitura, incluindo o objeto do projeto, o deployment canônico de produção e a lista de previews.
+
+### Configuração atual confirmada
+- Projeto: `genialidade-producoes-app`.
+- Repositório: `genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-`.
+- Branch configurada para produção: `tests/backup-validation-isolation`.
+- Preview: habilitado para todas as branches (`preview_branch_includes: ["*"]`).
+- Build: `npm run build:web`; saída: `www`; raiz: `/`.
+- Domínio registrado no projeto: `genialidade-producoes-app.pages.dev`.
+- Deployments de produção e preview habilitados; comentários automáticos em PR desabilitados.
+
+### Preview mais recente — 25/12/2026
+- Ambiente: `preview`.
+- URL: https://822e240e.genialidade-producoes-app.pages.dev
+- Branch: `feat/evidence-agent-association-gate-v1`.
+- Commit: `0c9b008ff97c1dba5b70172ef1e0430299fc4a15`.
+- Etapas `queued`, `initialize`, `clone_repo`, `build` e `deploy`: todas com status `success`.
+- Deploy concluído em 25/12/2026 às 04:01:59 UTC.
+- Alias da branch: https://feat-evidence-agent-associat.genialidade-producoes-app.pages.dev
+
+### Deployment canônico de produção confirmado
+- Ambiente: `production`.
+- Deployment ID: `5c0479d3-dcb2-42f9-8101-72ff9891ef0b`.
+- URL do deployment: https://5c0479d3.genialidade-producoes-app.pages.dev
+- Branch de origem: `tests/backup-validation-isolation`.
+- Commit publicado: `d0829a19ce7e0707733d29874d0de994cb0766c4`.
+- Mensagem do commit: `ci: valida módulo de referência monetária no build`.
+- Criado em 19/12/2026 às 00:26:53 UTC; etapa final `deploy` concluída com sucesso às 00:27:23 UTC.
+
+### Interpretação e critério de encerramento
+A produção **existe**, mas está na branch de testes e não contém as alterações recentes verificadas na Preview do Celular 2. O sucesso do deploy de produção de 19/12 não certifica os recursos ICEH atuais, os dados históricos, o APK ou os testes físicos. O Preview atual também não deve ser divulgado como versão oficial de produção.
+
+A divergência de branch permanece aberta. Não alterei configuração, variáveis, domínio, secrets, branch de produção ou deployment. A promoção só deve ocorrer após revisão independente, integração aprovada, confirmação da branch de destino e autorização expressa; depois, ainda será necessário executar a verificação funcional em navegador e Android real.
