@@ -467,6 +467,34 @@ test("detecta divergência entre agente legado e vínculo explícito sem alterar
   assert.equal(JSON.stringify(data), snapshot);
 });
 
+test("detecta as divergências legadas reais de EVD-2008-005 e EVD-2008-006 na fixture controlada", () => {
+  const fixture = require("./fixtures/evag-2008-controlled-xlsx.json");
+  const snapshot = JSON.stringify(fixture);
+  const report = auditEvidenceAgentConflicts(fixture);
+
+  assert.equal(report.passed, false);
+  assert.equal(report.reviewRequired, true);
+  assert.deepEqual(report.conflicts, [
+    {
+      code: "EVIDENCE_AGENT_LINK_MISMATCH",
+      evidenceId: "EVD-2008-005",
+      directAgentId: "AGT-2008-004",
+      linkedAgentIds: ["AGT-2008-006"],
+      linkIds: ["EVAG-2008-001"]
+    },
+    {
+      code: "EVIDENCE_AGENT_LINK_MISMATCH",
+      evidenceId: "EVD-2008-006",
+      directAgentId: "AGT-2008-003",
+      linkedAgentIds: ["AGT-2008-005"],
+      linkIds: ["EVAG-2008-002"]
+    }
+  ]);
+  // EVD-2008-007 intentionally keeps the scalar agent among its three explicit roles.
+  assert.equal(report.conflicts.some(item => item.evidenceId === "EVD-2008-007"), false);
+  assert.equal(JSON.stringify(fixture), snapshot);
+});
+
 test("não inventa conflito quando não há agente legado ou vínculo explícito", () => {
   const report = auditEvidenceAgentConflicts({
     evidences: [{ id: "EVD-1" }, { id: "EVD-2", agentId: "AGT-2" }],
