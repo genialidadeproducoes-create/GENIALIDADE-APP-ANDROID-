@@ -45,3 +45,14 @@ A função somente de leitura `auditEvidenceAgentConflicts(data)` compara o camp
 Quando o agente legado não aparece entre os vínculos explícitos, o diagnóstico retorna `EVIDENCE_AGENT_LINK_MISMATCH`, com o ID da evidência, o agente legado, os agentes vinculados e os IDs EVAG. A interface apresenta um aviso de revisão obrigatória.
 
 A função não altera dados, não rejeita o backup inteiro, não elege agente, não converte papel em causalidade e não libera pontuação. A divergência deve ser resolvida documentalmente, preservando os campos originais e a trilha de decisão. A evidência EVD-2008-005 e EVD-2008-006 deve continuar em revisão; EVD-2008-007 não apresenta conflito de pertença porque o agente legado consta entre os vínculos explícitos.
+
+
+## Integridade do metadado de mapeamento
+
+Quando `sourceStatusRaw` estiver presente, o backup exige também `statusMappingApproved` booleano e `statusMappingVersion` explícita:
+- aprovado: versão não vazia obrigatória;
+- não aprovado: versão deve ser `null`;
+- metadados de aprovação sem o rótulo literal são rejeitados;
+- o rótulo literal aceita texto não vazio ou `null` explícito quando a origem não tiver valor.
+
+Ao editar um vínculo com correspondência anteriormente aprovada, qualquer alteração no código interno de status invalida automaticamente a aprovação anterior e zera a versão. O texto original permanece preservado. Isso não aprova a crosswalk nem substitui a revisão documental.
