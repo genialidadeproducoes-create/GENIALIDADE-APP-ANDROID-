@@ -383,6 +383,6 @@ test("a edição de vínculo preserva metadados de proveniência não editáveis
 });
 
 test("a edição invalida a aprovação da crosswalk quando o status interno é alterado", () => {
-  assert.match(appSource, /const sourceStatusRawChanged=!!existing&&Object\\.prototype\\.hasOwnProperty\\.call\\(x,"sourceStatusRaw"\\)&&x\\.sourceStatusRaw!==existing\\.sourceStatusRaw/);
-  assert.match(appSource, /existing\\?\\.statusMappingApproved===true&&\\(x\\.status!==existing\\.status\\|\\|sourceStatusRawChanged\\)/);
+  assert.match(appSource, /const sourceStatusRawChanged=!!existing&&Object\.prototype\.hasOwnProperty\.call\(x,"sourceStatusRaw"\)&&x\.sourceStatusRaw!==existing\.sourceStatusRaw/);
+  assert.match(appSource, /existing\?\.statusMappingApproved===true&&\(x\.status!==existing\.status\|\|sourceStatusRawChanged\)/);
 });
