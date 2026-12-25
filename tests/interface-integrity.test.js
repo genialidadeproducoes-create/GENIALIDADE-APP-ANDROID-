@@ -376,3 +376,7 @@ test("a edição de vínculo preserva metadados de proveniência não editáveis
   assert.match(appSource, /id:existing\?existing\.id:id\(\),createdAt:existing\?existing\.createdAt/);
   assert.match(appSource, /for\(const field of \["evidenceId","agentId","relationType","role","period","locator","status","notes"\]\)/);
 });
+
+test("a edição invalida a aprovação da crosswalk quando o status interno é alterado", () => {
+  assert.match(appSource, /const mappingMetadata=existing\?\.statusMappingApproved===true&&x\.status!==existing\.status\?\{statusMappingApproved:false,statusMappingVersion:null\}:\{\}/);
+});
