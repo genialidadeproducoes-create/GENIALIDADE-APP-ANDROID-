@@ -2,7 +2,7 @@ name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
+    branches: [main, feat/canonical-source-evidence-links-v1, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
   push:
     paths:
       - 'index.html'
@@ -119,52 +119,99 @@ jobs:
         run: npx cap add android
       - name: Sincronizar aplicativo
         run: npx cap sync android
-      - name: Isolar pacote Debug para instalação paralela
+      - name: Configurar assinatura permanente de distribuição
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNING_CERT_SHA256: ${{ secrets.ANDROID_SIGNING_CERT_SHA256 }}
+          VERSION_CODE: ${{ github.run_number }}
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          gradle_file = Path("android/app/build.gradle")
-          gradle = gradle_file.read_text(encoding="utf-8")
-          if 'applicationIdSuffix ".preview"' not in gradle:
-              match = re.search(r"(?m)^(\s*)buildTypes\s*\{", gradle)
-              if not match:
-                  raise SystemExit("Não foi possível localizar buildTypes em android/app/build.gradle")
-              indent = match.group(1) + "    "
-              block = (
-                  f"{indent}debug {{\n"
-                  f"{indent}    applicationIdSuffix \".preview\"\n"
-                  f"{indent}}}\n"
-              )
-              gradle = gradle[:match.end()] + "\n" + block + gradle[match.end():]
-              gradle_file.write_text(gradle, encoding="utf-8")
-          if 'applicationIdSuffix ".preview"' not in gradle_file.read_text(encoding="utf-8"):
-              raise SystemExit("O sufixo .preview não foi aplicado à variante Debug")
-          PY
-      - name: Compilar APK de depuração
-        working-directory: android
-        run: |
-          set +e
-          for attempt in 1 2 3; do
-            echo "Tentativa de compilação Android $attempt/3"
-            ./gradlew --no-daemon --max-workers=2 assembleDebug
-            result=$?
-            if [ "$result" -eq 0 ]; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              delay=$((attempt * 30))
-              echo "Compilação falhou (código $result). Aguardando ${delay}s antes de tentar novamente."
-              sleep "$delay"
+          set -euo pipefail
+          mkdir -p reports
+          {
+            echo "Diagnóstico da configuração de assinatura Android"
+            echo "Commit: $GITHUB_SHA"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "Verificado em UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+          } > reports/android-signing.txt
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD ANDROID_SIGNING_CERT_SHA256; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
             fi
           done
-          exit "$result"
+          if [ "${#missing[@]}" -gt 0 ]; then
+            {
+              echo "Status: BLOCKED — assinatura permanente não configurada."
+              echo "Segredos ausentes (somente nomes; nenhum valor secreto é registrado):"
+              printf ' - %s\n' "${missing[@]}"
+              echo "Nenhum APK foi assinado nem disponibilizado."
+              echo "A assinatura Debug descartável não é aceita para distribuição."
+            } | tee -a reports/android-signing.txt
+            for name in "${missing[@]}"; do
+              echo "::error::Segredo obrigatório ausente: $name. APK distribuível bloqueado."
+            done
+            exit 1
+          fi
+          trap 'status=$?; { echo; echo "Status: FAILED during signing configuration."; echo "Exit code: $status"; } >> reports/android-signing.txt; exit "$status"' ERR
+          mkdir -p android/keystore
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/keystore/distribution.jks
+          test -s android/keystore/distribution.jks
+          echo "Status: secrets present; keystore decode succeeded." >> reports/android-signing.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          p = Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          expected = "br.com.genialidadeproducoes.projetointegrado"
+          if "applicationId" not in s or expected not in s:
+              raise SystemExit("applicationId não corresponde ao identificador permanente aprovado")
+          if "applicationIdSuffix" in s:
+              raise SystemExit("applicationIdSuffix não é permitido em builds distribuíveis")
+          s, count = re.subn("versionCode[ ]+[0-9]+", "versionCode " + os.environ["VERSION_CODE"], s, count=1)
+          if count != 1:
+              raise SystemExit("Não foi possível definir versionCode monotônico")
+          signing = '''
+              signingConfigs {
+                  release {
+                      storeFile file("keystore/distribution.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          '''
+          if "signingConfigs {" in s:
+              raise SystemExit("Configuração de assinatura preexistente; revisão manual necessária")
+          pos = s.find("    buildTypes {")
+          if pos < 0:
+              raise SystemExit("Bloco buildTypes não encontrado")
+          s = s[:pos] + signing + "\n" + s[pos:]
+          m = re.search("buildTypes[ \\n]*[{][ \\n]*release[ \\n]*[{]", s)
+          if not m:
+              raise SystemExit("Bloco buildTypes.release não encontrado")
+          s = s[:m.end()] + "\n            signingConfig signingConfigs.release" + s[m.end():]
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Compilar APK assinado para atualização
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --max-workers=2 assembleRelease
       - name: Registrar identidade e assinatura do APK
         if: success()
+        env:
+          ANDROID_SIGNING_CERT_SHA256: ${{ secrets.ANDROID_SIGNING_CERT_SHA256 }}
         run: |
           mkdir -p reports
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          APK="android/app/build/outputs/apk/release/app-release.apk"
           {
             echo "Diagnóstico do APK Android"
             echo "Commit: $GITHUB_SHA"
@@ -172,13 +219,31 @@ jobs:
             echo
             echo "Identidade do pacote:"
             "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | sed -n '1p'
-            if ! "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | grep -q "package: name='br.com.genialidadeproducoes.projetointegrado.preview'"; then
-              echo "Identificador Debug isolado não corresponde ao pacote .preview" >&2
+            if ! "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | grep -q "package: name='br.com.genialidadeproducoes.projetointegrado'"; then
+              echo "Identificador de distribuição não corresponde ao pacote permanente" >&2
               exit 1
             fi
             echo
             echo "Certificado de assinatura:"
-            "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -E 'Signer #1 certificate (DN|SHA-256 digest)' || true
+            SIGNATURE_REPORT="$(mktemp)"
+            if ! "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" > "$SIGNATURE_REPORT" 2>&1; then
+              cat "$SIGNATURE_REPORT"
+              echo "Falha na verificação criptográfica da assinatura do APK" >&2
+              exit 1
+            fi
+            cat "$SIGNATURE_REPORT"
+            if ! grep -q "Signer #1 certificate" "$SIGNATURE_REPORT"; then
+              echo "A verificação não retornou a identidade do certificado do APK" >&2
+              exit 1
+            fi
+            grep -E "Signer #1 certificate (DN|SHA-256 digest)" "$SIGNATURE_REPORT"
+            ACTUAL_CERT="$(awk -F': ' '/Signer #1 certificate SHA-256 digest/ {print $2; exit}' "$SIGNATURE_REPORT" | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+            EXPECTED_CERT="$(printf '%s' "$ANDROID_SIGNING_CERT_SHA256" | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+            if [ -z "$EXPECTED_CERT" ] || [ "$ACTUAL_CERT" != "$EXPECTED_CERT" ]; then
+              echo "Certificado do APK diverge da identidade de distribuição aprovada" >&2
+              exit 1
+            fi
+            echo "versionCode: $(grep -oE 'versionCode [0-9]+' android/app/build.gradle | head -n1 | awk '{print $2}')"
           } | tee reports/android-signing.txt
       - name: Publicar diagnóstico de identidade e assinatura
         if: always()
@@ -192,7 +257,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: genialidade-producoes-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publicar diagnóstico de dependências

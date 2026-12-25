@@ -141,3 +141,44 @@ test("copia o módulo de formato para a distribuição web", () => {
   assert.match(pkg.scripts["build:web"], /backup-format\.js/);
   assert.match(pkg.scripts["build:web"], /storage-safety\.js/);
 });
+
+
+test("preserva vínculos EVD–AGENTE e evidências legadas no round-trip do backup", () => {
+  const associationData = {
+    events: [{ id: "event-association-1", title: "Evento sintético" }],
+    sources: [],
+    evidences: [{
+      id: "evidence-legacy-1",
+      eventId: "event-association-1",
+      title: "Evidência legada",
+      claim: "Registro sintético para teste",
+      locator: "Página 1"
+    }],
+    agents: [{ id: "agent-1", name: "Agente sintético" }],
+    evidenceAgentLinks: [{
+      id: "link-1",
+      eventId: "event-association-1",
+      evidenceId: "evidence-legacy-1",
+      agentId: "agent-1",
+      relationType: "MENCAO_DOCUMENTAL",
+      role: "Papel descrito na fonte",
+      period: "2008",
+      locator: "Página 1, parágrafo 2",
+      status: "PENDENTE_REVISAO",
+      validated: false,
+      causalAttribution: false,
+      legalResponsibility: false
+    }]
+  };
+
+  const serialized = stringifyBackup(associationData, "2026-12-23T00:00:00.000Z");
+  const parsed = parseBackupText(serialized);
+  const restored = validateBackupData(parsed.data, []);
+
+  assert.deepEqual(restored.agents, associationData.agents);
+  assert.deepEqual(restored.evidenceAgentLinks, associationData.evidenceAgentLinks);
+  assert.deepEqual(restored.evidences, associationData.evidences);
+  assert.equal(restored.evidences[0].sourceId, undefined);
+  assert.equal(restored.evidenceAgentLinks[0].causalAttribution, false);
+  assert.equal(restored.evidenceAgentLinks[0].legalResponsibility, false);
+});
