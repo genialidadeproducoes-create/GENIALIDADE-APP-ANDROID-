@@ -129,15 +129,38 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           set -euo pipefail
+          mkdir -p reports
+          {
+            echo "Diagnóstico da configuração de assinatura Android"
+            echo "Commit: $GITHUB_SHA"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "Verificado em UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+          } > reports/android-signing.txt
+          missing=()
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD ANDROID_SIGNING_CERT_SHA256; do
             if [ -z "${!name:-}" ]; then
-              echo "::error::Segredo obrigatório ausente: $name. APK distribuível bloqueado para evitar assinatura Debug descartável."
-              exit 1
+              missing+=("$name")
             fi
           done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            {
+              echo "Status: BLOCKED — assinatura permanente não configurada."
+              echo "Segredos ausentes (somente nomes; nenhum valor secreto é registrado):"
+              printf ' - %s\n' "${missing[@]}"
+              echo "Nenhum APK foi assinado nem disponibilizado."
+              echo "A assinatura Debug descartável não é aceita para distribuição."
+            } | tee -a reports/android-signing.txt
+            for name in "${missing[@]}"; do
+              echo "::error::Segredo obrigatório ausente: $name. APK distribuível bloqueado."
+            done
+            exit 1
+          fi
+          trap 'status=$?; { echo; echo "Status: FAILED during signing configuration."; echo "Exit code: $status"; } >> reports/android-signing.txt; exit "$status"' ERR
           mkdir -p android/keystore
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/keystore/distribution.jks
           test -s android/keystore/distribution.jks
+          echo "Status: secrets present; keystore decode succeeded." >> reports/android-signing.txt
           python3 - <<'PY'
           from pathlib import Path
           import os, re
