@@ -71,3 +71,31 @@ test("round-trip de backup preserva os IDs reais, os papéis e os limites docume
   );
   assert.ok(restored.evidenceAgentLinks.every(link => link.notes && link.notes.length > 30));
 });
+
+
+test("preserva status literal da XLSX e não declara a correspondência interna aprovada", () => {
+  const expectedRawStatus = [
+    ["EVAG-2008-001", "Vínculo documental — escopo delimitado"],
+    ["EVAG-2008-002", "Vínculo documental"],
+    ["EVAG-2008-003", "Vínculo documental — apoio conjunto"],
+    ["EVAG-2008-004", "Vínculo documental — apoio conjunto"],
+    ["EVAG-2008-005", "Vínculo documental — beneficiária"]
+  ];
+
+  const result = validateBackupData(fixture, []);
+  assert.deepEqual(
+    result.evidenceAgentLinks.map(link => [link.id, link.sourceStatusRaw]),
+    expectedRawStatus
+  );
+  assert.ok(result.evidenceAgentLinks.every(link => link.status === "PAPEL_DOCUMENTADO"));
+  assert.ok(result.evidenceAgentLinks.every(link => link.statusMappingApproved === false));
+  assert.ok(result.evidenceAgentLinks.every(link => link.statusMappingVersion === null));
+
+  const serialized = stringifyBackup(fixture, "2026-12-25T00:00:00.000Z");
+  const restored = validateBackupData(parseBackupText(serialized).data, []);
+  assert.deepEqual(
+    restored.evidenceAgentLinks.map(link => [link.id, link.sourceStatusRaw]),
+    expectedRawStatus
+  );
+  assert.ok(restored.evidenceAgentLinks.every(link => link.statusMappingApproved === false));
+});
