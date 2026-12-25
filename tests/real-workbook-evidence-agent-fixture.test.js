@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { validateBackupData } = require("../backup-validation.js");
+const { validateBackupData, auditEvidenceAgentConflicts } = require("../backup-validation.js");
 const { stringifyBackup, parseBackupText } = require("../backup-format.js");
 const fixture = require("./fixtures/evag-2008-controlled-xlsx.json");
 
@@ -98,4 +98,22 @@ test("preserva status literal da XLSX e não declara a correspondência interna 
     expectedRawStatus
   );
   assert.ok(restored.evidenceAgentLinks.every(link => link.statusMappingApproved === false));
+});
+
+
+test("identifica os dois conflitos de atribuição nas evidências controladas de 2008", () => {
+  const report = auditEvidenceAgentConflicts(fixture);
+  assert.equal(report.reviewRequired, true);
+  assert.deepEqual(
+    report.conflicts.map(item => [item.evidenceId, item.directAgentId, item.linkedAgentIds]),
+    [
+      ["EVD-2008-005", "AGT-2008-004", ["AGT-2008-006"]],
+      ["EVD-2008-006", "AGT-2008-003", ["AGT-2008-005"]]
+    ]
+  );
+  assert.equal(
+    report.conflicts.some(item => item.evidenceId === "EVD-2008-007"),
+    false,
+    "EVD-2008-007 tem o agente legado entre os vínculos explícitos"
+  );
 });
