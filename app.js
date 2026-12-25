@@ -128,7 +128,7 @@ function render(){
  if(evidenceAgentIntegrityStatus){
   const attributionAudit=window.BackupValidation.auditEvidenceAgentConflicts(db);
   if(attributionAudit.reviewRequired){
-   const detail=attributionAudit.conflicts.map(item=>item.evidenceId+": agente legado "+item.directAgentId+"; vínculos explícitos "+item.linkedAgentIds.join(", ")).join("; ");
+   const detail=attributionAudit.conflicts.map(item=>item.evidenceId+": agente legado "+item.directAgentId+"; agentes EVAG "+item.linkedAgentIds.join(", ")+"; IDs EVAG "+(item.linkIds||[]).join(", ")).join("; ");
    evidenceAgentIntegrityStatus.textContent="REVISÃO OBRIGATÓRIA — "+attributionAudit.conflicts.length+" divergência(s) entre o agente legado da evidência e a tabela EVD–AGENTE. "+detail+". Os registros foram preservados separadamente; nenhum agente foi escolhido ou corrigido.";
   }else{
    evidenceAgentIntegrityStatus.textContent="Nenhuma divergência entre agente legado e vínculos explícitos foi detectada nesta leitura.";
