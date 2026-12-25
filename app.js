@@ -411,7 +411,7 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{
   if(!evidence||!findUniqueById(db.sources,evidence.sourceId)||!agent){alert("Selecione uma EVD com SRC íntegra e um agente único cadastrado.");return;}
   const existing=editingEvidenceAgentLinkId?findUniqueById(db.evidenceAgentLinks,editingEvidenceAgentLinkId):null;
   if(editingEvidenceAgentLinkId&&!existing){alert("O vínculo em edição não existe ou está duplicado. Nenhuma alteração foi salva.");cancelAssociationEdit();return;}
-  const record={...x,eventId:evidence.eventId||"",validated:false,causalAttribution:false,legalResponsibility:false,
+  const record={...(existing||{}),...x,eventId:evidence.eventId||"",validated:false,causalAttribution:false,legalResponsibility:false,
    id:existing?existing.id:id(),createdAt:existing?existing.createdAt:new Date().toISOString()};
   const nextLinks=(db.evidenceAgentLinks||[]).map(item=>item.id===record.id?record:item);
   if(!existing)nextLinks.push(record);
