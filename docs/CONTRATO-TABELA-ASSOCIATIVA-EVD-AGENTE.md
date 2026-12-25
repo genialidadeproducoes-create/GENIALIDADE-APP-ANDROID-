@@ -31,6 +31,8 @@ Quando um vínculo é transcrito de uma fonte que contém um rótulo livre na co
 
 Até que uma tabela de correspondência versionada tenha sido aprovada:
 - `statusMappingApproved` deve permanecer `false`;
+- o validador só aceita aprovação se a versão existir no registro de crosswalks aprovadas e contiver correspondência exata entre `sourceStatusRaw` e o código interno;
+- o registro de crosswalks permanece vazio nesta versão; portanto, backups não podem autoatribuir uma aprovação nem inventar uma versão;
 - `statusMappingVersion` deve permanecer `null`;
 - o rótulo original `sourceStatusRaw` deve sobreviver à exportação e à importação do backup sem normalização ou substituição;
 - nenhum rótulo de origem pode ser convertido automaticamente para `PAPEL_DOCUMENTADO` ou outro estado.
