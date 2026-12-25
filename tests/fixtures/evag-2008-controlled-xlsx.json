@@ -136,7 +136,10 @@
       "validated": false,
       "causalAttribution": false,
       "legalResponsibility": false,
-      "notes": "O valor de US$700 bi é autorização inicial e US$444 bi são desembolsos do programa; não atribuir ambos como gasto ou custo isolado do Treasury."
+      "notes": "O valor de US$700 bi é autorização inicial e US$444 bi são desembolsos do programa; não atribuir ambos como gasto ou custo isolado do Treasury.",
+      "sourceStatusRaw": "Vínculo documental — escopo delimitado",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
     },
     {
       "id": "EVAG-2008-002",
@@ -151,7 +154,10 @@
       "validated": false,
       "causalAttribution": false,
       "legalResponsibility": false,
-      "notes": "Saldo máximo em aberto acima de US$1 trilhão não equivale a custo fiscal, perda definitiva ou soma de transações."
+      "notes": "Saldo máximo em aberto acima de US$1 trilhão não equivale a custo fiscal, perda definitiva ou soma de transações.",
+      "sourceStatusRaw": "Vínculo documental",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
     },
     {
       "id": "EVAG-2008-003",
@@ -166,7 +172,10 @@
       "validated": false,
       "causalAttribution": false,
       "legalResponsibility": false,
-      "notes": "Apoio do Federal Reserve deve permanecer separado da parcela TARP/Treasury por instrumento e perímetro."
+      "notes": "Apoio do Federal Reserve deve permanecer separado da parcela TARP/Treasury por instrumento e perímetro.",
+      "sourceStatusRaw": "Vínculo documental — apoio conjunto",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
     },
     {
       "id": "EVAG-2008-004",
@@ -181,7 +190,10 @@
       "validated": false,
       "causalAttribution": false,
       "legalResponsibility": false,
-      "notes": "Não somar a parcela Treasury ao custo total do TARP quando já incluída; distinguir compromisso, desembolso, retorno e custo líquido."
+      "notes": "Não somar a parcela Treasury ao custo total do TARP quando já incluída; distinguir compromisso, desembolso, retorno e custo líquido.",
+      "sourceStatusRaw": "Vínculo documental — apoio conjunto",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
     },
     {
       "id": "EVAG-2008-005",
@@ -196,7 +208,10 @@
       "validated": false,
       "causalAttribution": false,
       "legalResponsibility": false,
-      "notes": "Ser beneficiária não implica culpa, intenção ou responsabilidade jurídica; a evidência trata de apoio e retorno financeiro."
+      "notes": "Ser beneficiária não implica culpa, intenção ou responsabilidade jurídica; a evidência trata de apoio e retorno financeiro.",
+      "sourceStatusRaw": "Vínculo documental — beneficiária",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
     }
   ]
 }
