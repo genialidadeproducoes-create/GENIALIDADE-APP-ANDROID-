@@ -367,6 +367,11 @@ test("mostra no cadastro EVD-AGENTE alerta de conflitos sem escolher um agente",
 
 test("a ficha EVD–AGENTE exibe o rótulo literal de origem e o estado de aprovação da correspondência", () => {
   assert.match(appSource, /sourceStatusRaw\|\|"Não informado"/);
+  assert.ok(appSource.includes("Código interno (não é tradução aprovada):"));
+  assert.ok(appSource.includes("Status literal na fonte:"));
+  assert.ok(appSource.includes("Crosswalk:"));
+  assert.ok(html.includes("Código interno do vínculo"));
+  assert.ok(html.includes("este código não substitui o status literal da planilha"));
   assert.match(appSource, /statusMappingApproved===true&&link\.statusMappingVersion/);
   assert.match(appSource, /Não aprovada/);
 });
