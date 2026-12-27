@@ -300,6 +300,10 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Instalar dependências
         run: npm install
+      - name: Auditar árvore completa de dependências
+        run: npm audit
+      - name: Auditar dependências de produção
+        run: npm audit --omit=dev
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
       - name: Executar testes de integridade e acessibilidade
