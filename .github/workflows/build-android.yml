@@ -2,7 +2,7 @@ name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
   pull_request:
-    branches: [feat/evidence-agent-association-gate-v1, main, feat/canonical-source-evidence-links-v1, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
+    branches: [fix/android-ci-debug-release-separation-2026-12-27, feat/evidence-agent-association-gate-v1, main, feat/canonical-source-evidence-links-v1, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
   push:
     paths:
       - 'index.html'
@@ -300,6 +300,14 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Instalar dependências
         run: npm install
+      - name: Auditar árvore completa de dependências
+        run: npm audit
+      - name: Auditar dependências de produção
+        run: npm audit --omit=dev
+      - name: Verificar compatibilidade de simple-plist e xcode
+        run: |
+          npm ls xcode simple-plist plist --all
+          node scripts/verify-plist-override-compat.cjs
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
       - name: Executar testes de integridade e acessibilidade
