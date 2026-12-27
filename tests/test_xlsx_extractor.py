@@ -90,7 +90,7 @@ class ExtractorTests(unittest.TestCase):
             with zipfile.ZipFile(path, "r") as source_zip:
                 entries = {name: source_zip.read(name) for name in source_zip.namelist()}
             worksheet_xml = entries["xl/worksheets/sheet1.xml"]
-            formula_cell = b'<c r="A5"><f>1+1</f><v></v></c>'
+            formula_cell = b'<c r="A5"><f>1+1</f><v /></c>'
             cached_formula_cell = b'<c r="A5"><f>1+1</f><v>2</v></c>'
             self.assertIn(formula_cell, worksheet_xml)
             entries["xl/worksheets/sheet1.xml"] = worksheet_xml.replace(
