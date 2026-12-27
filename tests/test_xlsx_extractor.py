@@ -78,6 +78,49 @@ class ExtractorTests(unittest.TestCase):
             json.dumps(second, ensure_ascii=False, sort_keys=True),
         )
 
+    def test_cached_formula_value_is_preserved_separately(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.xlsx"
+            self.make_book(path)
+
+            # openpyxl writes formulas without a cached result. Add a cached
+            # value to this synthetic fixture at the OOXML level, then verify
+            # that the extractor returns both representations separately.
+            with zipfile.ZipFile(path, "r") as source_zip:
+                entries = {name: source_zip.read(name) for name in source_zip.namelist()}
+            worksheet_xml = entries["xl/worksheets/sheet1.xml"]
+            formula_cell = b'<c r="A5"><f>1+1</f><v></v></c>'
+            cached_formula_cell = b'<c r="A5"><f>1+1</f><v>2</v></c>'
+            self.assertIn(formula_cell, worksheet_xml)
+            entries["xl/worksheets/sheet1.xml"] = worksheet_xml.replace(
+                formula_cell, cached_formula_cell, 1
+            )
+            cached_path = Path(directory) / "fixture-with-cache.xlsx"
+            with zipfile.ZipFile(cached_path, "w", compression=zipfile.ZIP_DEFLATED) as target_zip:
+                for name, content in entries.items():
+                    target_zip.writestr(name, content)
+            cached_path.replace(path)
+
+            formula_book = openpyxl.load_workbook(path, data_only=False)
+            values_book = openpyxl.load_workbook(path, data_only=True)
+            try:
+                self.assertEqual(formula_book["Dados"]["A5"].value, "=1+1")
+                self.assertEqual(values_book["Dados"]["A5"].value, 2)
+            finally:
+                formula_book.close()
+                values_book.close()
+
+            before = hashlib.sha256(path.read_bytes()).hexdigest()
+            result = extract_workbook(path)
+            after = hashlib.sha256(path.read_bytes()).hexdigest()
+
+        cells = {cell["address"]: cell for cell in result["sheets"][0]["cells"]}
+        self.assertEqual(before, after)
+        self.assertEqual(cells["A5"]["state"], "PRESENT")
+        self.assertEqual(cells["A5"]["formula"], "=1+1")
+        self.assertEqual(cells["A5"]["cached_value"], 2)
+        self.assertEqual(cells["A5"]["cached_data_type"], "n")
+
     def test_versioned_binary_fixture_hash_and_extraction(self):
         before = hashlib.sha256(FIXTURE_PATH.read_bytes()).hexdigest()
         result = extract_workbook(FIXTURE_PATH)
