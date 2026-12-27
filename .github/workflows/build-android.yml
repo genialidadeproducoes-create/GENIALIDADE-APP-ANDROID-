@@ -304,6 +304,10 @@ jobs:
         run: npm audit
       - name: Auditar dependências de produção
         run: npm audit --omit=dev
+      - name: Verificar compatibilidade de simple-plist e xcode
+        run: |
+          npm ls xcode simple-plist plist --all
+          node scripts/verify-plist-override-compat.cjs
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
       - name: Executar testes de integridade e acessibilidade
