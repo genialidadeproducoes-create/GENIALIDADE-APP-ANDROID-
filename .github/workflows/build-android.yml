@@ -323,7 +323,7 @@ jobs:
           path = Path("android/app/build.gradle")
           text = path.read_text(encoding="utf-8")
           if "applicationIdSuffix" in text:
-              if re.search(r'applicationIdSuffix\s+".preview"', text):
+              if re.search(r'applicationIdSuffix\s+"\.preview"', text):
                   raise SystemExit("Identidade Debug .preview já está configurada.")
               raise SystemExit("ApplicationIdSuffix inesperado; revisão manual necessária.")
 
