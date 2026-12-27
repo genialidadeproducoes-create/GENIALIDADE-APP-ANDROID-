@@ -279,7 +279,7 @@ jobs:
             reports/npm-audit-production.stderr
           if-no-files-found: warn
           retention-days: 30
-build-debug-preview:
+  build-debug-preview:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -323,20 +323,20 @@ build-debug-preview:
           path = Path("android/app/build.gradle")
           text = path.read_text(encoding="utf-8")
           if "applicationIdSuffix" in text:
-              if re.search(r'applicationIdSuffix\\s+["\\']\\.preview["\\']', text):
+              if re.search(r'applicationIdSuffix\s+".preview"', text):
                   raise SystemExit("Identidade Debug .preview já está configurada.")
               raise SystemExit("ApplicationIdSuffix inesperado; revisão manual necessária.")
 
-          build_types = re.search(r"\\bbuildTypes\\s*\\{", text)
+          build_types = re.search(r"\bbuildTypes\s*\{", text)
           if not build_types:
               raise SystemExit("Bloco buildTypes não encontrado.")
 
-          debug_block = re.search(r"\\bdebug\\s*\\{", text[build_types.end():])
+          debug_block = re.search(r"\bdebug\s*\{", text[build_types.end():])
           if debug_block:
               insert_at = build_types.end() + debug_block.end()
-              text = text[:insert_at] + '\\n            applicationIdSuffix ".preview"' + text[insert_at:]
+              text = text[:insert_at] + '\n            applicationIdSuffix ".preview"' + text[insert_at:]
           else:
-              insert = '\\n        debug {\\n            applicationIdSuffix ".preview"\\n        }'
+              insert = '\n        debug {\n            applicationIdSuffix ".preview"\n        }'
               text = text[:build_types.end()] + insert + text[build_types.end():]
 
           path.write_text(text, encoding="utf-8")
