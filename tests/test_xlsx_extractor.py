@@ -90,9 +90,15 @@ class ExtractorTests(unittest.TestCase):
             with zipfile.ZipFile(path, "r") as source_zip:
                 entries = {name: source_zip.read(name) for name in source_zip.namelist()}
             worksheet_xml = entries["xl/worksheets/sheet1.xml"]
-            formula_cell = b'<c r="A5"><f>1+1</f><v /></c>'
+            formula_prefix = b'<c r="A5"><f>1+1</f>'
+            formula_cell = None
+            for empty_value_tag in (b"<v></v>", b"<v />", b"<v/>"):
+                candidate = formula_prefix + empty_value_tag + b"</c>"
+                if candidate in worksheet_xml:
+                    formula_cell = candidate
+                    break
+            self.assertIsNotNone(formula_cell, "empty formula cache cell not found in fixture")
             cached_formula_cell = b'<c r="A5"><f>1+1</f><v>2</v></c>'
-            self.assertIn(formula_cell, worksheet_xml)
             entries["xl/worksheets/sheet1.xml"] = worksheet_xml.replace(
                 formula_cell, cached_formula_cell, 1
             )
