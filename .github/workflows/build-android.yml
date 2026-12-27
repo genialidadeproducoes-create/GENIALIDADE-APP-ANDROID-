@@ -2,7 +2,7 @@ name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, feat/canonical-source-evidence-links-v1, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
+    branches: [feat/evidence-agent-association-gate-v1, main, feat/canonical-source-evidence-links-v1, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
   push:
     paths:
       - 'index.html'
@@ -39,6 +39,7 @@ permissions:
   actions: read
 jobs:
   build-apk:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
@@ -278,3 +279,80 @@ jobs:
             reports/npm-audit-production.stderr
           if-no-files-found: warn
           retention-days: 30
+  build-debug-preview:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Preparar Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Instalar dependências
+        run: npm install
+      - name: Verificar sintaxe JavaScript
+        run: npm run check:syntax
+      - name: Executar testes de integridade e acessibilidade
+        run: npm run test:unit
+      - name: Auditar cobertura nacional do catálogo
+        env:
+          AUDIT_STRICT: "1"
+        run: npm run audit:catalog
+      - name: Preparar arquivos do aplicativo
+        run: npm run build:web
+      - name: Criar projeto Android
+        run: npx cap add android
+      - name: Sincronizar aplicativo
+        run: npx cap sync android
+      - name: Aplicar identidade isolada ao APK Debug
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/build.gradle")
+          text = path.read_text(encoding="utf-8")
+          if "applicationIdSuffix" in text:
+              if re.search(r'applicationIdSuffix\s+"\.preview"', text):
+                  raise SystemExit("Identidade Debug .preview já está configurada.")
+              raise SystemExit("ApplicationIdSuffix inesperado; revisão manual necessária.")
+
+          build_types = re.search(r"\bbuildTypes\s*\{", text)
+          if not build_types:
+              raise SystemExit("Bloco buildTypes não encontrado.")
+
+          debug_block = re.search(r"\bdebug\s*\{", text[build_types.end():])
+          if debug_block:
+              insert_at = build_types.end() + debug_block.end()
+              text = text[:insert_at] + '\n            applicationIdSuffix ".preview"' + text[insert_at:]
+          else:
+              insert = '\n        debug {\n            applicationIdSuffix ".preview"\n        }'
+              text = text[:build_types.end()] + insert + text[build_types.end():]
+
+          path.write_text(text, encoding="utf-8")
+          PY
+      - name: Compilar APK Debug de prévia
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=2 assembleDebug
+      - name: Confirmar identidade isolada do APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | tee reports-apk-identity.txt
+          grep -Fq "package: name='br.com.genialidadeproducoes.projetointegrado.preview'" reports-apk-identity.txt
+      - name: Disponibilizar artefato Debug somente para validação
+        uses: actions/upload-artifact@v7
+        with:
+          name: genialidade-producoes-android-debug-preview
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
