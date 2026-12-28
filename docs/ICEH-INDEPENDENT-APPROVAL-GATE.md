@@ -23,7 +23,7 @@ Minimum approval record:
 - `calculationHash`: SHA-256 of the reproducible calculation specification/memory reviewed.
 - `decision`: explicit enum; only `approved` can satisfy the gate.
 - `approvedAt`: ISO-8601 timestamp.
-- `reviewerIds`: at least two distinct authorized reviewers, including a methodological reviewer; no self-approval by the data author.
+- `reviewerIds`: at least two distinct authorized reviewers: one technical reviewer and a different methodological reviewer; no self-approval by the data author.
 - `reviewPolicyVersion`: version of the access-control/review policy.
 - `recordHash`: integrity hash over the canonical approval record.
 - `supersedesApprovalId`: optional link to a prior decision; never overwrite history.
@@ -91,3 +91,7 @@ A PR também contém `iceh-approval-gate.js` e `tests/iceh-approval-gate.test.js
 **Limite de segurança importante:** esta primeira camada não calcula SHA-256, não autentica usuários, não consulta por si só uma autoridade de papéis, não garante armazenamento append-only e não prova que `verifiedRecordHash`, `currentHashes` ou `authorizedReviewers` vieram de um serviço confiável. Esses valores são entradas fornecidas pelo chamador. Portanto, o módulo é uma validação isolada de contrato, não uma fronteira de segurança pronta para produção. Não deve ser conectado ao cálculo até existir adaptador confiável no backend/serviço de autorização, com hash recalculado, autenticação de revisores, trilha imutável e testes de integração/adversariais.
 
 O módulo não foi incluído no bundle web nem chamado pelo motor ICEH. Isso é intencional: evita aparentar segurança ou alterar o comportamento atual antes de a camada confiável existir.
+
+## Correção de revisão — segregação dos papéis
+
+A implementação isolada foi reforçada para impedir que a mesma pessoa cubra simultaneamente os papéis técnico e metodológico, mesmo que seu perfil contenha ambos. Há um teste negativo específico para essa tentativa de concentração de autoridade. A alteração ainda aguarda CI no novo commit e não está conectada ao cálculo.
