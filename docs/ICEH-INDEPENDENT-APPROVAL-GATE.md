@@ -108,3 +108,7 @@ A aprovação agora exige um identificador explícito para o vínculo entre a fo
 ## Resolução única do vínculo
 
 A validação isolada passou a receber a coleção de vínculos SRC–EVD e exige exatamente um registro ativo para o ID aprovado, com os mesmos IDs de fonte e evidência. Vínculo ausente, duplicado, revogado ou com endpoints divergentes é bloqueado. Essa verificação estrutural não autentica a origem da coleção nem substitui a resolução no armazenamento canônico; o backend confiável ainda deve fornecer a coleção diretamente do registro mestre e validar sua versão/hash.
+
+## Próxima camada: serviço confiável
+
+A especificação complementar `docs/ICEH-TRUSTED-APPROVAL-SERVICE-CONTRACT.md` define a fronteira de confiança necessária para autenticação, autorização independente, resolução canônica SRC–EVD, hashing no servidor, persistência transacional append-only, idempotência, concorrência e revogação/supersessão por eventos. Ela é uma especificação, não uma implementação nem evidência de que os recursos estejam configurados. A tecnologia de armazenamento e identidade permanece em aberto até auditoria do ambiente e aprovação explícita.
