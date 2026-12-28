@@ -13,14 +13,21 @@
   const expected=data.expected&&typeof data.expected==="object"?data.expected:{};
   const hashes=data.currentHashes&&typeof data.currentHashes==="object"?data.currentHashes:{};
   const reviewers=data.authorizedReviewers&&typeof data.authorizedReviewers==="object"?data.authorizedReviewers:{};
+  const now=Number.isFinite(data.now)?data.now:Date.now();
   if(!COMPONENTS.has(approval.componentId)||approval.componentId!==expected.componentId)problems.push("COMPONENTE_DIVERGENTE");
   for(const field of ["ruleId","ruleVersion","evidenceId","sourceId"]){
    if(!text(expected[field])||approval[field]!==expected[field])problems.push("REFERENCIA_"+field.toUpperCase()+"_DIVERGENTE");
   }
   if(approval.decision!=="approved")problems.push("DECISAO_NAO_APROVADA");
   if(approval.status!=="active")problems.push("APROVACAO_NAO_ATIVA");
-  if(!text(approval.approvedAt)||!Number.isFinite(Date.parse(approval.approvedAt)))problems.push("DATA_DE_APROVACAO_INVALIDA");
-  if(approval.expiresAt&&( !Number.isFinite(Date.parse(approval.expiresAt))||Date.parse(approval.expiresAt)<=Number(data.now||Date.now())))problems.push("APROVACAO_EXPIRADA");
+  const approvedAt=Date.parse(approval.approvedAt);
+  if(!text(approval.approvedAt)||!Number.isFinite(approvedAt))problems.push("DATA_DE_APROVACAO_INVALIDA");
+  else if(approvedAt>now)problems.push("DATA_DE_APROVACAO_NO_FUTURO");
+  if(approval.expiresAt){
+   const expiresAt=Date.parse(approval.expiresAt);
+   if(!Number.isFinite(expiresAt)||expiresAt<=now)problems.push("APROVACAO_EXPIRADA");
+   else if(Number.isFinite(approvedAt)&&expiresAt<=approvedAt)problems.push("VALIDADE_ANTERIOR_A_APROVACAO");
+  }
   if(approval.supersededBy||approval.withdrawnAt)problems.push("APROVACAO_SUPERADA_OU_REVOGADA");
   for(const field of ["inputHash","calculationHash"]){
    if(!HASH.test(String(approval[field]||""))||!HASH.test(String(hashes[field]||""))||approval[field]!==hashes[field])problems.push("HASH_"+field.toUpperCase()+"_DIVERGENTE");
