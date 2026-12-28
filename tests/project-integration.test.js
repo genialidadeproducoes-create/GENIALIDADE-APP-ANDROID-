@@ -416,3 +416,20 @@ test("ficha legada sem eventId pode usar catalogId coincidente no contexto selec
  assert.equal(extracted.matchedCount,1);
  assert.equal(extracted.components.F1.value,10);
 });
+
+
+test("eventId explicitamente vazio ou nulo não ativa fallback por catalogId",()=>{
+ const context={selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"};
+ for(const explicitEventId of ["",null]){
+  const studies=[{
+   eventId:explicitEventId,catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",
+   indicatorData:[{icehComponent:"F1",value:99,unit:"%",period:"2022",evidenceId:"ev-invalid",method:"Método",limitations:"Limite"}]
+  }];
+  const evidences=[{id:"ev-invalid",author:"Fonte",url:"https://example.org/ev-invalid",notes:"Limite"}];
+  const extracted=require("../project-integration.js").collectIcehComponents(
+   studies,evidences,icehIntegrity.getSpecification(),context
+  );
+  assert.equal(extracted.matchedCount,0);
+  assert.equal(extracted.missing.includes("F1"),true);
+ }
+});
