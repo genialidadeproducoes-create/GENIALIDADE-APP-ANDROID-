@@ -83,3 +83,11 @@ Passing this gate alone does not authorize a total ICEH score. All eleven compon
 - `RECONCILED_COMPONENT_RULES` remains empty.
 - No ICEH/ICEH* score is authorized by this specification.
 - This branch adds documentation only. It does not implement the registry, change runtime behavior, enable calculation, or publish a release.
+
+## Implementação isolada inicial — limites explícitos
+
+A PR também contém `iceh-approval-gate.js` e `tests/iceh-approval-gate.test.js`. O módulo valida a estrutura do registro, unicidade do ID, referências de componente/regra/SRC/EVD, hashes esperados, estado da aprovação, validade temporal e revisores distintos com papéis autorizados.
+
+**Limite de segurança importante:** esta primeira camada não calcula SHA-256, não autentica usuários, não consulta por si só uma autoridade de papéis, não garante armazenamento append-only e não prova que `verifiedRecordHash`, `currentHashes` ou `authorizedReviewers` vieram de um serviço confiável. Esses valores são entradas fornecidas pelo chamador. Portanto, o módulo é uma validação isolada de contrato, não uma fronteira de segurança pronta para produção. Não deve ser conectado ao cálculo até existir adaptador confiável no backend/serviço de autorização, com hash recalculado, autenticação de revisores, trilha imutável e testes de integração/adversariais.
+
+O módulo não foi incluído no bundle web nem chamado pelo motor ICEH. Isso é intencional: evita aparentar segurança ou alterar o comportamento atual antes de a camada confiável existir.
