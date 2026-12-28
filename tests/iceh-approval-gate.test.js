@@ -94,7 +94,7 @@ test("bloqueia validade anterior ou igual à data de aprovação",()=>{
 });
 test("bloqueia validade anterior à aprovação mesmo que ainda esteja no futuro",()=>{
  const data=fixture();data.approvalRegistry[0].approvedAt="2026-12-28T12:30:00Z";
- data.approvalRegistry[0].expiresAt="2026-12-28T12:45:00Z";
+ data.approvalRegistry[0].expiresAt="2026-12-28T12:15:00Z";
  data.now=Date.parse("2026-12-28T12:00:00Z");
  assert.ok(evaluateApproval(data).problems.includes("VALIDADE_ANTERIOR_A_APROVACAO"));
 });
