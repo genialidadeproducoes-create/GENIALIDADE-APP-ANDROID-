@@ -25,7 +25,7 @@
      scopedStudies=[];
     }else{
      scopedStudies=scopedStudies.filter(study=>{
-      const sameEvent=(study?.eventId===context.eventId)||(Boolean(context.catalogId)&&study?.catalogId===context.catalogId);
+      const sameEvent=study?.eventId?study.eventId===context.eventId:(Boolean(context.catalogId)&&study?.catalogId===context.catalogId);
       return sameEvent&&norm(study?.country)===selectedCountry&&norm(study?.periodLabel||study?.period)===selectedPeriod;
      });
     }
