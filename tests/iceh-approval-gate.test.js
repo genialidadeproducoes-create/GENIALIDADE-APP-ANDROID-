@@ -72,3 +72,14 @@ test("falha fechada quando registro de autorização está ausente",()=>{
  const data=fixture();data.authorizedReviewers={};
  assert.equal(evaluateApproval(data).approved,false);
 });
+
+test("exige revisores diferentes para os papéis técnico e metodológico",()=>{
+ const data=fixture();
+ data.approvalRegistry[0].reviewers=[
+  {reviewerId:"rev-dual",roles:["technical","methodological"]},
+  {reviewerId:"rev-other",roles:["technical"]}
+ ];
+ data.authorizedReviewers["rev-dual"]={active:true,roles:["technical","methodological"]};
+ data.authorizedReviewers["rev-other"]={active:true,roles:["technical"]};
+ assert.ok(evaluateApproval(data).problems.includes("PAPEIS_TECNICO_E_METODOLOGICO_EXIGEM_REVISORES_DISTINTOS"));
+});
