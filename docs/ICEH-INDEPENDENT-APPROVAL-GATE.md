@@ -37,7 +37,7 @@ The evaluator receives `approvalRegistry` as a separate input. For every compone
 
 1. Resolve exactly one approval record by `approvalId`; reject missing, duplicate, malformed, or ambiguous IDs.
 2. Verify `decision === "approved"` and that the approval is not withdrawn, expired, or superseded.
-3. Verify the component ID, adopted rule ID/version, evidence ID, source ID, and the independently resolved SRC–EVD relationship ID.
+3. Verify the component ID, adopted rule ID/version, evidence ID, source ID, and resolve exactly one active SRC–EVD relationship record with matching endpoints and relationship ID.
 4. Recompute the canonical input and calculation hashes from the current records; compare them to the approved hashes. Never trust a hash copied from the indicator.
 5. Verify reviewer identities and roles against an independently controlled authorization policy; require distinct reviewers and prohibit author self-approval.
 6. Verify the approval record hash and append-only history.
@@ -104,3 +104,7 @@ O contrato também rejeita aprovações com data futura e janelas de validade im
 ## Vínculo canônico SRC–EVD
 
 A aprovação agora exige um identificador explícito para o vínculo entre a fonte e a evidência, além da resolução independente do mesmo identificador no contexto atual. A presença isolada de SRC e EVD não basta para demonstrar que aquela fonte sustenta aquela evidência. O validador ainda recebe a confirmação da relação como entrada do chamador; a resolução confiável no repositório/backend permanece pendente.
+
+## Resolução única do vínculo
+
+A validação isolada passou a receber a coleção de vínculos SRC–EVD e exige exatamente um registro ativo para o ID aprovado, com os mesmos IDs de fonte e evidência. Vínculo ausente, duplicado, revogado ou com endpoints divergentes é bloqueado. Essa verificação estrutural não autentica a origem da coleção nem substitui a resolução no armazenamento canônico; o backend confiável ainda deve fornecer a coleção diretamente do registro mestre e validar sua versão/hash.
