@@ -1,0 +1,85 @@
+# ICEH — Independent Approval Gate (design specification)
+
+Status: implementation specification only; **not an authorization to enable calculation**.
+
+## Purpose
+
+Prevent an indicator record from approving itself. Fields stored on an indicator (including `normalized`, `validation`, `responsibleApprover`, `approvalDate`, `approvalVersion`, and `approvalReference`) are claims supplied with that record. They are not independent evidence that a methodological review occurred.
+
+The current ICEH engine must remain fail-closed. The adopted master currently has no reconciled component rules and `calculationEnabled=false`; this document does not change either condition.
+
+## Required data model
+
+Store approval decisions in a separate, append-only approval registry, not inside the indicator record.
+
+Minimum approval record:
+
+- `approvalId`: globally unique immutable ID.
+- `componentId`: exactly one of R1–R5 or F1–F6.
+- `ruleId` and `ruleVersion`: exact adopted rule/version.
+- `evidenceId`: canonical EVD ID; must resolve uniquely.
+- `sourceId`: canonical SRC ID; must resolve uniquely and be linked to the evidence.
+- `inputHash`: SHA-256 of canonicalized input data and provenance fields reviewed.
+- `calculationHash`: SHA-256 of the reproducible calculation specification/memory reviewed.
+- `decision`: explicit enum; only `approved` can satisfy the gate.
+- `approvedAt`: ISO-8601 timestamp.
+- `reviewerIds`: at least two distinct authorized reviewers, including a methodological reviewer; no self-approval by the data author.
+- `reviewPolicyVersion`: version of the access-control/review policy.
+- `recordHash`: integrity hash over the canonical approval record.
+- `supersedesApprovalId`: optional link to a prior decision; never overwrite history.
+
+The registry must retain rejected, withdrawn, superseded, and expired decisions. No secret, credential, personal contact data, or authentication token belongs in this record.
+
+## Evaluation contract
+
+The evaluator receives `approvalRegistry` as a separate input. For every component it must:
+
+1. Resolve exactly one approval record by `approvalId`; reject missing, duplicate, malformed, or ambiguous IDs.
+2. Verify `decision === "approved"` and that the approval is not withdrawn, expired, or superseded.
+3. Verify the component ID, adopted rule ID/version, evidence ID, and source/evidence relationship.
+4. Recompute the canonical input and calculation hashes from the current records; compare them to the approved hashes. Never trust a hash copied from the indicator.
+5. Verify reviewer identities and roles against an independently controlled authorization policy; require distinct reviewers and prohibit author self-approval.
+6. Verify the approval record hash and append-only history.
+7. Reject the approval if any reviewed input, evidence, source, unit, period, method, transformation, normalization, limits, or calculation specification changed.
+8. Keep the component blocked if any check fails. Do not fall back to `validation="Validado"` or `normalized=true`.
+
+A UI label such as “Validado” is display-only and must be derived from a successful registry resolution. It must never be accepted as an authorization input.
+
+## Required negative tests
+
+- All indicator-level approval fields populated, but no registry entry: blocked.
+- A forged `approvalReference` or `approvalId`: blocked.
+- Duplicate approval IDs: blocked.
+- Approval for another component, evidence, source, period, or rule version: blocked.
+- Approval hash does not match current input: blocked.
+- Evidence/source relationship changed after approval: blocked.
+- Author is also sole approver: blocked.
+- Reviewer is not authorized or reviewer identities are not distinct: blocked.
+- Approval withdrawn, expired, superseded, or record hash invalid: blocked.
+- Registry unavailable or unreadable: blocked (fail closed).
+
+## Required positive-path tests (only after rule adoption)
+
+A component may pass this gate only when:
+- its rule is formally adopted and calculation is explicitly enabled by the project authority;
+- the registry record is unique, approved, current, and integrity-verified;
+- reviewers satisfy the independently controlled policy;
+- all canonical identifiers and hashes match the current inputs;
+- all other existing ICEH data-quality and master-version checks pass.
+
+Passing this gate alone does not authorize a total ICEH score. All eleven component rules, formula specifications, units, directions, scales, limits, normalization methods, overlap treatment, and reproducibility tests must separately be reconciled and approved.
+
+## Migration and compatibility
+
+- Preserve all existing indicator-level approval-like fields as historical claims; do not silently delete or reinterpret them.
+- Do not auto-migrate those claims into approval records.
+- Existing records without a verified registry entry remain pending.
+- Do not change original XLSX workbooks, weights, formulas, source values, or master registry as part of this gate.
+- Any future implementation must be introduced behind tests and a feature gate, with a migration report and rollback plan.
+
+## Current status and non-goals
+
+- The current master continues to declare `calculationEnabled=false`.
+- `RECONCILED_COMPONENT_RULES` remains empty.
+- No ICEH/ICEH* score is authorized by this specification.
+- This branch adds documentation only. It does not implement the registry, change runtime behavior, enable calculation, or publish a release.
