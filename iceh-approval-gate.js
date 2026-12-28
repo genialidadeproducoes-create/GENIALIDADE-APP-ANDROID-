@@ -18,6 +18,7 @@
   for(const field of ["ruleId","ruleVersion","evidenceId","sourceId"]){
    if(!text(expected[field])||approval[field]!==expected[field])problems.push("REFERENCIA_"+field.toUpperCase()+"_DIVERGENTE");
   }
+  if(!text(expected.evidenceSourceLinkId)||approval.evidenceSourceLinkId!==expected.evidenceSourceLinkId||data.verifiedEvidenceSourceLinkId!==expected.evidenceSourceLinkId)problems.push("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO");
   if(approval.decision!=="approved")problems.push("DECISAO_NAO_APROVADA");
   if(approval.status!=="active")problems.push("APROVACAO_NAO_ATIVA");
   const approvedAt=Date.parse(approval.approvedAt);
