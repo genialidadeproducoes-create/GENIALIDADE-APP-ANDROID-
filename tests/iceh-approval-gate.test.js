@@ -10,7 +10,7 @@ function fixture(){
   reviewers:[{reviewerId:"rev-tech",roles:["technical"]},{reviewerId:"rev-method",roles:["methodological"]}]};
  return {approvalId:"APR-1",approvalRegistry:[approval],expected:{componentId:"R1",ruleId:"RULE-R1",
   ruleVersion:"1.0",evidenceId:"EVD-1",sourceId:"SRC-1",evidenceSourceLinkId:"REL-1",calculationAuthorId:"author"},
-  currentHashes:{inputHash:hash,calculationHash:calcHash},verifiedRecordHash:recordHash,verifiedEvidenceSourceLinkId:"REL-1",
+  currentHashes:{inputHash:hash,calculationHash:calcHash},verifiedRecordHash:recordHash,verifiedEvidenceSourceLinkId:"REL-1",evidenceSourceLinks:[{relationId:"REL-1",sourceId:"SRC-1",evidenceId:"EVD-1",status:"active"}],
   authorizedReviewers:{"rev-tech":{active:true,roles:["technical"]},"rev-method":{active:true,roles:["methodological"]}},
   now:Date.parse("2026-12-28T13:00:00Z")};
 }
@@ -99,9 +99,15 @@ test("bloqueia validade anterior à aprovação mesmo que ainda esteja no futuro
  assert.ok(evaluateApproval(data).problems.includes("VALIDADE_ANTERIOR_A_APROVACAO"));
 });
 
-test("bloqueia vínculo fonte-evidência ausente ou divergente",()=>{
+test("bloqueia vínculo fonte-evidência ausente, duplicado ou divergente",()=>{
  const missing=fixture();missing.verifiedEvidenceSourceLinkId=null;
  assert.ok(evaluateApproval(missing).problems.includes("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO"));
  const mismatch=fixture();mismatch.approvalRegistry[0].evidenceSourceLinkId="REL-OTHER";
  assert.ok(evaluateApproval(mismatch).problems.includes("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO"));
+ const duplicate=fixture();duplicate.evidenceSourceLinks.push({...duplicate.evidenceSourceLinks[0]});
+ assert.ok(evaluateApproval(duplicate).problems.includes("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO"));
+ const wrongEndpoints=fixture();wrongEndpoints.evidenceSourceLinks[0].sourceId="SRC-OTHER";
+ assert.ok(evaluateApproval(wrongEndpoints).problems.includes("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO"));
+ const inactive=fixture();inactive.evidenceSourceLinks[0].status="withdrawn";
+ assert.ok(evaluateApproval(inactive).problems.includes("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO"));
 });
