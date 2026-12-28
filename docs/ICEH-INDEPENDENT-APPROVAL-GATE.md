@@ -95,3 +95,7 @@ O módulo não foi incluído no bundle web nem chamado pelo motor ICEH. Isso é 
 ## Correção de revisão — segregação dos papéis
 
 A implementação isolada foi reforçada para impedir que a mesma pessoa cubra simultaneamente os papéis técnico e metodológico, mesmo que seu perfil contenha ambos. Há um teste negativo específico para essa tentativa de concentração de autoridade. A alteração ainda aguarda CI no novo commit e não está conectada ao cálculo.
+
+## Validação temporal adicional
+
+O contrato também rejeita aprovações com data futura e janelas de validade impossíveis (expiração anterior ou igual à aprovação). O relógio informado ao validador continua sendo parâmetro de teste fornecido pelo chamador; em produção, deve vir de serviço confiável, e a autoridade temporal não é estabelecida por este módulo isolado.
