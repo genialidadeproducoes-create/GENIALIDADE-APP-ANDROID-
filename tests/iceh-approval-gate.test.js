@@ -5,12 +5,12 @@ const {evaluateApproval}=require("../iceh-approval-gate.js");
 const hash="a".repeat(64),calcHash="b".repeat(64),recordHash="c".repeat(64);
 function fixture(){
  const approval={approvalId:"APR-1",componentId:"R1",ruleId:"RULE-R1",ruleVersion:"1.0",
-  evidenceId:"EVD-1",sourceId:"SRC-1",inputHash:hash,calculationHash:calcHash,
+  evidenceId:"EVD-1",sourceId:"SRC-1",evidenceSourceLinkId:"REL-1",inputHash:hash,calculationHash:calcHash,
   recordHash,decision:"approved",status:"active",approvedAt:"2026-12-28T12:00:00Z",
   reviewers:[{reviewerId:"rev-tech",roles:["technical"]},{reviewerId:"rev-method",roles:["methodological"]}]};
  return {approvalId:"APR-1",approvalRegistry:[approval],expected:{componentId:"R1",ruleId:"RULE-R1",
-  ruleVersion:"1.0",evidenceId:"EVD-1",sourceId:"SRC-1",calculationAuthorId:"author"},
-  currentHashes:{inputHash:hash,calculationHash:calcHash},verifiedRecordHash:recordHash,
+  ruleVersion:"1.0",evidenceId:"EVD-1",sourceId:"SRC-1",evidenceSourceLinkId:"REL-1",calculationAuthorId:"author"},
+  currentHashes:{inputHash:hash,calculationHash:calcHash},verifiedRecordHash:recordHash,verifiedEvidenceSourceLinkId:"REL-1",
   authorizedReviewers:{"rev-tech":{active:true,roles:["technical"]},"rev-method":{active:true,roles:["methodological"]}},
   now:Date.parse("2026-12-28T13:00:00Z")};
 }
@@ -97,4 +97,11 @@ test("bloqueia validade anterior à aprovação mesmo que ainda esteja no futuro
  data.approvalRegistry[0].expiresAt="2026-12-28T12:45:00Z";
  data.now=Date.parse("2026-12-28T12:00:00Z");
  assert.ok(evaluateApproval(data).problems.includes("VALIDADE_ANTERIOR_A_APROVACAO"));
+});
+
+test("bloqueia vínculo fonte-evidência ausente ou divergente",()=>{
+ const missing=fixture();missing.verifiedEvidenceSourceLinkId=null;
+ assert.ok(evaluateApproval(missing).problems.includes("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO"));
+ const mismatch=fixture();mismatch.approvalRegistry[0].evidenceSourceLinkId="REL-OTHER";
+ assert.ok(evaluateApproval(mismatch).problems.includes("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO"));
 });
