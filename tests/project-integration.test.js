@@ -387,3 +387,32 @@ test("candidatura manual consistente complementa metadados sem esconder evidênc
  assert.equal(result.iceh.rejectedCandidates.length,0);
  assert.equal(result.iceh.linkedEvidenceComponentCount,1);
 });
+
+
+test("a ficha com eventId divergente não entra só por compartilhar catalogId",()=>{
+ const studies=[{
+  eventId:"event-2",catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",
+  indicatorData:[{icehComponent:"F1",value:99,unit:"%",period:"2022",evidenceId:"ev-other",method:"Método",limitations:"Limite"}]
+ }];
+ const evidences=[{id:"ev-other",author:"Fonte",url:"https://example.org/ev-other",notes:"Limite"}];
+ const context={selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"};
+ const extracted=require("../project-integration.js").collectIcehComponents(
+  studies,evidences,icehIntegrity.getSpecification(),context
+ );
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("F1"),true);
+});
+
+test("ficha legada sem eventId pode usar catalogId coincidente no contexto selecionado",()=>{
+ const studies=[{
+  catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",
+  indicatorData:[{icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-legacy",method:"Método",limitations:"Limite"}]
+ }];
+ const evidences=[{id:"ev-legacy",author:"Fonte",url:"https://example.org/ev-legacy",notes:"Limite"}];
+ const context={selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"};
+ const extracted=require("../project-integration.js").collectIcehComponents(
+  studies,evidences,icehIntegrity.getSpecification(),context
+ );
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.F1.value,10);
+});
