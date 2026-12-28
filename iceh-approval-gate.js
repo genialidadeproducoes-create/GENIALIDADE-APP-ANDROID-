@@ -18,7 +18,14 @@
   for(const field of ["ruleId","ruleVersion","evidenceId","sourceId"]){
    if(!text(expected[field])||approval[field]!==expected[field])problems.push("REFERENCIA_"+field.toUpperCase()+"_DIVERGENTE");
   }
-  if(!text(expected.evidenceSourceLinkId)||approval.evidenceSourceLinkId!==expected.evidenceSourceLinkId||data.verifiedEvidenceSourceLinkId!==expected.evidenceSourceLinkId)problems.push("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO");
+  const relationId=expected.evidenceSourceLinkId;
+  const relations=Array.isArray(data.evidenceSourceLinks)?data.evidenceSourceLinks:[];
+  const relationMatches=relations.filter(item=>item&&item.relationId===relationId);
+  if(!text(relationId)||approval.evidenceSourceLinkId!==relationId||relationMatches.length!==1||
+   relationMatches[0].sourceId!==approval.sourceId||relationMatches[0].evidenceId!==approval.evidenceId||
+   relationMatches[0].status!=="active"||data.verifiedEvidenceSourceLinkId!==relationId){
+   problems.push("VINCULO_FONTE_E_EVIDENCIA_NAO_VERIFICADO");
+  }
   if(approval.decision!=="approved")problems.push("DECISAO_NAO_APROVADA");
   if(approval.status!=="active")problems.push("APROVACAO_NAO_ATIVA");
   const approvedAt=Date.parse(approval.approvedAt);
