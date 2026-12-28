@@ -83,3 +83,18 @@ test("exige revisores diferentes para os papéis técnico e metodológico",()=>{
  data.authorizedReviewers["rev-other"]={active:true,roles:["technical"]};
  assert.ok(evaluateApproval(data).problems.includes("PAPEIS_TECNICO_E_METODOLOGICO_EXIGEM_REVISORES_DISTINTOS"));
 });
+
+test("bloqueia aprovação datada no futuro",()=>{
+ const data=fixture();data.approvalRegistry[0].approvedAt="2026-12-28T14:00:00Z";
+ assert.ok(evaluateApproval(data).problems.includes("DATA_DE_APROVACAO_NO_FUTURO"));
+});
+test("bloqueia validade anterior ou igual à data de aprovação",()=>{
+ const data=fixture();data.approvalRegistry[0].expiresAt="2026-12-28T12:00:00Z";
+ assert.ok(evaluateApproval(data).problems.includes("APROVACAO_EXPIRADA"));
+});
+test("bloqueia validade anterior à aprovação mesmo que ainda esteja no futuro",()=>{
+ const data=fixture();data.approvalRegistry[0].approvedAt="2026-12-28T12:30:00Z";
+ data.approvalRegistry[0].expiresAt="2026-12-28T12:45:00Z";
+ data.now=Date.parse("2026-12-28T12:00:00Z");
+ assert.ok(evaluateApproval(data).problems.includes("VALIDADE_ANTERIOR_A_APROVACAO"));
+});
