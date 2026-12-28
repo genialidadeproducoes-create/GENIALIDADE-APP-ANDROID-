@@ -31,13 +31,17 @@
   if(ids.length<2||new Set(ids).size!==ids.length)problems.push("REVISORES_NAO_DISTINTOS_OU_INSUFICIENTES");
   const authorId=expected.calculationAuthorId;
   if(authorId&&ids.includes(authorId))problems.push("AUTOAPROVACAO_PROIBIDA");
-  const requiredRoles=["technical","methodological"];
-  for(const role of requiredRoles){
-   const authorized=list.some(item=>{
+  const reviewerForRole={};
+  for(const role of ["technical","methodological"]){
+   const authorized=list.filter(item=>{
     const profile=reviewers[item&&item.reviewerId];
-    return profile&&profile.active===true&&Array.isArray(profile.roles)&&profile.roles.includes(role)&&item.roles&&item.roles.includes(role);
+    return profile&&profile.active===true&&Array.isArray(profile.roles)&&profile.roles.includes(role)&&Array.isArray(item.roles)&&item.roles.includes(role);
    });
-   if(!authorized)problems.push("REVISOR_AUTORIZADO_AUSENTE_"+role.toUpperCase());
+   if(!authorized.length)problems.push("REVISOR_AUTORIZADO_AUSENTE_"+role.toUpperCase());
+   else reviewerForRole[role]=authorized[0].reviewerId;
+  }
+  if(reviewerForRole.technical&&reviewerForRole.methodological&&reviewerForRole.technical===reviewerForRole.methodological){
+   problems.push("PAPEIS_TECNICO_E_METODOLOGICO_EXIGEM_REVISORES_DISTINTOS");
   }
   if(problems.length)return {status:"BLOQUEADO_APROVACAO_INVALIDA",approved:false,problems};
   return {status:"APROVACAO_INDEPENDENTE_VERIFICADA",approved:true,approvalId:id,componentId:approval.componentId};
