@@ -190,7 +190,7 @@ jobs:
       - name: Auditar manifesto, compatibilidade e alinhamento do APK
         if: success()
         run: |
-          APK="dist/GENIALIDADE-ICEH-TESTE-ISOLADO.apk"
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
           mkdir -p reports
           {
             echo "Diagnóstico técnico de instalação Android"
@@ -222,7 +222,7 @@ jobs:
           profile: pixel_2
           script: |
             set +e
-            adb install -r dist/GENIALIDADE-ICEH-TESTE-ISOLADO.apk > reports/android-emulator-install.txt 2>&1
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk > reports/android-emulator-install.txt 2>&1
             result=$?
             echo "adb_install_exit_code=$result" >> reports/android-emulator-install.txt
             adb shell getprop ro.build.version.release >> reports/android-emulator-install.txt 2>&1
