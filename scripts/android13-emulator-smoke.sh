@@ -17,6 +17,34 @@ capture_failure_diagnostics() {
   fi
   return "$status"
 }
+diagnostic_failure() {
+  local message="$1"
+  echo "$message" >&2
+  {
+    echo "reason=$message"
+    echo "captured_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "package=$ANDROID_TEST_PACKAGE"
+    echo
+    echo "ADB devices:"
+    adb devices -l || true
+    echo
+    echo "App process:"
+    adb shell pidof "$ANDROID_TEST_PACKAGE" || true
+    echo
+    echo "Resolved launcher activity:"
+    cat "$REPORT_DIR/android-resolved-activity.txt" 2>/dev/null || true
+  } > "$REPORT_DIR/android-launch-failure-summary.txt" 2>&1
+  adb shell dumpsys activity activities > "$REPORT_DIR/android-activity-state.txt" 2>&1 || true
+  adb shell dumpsys activity top > "$REPORT_DIR/android-resumed-activity.txt" 2>&1 || true
+  adb shell dumpsys window windows > "$REPORT_DIR/android-window-state.txt" 2>&1 || true
+  adb logcat -d -v threadtime > "$REPORT_DIR/android-logcat-launch-failure.txt" 2>&1 || true
+  if adb exec-out screencap -p > "$REPORT_DIR/android13-app-screen.png" 2>/dev/null; then
+    echo "screenshot=captured" >> "$REPORT_DIR/android-launch-failure-summary.txt"
+  else
+    echo "screenshot=unavailable" >> "$REPORT_DIR/android-launch-failure-summary.txt"
+  fi
+}
+
 restore_network() {
   adb shell svc wifi enable >/dev/null 2>&1 || true
   adb shell svc data enable >/dev/null 2>&1 || true
@@ -41,18 +69,19 @@ echo "package_presence_check_exit_code=0" >> "$REPORT_DIR/android-emulator-insta
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$ANDROID_TEST_PACKAGE" > "$REPORT_DIR/android-resolved-activity.txt" 2>&1
 cat "$REPORT_DIR/android-resolved-activity.txt"
 if ! grep -q '/' "$REPORT_DIR/android-resolved-activity.txt"; then
-  echo "ERRO: Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."
+  diagnostic_failure "Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."
   exit 1
 fi
 
 adb logcat -c
 if ! adb shell am start -W -n "$ANDROID_TEST_PACKAGE/.MainActivity" > "$REPORT_DIR/android-app-launch.txt" 2>&1; then
   cat "$REPORT_DIR/android-app-launch.txt"
+  diagnostic_failure "adb am start -W falhou ao abrir a atividade do aplicativo."
   exit 1
 fi
 cat "$REPORT_DIR/android-app-launch.txt"
 if ! grep -q 'Status: ok' "$REPORT_DIR/android-app-launch.txt"; then
-  echo "ERRO: am start explícito não confirmou Status: ok."
+  diagnostic_failure "am start explícito não confirmou Status: ok; revisar process, activity, window, logcat e screenshot."
   exit 1
 fi
 
