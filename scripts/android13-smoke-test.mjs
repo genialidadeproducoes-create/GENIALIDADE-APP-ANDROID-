@@ -19,8 +19,15 @@ function captureScreen(name) {
   const bytes = execFileSync('adb', ['exec-out', 'screencap', '-p'], { encoding: 'buffer', timeout: 15000, maxBuffer: 16 * 1024 * 1024 });
   fs.writeFileSync(REPORT_DIR + '/' + name + '.png', bytes);
 }
+function saveCheckpoint(stage) {
+  report.currentStage = stage;
+  report.updatedAt = new Date().toISOString();
+  fs.mkdirSync(REPORT_DIR, { recursive: true });
+  fs.writeFileSync(REPORT_DIR + '/android13-functional-smoke.json', JSON.stringify(report, null, 2) + '\\n');
+}
 function record(name, result, details = {}) {
   report.tests.push({ name, result, details, at: new Date().toISOString() });
+  saveCheckpoint(name);
 }
 async function waitFor(description, operation, timeoutMs = 45000, intervalMs = 500) {
   const deadline = Date.now() + timeoutMs;
@@ -147,7 +154,9 @@ async function main() {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   const marker = 'ANDROID13-CI-' + Date.now();
   report.marker = marker;
+  saveCheckpoint('inicializado');
 
+  saveCheckpoint('conectando-webview-online');
   const online = await connectDevTools();
   try {
     const screens = await online.evaluate(screenExpression);
@@ -161,6 +170,7 @@ async function main() {
     captureScreen('android13-online-screen');
   } finally { try { online.ws.close(); } catch {} }
 
+  saveCheckpoint('preparando-reabertura-apos-force-stop');
   adb(['shell', 'am', 'force-stop', PACKAGE]);
   await sleep(1200);
   adb(['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1']);
@@ -175,6 +185,7 @@ async function main() {
     captureScreen('android13-relaunch-screen');
   } finally { try { relaunched.ws.close(); } catch {} }
 
+  saveCheckpoint('preparando-validacao-offline');
   adb(['shell', 'svc', 'wifi', 'disable']);
   adb(['shell', 'svc', 'data', 'disable']);
   adb(['shell', 'am', 'force-stop', PACKAGE]);
