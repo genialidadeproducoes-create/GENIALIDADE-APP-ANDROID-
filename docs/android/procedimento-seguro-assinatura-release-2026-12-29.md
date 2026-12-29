@@ -109,3 +109,12 @@ A instalação existente só poderá ser alterada após validação, backup e au
 - Instalação limpa em aparelho de teste: **pendente**.
 - Compatibilidade de atualização e preservação de dados: **pendente**.
 - Instalação atual, PR e produção: **não alterados por este procedimento**.
+
+
+## ADENDO — decisão operacional de 29/12/2026
+
+O procedimento local descrito acima é uma referência técnica, **não uma instrução para execução pelo proprietário neste momento**. O proprietário informou que não dispõe de ambiente seguro para gerar e guardar a chave nos celulares ou na conta atualmente disponíveis.
+
+Prevalece a arquitetura documentada em `docs/android/arquitetura-assinatura-autorizada-sem-chave-local-2026-12-29.md`: avaliar assinatura gerenciada com chave não exportável em HSM/KMS, autenticação federada, aprovação humana e verificação de APK v2/v3. Não criar JKS neste ambiente, não colocar chave privada em segredos estáticos do GitHub e não provisionar serviços pagos sem autorização.
+
+Até essa arquitetura ser avaliada e aprovada, Release permanece bloqueado. Desenvolvimento, auditorias e testes Debug isolados podem continuar. A instalação atual e produção devem permanecer intactas.
