@@ -240,29 +240,28 @@ jobs:
           emulator-boot-timeout: 900
           target: google_apis
           script: |
-            set -euo pipefail
+            set -eu
             TEST_PACKAGE="$ANDROID_TEST_PACKAGE"
             APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk"
             mkdir -p reports
             adb devices -l > reports/android-emulator-devices.txt 2>&1
             adb shell getprop ro.build.version.release > reports/android-emulator-install.txt 2>&1
             adb shell getprop ro.build.version.sdk >> reports/android-emulator-install.txt 2>&1
-            adb install -r "$APK" | tee -a reports/android-emulator-install.txt
+            adb install -r "$APK" > reports/android-adb-install.txt 2>&1
+            cat reports/android-adb-install.txt | tee -a reports/android-emulator-install.txt
+            grep -F "Success" reports/android-adb-install.txt
             echo "adb_install_exit_code=0" >> reports/android-emulator-install.txt
-            adb shell pm path "$TEST_PACKAGE" | tee -a reports/android-emulator-install.txt
+            adb shell pm path "$TEST_PACKAGE" > reports/android-package-path.txt 2>&1
+            cat reports/android-package-path.txt | tee -a reports/android-emulator-install.txt
+            grep -F "package:" reports/android-package-path.txt
             echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt
             adb logcat -c
-            if adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$TEST_PACKAGE" > reports/android-app-launch.txt 2>&1; then
-              echo "app_launch_command_exit_code=0" >> reports/android-emulator-install.txt
-            else
-              launch_result=$?
-              adb logcat -d -v threadtime > reports/android-logcat-launch-failure.txt 2>&1 || true
-              cat reports/android-app-launch.txt
-              exit "$launch_result"
-            fi
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$TEST_PACKAGE" > reports/android-app-launch.txt 2>&1
+            cat reports/android-app-launch.txt
+            echo "app_launch_command_exit_code=0" >> reports/android-emulator-install.txt
             sleep 5
             node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
-            adb logcat -d -v threadtime > reports/android13-logcat-after.txt 2>&1 || true
+            adb logcat -d -v threadtime > reports/android13-logcat-after.txt 2>&1
             adb devices -l > reports/android-emulator-devices-after.txt 2>&1
             echo "android13_functional_smoke=passed" >> reports/android-emulator-install.txt
             cat reports/android-emulator-install.txt
@@ -292,6 +291,8 @@ jobs:
             reports/android-emulator-state.txt
             reports/android-app-process.txt
             reports/android-app-launch.txt
+            reports/android-adb-install.txt
+            reports/android-package-path.txt
             reports/android-activity-state.txt
             reports/android-window-state.txt
             reports/android-resumed-activity.txt
