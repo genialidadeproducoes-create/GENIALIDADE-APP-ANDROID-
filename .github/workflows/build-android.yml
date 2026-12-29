@@ -36,6 +36,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Baixar código
         uses: actions/checkout@v7
@@ -214,14 +215,22 @@ jobs:
             sha256sum "$APK"
           } | tee reports/android-install-diagnostics.txt
       - name: Testar instalação em emulador Android 13 (API 33)
+        id: emulator
         if: success()
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data
+          disable-animations: true
+          cores: 2
+          timeout: 600
           script: |
             set +e
+            mkdir -p reports
+            adb devices -l > reports/android-emulator-devices.txt 2>&1
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk > reports/android-emulator-install.txt 2>&1
             result=$?
             echo "adb_install_exit_code=$result" >> reports/android-emulator-install.txt
@@ -229,6 +238,20 @@ jobs:
             adb shell getprop ro.build.version.sdk >> reports/android-emulator-install.txt 2>&1
             cat reports/android-emulator-install.txt
             exit 0
+      - name: Registrar estado do emulador mesmo em falha
+        if: always()
+        env:
+          EMULATOR_OUTCOME: ${{ steps.emulator.outcome }}
+        run: |
+          mkdir -p reports
+          {
+            echo "Resultado da etapa do emulador: $EMULATOR_OUTCOME"
+            echo "Commit: $GITHUB_SHA"
+            echo "Dispositivos ADB visíveis após a etapa:"
+            adb devices -l || true
+            echo "Processos de emulador:"
+            pgrep -af 'emulator|qemu' || true
+          } | tee reports/android-emulator-state.txt
       - name: Publicar diagnóstico técnico de instalação
         if: always()
         uses: actions/upload-artifact@v7
@@ -237,15 +260,18 @@ jobs:
           path: |
             reports/android-install-diagnostics.txt
             reports/android-emulator-install.txt
+            reports/android-emulator-devices.txt
+            reports/android-emulator-state.txt
           if-no-files-found: warn
           retention-days: 30
       - name: Preparar nome claro do APK de teste
-        if: success()
+        if: success() && steps.emulator.outcome == 'success'
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/GENIALIDADE-ICEH-TESTE-ISOLADO.apk
           sha256sum dist/GENIALIDADE-ICEH-TESTE-ISOLADO.apk | tee reports/android-apk-sha256.txt
       - name: Disponibilizar APK para download
+        if: success() && steps.emulator.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: GENIALIDADE-ICEH-TESTE-ISOLADO-APK
