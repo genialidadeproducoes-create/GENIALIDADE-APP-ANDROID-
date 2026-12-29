@@ -46,9 +46,10 @@ async function connectDevTools() {
     const values = adb(['shell', 'pidof', PACKAGE]).split(/\s+/).filter(Boolean);
     return values.length ? values : null;
   });
-  const unix = adb(['shell', 'cat', '/proc/net/unix']);
-  const socketName = pids.map(pid => 'webview_devtools_remote_' + pid).find(name => unix.includes(name));
-  if (!socketName) throw new Error('Socket de depuração do WebView não encontrado para os PIDs: ' + pids.join(','));
+  const socketName = await waitFor('socket de depuração do WebView', () => {
+    const unix = adb(['shell', 'cat', '/proc/net/unix']);
+    return pids.map(pid => 'webview_devtools_remote_' + pid).find(name => unix.includes(name)) || null;
+  }, 45000, 500);
   try { adb(['forward', '--remove', 'tcp:' + PORT]); } catch {}
   adb(['forward', 'tcp:' + PORT, 'localabstract:' + socketName]);
   const page = await waitFor('alvo DevTools do WebView', async () => {
