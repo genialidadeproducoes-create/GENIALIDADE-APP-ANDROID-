@@ -127,7 +127,7 @@ jobs:
           }
           config.appId = testId;
           config.appName = "GENIALIDADE ICEH - TESTE ISOLADO";
-          fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\\n");
+          fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
           fs.mkdirSync("reports", { recursive: true });
           fs.writeFileSync("reports/android-test-identity.txt", [
             "Build: APK Debug isolado para teste de instalação",
@@ -136,7 +136,7 @@ jobs:
             "Nome exibido: " + config.appName,
             "Alteração aplicada somente ao workspace temporário do CI.",
             "Não é Release e não substitui nem atualiza o aplicativo oficial."
-          ].join("\\n") + "\\n");
+          ].join("\n") + "\n");
           NODE
       - name: Criar projeto Android
         run: npx cap add android
