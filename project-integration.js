@@ -15,21 +15,19 @@
  function collectIcehComponents(countryStudies,evidences,specification,context){
   const expected=new Set(list(specification?.components).map(item=>item.id));
   let scopedStudies=list(countryStudies);
-  if(isObject(context)){
-   if(context.selected!==true){
+  if(!isObject(context)||context.selected!==true){
+   scopedStudies=[];
+  }else{
+   const norm=value=>typeof value==="string"?value.normalize("NFKC").trim().toLocaleLowerCase("pt-BR"):"";
+   const selectedCountry=norm(context.country),selectedPeriod=norm(context.period);
+   if(!context.eventId||!selectedCountry||!selectedPeriod){
     scopedStudies=[];
    }else{
-    const norm=value=>typeof value==="string"?value.normalize("NFKC").trim().toLocaleLowerCase("pt-BR"):"";
-    const selectedCountry=norm(context.country),selectedPeriod=norm(context.period);
-    if(!context.eventId||!selectedCountry||!selectedPeriod){
-     scopedStudies=[];
-    }else{
-     scopedStudies=scopedStudies.filter(study=>{
-      const hasEventId=isObject(study)&&Object.prototype.hasOwnProperty.call(study,"eventId");
-      const sameEvent=hasEventId?study.eventId===context.eventId:(Boolean(context.catalogId)&&study?.catalogId===context.catalogId);
-      return sameEvent&&norm(study?.country)===selectedCountry&&norm(study?.periodLabel||study?.period)===selectedPeriod;
-     });
-    }
+    scopedStudies=scopedStudies.filter(study=>{
+     const hasEventId=isObject(study)&&Object.prototype.hasOwnProperty.call(study,"eventId");
+     const sameEvent=hasEventId?study.eventId===context.eventId:(Boolean(context.catalogId)&&study?.catalogId===context.catalogId);
+     return sameEvent&&norm(study?.country)===selectedCountry&&norm(study?.periodLabel||study?.period)===selectedPeriod;
+    });
    }
   }
   const evidenceGroups=new Map();
