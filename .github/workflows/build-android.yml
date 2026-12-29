@@ -111,6 +111,33 @@ jobs:
         run: npm run audit:catalog
       - name: Preparar arquivos do aplicativo
         run: npm run build:web
+      # O APK de teste usa um identificador isolado e um nome explícito.
+      # A alteração é feita somente no workspace temporário do GitHub Actions;
+      # capacitor.config.json versionado permanece com o applicationId oficial.
+      - name: Isolar identidade do APK de teste
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const file = "capacitor.config.json";
+          const config = JSON.parse(fs.readFileSync(file, "utf8"));
+          const officialId = "br.com.genialidadeproducoes.projetointegrado";
+          const testId = officialId + ".instalacaoteste20261229";
+          if (config.appId !== officialId) {
+            throw new Error("applicationId oficial inesperado; build de teste bloqueado.");
+          }
+          config.appId = testId;
+          config.appName = "GENIALIDADE ICEH - TESTE ISOLADO";
+          fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\\n");
+          fs.mkdirSync("reports", { recursive: true });
+          fs.writeFileSync("reports/android-test-identity.txt", [
+            "Build: APK Debug isolado para teste de instalação",
+            "applicationId oficial preservado no repositório: " + officialId,
+            "applicationId deste APK: " + testId,
+            "Nome exibido: " + config.appName,
+            "Alteração aplicada somente ao workspace temporário do CI.",
+            "Não é Release e não substitui nem atualiza o aplicativo oficial."
+          ].join("\\n") + "\\n");
+          NODE
       - name: Criar projeto Android
         run: npx cap add android
       - name: Sincronizar aplicativo
@@ -155,13 +182,15 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: diagnostico-identidade-assinatura-android
-          path: reports/android-signing.txt
+          path: |
+            reports/android-signing.txt
+            reports/android-test-identity.txt
           if-no-files-found: warn
           retention-days: 30
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v7
         with:
-          name: genialidade-iceh-preview-debug-apk
+          name: genialidade-iceh-install-test-isolated-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
