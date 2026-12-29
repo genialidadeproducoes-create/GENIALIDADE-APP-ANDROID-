@@ -143,6 +143,15 @@ jobs:
         run: npx cap add android
       - name: Sincronizar aplicativo
         run: npx cap sync android
+      - name: Preparar Python para identidade visual ICEH
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Validar fonte e gerar ícones/splash oficiais ICEH
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==13.0.0
+          python -m py_compile scripts/prepare-iceh-brand-assets.py
+          python scripts/prepare-iceh-brand-assets.py --android
       # Este fluxo gera somente APK Debug; não é versão Release assinada para distribuição.
       - name: Compilar APK de depuração
         working-directory: android
