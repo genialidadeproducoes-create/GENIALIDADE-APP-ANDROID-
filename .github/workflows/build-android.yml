@@ -230,27 +230,17 @@ jobs:
           emulator-boot-timeout: 900
           target: google_apis
           script: |
-            set +e
             mkdir -p reports
-            APK="android/app/build/outputs/apk/debug/app-debug.apk"
-            PACKAGE="br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"
             adb devices -l > reports/android-emulator-devices.txt 2>&1
             adb shell getprop ro.build.version.release > reports/android-emulator-install.txt 2>&1
             adb shell getprop ro.build.version.sdk >> reports/android-emulator-install.txt 2>&1
-            adb install -r "$APK" >> reports/android-emulator-install.txt 2>&1
-            install_result=$?
-            echo "adb_install_exit_code=$install_result" >> reports/android-emulator-install.txt
-            if [ "$install_result" -ne 0 ]; then
-              cat reports/android-emulator-install.txt
-              exit "$install_result"
-            fi
-            adb shell pm path "$PACKAGE" >> reports/android-emulator-install.txt 2>&1
-            verify_result=$?
-            echo "package_presence_check_exit_code=$verify_result" >> reports/android-emulator-install.txt
+            if adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk" >> reports/android-emulator-install.txt 2>&1; then echo "adb_install_exit_code=0" >> reports/android-emulator-install.txt; else install_result=$?; echo "adb_install_exit_code=$install_result" >> reports/android-emulator-install.txt; cat reports/android-emulator-install.txt; exit "$install_result"; fi
+            if adb shell pm path "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229" >> reports/android-emulator-install.txt 2>&1; then echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt; else verify_result=$?; echo "package_presence_check_exit_code=$verify_result" >> reports/android-emulator-install.txt; cat reports/android-emulator-install.txt; exit "$verify_result"; fi
+            adb shell monkey -p "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229" -c android.intent.category.LAUNCHER 1 >> reports/android-emulator-install.txt 2>&1
+            echo "app_launch_command_exit_code=0" >> reports/android-emulator-install.txt
+            adb shell pidof "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229" > reports/android-app-process.txt 2>&1
             cat reports/android-emulator-install.txt
-            if [ "$verify_result" -ne 0 ]; then
-              exit "$verify_result"
-            fi
+            cat reports/android-app-process.txt
       - name: Registrar estado do emulador mesmo em falha
         if: always()
         env:
@@ -275,6 +265,7 @@ jobs:
             reports/android-emulator-install.txt
             reports/android-emulator-devices.txt
             reports/android-emulator-state.txt
+            reports/android-app-process.txt
           if-no-files-found: warn
           retention-days: 30
       - name: Preparar nome claro do APK de teste
