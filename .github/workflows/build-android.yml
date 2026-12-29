@@ -25,6 +25,7 @@ on:
       - 'dimension-status.js'
       - 'iceh-integrity.js'
       - 'tests/**'
+      - 'scripts/android13-smoke-test.mjs'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
