@@ -230,14 +230,25 @@ jobs:
           script: |
             set +e
             mkdir -p reports
+            APK="android/app/build/outputs/apk/debug/app-debug.apk"
+            PACKAGE="br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"
             adb devices -l > reports/android-emulator-devices.txt 2>&1
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk > reports/android-emulator-install.txt 2>&1
-            result=$?
-            echo "adb_install_exit_code=$result" >> reports/android-emulator-install.txt
-            adb shell getprop ro.build.version.release >> reports/android-emulator-install.txt 2>&1
+            adb shell getprop ro.build.version.release > reports/android-emulator-install.txt 2>&1
             adb shell getprop ro.build.version.sdk >> reports/android-emulator-install.txt 2>&1
+            adb install -r "$APK" >> reports/android-emulator-install.txt 2>&1
+            install_result=$?
+            echo "adb_install_exit_code=$install_result" >> reports/android-emulator-install.txt
+            if [ "$install_result" -ne 0 ]; then
+              cat reports/android-emulator-install.txt
+              exit "$install_result"
+            fi
+            adb shell pm path "$PACKAGE" >> reports/android-emulator-install.txt 2>&1
+            verify_result=$?
+            echo "package_presence_check_exit_code=$verify_result" >> reports/android-emulator-install.txt
             cat reports/android-emulator-install.txt
-            exit 0
+            if [ "$verify_result" -ne 0 ]; then
+              exit "$verify_result"
+            fi
       - name: Registrar estado do emulador mesmo em falha
         if: always()
         env:
