@@ -36,7 +36,7 @@ def load_brand_payload() -> tuple[dict, dict]:
 
     chunks: list[bytes] = []
     for name in manifest["parts"]:
-        if not isinstance(name, str) or not re.fullmatch(r"brand-assets-source\\.part[0-6]", name):
+        if not isinstance(name, str) or not re.fullmatch(r"brand-assets-source\.part[0-6]", name):
             raise ValueError("Nome de fragmento de identidade visual não autorizado.")
         chunks.append((BRAND_DIR / name).read_bytes())
 
