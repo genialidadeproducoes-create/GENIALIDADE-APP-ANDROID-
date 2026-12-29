@@ -223,11 +223,12 @@ jobs:
             stat -c '%s bytes' "$APK"
             sha256sum "$APK"
           } | tee reports/android-install-diagnostics.txt
-      - name: Testar instalação e abertura em emulador Android 13 (API 33)
+      - name: Testar instalação, telas, armazenamento e offline em Android 13 (API 33)
         id: emulator
         if: success()
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
+          ANDROID_TEST_PACKAGE: "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -240,95 +241,31 @@ jobs:
           target: google_apis
           script: |
             set -euo pipefail
-            TEST_PACKAGE="br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"
+            TEST_PACKAGE="$ANDROID_TEST_PACKAGE"
             APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk"
             mkdir -p reports
             adb devices -l > reports/android-emulator-devices.txt 2>&1
             adb shell getprop ro.build.version.release > reports/android-emulator-install.txt 2>&1
             adb shell getprop ro.build.version.sdk >> reports/android-emulator-install.txt 2>&1
-            if adb install -r "$APK" >> reports/android-emulator-install.txt 2>&1; then
-              echo "adb_install_exit_code=0" >> reports/android-emulator-install.txt
-            else
-              install_result=$?
-              echo "adb_install_exit_code=$install_result" >> reports/android-emulator-install.txt
-              cat reports/android-emulator-install.txt
-              exit "$install_result"
-            fi
-            if adb shell pm path "$TEST_PACKAGE" >> reports/android-emulator-install.txt 2>&1; then
-              echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt
-            else
-              verify_result=$?
-              echo "package_presence_check_exit_code=$verify_result" >> reports/android-emulator-install.txt
-              cat reports/android-emulator-install.txt
-              exit "$verify_result"
-            fi
+            adb install -r "$APK" | tee -a reports/android-emulator-install.txt
+            echo "adb_install_exit_code=0" >> reports/android-emulator-install.txt
+            adb shell pm path "$TEST_PACKAGE" | tee -a reports/android-emulator-install.txt
+            echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt
             adb logcat -c
             if adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$TEST_PACKAGE" > reports/android-app-launch.txt 2>&1; then
               echo "app_launch_command_exit_code=0" >> reports/android-emulator-install.txt
             else
               launch_result=$?
-              echo "app_launch_command_exit_code=$launch_result" >> reports/android-emulator-install.txt
               adb logcat -d -v threadtime > reports/android-logcat-launch-failure.txt 2>&1 || true
               cat reports/android-app-launch.txt
               exit "$launch_result"
             fi
             sleep 5
-            adb shell dumpsys activity activities > reports/android-activity-state.txt 2>&1
-            adb shell dumpsys window windows > reports/android-window-state.txt 2>&1
-            adb shell pidof "$TEST_PACKAGE" > reports/android-app-process.txt 2>&1 || true
-            adb logcat -d -v threadtime > reports/android-logcat.txt 2>&1 || true
-            adb exec-out screencap -p > reports/android13-app-screen.png
-            if [ ! -s reports/android-app-process.txt ]; then
-              echo "app_process_check=failed" >> reports/android-emulator-install.txt
-              cat reports/android-app-launch.txt
-              cat reports/android-logcat.txt
-              exit 1
-            fi
-            if ! grep -E "(mResumedActivity|topResumedActivity)" reports/android-activity-state.txt | grep -F "$TEST_PACKAGE" > reports/android-resumed-activity.txt; then
-              if ! grep -E "(mCurrentFocus|mFocusedApp)" reports/android-window-state.txt | grep -F "$TEST_PACKAGE" > reports/android-resumed-activity.txt; then
-                echo "app_foreground_check=failed" >> reports/android-emulator-install.txt
-                cat reports/android-activity-state.txt
-                cat reports/android-window-state.txt
-                cat reports/android-logcat.txt
-                exit 1
-              fi
-            fi
-            if grep -E "FATAL EXCEPTION|Fatal signal|Process: $TEST_PACKAGE" reports/android-logcat.txt; then
-              echo "app_crash_log_check=failed" >> reports/android-emulator-install.txt
-              exit 1
-            fi
-            echo "app_process_check=passed" >> reports/android-emulator-install.txt
-            echo "app_foreground_check=passed" >> reports/android-emulator-install.txt
-            echo "app_crash_log_check=passed" >> reports/android-emulator-install.txt
-            echo "app_launch_and_foreground_check=passed" >> reports/android-emulator-install.txt
-            # Reiniciar a aplicação sem conectividade para validar a abertura offline.
-            adb shell svc wifi disable
-            adb shell svc data disable
-            adb logcat -c
-            adb shell am force-stop "$TEST_PACKAGE"
-            if ! adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$TEST_PACKAGE" > reports/android-offline-launch.txt 2>&1; then
-              adb logcat -d -v threadtime > reports/android-offline-logcat.txt 2>&1 || true
-              cat reports/android-offline-launch.txt
-              exit 1
-            fi
-            sleep 5
-            adb shell pidof "$TEST_PACKAGE" > reports/android-offline-process.txt 2>&1 || true
-            adb shell dumpsys activity activities > reports/android-offline-activity-state.txt 2>&1
-            adb logcat -d -v threadtime > reports/android-offline-logcat.txt 2>&1 || true
-            adb exec-out screencap -p > reports/android13-offline-screen.png
-            if [ ! -s reports/android-offline-process.txt ] || ! grep -E "(mResumedActivity|topResumedActivity)" reports/android-offline-activity-state.txt | grep -F "$TEST_PACKAGE"; then
-              echo "offline_launch_check=failed" >> reports/android-emulator-install.txt
-              cat reports/android-offline-launch.txt
-              cat reports/android-offline-logcat.txt
-              exit 1
-            fi
-            echo "offline_launch_check=passed" >> reports/android-emulator-install.txt
+            node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
+            adb logcat -d -v threadtime > reports/android13-logcat-after.txt 2>&1 || true
+            adb devices -l > reports/android-emulator-devices-after.txt 2>&1
+            echo "android13_functional_smoke=passed" >> reports/android-emulator-install.txt
             cat reports/android-emulator-install.txt
-            cat reports/android-app-launch.txt
-            cat reports/android-app-process.txt
-            cat reports/android-resumed-activity.txt
-            cat reports/android-offline-launch.txt
-            cat reports/android-offline-process.txt
       - name: Registrar estado do emulador mesmo em falha
         if: always()
         env:
@@ -366,6 +303,11 @@ jobs:
             reports/android-offline-activity-state.txt
             reports/android-offline-logcat.txt
             reports/android13-offline-screen.png
+            reports/android13-functional-smoke.json
+            reports/android13-online-screen.png
+            reports/android13-relaunch-screen.png
+            reports/android13-logcat-after.txt
+            reports/android13-logcat-failure.txt
           if-no-files-found: warn
           retention-days: 30
       - name: Preparar nome claro do APK de teste
