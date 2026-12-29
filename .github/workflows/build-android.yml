@@ -210,6 +210,16 @@ jobs:
             echo "Identidade e SDK:"
             "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|uses-permission:)" || true
             echo
+            echo "Manifesto Android compilado (árvore XML):"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee reports/android-manifest-xmltree.txt
+            echo
+            echo "Badging completo e atividade inicial:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | tee reports/android-badging.txt
+            if ! grep -q '^launchable-activity:' reports/android-badging.txt; then
+              echo "ERRO: APK sem atividade LAUNCHER reconhecida pelo AAPT."
+              exit 1
+            fi
+            echo
             echo "Permissões declaradas:"
             "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump permissions "$APK" || true
             echo
@@ -240,6 +250,7 @@ jobs:
           emulator-boot-timeout: 900
           target: google_apis
           script: |
+            set -eu
             mkdir -p reports
             adb devices -l > reports/android-emulator-devices.txt 2>&1
             adb shell getprop ro.build.version.release > reports/android-emulator-install.txt 2>&1
@@ -252,10 +263,23 @@ jobs:
             cat reports/android-package-path.txt >> reports/android-emulator-install.txt
             grep -F "package:" reports/android-package-path.txt || exit 1
             echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt
+            adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$ANDROID_TEST_PACKAGE" > reports/android-resolved-activity.txt 2>&1
+            cat reports/android-resolved-activity.txt
+            if ! grep -q '/' reports/android-resolved-activity.txt; then
+              echo "ERRO: Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."
+              exit 1
+            fi
             adb logcat -c
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$ANDROID_TEST_PACKAGE" > reports/android-app-launch.txt 2>&1
+            if ! adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$ANDROID_TEST_PACKAGE" > reports/android-app-launch.txt 2>&1; then
+              cat reports/android-app-launch.txt
+              exit 1
+            fi
             cat reports/android-app-launch.txt
-            echo "app_launch_command_exit_code=0" >> reports/android-emulator-install.txt
+            if ! grep -q 'Status: ok' reports/android-app-launch.txt; then
+              echo "ERRO: am start não confirmou Status: ok."
+              exit 1
+            fi
+            echo "app_launch_status=ok" >> reports/android-emulator-install.txt
             sleep 5
             node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
             adb logcat -d -v threadtime > reports/android13-logcat-after.txt 2>&1
@@ -283,6 +307,9 @@ jobs:
           name: diagnostico-tecnico-instalacao-android
           path: |
             reports/android-install-diagnostics.txt
+            reports/android-manifest-xmltree.txt
+            reports/android-badging.txt
+            reports/android-resolved-activity.txt
             reports/android-emulator-install.txt
             reports/android-emulator-devices.txt
             reports/android-emulator-state.txt
