@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { readBrandAssets } = require('../scripts/prepare-iceh-brand-assets.js');
+const { readBrandAssets, createPwa192Icon } = require('../scripts/prepare-iceh-brand-assets.js');
 
 const root = path.resolve(__dirname, '..');
 
@@ -26,10 +26,16 @@ test('PWA usa a imagem oficial como ícone e tela de abertura', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.ok(manifest.icons.some(icon => icon.src === './icon-512.webp' && icon.sizes === '512x512'));
+  assert.ok(manifest.icons.some(icon => icon.src === './icon-192.svg' && icon.sizes === '192x192' && icon.type === 'image/svg+xml'));
+  assert.ok(manifest.icons.some(icon => icon.src === './icon-512.webp' && icon.sizes === '512x512' && icon.type === 'image/webp'));
   assert.match(html, /appSplash/);
   assert.match(html, /icon-512\.webp/);
+  assert.match(sw, /\.\/icon-192\.svg/);
   assert.match(sw, /\.\/icon-512\.webp/);
+  const data = readBrandAssets();
+  const icon192 = createPwa192Icon(data.icon512);
+  assert.match(icon192, /width="192" height="192"/);
+  assert.ok(icon192.includes('data:image/webp;base64,' + data.icon512));
 });
 
 test('pipeline Android prepara ícones adaptativos e splash oficial', () => {

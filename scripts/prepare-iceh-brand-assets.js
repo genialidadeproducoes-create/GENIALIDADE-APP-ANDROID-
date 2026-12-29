@@ -50,12 +50,26 @@ function readBrandAssets() {
   return data;
 }
 
+function createPwa192Icon(icon512Base64) {
+  if (typeof icon512Base64 !== 'string' ||
+      !/^[A-Za-z0-9+/]+=*$/.test(icon512Base64)) {
+    throw new Error('Base64 da imagem oficial ICEH inválida para o ícone PWA 192.');
+  }
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">',
+    '<image href="data:image/webp;base64,' + icon512Base64 + '" width="192" height="192" preserveAspectRatio="xMidYMid meet"/>',
+    '</svg>',
+    ''
+  ].join('\\n');
+}
+
 function prepareWebAssets() {
   const data = readBrandAssets();
   const output = path.join(ROOT, 'www');
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, 'icon-512.webp'), Buffer.from(data.icon512, 'base64'));
-  return ['icon-512.webp'];
+  fs.writeFileSync(path.join(output, 'icon-192.svg'), createPwa192Icon(data.icon512), 'utf8');
+  return ['icon-192.svg', 'icon-512.webp'];
 }
 
 if (require.main === module) {
@@ -68,4 +82,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { readBrandAssets, prepareWebAssets };
+module.exports = { readBrandAssets, createPwa192Icon, prepareWebAssets };
