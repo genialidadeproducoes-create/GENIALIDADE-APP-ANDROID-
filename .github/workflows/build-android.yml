@@ -2,7 +2,7 @@ name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2]
+    branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1]
   push:
     paths:
       - 'index.html'
@@ -115,6 +115,7 @@ jobs:
         run: npx cap add android
       - name: Sincronizar aplicativo
         run: npx cap sync android
+      # Este fluxo gera somente APK Debug; não é versão Release assinada para distribuição.
       - name: Compilar APK de depuração
         working-directory: android
         run: |
@@ -160,7 +161,7 @@ jobs:
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v7
         with:
-          name: genialidade-producoes-android-apk
+          name: genialidade-iceh-preview-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
