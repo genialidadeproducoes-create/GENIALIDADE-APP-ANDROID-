@@ -37,5 +37,5 @@ test('pipeline Android prepara ícones adaptativos e splash oficial', () => {
   assert.match(script, /mipmap-anydpi-v26/);
   assert.match(script, /ic_launcher_foreground/);
   assert.match(script, /drawable.*splash\.webp/);
-  assert.match(script, /512, 512/);
+  assert.match(script, /expected_size/);
 });
