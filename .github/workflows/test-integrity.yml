@@ -1,6 +1,7 @@
 name: Testes de integridade do aplicativo
 on:
   push:
+    branches: [main]
     paths:
       - "*.js"
       - "index.html"
