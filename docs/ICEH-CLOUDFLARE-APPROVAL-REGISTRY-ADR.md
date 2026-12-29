@@ -94,3 +94,17 @@ A arquitetura recomendada no ADR continua sendo uma API Worker isolada + D1, mas
 ### Proteção de produção
 
 O Preview acima comprova apenas que o commit da branch de testes foi publicado com sucesso. Não comprova testes funcionais completos nem autorização para promoção. A produção continua na branch e no commit registrados acima; nenhum deployment de produção foi disparado.
+
+
+## 8. Atualização de Preview e confirmação de isolamento — 29/12/2026, 18:17 UTC
+
+- Pages Preview mais recente verificado: deployment `40c9264e-3158-4800-a02d-c1e20fde4015`, commit `180c1bedf169dbe20f81ffd13d58c903ec90e28f`, URL `https://40c9264e.genialidade-producoes-app.pages.dev`, build e deploy `success`.
+- Preview anterior `f6366471` do commit `c9f1922f5819b68051104b546d33d106f0198380` também concluiu build/deploy com sucesso.
+- Produção continua na branch `tests/backup-validation-isolation`, commit `d0829a19ce7e0707733d29874d0de994cb0766c4`, deployment `5c0479d3-dcb2-42f9-8101-72ff9891ef0b`. Nenhuma promoção ou alteração de produção ocorreu.
+- A reconsulta de inventário D1 realizada nesta mesma rodada havia retornado zero bancos. Não existe ainda storage transacional para ledger de aprovações ICEH.
+- A verificação de integridade do projeto Android no commit `180c1bed...` passou: 235 testes, zero falhas e zero ignorados. Isso não é evidência de autenticação do revisor nem de autorização de cálculo ICEH.
+- A compilação Android Debug de prévia no commit `180c1bed...` chegou à instalação no emulador Android 13; no momento desta atualização o passo ainda estava em andamento, portanto não registrar instalação/aprovação até obter o artefato de diagnóstico ADB.
+
+### Estado da decisão
+
+A API Worker isolada + D1 permanece como arquitetura proposta. A conta ainda não tem D1 provisionado para ICEH; nenhum Worker, namespace, database, binding, secret, route, migration, identidade ou política de retenção foi criado. O serviço de aprovação permanece fora do cálculo e a feature flag deve permanecer desligada.
