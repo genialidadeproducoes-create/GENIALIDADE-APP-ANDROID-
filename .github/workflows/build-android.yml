@@ -267,9 +267,23 @@ jobs:
             cat reports/android-resolved-activity.txt
             grep -q '/' reports/android-resolved-activity.txt || { echo "ERRO: Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."; exit 1; }
             adb logcat -c
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$ANDROID_TEST_PACKAGE" > reports/android-app-launch.txt 2>&1 || { cat reports/android-app-launch.txt; exit 1; }
+            # Package Manager já confirmou a MainActivity no passo anterior.
+            # Abrir pelo componente explícito evita nova resolução implícita de Intent.
+            adb shell am start -W -n "$ANDROID_TEST_PACKAGE/.MainActivity" > reports/android-app-launch.txt 2>&1 || {
+              cat reports/android-app-launch.txt
+              adb logcat -d -v threadtime > reports/android-logcat-launch-failure.txt 2>&1 || true
+              adb shell dumpsys activity activities > reports/android-activity-state.txt 2>&1 || true
+              adb shell dumpsys window windows > reports/android-window-state.txt 2>&1 || true
+              exit 1
+            }
             cat reports/android-app-launch.txt
-            grep -q 'Status: ok' reports/android-app-launch.txt || { echo "ERRO: am start não confirmou Status: ok."; exit 1; }
+            grep -q 'Status: ok' reports/android-app-launch.txt || {
+              echo "ERRO: am start explícito não confirmou Status: ok."
+              adb logcat -d -v threadtime > reports/android-logcat-launch-failure.txt 2>&1 || true
+              adb shell dumpsys activity activities > reports/android-activity-state.txt 2>&1 || true
+              adb shell dumpsys window windows > reports/android-window-state.txt 2>&1 || true
+              exit 1
+            }
             echo "app_launch_status=ok" >> reports/android-emulator-install.txt
             sleep 5
             node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
