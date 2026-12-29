@@ -60,7 +60,7 @@ function createPwa192Icon(icon512Base64) {
     '<image href="data:image/webp;base64,' + icon512Base64 + '" width="192" height="192" preserveAspectRatio="xMidYMid meet"/>',
     '</svg>',
     ''
-  ].join('\\n');
+  ].join('\n');
 }
 
 function prepareWebAssets() {
