@@ -9,18 +9,84 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createBackupValidation() {
   "use strict";
 
-  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"];
-  const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "icehCandidates"];
+  const COLLECTIONS = ["events", "sources", "evidences", "agents", "evidenceAgentLinks", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"];
+  const CANONICAL_DATA_CLASSES = new Set(["observed", "derived", "proxy_estimate", "projection", "hypothesis", "pending", "inconclusive"]);
+  function isHttpUrl(value) {
+    if (typeof value !== "string" || !value.trim() || value !== value.trim()) return false;
+    try {
+      const url = new URL(value);
+      return (url.protocol === "http:" || url.protocol === "https:") &&
+        Boolean(url.hostname) && !url.username && !url.password;
+    } catch (_) {
+      return false;
+    }
+  }
+  const EVENT_LINKED_COLLECTIONS = ["evidences", "evidenceAgentLinks", "causes", "impacts", "assessments", "icehCandidates"];
+
+  // Empty by design: no source-status crosswalk has been approved for this project yet.
+  // A future entry must be versioned and map each exact literal source label to one app status.
+  const APPROVED_EVAG_STATUS_CROSSWALKS = new Map();
 
   function emptyData() {
     return {
       events: [],
+      sources: [],
       evidences: [],
+      agents: [],
+      evidenceAgentLinks: [],
       causes: [],
       impacts: [],
       assessments: [],
       countryStudies: [],
       icehCandidates: []
+    };
+  }
+
+  // Detect conflicts between legacy primary agent fields and explicit EVD-Agent associations.
+  // This diagnostic is read-only: it reports conflicts and never chooses or rewrites an agent.
+  function auditEvidenceAgentConflicts(data) {
+    const evidences = data && Array.isArray(data.evidences) ? data.evidences : [];
+    const links = data && Array.isArray(data.evidenceAgentLinks) ? data.evidenceAgentLinks : [];
+    const linksByEvidence = new Map();
+
+    for (const link of links) {
+      if (!link || typeof link.evidenceId !== "string" || !link.evidenceId.trim() ||
+          typeof link.agentId !== "string" || !link.agentId.trim()) {
+        continue;
+      }
+      if (!linksByEvidence.has(link.evidenceId)) {
+        linksByEvidence.set(link.evidenceId, []);
+      }
+      linksByEvidence.get(link.evidenceId).push(link);
+    }
+
+    const conflicts = [];
+    for (const evidence of evidences) {
+      if (!evidence || typeof evidence.id !== "string" || !evidence.id.trim()) continue;
+      const directAgentId = typeof evidence.agentId === "string" && evidence.agentId.trim()
+        ? evidence.agentId
+        : (typeof evidence.agente_id === "string" && evidence.agente_id.trim()
+          ? evidence.agente_id : null);
+      if (!directAgentId) continue;
+
+      const relatedLinks = linksByEvidence.get(evidence.id) || [];
+      if (relatedLinks.length === 0) continue;
+      const linkedAgentIds = [...new Set(relatedLinks.map(link => link.agentId))];
+      if (!linkedAgentIds.includes(directAgentId)) {
+        conflicts.push({
+          code: "EVIDENCE_AGENT_LINK_MISMATCH",
+          evidenceId: evidence.id,
+          directAgentId,
+          linkedAgentIds,
+          linkIds: relatedLinks.map(link => link.id).filter(id => typeof id === "string")
+        });
+      }
+    }
+
+    return {
+      passed: conflicts.length === 0,
+      reviewRequired: conflicts.length > 0,
+      conflicts
     };
   }
 
@@ -64,6 +130,101 @@
           throw new Error("Registro vinculado a acontecimento inexistente: " + collection);
         }
       }
+    }
+
+    const sourceById = new Map((data.sources || []).map(source => [source.id, source]));
+    for (const source of data.sources || []) {
+      for (const field of ["title", "kind", "responsible", "locator"]) {
+        if (typeof source[field] !== "string" || !source[field].trim()) {
+          throw new Error("Campo obrigatório ausente em fonte SRC: " + field);
+        }
+      }
+      if (!isHttpUrl(source.url)) {
+        throw new Error("URL HTTP(S) inválida em fonte SRC");
+      }
+    }
+
+    // EVD sem sourceId é legado: importar/exportar sem promoção silenciosa.
+    for (const evidence of data.evidences || []) {
+      if (evidence.sourceId === undefined) continue;
+      if (typeof evidence.sourceId !== "string" || !evidence.sourceId.trim() ||
+          !sourceById.has(evidence.sourceId)) {
+        throw new Error("Vínculo EVD→SRC inexistente ou inválido");
+      }
+      for (const field of ["title", "claim", "locator"]) {
+        if (typeof evidence[field] !== "string" || !evidence[field].trim()) {
+          throw new Error("Campo obrigatório ausente em evidência EVD: " + field);
+        }
+      }
+      if (!CANONICAL_DATA_CLASSES.has(evidence.dataClass)) {
+        throw new Error("Classificação epistemológica inválida em evidência EVD");
+      }
+    }
+
+    // Explicit EVD-agent association. This records a documented role, not causal or legal attribution.
+    const evidenceById = new Map((data.evidences || []).map(row => [row.id, row]));
+    const agentById = new Map((data.agents || []).map(row => [row.id, row]));
+    const associationKeys = new Set();
+    const allowedAssociationStatuses = new Set([
+      "PAPEL_DOCUMENTADO", "PAPEL_ALEGADO", "PENDENTE_REVISAO", "CONTESTADO", "NAO_APLICAVEL"
+    ]);
+    for (const link of data.evidenceAgentLinks || []) {
+      if (typeof link.evidenceId !== "string" || !link.evidenceId.trim() || !evidenceById.has(link.evidenceId)) {
+        throw new Error("Vínculo EVD-AGENTE aponta para evidência inexistente");
+      }
+      if (typeof link.agentId !== "string" || !link.agentId.trim() || !agentById.has(link.agentId)) {
+        throw new Error("Vínculo EVD-AGENTE aponta para agente inexistente");
+      }
+      for (const field of ["relationType", "role", "period", "locator"]) {
+        if (typeof link[field] !== "string" || !link[field].trim()) {
+          throw new Error("Campo obrigatório ausente em vínculo EVD-AGENTE: " + field);
+        }
+      }
+      if (!allowedAssociationStatuses.has(link.status)) {
+        throw new Error("Status inválido em vínculo EVD-AGENTE");
+      }
+      const hasRawSourceStatus = Object.prototype.hasOwnProperty.call(link, "sourceStatusRaw");
+      const hasMappingMetadata =
+        Object.prototype.hasOwnProperty.call(link, "statusMappingApproved") ||
+        Object.prototype.hasOwnProperty.call(link, "statusMappingVersion");
+      if (hasRawSourceStatus) {
+        if (link.sourceStatusRaw !== null &&
+            (typeof link.sourceStatusRaw !== "string" || !link.sourceStatusRaw.trim())) {
+          throw new Error("Rótulo literal sourceStatusRaw inválido em vínculo EVD-AGENTE");
+        }
+        if (typeof link.statusMappingApproved !== "boolean") {
+          throw new Error("Estado de aprovação do mapeamento EVAG ausente ou inválido");
+        }
+        if (link.statusMappingApproved === true) {
+          if (typeof link.sourceStatusRaw !== "string" || !link.sourceStatusRaw.trim()) {
+            throw new Error("Mapeamento EVAG aprovado exige rótulo literal de origem");
+          }
+          if (typeof link.statusMappingVersion !== "string" || !link.statusMappingVersion.trim()) {
+            throw new Error("Mapeamento EVAG aprovado exige versão identificada");
+          }
+          const approvedCrosswalk = APPROVED_EVAG_STATUS_CROSSWALKS.get(link.statusMappingVersion);
+          if (!approvedCrosswalk || approvedCrosswalk.get(link.sourceStatusRaw) !== link.status) {
+            throw new Error("Crosswalk EVAG não está registrada e aprovada para o rótulo literal e código interno informados");
+          }
+        } else if (link.statusMappingVersion !== null) {
+          throw new Error("Mapeamento EVAG não aprovado deve manter statusMappingVersion nula");
+        }
+      } else if (hasMappingMetadata) {
+        throw new Error("Metadados de mapeamento EVAG exigem sourceStatusRaw");
+      }
+      if (link.validated === true || link.causalAttribution === true || link.legalResponsibility === true) {
+        throw new Error("Vínculo EVD-AGENTE não pode promover atribuição causal ou responsabilidade jurídica");
+      }
+      const evidence = evidenceById.get(link.evidenceId);
+      if (link.eventId && evidence.eventId && link.eventId !== evidence.eventId) {
+        throw new Error("Vínculo EVD-AGENTE diverge do acontecimento da evidência");
+      }
+      const naturalKey = [link.evidenceId, link.agentId, link.relationType.trim().toLocaleLowerCase("pt-BR"),
+        link.role.trim().toLocaleLowerCase("pt-BR"), link.period.trim()].join("::");
+      if (associationKeys.has(naturalKey)) {
+        throw new Error("Vínculo EVD-AGENTE duplicado para evidência, agente, papel e período");
+      }
+      associationKeys.add(naturalKey);
     }
 
     const impactCategories = new Set([
@@ -141,12 +302,25 @@
           throw new Error("Vínculo documental por ID inválido em candidato ICEH");
         }
         const linkedEvidence = (data.evidences || []).find(item => item.id === candidate.evidenceId);
-        if (typeof linkedEvidence.url !== "string" || linkedEvidence.url !== candidate.sourceUrl) {
+        if (linkedEvidence.eventId && linkedEvidence.eventId !== candidate.eventId) {
+          throw new Error("Evidência vinculada a outro acontecimento");
+        }
+        if (candidate.sourceId !== undefined) {
+          if (typeof candidate.sourceId !== "string" || !candidate.sourceId.trim() ||
+              !sourceById.has(candidate.sourceId)) {
+            throw new Error("Vínculo SRC por ID inválido em candidato ICEH");
+          }
+          if (linkedEvidence.sourceId !== candidate.sourceId) {
+            throw new Error("Vínculo EVD→SRC diverge da fonte do candidato ICEH");
+          }
+          if (sourceById.get(candidate.sourceId).url !== candidate.sourceUrl) {
+            throw new Error("URL do candidato diverge da fonte SRC vinculada");
+          }
+        } else if (typeof linkedEvidence.url !== "string" || linkedEvidence.url !== candidate.sourceUrl) {
           throw new Error("URL do candidato diverge da fonte documental vinculada");
         }
-        if (linkedEvidence.eventId && linkedEvidence.eventId !== candidate.eventId) {
-          throw new Error("Fonte documental vinculada a outro acontecimento");
-        }
+      } else if (candidate.sourceId !== undefined) {
+        throw new Error("Candidato ICEH com SRC exige evidência EVD vinculada");
       }
       if (candidate.status !== "PENDENTE_RECONCILIACAO" || candidate.validated !== false || candidate.normalized !== false) {
         throw new Error("Candidato ICEH não pode ser promovido a dado validado ou normalizado");
@@ -195,7 +369,10 @@
       ...emptyData(),
       ...data,
       events: data.events || [],
+      sources: data.sources || [],
       evidences: data.evidences || [],
+      agents: data.agents || [],
+      evidenceAgentLinks: data.evidenceAgentLinks || [],
       causes: data.causes || [],
       impacts: data.impacts || [],
       assessments: data.assessments || [],
@@ -204,5 +381,5 @@
     };
   }
 
-  return { validateBackupData };
+  return { validateBackupData, auditEvidenceAgentConflicts };
 });

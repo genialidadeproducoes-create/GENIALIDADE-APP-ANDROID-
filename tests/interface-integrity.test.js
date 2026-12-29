@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -251,7 +252,9 @@ test("a exclusão e a gravação preservam os vínculos dos candidatos ICEH",()=
  assert.match(appSource,/icehCandidate:"icehCandidates"/);
  assert.match(appSource,/db\.icehCandidates\|\|\[\]/);
  assert.match(appSource,/data-delete="icehCandidate"/);
- assert.match(appSource,/db\.icehCandidates\|\|\[\]\)\]\.filter\(x=>x\.eventId===b\.dataset\.id\)/);
+ assert.match(appSource,/x\.eventId===recordId/);
+ assert.match(appSource,/if\(type==="source"&&\(db\.evidences\|\|\[\]\)\.some\(x=>x\.sourceId===recordId\)\)/);
+ assert.match(appSource,/if\(type==="evidence"&&\(db\.icehCandidates\|\|\[\]\)\.some\(x=>x\.evidenceId===recordId\)\)/);
  assert.match(appSource,/toLocaleLowerCase\("pt-BR"\)/);
 });
 test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e alimenta o contexto selecionado sem liberar score",()=>{
@@ -269,13 +272,13 @@ test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e aliment
 });
 test("o módulo de integração está disponível no cache offline atualizado",()=>{
   const serviceWorker=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-  assert.match(serviceWorker,/genialidade-app-shell-v48/);
+  assert.match(serviceWorker,/genialidade-app-shell-v54/);
   assert.match(serviceWorker,/"\.\/project-integration\.js"/);
 });
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v48/);
+  assert.match(serviceWorker, /genialidade-app-shell-v54/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -299,7 +302,7 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v48/);
+  assert.match(serviceWorker, /genialidade-app-shell-v54/);
 });
 
 test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas do ICEH",()=>{
@@ -311,4 +314,76 @@ test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas
  assert.match(integrationSource,/ID_EVIDENCIA_AMBIGUO/);
  assert.match(integrationSource,/icehContext/);
  assert.match(appSource,/selectedIcehIntegrationContext/);
+});
+
+
+test("safeHref rejeita URLs HTTP(S) com usuário ou senha embutidos", () => {
+  const functionSource = appSource.match(/function safeHref\(value\)\{[^\n]*\}/)?.[0];
+  assert.ok(functionSource, "safeHref deve existir como função isolada");
+  const safeHref = vm.runInNewContext("(" + functionSource + ")", { URL });
+
+  assert.equal(safeHref("https://example.org/source"), "https://example.org/source");
+  assert.equal(safeHref("http://example.org/source"), "http://example.org/source");
+  assert.equal(safeHref("https://user:password@example.org/source"), "");
+  assert.equal(safeHref("https://user@example.org/source"), "");
+  assert.equal(safeHref("https://:password@example.org/source"), "");
+  assert.equal(safeHref("javascript:alert(1)"), "");
+});
+
+
+test("a edição EVD–AGENTE oferece controles acessíveis e preserva identidade e limites de atribuição", () => {
+  assert.ok(html.includes('id="evidenceAgentLinkForm"'));
+  assert.ok(html.includes('data-cancel-association-edit'));
+  assert.match(html, /id="associationStatus"[^>]*aria-live="polite"/);
+  assert.match(appSource, /data-edit-evidence-agent-link/);
+  assert.match(appSource, /findUniqueById\(db\.evidenceAgentLinks,button\.dataset\.id\)/);
+  assert.match(appSource, /const existing=editingEvidenceAgentLinkId\?findUniqueById\(db\.evidenceAgentLinks,editingEvidenceAgentLinkId\):null/);
+  assert.match(appSource, /id:existing\?existing\.id:id\(\),createdAt:existing\?existing\.createdAt:new Date\(\)\.toISOString\(\)/);
+  assert.match(appSource, /validated:false,causalAttribution:false,legalResponsibility:false/);
+  assert.match(appSource, /validateBackupData\(\{\.\.\.db,evidenceAgentLinks:nextLinks\}\)/);
+  assert.match(appSource, /associationForm\?\.querySelector\('\[data-cancel-association-edit\]'\)\?\.addEventListener\("click",cancelAssociationEdit\)/);
+  assert.match(appSource, /if\(type==="agent"&&\(db\.evidenceAgentLinks\|\|\[\]\)\.some\(x=>x\.agentId===recordId\)\)/);
+  assert.match(appSource, /if\(type==="evidence"&&\(db\.evidenceAgentLinks\|\|\[\]\)\.some\(x=>x\.evidenceId===recordId\)\)/);
+});
+
+test("a edição EVD–AGENTE só altera o estado depois da validação e mantém o formulário em falha de gravação", () => {
+  const associationHandler = appSource.slice(
+    appSource.indexOf('const associationForm=document.querySelector("#evidenceAgentLinkForm")'),
+    appSource.indexOf('const impactForm=document.querySelector("#impactRecordForm")')
+  );
+  assert.ok(associationHandler.indexOf('validateBackupData({...db,evidenceAgentLinks:nextLinks})') <
+    associationHandler.indexOf('db.evidenceAgentLinks=nextLinks'));
+  assert.match(associationHandler, /if\(save\(\)\)\{cancelAssociationEdit\(\)/);
+  assert.match(appSource, /if\(result\.restoredData!==null\)db=result\.restoredData/);
+  assert.match(appSource, /O formulário foi preservado/);
+});
+
+
+test("mostra no cadastro EVD-AGENTE alerta de conflitos sem escolher um agente", () => {
+  assert.match(html, /id="evidenceAgentIntegrityStatus"[^>]*aria-live="polite"/);
+  assert.match(appSource, /auditEvidenceAgentConflicts\(db\)/);
+  assert.match(appSource, /IDs EVAG \"\+\(item\.linkIds\|\|\[\]\)\.join\(\", \"\)/);
+  assert.match(appSource, /Os registros foram preservados separadamente; nenhum agente foi escolhido ou corrigido/);
+});
+
+test("a ficha EVD–AGENTE exibe o rótulo literal de origem e o estado de aprovação da correspondência", () => {
+  assert.match(appSource, /sourceStatusRaw\|\|"Não informado"/);
+  assert.ok(appSource.includes("Código interno (não é tradução aprovada):"));
+  assert.ok(appSource.includes("Status literal na fonte:"));
+  assert.ok(appSource.includes("Crosswalk:"));
+  assert.ok(html.includes("Código interno do vínculo"));
+  assert.ok(html.includes("este código não substitui o status literal da planilha"));
+  assert.match(appSource, /statusMappingApproved===true&&link\.statusMappingVersion/);
+  assert.match(appSource, /Não aprovada/);
+});
+
+test("a edição de vínculo preserva metadados de proveniência não editáveis", () => {
+  assert.match(appSource, /const record=\{\.\.\.\(existing\|\|\{\}\),\.\.\.mappingMetadata,\.\.\.x,/);
+  assert.match(appSource, /id:existing\?existing\.id:id\(\),createdAt:existing\?existing\.createdAt/);
+  assert.match(appSource, /for\(const field of \["evidenceId","agentId","relationType","role","period","locator","status","notes"\]\)/);
+});
+
+test("a edição invalida a aprovação da crosswalk quando o status interno é alterado", () => {
+  assert.match(appSource, /const sourceStatusRawChanged=!!existing&&Object\.prototype\.hasOwnProperty\.call\(x,"sourceStatusRaw"\)&&x\.sourceStatusRaw!==existing\.sourceStatusRaw/);
+  assert.match(appSource, /existing\?\.statusMappingApproved===true&&\(x\.status!==existing\.status\|\|sourceStatusRawChanged\)/);
 });

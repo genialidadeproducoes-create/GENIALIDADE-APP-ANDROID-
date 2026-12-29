@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="description" content="Consulte de forma simples as consequências históricas, econômicas e humanas. GENIALIDADE PRODUÇÕES"><meta name="application-name" content="GENIALIDADE PRODUÇÕES"><meta name="app-version" content="38"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><title>GENIALIDADE PRODUÇÕES | Consequências</title></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="description" content="Consulte de forma simples as consequências históricas, econômicas e humanas. GENIALIDADE PRODUÇÕES"><meta name="application-name" content="GENIALIDADE PRODUÇÕES"><meta name="app-version" content="39"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><title>GENIALIDADE PRODUÇÕES | Consequências</title></head>
 <body><a class="skip-link" href="#main-content">Pular para o conteúdo principal</a><header><div class="brand">GENIALIDADE <span>PRODUÇÕES</span></div><div class="sub">DO SIMPLES AO MÁGICO, DO MÁGICO À PRÓPRIA GENIALIDADE</div></header><p id="appStatus" class="app-status" role="status" aria-live="polite">Carregando catálogo e módulos...</p>
 <nav id="tabs" aria-label="Navegação principal"><button data-tab="inicio" aria-controls="inicio">Início</button><button data-tab="catalogo" class="active" aria-controls="catalogo" aria-current="page">Consultar</button><button data-tab="calculadora" aria-controls="calculadora">Análise</button><button data-tab="painel" aria-controls="painel">Meu painel</button><button data-tab="mais" aria-controls="mais">Mais</button></nav>
 <main id="main-content" tabindex="-1">
@@ -49,17 +49,65 @@
 <label>Situação<select name="status"><option value="Em investigação">Em investigação</option><option>Hipótese</option><option>Parcialmente validado</option><option>Validado</option><option>Inconclusivo</option></select></label>
 </details>
 <button class="primary">Registrar acontecimento</button></form><div id="eventList" class="records"></div></section>
-<section id="evidencias" class="view"><h1>Fontes e documentos</h1><p class="muted">Área opcional para guardar documentos adicionais. As fontes já associadas ao catálogo aparecem na consulta de cada acontecimento.</p><form id="evidenceForm">
-<label>Qual é a fonte ou documento?<input name="title" required placeholder="Ex.: Relatório do Banco Mundial"></label>
-<details class="more"><summary>Adicionar detalhes (opcional)</summary>
-<label>Evento relacionado<select name="eventId" id="eventSelect"><option value="">Sem vínculo por enquanto</option></select></label>
-<label>Tipo<select name="kind"><option>Fonte primária</option><option>Fonte secundária</option><option>Documento oficial</option><option>Série estatística</option><option>Registro / evidência</option></select></label>
-<label>Instituição ou autor<input name="author" placeholder="Quem publicou?"></label>
-<label>Link da fonte<input name="url" type="url" placeholder="https://"></label>
-<label>Data ou período<input name="period" placeholder="Ex.: 2007–2010"></label>
-<label>Observações<textarea name="notes" rows="3"></textarea></label>
-</details>
-<button class="primary">Salvar fonte</button></form><div id="evidenceList" class="records"></div></section>
+<section id="evidencias" class="view"><h1>Fontes e documentos</h1>
+<p class="muted">Cadastro separado de fontes SRC e evidências EVD. Uma fonte pode sustentar várias evidências; nenhuma evidência antiga será vinculada automaticamente por título, autor ou URL.</p>
+<h2>Cadastro de fonte SRC</h2>
+<form id="sourceForm" class="module">
+<label>Título da fonte<input name="title" required placeholder="Ex.: Relatório estatístico oficial"></label>
+<label>Tipo de fonte<select name="kind" required><option value="Fonte primária">Fonte primária</option><option value="Fonte secundária">Fonte secundária</option><option value="Documento oficial">Documento oficial</option><option value="Série estatística">Série estatística</option><option value="Base de dados">Base de dados</option></select></label>
+<label>Instituição ou responsável<input name="responsible" required placeholder="Instituição/publicador responsável"></label>
+<label>URL oficial<input name="url" type="url" required placeholder="https://"></label>
+<label>Localizador institucional<input name="locator" required placeholder="Identificador, catálogo, série ou seção do documento"></label>
+<label>Período/data da publicação<input name="period" placeholder="Período coberto ou data de publicação"></label>
+<label>Observações<textarea name="notes" rows="2"></textarea></label>
+<button class="primary" type="submit">Salvar fonte SRC</button>
+</form>
+<p id="sourceStatus" class="notice" role="status" aria-live="polite">Nenhuma fonte SRC cadastrada.</p>
+<div id="sourceList" class="records"></div>
+<h2>Cadastro de evidência EVD</h2>
+<form id="evidenceForm" class="module">
+<label>Fonte SRC vinculada<select name="sourceId" id="evidenceSourceSelect" required><option value="">Cadastre ou selecione uma fonte SRC</option></select></label>
+<label>Título da evidência<input name="title" required placeholder="Ex.: Tabela 4 — crédito por setor"></label>
+<label>Afirmação delimitada<textarea name="claim" rows="2" required placeholder="Qual afirmação específica este registro sustenta?"></textarea></label>
+<label>Localizador verificável<input name="locator" required placeholder="Página, tabela, linha, célula, série ou URL/fragmento"></label>
+<label>Classificação epistemológica<select name="dataClass" required><option value="observed">Observado</option><option value="derived">Derivado</option><option value="proxy_estimate">Proxy/estimativa</option><option value="projection">Projeção</option><option value="hypothesis">Hipótese</option><option value="pending">Pendente</option><option value="inconclusive">Inconclusivo</option></select></label>
+<label>Evento relacionado (opcional)<select name="eventId" id="eventSelect"><option value="">Sem vínculo por enquanto</option></select></label>
+<label>Período/data da evidência<input name="period" placeholder="Período de referência"></label>
+<label>Observações e limitações<textarea name="notes" rows="2"></textarea></label>
+<button class="primary" type="submit">Salvar evidência EVD</button>
+</form>
+<p id="evidenceStatus" class="notice" role="status" aria-live="polite">Nenhuma evidência EVD cadastrada.</p>
+<div id="evidenceList" class="records"></div>
+
+<h2>Cadastro de agentes e instituições</h2>
+<p class="muted">Cadastre cada pessoa, grupo ou instituição uma única vez. O cadastro identifica o agente; não declara responsabilidade nem causalidade.</p>
+<form id="agentForm" class="module">
+<label>Nome da pessoa, grupo ou instituição<input name="name" required maxlength="240" placeholder="Nome conforme a fonte"></label>
+<label>Tipo de agente<select name="agentType" required><option value="">Selecione</option><option value="PESSOA">Pessoa</option><option value="INSTITUICAO">Instituição</option><option value="GRUPO">Grupo</option><option value="EMPRESA">Empresa</option><option value="OUTRO">Outro / não especificado</option></select></label>
+<label>Jurisdição ou contexto<input name="jurisdiction" placeholder="País, órgão, organização ou contexto"></label>
+<label>Observações e limites<textarea name="notes" rows="2" placeholder="Identificação conforme a fonte; ambiguidades e homônimos."></textarea></label>
+<button class="primary" type="submit">Salvar agente</button>
+</form>
+<p id="agentStatus" class="notice" role="status" aria-live="polite">Nenhum agente cadastrado.</p>
+<div id="agentList" class="records"></div>
+<h2>Vínculo entre evidência EVD e agente</h2>
+<p class="muted">Cada vínculo representa somente o papel descrito na evidência. Para papéis ou períodos diferentes, registre vínculos separados. A mesma evidência pode ser relacionada a vários agentes.</p>
+<form id="evidenceAgentLinkForm" class="module">
+<label>Evidência EVD<select name="evidenceId" id="associationEvidenceSelect" required><option value="">Selecione uma evidência cadastrada</option></select></label>
+<label>Agente ou instituição<select name="agentId" id="associationAgentSelect" required><option value="">Cadastre ou selecione um agente</option></select></label>
+<label>Tipo de relação<input name="relationType" required maxlength="120" placeholder="Ex.: emitiu decisão, recebeu pagamento, supervisionou"></label>
+<label>Papel documentado<input name="role" required maxlength="240" placeholder="Descreva o papel sem inferir culpa"></label>
+<label>Período de referência<input name="period" required maxlength="120" placeholder="Ex.: junho de 2009"></label>
+<label>Localizador na evidência<input name="locator" required maxlength="500" placeholder="Página, nota, tabela, seção ou parágrafo"></label>
+<label>Código interno do vínculo<select name="status" required><option value="PAPEL_DOCUMENTADO">Papel documentado</option><option value="PAPEL_ALEGADO">Papel alegado</option><option value="PENDENTE_REVISAO">Pendente de revisão</option><option value="CONTESTADO">Contestado</option><option value="NAO_APLICAVEL">Não aplicável</option></select><small class="muted">Vocabulário interno do aplicativo. Em registros importados, este código não substitui o status literal da planilha nem indica uma correspondência aprovada. Consulte o rótulo original e o estado da crosswalk no vínculo.</small></label>
+<label>Observações e limitações<textarea name="notes" rows="2" placeholder="O que a fonte permite afirmar e o que não permite concluir."></textarea></label>
+<button class="primary" type="submit">Salvar vínculo EVD–AGENTE</button><button type="button" data-cancel-association-edit hidden>Cancelar edição</button>
+</form>
+<p id="associationStatus" class="notice" role="status" aria-live="polite">Nenhum vínculo EVD–AGENTE cadastrado.</p>
+<p id="evidenceAgentIntegrityStatus" class="notice" role="status" aria-live="polite">Aguardando verificação dos vínculos EVD–AGENTE.</p>
+<div id="evidenceAgentLinkList" class="records"></div>
+
+</section>
 <section id="calculadora" class="view"><h1>Calculadora das Consequências e Causalidade</h1><p class="muted">Esta área reúne critérios, causas, relações causais e limitações da análise. A consulta comum não exige que você entre aqui.</p><details class="advanced-analysis"><summary>Ver análise completa, fontes e metodologia</summary><p class="muted">Esta área apresenta os detalhes usados para conferir os resultados. Ela não é necessária para fazer uma consulta simples.</p><h2>Como os cálculos são demonstrados</h2><p class="muted">Cada resultado deve mostrar indicador, período, unidade, valor de referência, valor observado, fórmula, fonte e limitações. Índices com base 1929 = 100 permitem calcular variação percentual em relação à base. Taxas médias anuais não devem ser confundidas com queda acumulada.</p><h2>Causas e relações causais documentadas</h2><p class="muted">As causas, os mecanismos de propagação e as consequências já registrados serão apresentados automaticamente quando você selecionar um acontecimento.</p><div id="causeCatalogResults" class="records"><p class="muted">Selecione um acontecimento para consultar a cadeia causal registrada.</p></div><h2>Registro estruturado de relação causal</h2>
 <p class="muted">Registre o que está documentado e identifique o que ainda falta. O sistema mede a completude dos campos, não confirma que a causa foi comprovada. Se a evidência não identificar um agente, marque esse estado e explique a limitação; não preencha um nome por suposição. Múltiplos agentes exigem vínculos individuais e papéis discriminados. Os códigos C1–C8 não são redefinidos por este formulário.</p>
 <form id="causalRecordForm" class="module">
@@ -153,6 +201,8 @@
 <h2>Qualidade e rastreabilidade</h2><div id="dashboardQuality" class="module"></div>
 <h2>Diagnóstico técnico</h2><section class="module" id="diagnosticsPanel" aria-labelledby="diagnosticsTitle"><h3 id="diagnosticsTitle">Verificação local do aplicativo</h3><p class="muted">A verificação é somente de leitura. O registro fica neste aparelho e pode ser alterado ou apagado pelo ambiente local; não é um log imutável nem um monitor independente. Nenhum reparo automático é executado.</p><p id="diagnosticsStatus" class="notice" role="status" aria-live="polite">A verificação local ainda não foi executada.</p><div id="diagnosticsLog" class="records" aria-live="polite"></div></section>
 <h2>Estado do ICEH</h2><div class="notice"><b>ICEH — cálculo pendente até reconciliação das regras dos componentes</b><p>Estrutura documentada e preservada: ICEH = 0,5R + 0,5F. A Versão-Mestre 1.0 foi adotada. Nenhum score final será liberado enquanto as regras individuais dos componentes não estiverem reconciliadas e testadas, e os dados não tiverem fonte, unidade, período, método, classificação, evidência e limitações.</p></div>
+<label>Contexto de acontecimento, país e período<select id="icehCandidateContext"><option value="">Nenhum contexto cadastrado</option></select></label>
+<section class="module" id="icehMasterResults" aria-live="polite" aria-labelledby="icehMasterResultsTitle"><h3 id="icehMasterResultsTitle">Tabela-Mestre de Resultados ICEH</h3><p class="muted">A tabela consolida os registros do mecanismo para o contexto selecionado. Valores candidatos permanecem identificados e não geram score até cumprir os critérios metodológicos.</p><p class="muted">Selecione o contexto nesta lista para visualizar seus resultados. Os valores preliminares históricos são mantidos separadamente.</p><p class="muted">Carregando estrutura de 11 componentes...</p></section>
 <section class="module" id="icehCandidateRegistry" aria-labelledby="icehCandidateTitle">
 <h3 id="icehCandidateTitle">Cadastro rastreável dos 11 componentes ICEH</h3>
 <p class="muted">Registre valores candidatos por acontecimento, país e período, sempre com fonte, evidência, unidade, método, classificação e limitações. O cadastro não aprova a regra nem normaliza o valor. Toda entrada permanece pendente; não alimenta score enquanto a reconciliação metodológica não estiver concluída.</p>
@@ -167,7 +217,7 @@
 <label>URL da fonte<input name="sourceUrl" type="url" required></label>
 <label>Método ou transformação utilizada<input name="method" required></label>
 <label>Classificação do dado<select name="classification" required><option value="observado">Observado</option><option value="derivado">Derivado</option><option value="estimativa">Estimativa</option><option value="proxy">Proxy</option></select></label>
-<label>Registro documental vinculado<select name="evidenceId" id="icehCandidateEvidence" required><option value="">Cadastre ou selecione uma fonte documental com URL</option></select></label>
+<label>Registro documental vinculado<select name="evidenceId" id="icehCandidateEvidence" required><option value="">Selecione uma evidência EVD ligada a uma fonte SRC</option></select></label>
 <label>Identificação/localizador da evidência<input name="evidence" required placeholder="Tabela, página, série, código ou trecho"></label>
 <label>Referência da regra de normalização (se recuperada)<input name="normalizationReference" placeholder="Deixe em branco se ainda não estiver identificada"></label>
 <details class="more"><summary>Metadados para reconciliação metodológica (não aprovam a regra)</summary>
@@ -199,7 +249,7 @@
 <button class="primary" type="submit">Registrar entrada candidata</button>
 </form>
 <p id="icehCandidateStatus" class="notice" role="status" aria-live="polite">Nenhuma entrada candidata registrada.</p>
-<label>Contexto para conferir cobertura dos componentes<select id="icehCandidateContext"><option value="">Nenhum contexto cadastrado</option></select></label>
+
 <div id="icehCandidateList" class="records"><p class="muted">Nenhuma entrada candidata registrada.</p></div>
 </section>
 <div id="icehIntegrity" class="module" aria-live="polite"><p class="muted">Conferindo integridade do modelo ICEH...</p></div>
@@ -219,5 +269,26 @@
 <div id="icehCadenceInfo" class="notice" aria-live="polite"><b>Cadência adaptativa</b><p>O sistema ainda precisa identificar a frequência dos dados documentados para cada acontecimento. Não será criada leitura quando não houver evidência nova ou série comparável.</p></div>
 <div id="icehTimeSeries" class="records"><p class="muted">Nenhuma série temporal final do ICEH foi calculada. A pontuação permanece pendente até a reconciliação das regras dos componentes e a validação dos dados em cada período.</p></div>
 </div>
-<h2>Backup e portabilidade</h2><p class="muted">Exporte uma cópia dos registros para guardar ou transferir para outro aparelho. Os dados ainda não são sincronizados automaticamente.</p><div class="actions"><button id="exportBtn" class="primary">Exportar backup</button><button id="exportRecoveryBtn" class="primary" type="button" hidden>Exportar recuperação bruta</button><label class="filebtn" aria-describedby="backupMsg">Importar backup<input id="importFile" type="file" accept="application/json" aria-describedby="backupMsg"></label></div><p id="backupMsg" class="muted" role="status" aria-live="polite"></p></section><section id="sobre" class="view"><h1>Identificação do trabalho</h1><div class="module"><small>PROJETO</small><h2>Calculadora das Consequências e Causalidade · ICEH · Painel Integrado</h2><p>Projeto integrado de investigação, organização de evidências e análise das consequências humanas, econômicas e financeiras de acontecimentos.</p></div><div class="module"><p><b>Idealizador e autor:</b> Adriano Gomes da Silva</p><p><b>Desenvolvedor / responsável pelo projeto:</b> Adriano Gomes da Silva</p><p><b>Organização:</b> GENIALIDADE PRODUÇÕES</p><p><b>Arquitetura tecnológica em desenvolvimento:</b> GENIALIDADE SYSTEM — System of Intelligence, Security &amp; Technology.</p><p><b>Ano de desenvolvimento:</b> 2026</p></div><p class="muted">A identificação registra a autoria e a responsabilidade pelo projeto. As fontes, métodos, dados e resultados de cada investigação devem permanecer rastreáveis e sujeitos a validação.</p></section></main><footer>GENIALIDADE PRODUÇÕES · Projeto Integrado<br><span>Idealização, autoria e desenvolvimento: Adriano Gomes da Silva · 2026</span></footer><script src="./catalogo.js"></script><script src="./backup-validation.js"></script><script src="./backup-format.js"></script><script src="./storage-safety.js"></script><script src="./currency-reference.js"></script>
-<script src="./dimension-status.js"></script><script src="./consequence-calculator.js"></script><script src="./causal-record.js"></script><script src="./impact-cost-integrity.js"></script><script src="./iceh-integrity.js"></script><script src="./event-reference.js"></script><script src="./diagnostics.js"></script><script src="./project-integration.js"></script><script src="./app.js"></script></body></html>
+<h2>Backup e portabilidade</h2><p class="muted">Exporte uma cópia dos registros para guardar ou transferir para outro aparelho. Os dados ainda não são sincronizados automaticamente.</p><div class="actions"><button id="exportBtn" class="primary">Exportar backup</button><button id="exportRecoveryBtn" class="primary" type="button" hidden>Exportar recuperação bruta</button><label class="filebtn" aria-describedby="backupMsg">Importar backup<input id="importFile" type="file" accept="application/json" aria-describedby="backupMsg"></label></div><p id="backupMsg" class="muted" role="status" aria-live="polite"></p><section class="module" aria-labelledby="migrationHeading">
+<h2 id="migrationHeading">Migração controlada — revisão local</h2>
+<p class="muted">A prévia lê as seis coleções legadas, calcula integridade e separa registros candidatos de pendências. A gravação cria somente um pacote staged local; não apaga nem substitui os dados atuais, não ativa o novo núcleo e não sincroniza com a nuvem.</p>
+<div class="actions"><button id="migrationPreviewBtn" class="primary" type="button">Gerar prévia de migração</button></div>
+<div id="migrationPreviewResults" class="records" aria-live="polite"></div>
+<div id="migrationApprovalPanel" class="module" hidden>
+<label for="migrationApprovalInput">Digite MIGRAR para criar a cópia staged ou REVERTER para remover apenas uma cópia íntegra.</label>
+<input id="migrationApprovalInput" type="text" aria-label="Frase de confirmação da migração ou reversão" autocomplete="off" spellcheck="false">
+<label class="checkline"><input id="migrationApprovalCheck" type="checkbox"> Confirmo que revisei a operação e entendo que o núcleo continuará inativo.</label>
+<div class="actions">
+<button id="migrationCommitBtn" class="primary" type="button">Criar cópia staged</button>
+<button id="migrationRollbackBtn" type="button" hidden>Reverter cópia staged</button>
+</div>
+<p id="migrationTransactionStatus" role="status" aria-live="polite" class="muted">Nenhuma migração foi iniciada.</p>
+</div>
+</section>
+</section><section id="sobre" class="view"><h1>Identificação do trabalho</h1><div class="module"><small>PROJETO</small><h2>Calculadora das Consequências e Causalidade · ICEH · Painel Integrado</h2><p>Projeto integrado de investigação, organização de evidências e análise das consequências humanas, econômicas e financeiras de acontecimentos.</p></div><div class="module"><p><b>Idealizador e autor:</b> Adriano Gomes da Silva</p><p><b>Desenvolvedor / responsável pelo projeto:</b> Adriano Gomes da Silva</p><p><b>Organização:</b> GENIALIDADE PRODUÇÕES</p><p><b>Arquitetura tecnológica em desenvolvimento:</b> GENIALIDADE SYSTEM — System of Intelligence, Security &amp; Technology.</p><p><b>Ano de desenvolvimento:</b> 2026</p></div><p class="muted">A identificação registra a autoria e a responsabilidade pelo projeto. As fontes, métodos, dados e resultados de cada investigação devem permanecer rastreáveis e sujeitos a validação.</p></section></main><footer>GENIALIDADE PRODUÇÕES · Projeto Integrado<br><span>Idealização, autoria e desenvolvimento: Adriano Gomes da Silva · 2026</span></footer><script src="./catalogo.js"></script><script src="./backup-validation.js"></script><script src="./backup-format.js"></script><script src="./storage-safety.js"></script><script src="./currency-reference.js"></script>
+<script src="./dimension-status.js"></script><script src="./consequence-calculator.js"></script><script src="./causal-record.js"></script><script src="./impact-cost-integrity.js"></script><script src="./iceh-integrity.js"></script><script src="./event-reference.js"></script><script src="./diagnostics.js"></script><script src="./project-integration.js"></script>
+<script src="./integrated-core.js"></script>
+<script src="./legacy-migration.js"></script>
+<script src="./legacy-migration-transaction.js"></script>
+<script src="./legacy-migration-preview.js"></script>
+<script src="./app.js"></script></body></html>

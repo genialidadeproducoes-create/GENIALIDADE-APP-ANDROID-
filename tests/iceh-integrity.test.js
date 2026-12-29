@@ -50,6 +50,8 @@ test("reconhece a Versão-Mestre ICEH 1.0 adotada e distingue autoridade de cál
  const result=ICEH.evaluate({master,components:{}});
  assert.equal(spec.masterRegistryStatus,"VERSAO_MESTRE_1_0_ADOTADA");
  assert.equal(spec.masterDocumentBlobSha1,master.documentBlobSha1);
+ assert.equal(spec.specificationId,master.version);
+ assert.deepEqual(spec.componentSpecifications,[]);
  assert.equal(spec.calculationEnabled,false);
  assert.equal(result.status,"PENDENTE_REGRAS_COMPONENTE");
  assert.equal(result.score,null);
