@@ -26,6 +26,7 @@ on:
       - 'iceh-integrity.js'
       - 'tests/**'
       - 'scripts/android13-smoke-test.mjs'
+      - 'scripts/android13-emulator-smoke.sh'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
@@ -94,6 +95,8 @@ jobs:
           NODE
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
+      - name: Verificar sintaxe do roteiro Bash Android 13
+        run: bash -n scripts/android13-emulator-smoke.sh
       - name: Executar testes de integridade e acessibilidade
         run: |
           mkdir -p reports
@@ -251,47 +254,7 @@ jobs:
           emulator-boot-timeout: 900
           target: google_apis
           script: |
-            set -eu
-            mkdir -p reports
-            adb devices -l > reports/android-emulator-devices.txt 2>&1
-            adb shell getprop ro.build.version.release > reports/android-emulator-install.txt 2>&1
-            adb shell getprop ro.build.version.sdk >> reports/android-emulator-install.txt 2>&1
-            adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk" > reports/android-adb-install.txt 2>&1
-            cat reports/android-adb-install.txt >> reports/android-emulator-install.txt
-            grep -F "Success" reports/android-adb-install.txt || exit 1
-            echo "adb_install_exit_code=0" >> reports/android-emulator-install.txt
-            adb shell pm path "$ANDROID_TEST_PACKAGE" > reports/android-package-path.txt 2>&1
-            cat reports/android-package-path.txt >> reports/android-emulator-install.txt
-            grep -F "package:" reports/android-package-path.txt || exit 1
-            echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt
-            adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$ANDROID_TEST_PACKAGE" > reports/android-resolved-activity.txt 2>&1
-            cat reports/android-resolved-activity.txt
-            grep -q '/' reports/android-resolved-activity.txt || { echo "ERRO: Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."; exit 1; }
-            adb logcat -c
-            # Package Manager já confirmou a MainActivity no passo anterior.
-            # Abrir pelo componente explícito evita nova resolução implícita de Intent.
-            adb shell am start -W -n "$ANDROID_TEST_PACKAGE/.MainActivity" > reports/android-app-launch.txt 2>&1 || {
-              cat reports/android-app-launch.txt
-              adb logcat -d -v threadtime > reports/android-logcat-launch-failure.txt 2>&1 || true
-              adb shell dumpsys activity activities > reports/android-activity-state.txt 2>&1 || true
-              adb shell dumpsys window windows > reports/android-window-state.txt 2>&1 || true
-              exit 1
-            }
-            cat reports/android-app-launch.txt
-            grep -q 'Status: ok' reports/android-app-launch.txt || {
-              echo "ERRO: am start explícito não confirmou Status: ok."
-              adb logcat -d -v threadtime > reports/android-logcat-launch-failure.txt 2>&1 || true
-              adb shell dumpsys activity activities > reports/android-activity-state.txt 2>&1 || true
-              adb shell dumpsys window windows > reports/android-window-state.txt 2>&1 || true
-              exit 1
-            }
-            echo "app_launch_status=ok" >> reports/android-emulator-install.txt
-            sleep 5
-            node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
-            adb logcat -d -v threadtime > reports/android13-logcat-after.txt 2>&1
-            adb devices -l > reports/android-emulator-devices-after.txt 2>&1
-            echo "android13_functional_smoke=passed" >> reports/android-emulator-install.txt
-            cat reports/android-emulator-install.txt
+            bash "$GITHUB_WORKSPACE/scripts/android13-emulator-smoke.sh"
       - name: Registrar estado do emulador mesmo em falha
         if: always()
         env:
