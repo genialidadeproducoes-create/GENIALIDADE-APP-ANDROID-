@@ -265,20 +265,11 @@ jobs:
             echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt
             adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$ANDROID_TEST_PACKAGE" > reports/android-resolved-activity.txt 2>&1
             cat reports/android-resolved-activity.txt
-            if ! grep -q '/' reports/android-resolved-activity.txt; then
-              echo "ERRO: Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."
-              exit 1
-            fi
+            grep -q '/' reports/android-resolved-activity.txt || { echo "ERRO: Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."; exit 1; }
             adb logcat -c
-            if ! adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$ANDROID_TEST_PACKAGE" > reports/android-app-launch.txt 2>&1; then
-              cat reports/android-app-launch.txt
-              exit 1
-            fi
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$ANDROID_TEST_PACKAGE" > reports/android-app-launch.txt 2>&1 || { cat reports/android-app-launch.txt; exit 1; }
             cat reports/android-app-launch.txt
-            if ! grep -q 'Status: ok' reports/android-app-launch.txt; then
-              echo "ERRO: am start não confirmou Status: ok."
-              exit 1
-            fi
+            grep -q 'Status: ok' reports/android-app-launch.txt || { echo "ERRO: am start não confirmou Status: ok."; exit 1; }
             echo "app_launch_status=ok" >> reports/android-emulator-install.txt
             sleep 5
             node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
