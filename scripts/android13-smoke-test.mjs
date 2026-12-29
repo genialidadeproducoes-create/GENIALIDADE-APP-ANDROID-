@@ -35,10 +35,10 @@ async function waitFor(description, operation, timeoutMs = 45000, intervalMs = 5
   throw new Error('Tempo esgotado aguardando ' + description + (lastError ? ': ' + lastError.message : ''));
 }
 async function connectDevTools() {
-  const pids = (await waitFor('processo Android do aplicativo', () => {
-    const value = adb(['shell', 'pidof', PACKAGE]);
-    return value.split(/\s+/).filter(Boolean);
-  })).filter(Boolean);
+  const pids = await waitFor('processo Android do aplicativo', () => {
+    const values = adb(['shell', 'pidof', PACKAGE]).split(/\s+/).filter(Boolean);
+    return values.length ? values : null;
+  });
   const unix = adb(['shell', 'cat', '/proc/net/unix']);
   const socketName = pids.map(pid => 'webview_devtools_remote_' + pid).find(name => unix.includes(name));
   if (!socketName) throw new Error('Socket de depuração do WebView não encontrado para os PIDs: ' + pids.join(','));
