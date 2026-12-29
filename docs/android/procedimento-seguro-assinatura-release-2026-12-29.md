@@ -56,7 +56,7 @@ base64 -w 0 genialidade-iceh-release.jks
 
 macOS:
 ```bash
-base64 < genialidade-iceh-release.jks | tr -d '\\n'
+base64 < genialidade-iceh-release.jks | tr -d '\n'
 ```
 
 PowerShell:
