@@ -93,6 +93,11 @@ def prepare_android() -> list[str]:
         round_icon.putalpha(mask)
 
         mipmap = res / f"mipmap-{density}"
+        mipmap.mkdir(parents=True, exist_ok=True)
+        # Capacitor cria PNGs default com os mesmos nomes de recurso.
+        # Removê-los no workspace temporário evita colisão PNG/WebP no AAPT2.
+        for generated_png in mipmap.glob("ic_launcher*.png"):
+            generated_png.unlink()
         save_webp(launcher, mipmap / "ic_launcher.webp", 90)
         save_webp(round_icon, mipmap / "ic_launcher_round.webp", 90)
 
