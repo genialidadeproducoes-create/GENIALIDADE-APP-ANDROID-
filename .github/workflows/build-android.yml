@@ -240,23 +240,20 @@ jobs:
           emulator-boot-timeout: 900
           target: google_apis
           script: |
-            set -eu
-            TEST_PACKAGE="$ANDROID_TEST_PACKAGE"
-            APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk"
             mkdir -p reports
             adb devices -l > reports/android-emulator-devices.txt 2>&1
             adb shell getprop ro.build.version.release > reports/android-emulator-install.txt 2>&1
             adb shell getprop ro.build.version.sdk >> reports/android-emulator-install.txt 2>&1
-            adb install -r "$APK" > reports/android-adb-install.txt 2>&1
-            cat reports/android-adb-install.txt | tee -a reports/android-emulator-install.txt
-            grep -F "Success" reports/android-adb-install.txt
+            adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk" > reports/android-adb-install.txt 2>&1
+            cat reports/android-adb-install.txt >> reports/android-emulator-install.txt
+            grep -F "Success" reports/android-adb-install.txt || exit 1
             echo "adb_install_exit_code=0" >> reports/android-emulator-install.txt
-            adb shell pm path "$TEST_PACKAGE" > reports/android-package-path.txt 2>&1
-            cat reports/android-package-path.txt | tee -a reports/android-emulator-install.txt
-            grep -F "package:" reports/android-package-path.txt
+            adb shell pm path "$ANDROID_TEST_PACKAGE" > reports/android-package-path.txt 2>&1
+            cat reports/android-package-path.txt >> reports/android-emulator-install.txt
+            grep -F "package:" reports/android-package-path.txt || exit 1
             echo "package_presence_check_exit_code=0" >> reports/android-emulator-install.txt
             adb logcat -c
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$TEST_PACKAGE" > reports/android-app-launch.txt 2>&1
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$ANDROID_TEST_PACKAGE" > reports/android-app-launch.txt 2>&1
             cat reports/android-app-launch.txt
             echo "app_launch_command_exit_code=0" >> reports/android-emulator-install.txt
             sleep 5
