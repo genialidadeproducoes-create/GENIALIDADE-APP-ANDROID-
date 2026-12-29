@@ -35,6 +35,8 @@ test('PWA usa a imagem oficial como ícone e tela de abertura', () => {
 test('pipeline Android prepara ícones adaptativos e splash oficial', () => {
   const script = fs.readFileSync(path.join(root, 'scripts', 'prepare-iceh-brand-assets.py'), 'utf8');
   assert.match(script, /mipmap-anydpi-v26/);
+  assert.match(script, /mipmap\.glob\("ic_launcher\*\.png"\)/);
+  assert.match(script, /generated_png\.unlink\(\)/);
   assert.match(script, /ic_launcher_foreground/);
   assert.match(script, /drawable.*splash\.webp/);
   assert.match(script, /expected_size/);
