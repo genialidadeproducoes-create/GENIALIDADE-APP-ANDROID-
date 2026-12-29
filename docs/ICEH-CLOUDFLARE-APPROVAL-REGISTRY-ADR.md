@@ -73,3 +73,24 @@ A partir de 2026-09-01, exceder limites diários de leitura ou escrita no Free f
 ## 6. Não ações
 
 Esta avaliação não criou banco, Worker, namespace, binding, migration, secret, domínio, rota, trigger, deployment, nem alterou Pages ou produção. Não modificou fórmulas, pesos, planilhas originais, cadastro-mestre ou pontuação ICEH.
+
+
+## 7. Reauditoria read-only do ambiente — 29/12/2026, 17:50 UTC
+
+A consulta foi repetida diretamente à API Cloudflare depois da auditoria inicial. Resultado atual:
+
+- Pages project: `genialidade-producoes-app`, conectado ao repositório `GENIALIDADE-APP-ANDROID-`.
+- Branch de produção Pages: `tests/backup-validation-isolation`.
+- Produção mais recente confirmada: commit `d0829a19ce7e0707733d29874d0de994cb0766c4`, deployment `5c0479d3-dcb2-42f9-8101-72ff9891ef0b`, estado `success`, criado em 19/12/2026.
+- Preview da branch `feat/genialidade-iceh-single-install-2026-12-29`: commit `cdc969e89ea2d24b9100672af4c64ab753e6c095`, deployment `92abd5fc-caff-4a8b-8721-8972f82f44e7`, estado `success`, URL `https://92abd5fc.genialidade-producoes-app.pages.dev`, criado em 29/12/2026.
+- Inventário D1 direto: `result=[]`, `total_count=0`.
+- Os dois Workers existentes foram consultados por diagramas de arquitetura implantada. `genialidade-app-android` não apresenta binding D1, KV ou Durable Objects; `genialidade-ia-preview` mantém somente os bindings de IA e rate limit. Nenhum dos dois constitui o registro autoritativo de aprovações ICEH.
+- A conta continua sem namespace D1, KV ou Durable Objects identificado para o ICEH. Nenhuma base, binding, rota, secret, Worker ou migration foi criada nesta reauditoria.
+
+### Consequência para a decisão
+
+A arquitetura recomendada no ADR continua sendo uma API Worker isolada + D1, mas permanece **proposta, não implantada**. É necessário aprovar separadamente identidade/autorização, política de revisores, orçamento/limites, retenção, backup e restauração antes de provisionar qualquer recurso. O Worker de IA não será reaproveitado, e o Pages/Worker atual não receberá dados ou autoridade de aprovação por conveniência.
+
+### Proteção de produção
+
+O Preview acima comprova apenas que o commit da branch de testes foi publicado com sucesso. Não comprova testes funcionais completos nem autorização para promoção. A produção continua na branch e no commit registrados acima; nenhum deployment de produção foi disparado.
