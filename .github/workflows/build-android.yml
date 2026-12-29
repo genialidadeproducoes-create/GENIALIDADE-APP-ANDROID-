@@ -226,7 +226,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data
           disable-animations: true
           cores: 2
-          timeout: 600
+          emulator-boot-timeout: 600
+          target: google_apis
           script: |
             set +e
             mkdir -p reports
