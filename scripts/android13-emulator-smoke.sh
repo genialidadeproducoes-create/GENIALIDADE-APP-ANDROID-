@@ -8,12 +8,18 @@ REPORT_DIR="${ANDROID_TEST_REPORT_DIR:-reports}"
 APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk"
 mkdir -p "$REPORT_DIR"
 
+adb_quick() {
+  timeout --signal=TERM --kill-after=2s 8s adb "$@"
+}
+
 capture_failure_diagnostics() {
   local status=$?
   if [ "$status" -ne 0 ]; then
-    adb logcat -d -v threadtime > "$REPORT_DIR/android-logcat-launch-failure.txt" 2>&1 || true
-    adb shell dumpsys activity activities > "$REPORT_DIR/android-activity-state.txt" 2>&1 || true
-    adb shell dumpsys window windows > "$REPORT_DIR/android-window-state.txt" 2>&1 || true
+    adb_quick logcat -d -v threadtime > "$REPORT_DIR/android-logcat-launch-failure.txt" 2>&1 || true
+    adb_quick shell dumpsys activity activities > "$REPORT_DIR/android-activity-state.txt" 2>&1 || true
+    adb_quick shell dumpsys activity top > "$REPORT_DIR/android-resumed-activity.txt" 2>&1 || true
+    adb_quick shell dumpsys window windows > "$REPORT_DIR/android-window-state.txt" 2>&1 || true
+    timeout --signal=TERM --kill-after=2s 8s adb exec-out screencap -p > "$REPORT_DIR/android13-app-screen.png" 2>/dev/null || true
   fi
   return "$status"
 }
@@ -26,19 +32,19 @@ diagnostic_failure() {
     echo "package=$ANDROID_TEST_PACKAGE"
     echo
     echo "ADB devices:"
-    adb devices -l || true
+    timeout --signal=TERM --kill-after=2s 8s adb devices -l || true
     echo
     echo "App process:"
-    adb shell pidof "$ANDROID_TEST_PACKAGE" || true
+    adb_quick shell pidof "$ANDROID_TEST_PACKAGE" || true
     echo
     echo "Resolved launcher activity:"
     cat "$REPORT_DIR/android-resolved-activity.txt" 2>/dev/null || true
   } > "$REPORT_DIR/android-launch-failure-summary.txt" 2>&1
-  adb shell dumpsys activity activities > "$REPORT_DIR/android-activity-state.txt" 2>&1 || true
-  adb shell dumpsys activity top > "$REPORT_DIR/android-resumed-activity.txt" 2>&1 || true
-  adb shell dumpsys window windows > "$REPORT_DIR/android-window-state.txt" 2>&1 || true
-  adb logcat -d -v threadtime > "$REPORT_DIR/android-logcat-launch-failure.txt" 2>&1 || true
-  if adb exec-out screencap -p > "$REPORT_DIR/android13-app-screen.png" 2>/dev/null; then
+  adb_quick shell dumpsys activity activities > "$REPORT_DIR/android-activity-state.txt" 2>&1 || true
+  adb_quick shell dumpsys activity top > "$REPORT_DIR/android-resumed-activity.txt" 2>&1 || true
+  adb_quick shell dumpsys window windows > "$REPORT_DIR/android-window-state.txt" 2>&1 || true
+  adb_quick logcat -d -v threadtime > "$REPORT_DIR/android-logcat-launch-failure.txt" 2>&1 || true
+  if timeout --signal=TERM --kill-after=2s 8s adb exec-out screencap -p > "$REPORT_DIR/android13-app-screen.png" 2>/dev/null; then
     echo "screenshot=captured" >> "$REPORT_DIR/android-launch-failure-summary.txt"
   else
     echo "screenshot=unavailable" >> "$REPORT_DIR/android-launch-failure-summary.txt"
