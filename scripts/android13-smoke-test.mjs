@@ -23,7 +23,7 @@ function saveCheckpoint(stage) {
   report.currentStage = stage;
   report.updatedAt = new Date().toISOString();
   fs.mkdirSync(REPORT_DIR, { recursive: true });
-  fs.writeFileSync(REPORT_DIR + '/android13-functional-smoke.json', JSON.stringify(report, null, 2) + '\\n');
+  fs.writeFileSync(REPORT_DIR + '/android13-functional-smoke.json', JSON.stringify(report, null, 2) + '\n');
 }
 function record(name, result, details = {}) {
   report.tests.push({ name, result, details, at: new Date().toISOString() });
