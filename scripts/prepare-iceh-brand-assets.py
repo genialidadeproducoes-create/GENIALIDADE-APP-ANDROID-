@@ -1,45 +1,83 @@
 #!/usr/bin/env python3
-"""Prepara ícone e tela de abertura nativos do GENIALIDADE ICEH."""
+"""Prepara ícones e tela de abertura nativos do GENIALIDADE ICEH."""
 from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import io
 import json
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "assets" / "brand" / "brand-assets-source.json"
-SCHEMA = "genialidade-iceh-brand-assets.v1"
+BRAND_DIR = ROOT / "assets" / "brand"
+MANIFEST_PATH = BRAND_DIR / "brand-assets-source.json"
+MANIFEST_SCHEMA = "genialidade-iceh-brand-assets-manifest.v1"
+PAYLOAD_SCHEMA = "genialidade-iceh-brand-assets.v2"
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
 
-def load_image(data: dict, key: str) -> Image.Image:
-    payload = data.get(key)
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_brand_payload() -> tuple[dict, dict]:
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    if (
+        manifest.get("schema") != MANIFEST_SCHEMA
+        or manifest.get("payloadSchema") != PAYLOAD_SCHEMA
+        or not isinstance(manifest.get("parts"), list)
+        or len(manifest["parts"]) != 7
+    ):
+        raise ValueError("Manifesto da identidade visual ICEH inválido.")
+
+    chunks: list[bytes] = []
+    for name in manifest["parts"]:
+        if not isinstance(name, str) or not re.fullmatch(r"brand-assets-source\\.part[0-6]", name):
+            raise ValueError("Nome de fragmento de identidade visual não autorizado.")
+        chunks.append((BRAND_DIR / name).read_bytes())
+
+    payload = b"".join(chunks)
+    if len(payload) != manifest.get("payloadBytes") or sha256(payload) != manifest.get("payloadSha256"):
+        raise ValueError("Integridade da fonte visual ICEH divergente (tamanho/SHA-256).")
+
+    data = json.loads(payload.decode("utf-8"))
+    if data.get("schema") != PAYLOAD_SCHEMA:
+        raise ValueError("Esquema de payload da identidade visual ICEH desconhecido.")
+    return manifest, data
+
+
+def load_icon(manifest: dict, data: dict) -> Image.Image:
+    payload = data.get("icon512")
     if not isinstance(payload, str) or not payload:
-        raise ValueError(f"Payload de imagem ausente: {key}")
+        raise ValueError("Payload da identidade visual ICEH ausente: icon512")
     raw = base64.b64decode(payload, validate=True)
-    if raw[:4] != b"RIFF" or raw[8:12] != b"WEBP":
-        raise ValueError(f"Payload inválido; WebP esperado: {key}")
+    if (
+        len(raw) != manifest.get("imageBytes")
+        or sha256(raw) != manifest.get("imageSha256")
+        or raw[:4] != b"RIFF"
+        or raw[8:12] != b"WEBP"
+    ):
+        raise ValueError("Ícone oficial ICEH inválido ou com SHA-256 divergente.")
     image = Image.open(io.BytesIO(raw))
     image.load()
-    return image
+    expected_size = (manifest.get("imageWidth"), manifest.get("imageHeight"))
+    if image.size != expected_size:
+        raise ValueError(f"Dimensões inesperadas para o ícone oficial: {image.size}")
+    return image.convert("RGB")
 
 
-def save_webp(image: Image.Image, target: Path, quality: int = 88) -> None:
+def save_webp(image: Image.Image, target: Path, quality: int = 90) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     image.save(target, format="WEBP", quality=quality, method=6)
 
 
 def prepare_android() -> list[str]:
-    data = json.loads(SOURCE.read_text(encoding="utf-8"))
-    if data.get("schema") != SCHEMA:
-        raise ValueError("Esquema de identidade visual ICEH desconhecido.")
-
-    icon = load_image(data, "icon512").convert("RGB")
-    splash = load_image(data, "splash").convert("RGB")
+    manifest, data = load_brand_payload()
+    icon = load_icon(manifest, data)
     res = ROOT / "android" / "app" / "src" / "main" / "res"
     if not res.is_dir():
         raise FileNotFoundError(f"Diretório Android não encontrado: {res}")
@@ -49,7 +87,6 @@ def prepare_android() -> list[str]:
         launcher_px = round(48 * scale)
         foreground_px = round(108 * scale)
         launcher = icon.resize((launcher_px, launcher_px), Image.Resampling.LANCZOS)
-
         round_icon = launcher.convert("RGBA")
         mask = Image.new("L", (launcher_px, launcher_px), 0)
         ImageDraw.Draw(mask).ellipse((0, 0, launcher_px - 1, launcher_px - 1), fill=255)
@@ -94,8 +131,10 @@ def prepare_android() -> list[str]:
         "values/ic_launcher_background.xml",
     ])
 
-    # Remove os splash screens genéricos/por orientação do template Capacitor,
-    # para evitar que um recurso antigo tenha precedência sobre a arte oficial.
+    # A mesma arte oficial forma a abertura portrait, sobre fundo cósmico escuro.
+    splash = Image.new("RGB", (480, 854), (2, 8, 22))
+    splash_icon = icon.resize((448, 448), Image.Resampling.LANCZOS)
+    splash.paste(splash_icon, ((480 - 448) // 2, (854 - 448) // 2))
     for folder in res.glob("drawable*"):
         if folder.is_dir():
             for old in folder.glob("splash.*"):
@@ -113,4 +152,4 @@ if __name__ == "__main__":
     if not args.android:
         parser.error("Use --android para preparar os recursos nativos Android.")
     result = prepare_android()
-    print(f"Identidade visual ICEH preparada: {len(result)} recursos Android.")
+    print(f"Identidade visual ICEH verificada e preparada: {len(result)} recursos Android.")
