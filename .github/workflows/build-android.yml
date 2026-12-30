@@ -12,6 +12,7 @@ on:
       - 'currency-reference.js'
       - 'catalogo.js'
       - 'tests/**'
+      - 'scripts/**'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
