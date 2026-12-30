@@ -176,3 +176,16 @@ test("aceita apenas URLs HTTP ou HTTPS como referência de fonte", () => {
     assert.ok(validate(bad, schema).length > 0, url);
   }
 });
+
+test("valor null exige estado explícito de ausência ou não aplicabilidade", () => {
+  for (const data_status of ["missing", "not_applicable", "not_collected"]) {
+    const valid = observation({ value: null, data_status, missing_reason: "Ausência documentada." });
+    assert.deepEqual(validate(valid, schema), []);
+  }
+  const contradictory = observation({
+    value: null,
+    data_status: "observed",
+    missing_reason: "Estado contraditório."
+  });
+  assert.ok(validate(contradictory, schema).some(error => error.includes("data_status")));
+});
