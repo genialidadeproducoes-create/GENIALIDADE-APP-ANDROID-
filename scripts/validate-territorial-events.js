@@ -4,6 +4,7 @@ const EVENT_TYPES = new Set([
   "succession", "division", "merger", "secession",
   "transfer", "renaming", "status_change", "boundary_change"
 ]);
+const CERTAINTY_LEVELS = new Set(["documented", "contested", "uncertain", "under_review"]);
 
 function isIsoDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -34,10 +35,15 @@ function validateTerritorialEvents(events, entityIds) {
     const eventId = event.event_id;
     if (typeof eventId !== "string" || eventId.trim() === "") {
       diagnostics.push({ code: "INVALID_EVENT_ID", event_index: index });
-    } else if (seenEventIds.has(eventId)) {
-      diagnostics.push({ code: "DUPLICATE_EVENT_ID", event_id: eventId, event_indices: [seenEventIds.get(eventId), index] });
     } else {
-      seenEventIds.set(eventId, index);
+      if (eventId !== eventId.trim()) {
+        diagnostics.push({ code: "EVENT_ID_WHITESPACE", event_index: index, event_id: eventId });
+      }
+      if (seenEventIds.has(eventId)) {
+        diagnostics.push({ code: "DUPLICATE_EVENT_ID", event_id: eventId, event_indices: [seenEventIds.get(eventId), index] });
+      } else {
+        seenEventIds.set(eventId, index);
+      }
     }
 
     if (!EVENT_TYPES.has(event.event_type)) {
@@ -51,10 +57,23 @@ function validateTerritorialEvents(events, entityIds) {
     }
     if (typeof event.source_ref !== "string" || event.source_ref.trim() === "") {
       diagnostics.push({ code: "MISSING_EVENT_SOURCE", event_id: eventId ?? null });
+    } else if (event.source_ref !== event.source_ref.trim()) {
+      diagnostics.push({ code: "EVENT_SOURCE_WHITESPACE", event_id: eventId ?? null, source_ref: event.source_ref });
+    }
+
+    if (event.certainty !== undefined && !CERTAINTY_LEVELS.has(event.certainty)) {
+      diagnostics.push({ code: "INVALID_EVENT_CERTAINTY", event_id: eventId ?? null, certainty: event.certainty });
+    }
+    if (event.continuity_note !== undefined && typeof event.continuity_note !== "string") {
+      diagnostics.push({ code: "INVALID_CONTINUITY_NOTE", event_id: eventId ?? null });
+    }
+    if (event.limitations !== undefined &&
+        (!Array.isArray(event.limitations) || event.limitations.some(item => typeof item !== "string"))) {
+      diagnostics.push({ code: "INVALID_EVENT_LIMITATIONS", event_id: eventId ?? null });
     }
 
     for (const field of ["predecessor_entity_ids", "successor_entity_ids"]) {
-      if (event[field] !== undefined && !Array.isArray(event[field])) {
+      if (!Array.isArray(event[field])) {
         diagnostics.push({ code: "INVALID_ENTITY_RELATION_LIST", event_id: eventId ?? null, field });
       }
     }
@@ -69,13 +88,18 @@ function validateTerritorialEvents(events, entityIds) {
       for (const id of ids) {
         if (typeof id !== "string" || id.trim() === "") {
           diagnostics.push({ code: "INVALID_RELATED_ENTITY_ID", event_id: eventId ?? null, field, entity_id: id ?? null });
-        } else if (local.has(id)) {
-          diagnostics.push({ code: "DUPLICATE_RELATED_ENTITY_ID", event_id: eventId ?? null, field, entity_id: id });
         } else {
-          local.add(id);
-        }
-        if (typeof id === "string" && !knownIds.has(id)) {
-          diagnostics.push({ code: "UNKNOWN_RELATED_ENTITY", event_id: eventId ?? null, field, entity_id: id });
+          if (id !== id.trim()) {
+            diagnostics.push({ code: "RELATED_ENTITY_ID_WHITESPACE", event_id: eventId ?? null, field, entity_id: id });
+          }
+          if (local.has(id)) {
+            diagnostics.push({ code: "DUPLICATE_RELATED_ENTITY_ID", event_id: eventId ?? null, field, entity_id: id });
+          } else {
+            local.add(id);
+          }
+          if (!knownIds.has(id)) {
+            diagnostics.push({ code: "UNKNOWN_RELATED_ENTITY", event_id: eventId ?? null, field, entity_id: id });
+          }
         }
       }
     }
@@ -93,4 +117,4 @@ function validateTerritorialEvents(events, entityIds) {
   return diagnostics;
 }
 
-module.exports = { EVENT_TYPES, isIsoDate, validateTerritorialEvents };
+module.exports = { EVENT_TYPES, CERTAINTY_LEVELS, isIsoDate, validateTerritorialEvents };
