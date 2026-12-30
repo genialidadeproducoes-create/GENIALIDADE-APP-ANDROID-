@@ -79,7 +79,7 @@ if [ -z "$RESOLVED_ACTIVITY" ]; then
   diagnostic_failure "Package Manager não encontrou uma atividade MAIN/LAUNCHER válida para o pacote de teste."
   exit 1
 fi
-printf 'resolved_activity=%s\\n' "$RESOLVED_ACTIVITY" >> "$REPORT_DIR/android-emulator-install.txt"
+printf 'resolved_activity=%s\n' "$RESOLVED_ACTIVITY" >> "$REPORT_DIR/android-emulator-install.txt"
 
 adb logcat -c
 if ! adb shell am start -W -n "$RESOLVED_ACTIVITY" > "$REPORT_DIR/android-app-launch.txt" 2>&1; then
