@@ -52,13 +52,13 @@ diagnostic_failure() {
 }
 
 restore_network() {
-  adb shell svc wifi enable >/dev/null 2>&1 || true
-  adb shell svc data enable >/dev/null 2>&1 || true
+  adb_quick shell svc wifi enable >/dev/null 2>&1 || true
+  adb_quick shell svc data enable >/dev/null 2>&1 || true
 }
 trap capture_failure_diagnostics ERR
 trap restore_network EXIT
 
-adb devices -l > "$REPORT_DIR/android-emulator-devices.txt" 2>&1
+adb_quick devices -l > "$REPORT_DIR/android-emulator-devices.txt" 2>&1
 adb_quick shell getprop ro.build.version.release > "$REPORT_DIR/android-emulator-install.txt" 2>&1
 adb_quick shell getprop ro.build.version.sdk >> "$REPORT_DIR/android-emulator-install.txt" 2>&1
 
@@ -81,7 +81,7 @@ if [ -z "$RESOLVED_ACTIVITY" ]; then
 fi
 printf 'resolved_activity=%s\n' "$RESOLVED_ACTIVITY" >> "$REPORT_DIR/android-emulator-install.txt"
 
-adb logcat -c
+adb_quick logcat -c
 # Não usar o tempo de espera do am start -W como critério de aprovação.
 # O comando inicia a atividade; o teste Node confirma depois PID, socket DevTools,
 # documento carregado, navegação, persistência e funcionamento offline.
@@ -94,7 +94,7 @@ cat "$REPORT_DIR/android-app-launch.txt"
 echo "launch_command=success" >> "$REPORT_DIR/android-emulator-install.txt"
 sleep 5
 node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
-adb logcat -d -v threadtime > "$REPORT_DIR/android13-logcat-after.txt" 2>&1
-adb devices -l > "$REPORT_DIR/android-emulator-devices-after.txt" 2>&1
+adb_quick logcat -d -v threadtime > "$REPORT_DIR/android13-logcat-after.txt" 2>&1
+adb_quick devices -l > "$REPORT_DIR/android-emulator-devices-after.txt" 2>&1
 echo "android13_functional_smoke=passed" >> "$REPORT_DIR/android-emulator-install.txt"
 cat "$REPORT_DIR/android-emulator-install.txt"
