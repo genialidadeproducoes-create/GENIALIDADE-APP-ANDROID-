@@ -284,6 +284,7 @@ jobs:
             reports/android-resolved-activity.txt
             reports/android-emulator-install.txt
             reports/android-emulator-devices.txt
+            reports/android-adb-readiness.txt
             reports/android-emulator-state.txt
             reports/android-app-process.txt
             reports/android-app-launch.txt
