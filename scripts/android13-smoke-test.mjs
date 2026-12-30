@@ -58,14 +58,52 @@ async function connectDevTools() {
     const pages = await response.json();
     return pages.find(item => item.type === 'page' && item.webSocketDebuggerUrl);
   }, 20000, 300);
+  report.devtools = {
+    processIds: pids,
+    socketName,
+    target: { id: page.id || null, type: page.type || null, title: page.title || null, url: page.url || null },
+    targetFoundAt: new Date().toISOString()
+  };
+  saveCheckpoint('alvo-devtools-encontrado');
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Timeout conectando ao WebView DevTools')), 10000);
+    const timer = setTimeout(() => {
+      try { ws.close(); } catch {}
+      reject(new Error('Timeout conectando ao WebView DevTools (readyState=' + ws.readyState + ')'));
+    }, 10000);
     ws.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
-    ws.addEventListener('error', event => { clearTimeout(timer); reject(new Error('WebSocket DevTools: ' + (event.message || 'erro de conexão'))); }, { once: true });
+    ws.addEventListener('error', event => {
+      clearTimeout(timer);
+      reject(new Error('WebSocket DevTools: ' + (event.message || 'erro de conexão')));
+    }, { once: true });
+    ws.addEventListener('close', event => {
+      clearTimeout(timer);
+      reject(new Error('WebSocket DevTools encerrou antes da conexão (código=' + event.code + ', motivo=' + (event.reason || 'não informado') + ')'));
+    }, { once: true });
   });
   let nextId = 0;
   const pending = new Map();
+  let socketFailure = null;
+  function rejectPending(error) {
+    if (pending.size === 0) {
+      if (report.devtools) report.devtools.lastTransportEvent = { message: error.message, at: new Date().toISOString() };
+      return;
+    }
+    socketFailure = error;
+    for (const waiter of pending.values()) {
+      clearTimeout(waiter.timer);
+      waiter.reject(error);
+    }
+    pending.clear();
+    if (report.devtools) report.devtools.transportFailure = { message: error.message, at: new Date().toISOString() };
+    saveCheckpoint('devtools-transporte-encerrado');
+  }
+  ws.addEventListener('close', event => {
+    rejectPending(new Error('Conexão WebSocket DevTools encerrada (código=' + event.code + ', motivo=' + (event.reason || 'não informado') + ')'));
+  });
+  ws.addEventListener('error', event => {
+    rejectPending(new Error('Falha no transporte WebSocket DevTools: ' + (event.message || 'erro sem detalhe')));
+  });
   ws.addEventListener('message', event => {
     let message;
     try { message = JSON.parse(event.data); } catch { return; }
@@ -77,11 +115,24 @@ async function connectDevTools() {
     else waiter.resolve(message.result || {});
   });
   function command(method, params = {}) {
+    if (socketFailure) return Promise.reject(socketFailure);
+    if (ws.readyState !== 1) return Promise.reject(new Error('WebSocket DevTools indisponível antes de ' + method + ' (readyState=' + ws.readyState + ')'));
     const id = ++nextId;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error('Timeout DevTools em ' + method)); }, 90000);
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        const state = ws.readyState;
+        try { ws.close(); } catch {}
+        reject(new Error('Timeout DevTools em ' + method + ' (readyState=' + state + ')'));
+      }, 90000);
       pending.set(id, { resolve, reject, timer });
-      ws.send(JSON.stringify({ id, method, params }));
+      try {
+        ws.send(JSON.stringify({ id, method, params }));
+      } catch (error) {
+        clearTimeout(timer);
+        pending.delete(id);
+        reject(new Error('Falha ao enviar comando DevTools ' + method + ': ' + error.message));
+      }
     });
   }
   async function evaluate(expression) {
@@ -91,10 +142,18 @@ async function connectDevTools() {
   }
   // Runtime.evaluate é suficiente para consultas; a habilitação global do domínio não é necessária aqui.
   // A consulta direta separa falha do domínio Runtime de falha de inicialização do WebView.
-  const probe = await command('Runtime.evaluate', { expression: '1 + 1', returnByValue: true });
-  if (probe.result?.value !== 2) throw new Error('WebView DevTools respondeu de forma inesperada ao teste Runtime.evaluate.');
-  await waitFor('documento pronto no WebView', async () => ['complete', 'interactive'].includes(await evaluate('document.readyState')), 20000, 300);
-  return { ws, evaluate };
+  try {
+    report.devtools.probeStartedAt = new Date().toISOString();
+    saveCheckpoint('sonda-runtime-evaluate-iniciada');
+    const probe = await command('Runtime.evaluate', { expression: '1 + 1', returnByValue: true });
+    report.devtools.probeCompletedAt = new Date().toISOString();
+    if (probe.result?.value !== 2) throw new Error('WebView DevTools respondeu de forma inesperada ao teste Runtime.evaluate.');
+    await waitFor('documento pronto no WebView', async () => ['complete', 'interactive'].includes(await evaluate('document.readyState')), 20000, 300);
+    return { ws, evaluate };
+  } catch (error) {
+    try { ws.close(); } catch {}
+    throw error;
+  }
 }
 
 const screenExpression = [
@@ -176,6 +235,24 @@ async function main() {
   saveCheckpoint('inicializado');
 
   saveCheckpoint('conectando-webview-online');
+  try {
+    captureScreen('android13-pre-probe-screen');
+    const screenshotBytes = fs.statSync(REPORT_DIR + '/android13-pre-probe-screen.png').size;
+    report.preProbe = { screenshot: screenshotBytes > 1024 ? 'CAPTURED' : 'INVALID', bytes: screenshotBytes };
+  } catch (error) {
+    report.preProbe = { screenshot: 'UNAVAILABLE', message: error.message };
+  }
+  try {
+    report.preProbe = {
+      ...report.preProbe,
+      deviceState: adb(['get-state']),
+      appPid: adb(['shell', 'pidof', PACKAGE]),
+      webViewProvider: adb(['shell', 'dumpsys', 'webviewupdate'], 15000).slice(0, 6000)
+    };
+  } catch (error) {
+    report.preProbe = { ...report.preProbe, diagnosticsError: error.message };
+  }
+  saveCheckpoint('captura-pre-sonda');
   const online = await connectDevTools();
   try {
     await collectStartupDiagnostics(online, 'online');
@@ -232,6 +309,7 @@ async function main() {
 }
 
 main().catch(error => {
+  if (report.devtools) report.devtools.failure = { message: error.message, at: new Date().toISOString() };
   record('android13-functional-smoke', 'FALHOU', { message: error.message });
   report.conclusion = 'FAILURE';
   report.completedAt = new Date().toISOString();
