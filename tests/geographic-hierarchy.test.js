@@ -2,6 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { validateGeographicHierarchy, isGeoEntityId, isIsoDate } = require("../scripts/validate-geographic-hierarchy");
 
 const labels = new Map();
@@ -143,4 +145,13 @@ test("distingue lista de fontes vazia de referência não fornecida", () => {
   const emptyRegistry = validateGeographicHierarchy([record], []);
   assert.equal(noRegistry.filter(item => item.code === "SOURCE_REGISTRY_NOT_PROVIDED").length, 1);
   assert.equal(emptyRegistry.filter(item => item.code === "UNKNOWN_STATUS_CLAIM_SOURCE").length, 1);
+});
+
+test("schema geográfico exige UUID canônico e data ISO no acesso à fonte", () => {
+  const schemaPath = path.resolve(__dirname, "../schemas/geographic-entity.schema.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const strictId = "^GEO-[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+  assert.equal(schema.properties.entity_id.pattern, strictId);
+  assert.equal(schema.properties.parent_entity_id.pattern, strictId);
+  assert.equal(schema.properties.source.properties.accessed_on.format, "date");
 });
