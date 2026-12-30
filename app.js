@@ -410,6 +410,8 @@ window.WORLD_ENTITY_REGISTRY = WORLD_ENTITY_REGISTRY;
 function initCatalog(){
  const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory"),country=document.querySelector("#catalogCountry"),period=document.querySelector("#catalogPeriod"),count=document.querySelector("#catalogCount");
  if(!list||!window.EVENT_CATALOG)return;
+ const PAGE_SIZE=30;
+ let visibleLimit=PAGE_SIZE;
  const catalogHistoricalLabels=EVENT_CATALOG.flatMap(x=>(x.countries||[]).filter(window.isCatalogCountryLabel));
  const allCountries=[...new Set([...WORLD_COUNTRIES,...catalogHistoricalLabels])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
  country.innerHTML='<option value="">Todos os países e regiões</option>'+allCountries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
@@ -421,8 +423,12 @@ function initCatalog(){
   const q=search.value.trim().toLocaleLowerCase("pt-BR"),catValue=category.value,countryValue=country.value,periodValue=period.value;
   const range=periodValue?periodValue.split(":").map(Number):null;
   const rows=EVENT_CATALOG.filter(x=>(!catValue||x.category===catValue)&&(!countryValue||(x.countries||[]).includes(countryValue))&&(!range||((x.endYear||x.year)>=range[0]&&(x.startYear||x.year)<=range[1]))&&(!q||[x.title,x.region,x.category,x.summary,...(x.countries||[])].join(" ").toLocaleLowerCase("pt-BR").includes(q))).sort((a,b)=>(b.startYear||b.year)-(a.startYear||a.year));
-  count.textContent=rows.length+" acontecimento(s) no catálogo · "+EVENT_CATALOG.length+" fichas disponíveis";
-  list.innerHTML=rows.map(x=>'<article class="record catalog-card" role="button" tabindex="0" data-catalog="'+esc(x.id)+'"><div class="catalog-card-top"><small>'+esc(x.period)+'</small><span class="tag">'+esc(x.category)+'</span></div><h3>'+esc(x.title)+'</h3><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p><div class="catalog-card-bottom"><span>'+((x.sources||[]).length)+' fontes de referência</span><b>Abrir dossiê <span aria-hidden="true">→</span></b></div></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado com esses filtros.</p>';
+  const visibleRows=rows.slice(0,visibleLimit);
+  count.textContent="Exibindo "+visibleRows.length+" de "+rows.length+" acontecimento(s) · "+EVENT_CATALOG.length+" fichas no catálogo";
+  list.innerHTML=visibleRows.map(x=>'<article class="record catalog-card" role="button" tabindex="0" data-catalog="'+esc(x.id)+'"><div class="catalog-card-top"><small>'+esc(x.period)+'</small><span class="tag">'+esc(x.category)+'</span></div><h3>'+esc(x.title)+'</h3><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p><div class="catalog-card-bottom"><span>'+((x.sources||[]).length)+' fontes de referência</span><b>Abrir dossiê <span aria-hidden="true">→</span></b></div></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado com esses filtros.</p>';
+  if(visibleRows.length<rows.length){
+   list.insertAdjacentHTML("beforeend",'<button class="primary" type="button" data-catalog-load-more>Mostrar mais acontecimentos ('+(rows.length-visibleRows.length)+' restantes)</button>');
+  }
  }
  function open(id){
   const x=EVENT_CATALOG.find(e=>e.id===id);if(!x)return;
@@ -510,9 +516,12 @@ function initCatalog(){
   detail.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});
  }
  function activate(target){const card=target.closest("[data-catalog]");if(card)open(card.dataset.catalog)}
- list.addEventListener("click",e=>activate(e.target));
+ list.addEventListener("click",e=>{
+  if(e.target.closest("[data-catalog-load-more]")){visibleLimit+=PAGE_SIZE;draw();return;}
+  activate(e.target);
+ });
  list.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate(e.target)}});
- [search,country,period,category].forEach(el=>el.addEventListener(el===search?"input":"change",draw));
+ [search,country,period,category].forEach(el=>el.addEventListener(el===search?"input":"change",()=>{visibleLimit=PAGE_SIZE;draw();}));
  draw();
 }
 
