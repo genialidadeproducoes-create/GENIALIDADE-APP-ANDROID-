@@ -13,7 +13,8 @@ function validateGeographicHierarchy(entities) {
   const byId = new Map();
 
   entities.forEach((entity, index) => {
-    if (!entity || typeof entity !== "object" || typeof entity.entity_id !== "string" || !entity.entity_id) {
+    if (!entity || typeof entity !== "object" || Array.isArray(entity) ||
+        typeof entity.entity_id !== "string" || entity.entity_id.trim().length === 0) {
       diagnostics.push({ code: "INVALID_ENTITY_ID", entity_index: index });
       return;
     }
@@ -26,8 +27,10 @@ function validateGeographicHierarchy(entities) {
 
   for (const [entityId, record] of byId) {
     const parentId = record.entity.parent_entity_id;
-    if (parentId === undefined || parentId === null || parentId === "") continue;
-    if (parentId === entityId) {
+    if (parentId === undefined || parentId === null) continue;
+    if (typeof parentId !== "string" || parentId.trim().length === 0) {
+      diagnostics.push({ code: "INVALID_PARENT_ID", entity_id: entityId, parent_entity_id: parentId });
+    } else if (parentId === entityId) {
       diagnostics.push({ code: "SELF_PARENT", entity_id: entityId, parent_entity_id: parentId });
     } else if (!byId.has(parentId)) {
       diagnostics.push({ code: "MISSING_PARENT", entity_id: entityId, parent_entity_id: parentId });
