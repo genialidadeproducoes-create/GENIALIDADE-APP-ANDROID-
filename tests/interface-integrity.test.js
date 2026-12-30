@@ -314,6 +314,17 @@ test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas
  assert.match(appSource,/selectedIcehIntegrationContext/);
 });
 
+test("o diagnóstico Android coleta métricas de inicialização sem persistir dados do usuário", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts", "android13-smoke-test.mjs"), "utf8");
+  assert.match(appSource, /window\.__ICEH_STARTUP_DIAGNOSTICS/);
+  assert.match(appSource, /\.slice\(-20\)/);
+  assert.match(smoke, /Runtime\.evaluate/);
+  assert.doesNotMatch(smoke, /Runtime\.enable/);
+  assert.match(smoke, /performanceDiagnostics/);
+  assert.match(smoke, /collectStartupDiagnostics/);
+  assert.match(smoke, /metricas-inicializacao-/);
+});
+
 test("o catálogo histórico apresenta resultados em lotes sem limitar os filtros ao subconjunto visível",()=>{
   assert.match(appSource,/const PAGE_SIZE=30/);
   assert.match(appSource,/const visibleRows=rows\.slice\(0,visibleLimit\)/);
