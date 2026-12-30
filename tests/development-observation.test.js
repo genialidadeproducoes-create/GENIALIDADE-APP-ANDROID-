@@ -189,3 +189,14 @@ test("valor null exige estado explícito de ausência ou não aplicabilidade", (
   });
   assert.ok(validate(contradictory, schema).some(error => error.includes("data_status")));
 });
+
+test("rejeita credenciais embutidas em URLs de fontes", () => {
+  for (const url of [
+    "https://usuario:senha@example.org/dataset",
+    "https://usuario@example.org/dataset"
+  ]) {
+    const bad = observation();
+    bad.source.url = url;
+    assert.ok(validate(bad, schema).some(error => error.includes("pattern mismatch")), url);
+  }
+});
