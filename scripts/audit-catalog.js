@@ -35,6 +35,14 @@ if (missingCatalogDetailsUi.length) {
   throw new Error("Detalhes metodológicos não exibidos no aplicativo: " + missingCatalogDetailsUi.join(", "));
 }
 
+const worldRegistryUiChecks = {
+  registryExposed: appSource.includes("window.WORLD_ENTITY_REGISTRY = WORLD_ENTITY_REGISTRY"),
+  independentSelector: appSource.includes("function countryList(){return WORLD_ENTITY_REGISTRY.map(entity=>entity.name);}") && !appSource.includes("function countryList(x){return (x?.countries||[])"),
+  missingCoverageDistinguished: appSource.includes("associated=eventEntityNames.has(name)") && appSource.includes("A seleção geográfica é independente da cobertura econômica do evento"),
+  provisionalClassification: appSource.includes('entityType:"CLASSIFICACAO_PENDENTE"') && appSource.includes('sourceStatus:"PENDENTE_FONTE_PRIMARIA"')
+};
+const missingWorldRegistryChecks = Object.entries(worldRegistryUiChecks).filter(([,passed])=>!passed).map(([field])=>field);
+if(missingWorldRegistryChecks.length) throw new Error("Cadastro mundial independente incompleto: "+missingWorldRegistryChecks.join(", "));
 const categories = sandbox.window.CATALOG_INDICATOR_CATEGORIES;
 if (!categories || Object.keys(categories).length !== 7) {
   throw new Error("Critérios compartilhados das sete dimensões não foram carregados.");

@@ -1,6 +1,7 @@
 name: Testes de integridade do aplicativo
 on:
   push:
+    branches: [main]
     paths:
       - "*.js"
       - "index.html"
@@ -16,7 +17,7 @@ on:
       - "docs/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2]
+    branches: [main, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/genialidade-iceh-single-install-2026-12-29]
     paths:
       - "*.js"
       - "index.html"

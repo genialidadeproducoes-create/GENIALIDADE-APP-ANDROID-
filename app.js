@@ -277,13 +277,13 @@ function catalogDataStatusHtml(data){
 function initCalculator(){
  const event=document.querySelector("#calcEvent"),country=document.querySelector("#calcCountry"),results=document.querySelector("#calcResults");if(!event||!country||!results)return;
  const items=window.EVENT_CATALOG||[];event.innerHTML='<option value="">Selecione um acontecimento</option>'+items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
- function countryList(x){return (x?.countries||[]).filter(v=>window.isCatalogCountryLabel(v));}
+ function countryList(){return WORLD_ENTITY_REGISTRY.map(entity=>entity.name);}
  function bullets(arr){return '<ul>'+(arr||[]).map(v=>'<li>'+esc(v)+'</li>').join("")+'</ul>';}
- function draw(){const x=items.find(z=>z.id===event.value),countries=countryList(x);country.innerHTML='<option value="">Selecione um país</option>'+countries.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");results.innerHTML=x?'<div class="result-intro"><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"Consulte as informações registradas para este acontecimento.")+'</p><div class="result-period">Agora escolha o país para ver as consequências documentadas.</div></div>':'<div class="result-intro"><h3>Vamos começar</h3><p>Escolha um acontecimento na primeira lista. Depois, selecione o país que deseja conhecer.</p></div>';const causal=document.querySelector("#causeCatalogResults");if(causal)causal.innerHTML=x?'<article class="record"><h3>'+esc(x.title)+'</h3><h4>Causas documentadas</h4>'+bullets(x.causes)+'<h4>Como os efeitos se espalharam</h4>'+bullets(x.sequence)+'<h4>Consequências investigadas</h4>'+bullets(x.impacts)+'</article>':'<p class="muted">Selecione um acontecimento.</p>';}
- function show(){const x=items.find(z=>z.id===event.value),name=country.value;if(!x||!name){draw();return;}const d=x.countryData?.[name],indicators=d?.indicators||[];const fmt=n=>typeof n==="number"?new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1}).format(n):esc(n);
+ function draw(){const x=items.find(z=>z.id===event.value),countries=countryList(x);country.innerHTML='<option value="">Selecione um país ou entidade</option>'+countries.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");results.innerHTML=x?'<div class="result-intro"><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"Consulte as informações registradas para este acontecimento.")+'</p><div class="result-period">Agora escolha o país para ver as consequências documentadas.</div></div>':'<div class="result-intro"><h3>Vamos começar</h3><p>Escolha um acontecimento na primeira lista. Depois, selecione o país que deseja conhecer.</p></div>';const causal=document.querySelector("#causeCatalogResults");if(causal)causal.innerHTML=x?'<article class="record"><h3>'+esc(x.title)+'</h3><h4>Causas documentadas</h4>'+bullets(x.causes)+'<h4>Como os efeitos se espalharam</h4>'+bullets(x.sequence)+'<h4>Consequências investigadas</h4>'+bullets(x.impacts)+'</article>':'<p class="muted">Selecione um acontecimento.</p>';}
+ function show(){const x=items.find(z=>z.id===event.value),name=country.value;if(!x||!name){draw();return;}const d=x.countryData?.[name],indicators=d?.indicators||[],eventEntityNames=new Set([...(x.countries||[]),...Object.keys(x.countryData||{})]),associated=eventEntityNames.has(name);const fmt=n=>typeof n==="number"?new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1}).format(n):esc(n);
  const cards=indicators.map(i=>'<article class="indicator-card"><span>'+esc(i.name)+'</span><strong>'+(typeof i.value==="number"&&i.value<0?"−":"")+fmt(typeof i.value==="number"?Math.abs(i.value):i.value)+esc(i.unit)+'</strong><small>'+esc(i.period||"Período não informado")+'</small></article>').join("");
  const details=indicators.map((i,index)=>{const slug=String(i.name||"indicador").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const traceId="IND-"+x.id+"-"+slug+"-"+(index+1);const href=safeHref(i.url);const sourceLink=href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(i.source||"Abrir referência")+'</a>':esc(i.source||"Fonte não informada");return '<article class="record trace-record"><h4>'+esc(i.name)+'</h4><p><b>ID do indicador:</b> <code>'+esc(traceId)+'</code></p><p><b>Valor original registrado:</b> '+(typeof i.value==="number"?fmt(i.value):esc(i.value))+esc(i.unit)+'</p>'+currencyReferenceHtml(i)+consequenceComparisonHtml(i)+'<p><b>País:</b> '+esc(name)+'</p><p><b>Período:</b> '+esc(i.period||"Não informado")+'</p><p><b>Como interpretar:</b> '+esc(i.method||"Método não documentado")+'</p><p><b>Classificação do dado:</b> '+esc(i.classification||"Não declarada no cadastro")+'</p><p><b>Limitações e ressalvas:</b> '+esc(i.limitations||"Limitações específicas ainda não documentadas.")+'</p><p><b>Fonte de referência cadastrada:</b> '+sourceLink+'</p><p><b>Estado da rastreabilidade:</b> Referência cadastrada; transformação detalhada e linhagem documental ainda não registradas neste indicador.</p><p class="muted">A presença de um link identifica uma referência indicada no catálogo; não comprova, por si só, acesso, autenticidade, independência ou validação do conteúdo.</p></article>';}).join("");
- results.innerHTML='<div class="result-intro"><h3>'+esc(x.title)+' — '+esc(name)+'</h3><p>'+esc(x.summary||"Este acontecimento tem informações registradas no catálogo.")+'</p><div class="result-period"><b>Período nacional:</b> '+esc(d?.period||"Período específico deste país ainda não consolidado")+'</div></div>'+catalogDataStatusHtml(d)+(indicators.length?'<h4>O que os dados mostram</h4><div class="indicator-grid">'+cards+'</div><p class="muted">Os números representam indicadores específicos. Eles não são, por si só, o custo total do acontecimento.</p>':'<div class="no-data"><b>Os dados deste país ainda estão sendo completados.</b><br>Já temos o contexto do acontecimento, mas ainda não há indicadores nacionais validados nesta ficha. Nenhum valor será inventado ou preenchido como zero.</div>')+'<details class="advanced-analysis"><summary>Ver causas, impactos, fontes e detalhes</summary><h4>O que levou ao acontecimento?</h4>'+bullets(x.causes)+'<h4>Como as consequências se espalharam?</h4>'+bullets(x.sequence)+'<h4>Quais áreas foram afetadas?</h4>'+bullets(x.impacts)+'<h4>Dados e fontes utilizados</h4>'+(details||'<p class="muted">Não há série estatística nacional validada nesta ficha.</p>')+'<h4>Contexto e cronologia geral</h4><ol class="event-timeline">'+(x.timeline||[]).map(t=>'<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>').join("")+'</ol><p class="muted">O período mundial não é automaticamente atribuído ao país. Duração, contração e recuperação nacionais exigem séries próprias. Dados ausentes permanecem identificados como pendentes.</p></details>';}
+ results.innerHTML='<div class="result-intro"><h3>'+esc(x.title)+' — '+esc(name)+'</h3><p>'+esc(x.summary||"Este acontecimento tem informações registradas no catálogo.")+'</p><div class="result-period"><b>Período nacional:</b> '+esc(d?.period||"Período específico deste país ainda não consolidado")+'</div></div>'+catalogDataStatusHtml(d)+(indicators.length?'<h4>O que os dados mostram</h4><div class="indicator-grid">'+cards+'</div><p class="muted">Os números representam indicadores específicos. Eles não são, por si só, o custo total do acontecimento.</p>':associated?'<div class="no-data"><b>Esta combinação já aparece no catálogo, mas ainda não possui indicadores nacionais validados.</b><br>A ficha permanece parcial ou pendente conforme o estado documental informado. Nenhum valor será inventado ou preenchido como zero.</div>':'<div class="no-data"><b>Ainda não há ficha nacional deste país ou entidade para este acontecimento.</b><br>A seleção geográfica é independente da cobertura econômica do evento. Isso não significa ausência de impacto: significa apenas que esta combinação ainda não foi cadastrada no catálogo. Nenhum valor será presumido ou preenchido como zero.</div>')+'<details class="advanced-analysis"><summary>Ver causas, impactos, fontes e detalhes</summary><h4>O que levou ao acontecimento?</h4>'+bullets(x.causes)+'<h4>Como as consequências se espalharam?</h4>'+bullets(x.sequence)+'<h4>Quais áreas foram afetadas?</h4>'+bullets(x.impacts)+'<h4>Dados e fontes utilizados</h4>'+(details||'<p class="muted">Não há série estatística nacional validada nesta ficha.</p>')+'<h4>Contexto e cronologia geral</h4><ol class="event-timeline">'+(x.timeline||[]).map(t=>'<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>').join("")+'</ol><p class="muted">O período mundial não é automaticamente atribuído ao país. Duração, contração e recuperação nacionais exigem séries próprias. Dados ausentes permanecem identificados como pendentes.</p></details>';}
  event.addEventListener("change",draw);country.addEventListener("change",show);draw();
 }
 function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
@@ -404,9 +404,25 @@ syncEventPeriod("impactEvent","impactPeriod");
 syncEventPeriod("causalEvent","causalPeriod");
 syncEventPeriod("assessmentEvent","assessmentPeriod");
 const WORLD_COUNTRIES=["Afeganistão","África do Sul","Albânia","Alemanha","Andorra","Angola","Antígua e Barbuda","Arábia Saudita","Argélia","Argentina","Armênia","Austrália","Áustria","Azerbaijão","Bahamas","Bangladesh","Barbados","Barein","Belarus","Bélgica","Belize","Benim","Bolívia","Bósnia e Herzegovina","Botsuana","Brasil","Brunei","Bulgária","Burkina Faso","Burundi","Butão","Cabo Verde","Camarões","Camboja","Canadá","Catar","Cazaquistão","Chade","Chile","China","Chipre","Colômbia","Comores","Congo","Coreia do Norte","Coreia do Sul","Costa do Marfim","Costa Rica","Croácia","Cuba","Dinamarca","Djibuti","Dominica","Egito","El Salvador","Emirados Árabes Unidos","Equador","Eritreia","Eslováquia","Eslovênia","Espanha","Estados Unidos","Estônia","Eswatini","Etiópia","Fiji","Filipinas","Finlândia","França","Gabão","Gâmbia","Gana","Geórgia","Granada","Grécia","Guatemala","Guiana","Guiné","Guiné-Bissau","Guiné Equatorial","Haiti","Honduras","Hungria","Iêmen","Ilhas Marshall","Ilhas Salomão","Índia","Indonésia","Irã","Iraque","Irlanda","Islândia","Israel","Itália","Jamaica","Japão","Jordânia","Kiribati","Kosovo","Kuwait","Laos","Lesoto","Letônia","Líbano","Libéria","Líbia","Liechtenstein","Lituânia","Luxemburgo","Macedônia do Norte","Madagascar","Malásia","Malaui","Maldivas","Mali","Malta","Marrocos","Maurício","Mauritânia","México","Micronésia","Moçambique","Moldávia","Mônaco","Mongólia","Montenegro","Myanmar","Namíbia","Nauru","Nepal","Nicarágua","Níger","Nigéria","Noruega","Nova Zelândia","Omã","Países Baixos","Palau","Palestina","Panamá","Papua-Nova Guiné","Paquistão","Paraguai","Peru","Polônia","Portugal","Quênia","Quirguistão","Reino Unido","República Centro-Africana","República Democrática do Congo","República Dominicana","República Tcheca","Romênia","Ruanda","Rússia","Samoa","San Marino","Santa Lúcia","São Cristóvão e Névis","São Tomé e Príncipe","São Vicente e Granadinas","Senegal","Serra Leoa","Sérvia","Seicheles","Singapura","Síria","Somália","Sri Lanka","Sudão","Sudão do Sul","Suécia","Suíça","Suriname","Tailândia","Taiwan","Tajiquistão","Tanzânia","Timor-Leste","Togo","Tonga","Trinidad e Tobago","Tunísia","Turcomenistão","Turquia","Tuvalu","Ucrânia","Uganda","Uruguai","Uzbequistão","Vanuatu","Vaticano","Venezuela","Vietnã","Zâmbia","Zimbábue"];
+const ICEH_STARTUP_CLOCK = () => (window.performance && typeof performance.now === "function" ? performance.now() : Date.now());
+const ICEH_STARTUP_T0 = ICEH_STARTUP_CLOCK();
+function icehStartupLog(stage, startedAt, details = {}) {
+ const elapsed = ICEH_STARTUP_CLOCK() - startedAt;
+ const payload = { stage, durationMs: Math.round(elapsed * 10) / 10, sinceStartMs: Math.round((ICEH_STARTUP_CLOCK() - ICEH_STARTUP_T0) * 10) / 10, ...details };
+ const previous = Array.isArray(window.__ICEH_STARTUP_DIAGNOSTICS) ? window.__ICEH_STARTUP_DIAGNOSTICS : [];
+ window.__ICEH_STARTUP_DIAGNOSTICS = [...previous, payload].slice(-20);
+ console.info("[ICEH_STARTUP]", JSON.stringify(payload));
+}
+const icehRegistryStartedAt = ICEH_STARTUP_CLOCK();
+const WORLD_ENTITY_REGISTRY = [...new Set([...WORLD_COUNTRIES, ...(window.EVENT_CATALOG||[]).flatMap(event => (event.countries||[]).filter(label => window.isCatalogCountryLabel(label))), ...(window.EVENT_CATALOG||[]).flatMap(event => Object.keys(event.countryData||{}))])].sort((a,b)=>a.localeCompare(b,"pt-BR")).map((name,index)=>({id:"world-label-"+(index+1),name,entityType:"CLASSIFICACAO_PENDENTE",sourceStatus:"PENDENTE_FONTE_PRIMARIA",canonicalIdentityStatus:"NAO_RECONCILIADO"}));
+window.WORLD_ENTITY_REGISTRY = WORLD_ENTITY_REGISTRY;
+icehStartupLog("world-entity-registry", icehRegistryStartedAt, {entities: WORLD_ENTITY_REGISTRY.length, catalogEntries: (window.EVENT_CATALOG||[]).length});
+
 function initCatalog(){
  const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory"),country=document.querySelector("#catalogCountry"),period=document.querySelector("#catalogPeriod"),count=document.querySelector("#catalogCount");
  if(!list||!window.EVENT_CATALOG)return;
+ const PAGE_SIZE=30;
+ let visibleLimit=PAGE_SIZE;
  const catalogHistoricalLabels=EVENT_CATALOG.flatMap(x=>(x.countries||[]).filter(window.isCatalogCountryLabel));
  const allCountries=[...new Set([...WORLD_COUNTRIES,...catalogHistoricalLabels])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
  country.innerHTML='<option value="">Todos os países e regiões</option>'+allCountries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
@@ -418,8 +434,12 @@ function initCatalog(){
   const q=search.value.trim().toLocaleLowerCase("pt-BR"),catValue=category.value,countryValue=country.value,periodValue=period.value;
   const range=periodValue?periodValue.split(":").map(Number):null;
   const rows=EVENT_CATALOG.filter(x=>(!catValue||x.category===catValue)&&(!countryValue||(x.countries||[]).includes(countryValue))&&(!range||((x.endYear||x.year)>=range[0]&&(x.startYear||x.year)<=range[1]))&&(!q||[x.title,x.region,x.category,x.summary,...(x.countries||[])].join(" ").toLocaleLowerCase("pt-BR").includes(q))).sort((a,b)=>(b.startYear||b.year)-(a.startYear||a.year));
-  count.textContent=rows.length+" acontecimento(s) no catálogo · "+EVENT_CATALOG.length+" fichas disponíveis";
-  list.innerHTML=rows.map(x=>'<article class="record catalog-card" role="button" tabindex="0" data-catalog="'+esc(x.id)+'"><div class="catalog-card-top"><small>'+esc(x.period)+'</small><span class="tag">'+esc(x.category)+'</span></div><h3>'+esc(x.title)+'</h3><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p><div class="catalog-card-bottom"><span>'+((x.sources||[]).length)+' fontes de referência</span><b>Abrir dossiê <span aria-hidden="true">→</span></b></div></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado com esses filtros.</p>';
+  const visibleRows=rows.slice(0,visibleLimit);
+  count.textContent="Exibindo "+visibleRows.length+" de "+rows.length+" acontecimento(s) · "+EVENT_CATALOG.length+" fichas no catálogo";
+  list.innerHTML=visibleRows.map(x=>'<article class="record catalog-card" role="button" tabindex="0" data-catalog="'+esc(x.id)+'"><div class="catalog-card-top"><small>'+esc(x.period)+'</small><span class="tag">'+esc(x.category)+'</span></div><h3>'+esc(x.title)+'</h3><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p><div class="catalog-card-bottom"><span>'+((x.sources||[]).length)+' fontes de referência</span><b>Abrir dossiê <span aria-hidden="true">→</span></b></div></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado com esses filtros.</p>';
+  if(visibleRows.length<rows.length){
+   list.insertAdjacentHTML("beforeend",'<button class="primary" type="button" data-catalog-load-more>Mostrar mais acontecimentos ('+(rows.length-visibleRows.length)+' restantes)</button>');
+  }
  }
  function open(id){
   const x=EVENT_CATALOG.find(e=>e.id===id);if(!x)return;
@@ -507,9 +527,12 @@ function initCatalog(){
   detail.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});
  }
  function activate(target){const card=target.closest("[data-catalog]");if(card)open(card.dataset.catalog)}
- list.addEventListener("click",e=>activate(e.target));
+ list.addEventListener("click",e=>{
+  if(e.target.closest("[data-catalog-load-more]")){visibleLimit+=PAGE_SIZE;draw();return;}
+  activate(e.target);
+ });
  list.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate(e.target)}});
- [search,country,period,category].forEach(el=>el.addEventListener(el===search?"input":"change",draw));
+ [search,country,period,category].forEach(el=>el.addEventListener(el===search?"input":"change",()=>{visibleLimit=PAGE_SIZE;draw();}));
  draw();
 }
 
@@ -574,19 +597,31 @@ window.addEventListener("unhandledrejection",event=>{
  reportRuntimeFailure(event.reason,"operação assíncrona");
 });
 try{
+ let startupStepStartedAt = ICEH_STARTUP_CLOCK();
  render();
+ icehStartupLog("render-local-records", startupStepStartedAt, {events: db.events.length, evidences: db.evidences.length, causes: db.causes.length, impacts: db.impacts.length});
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initCatalog();
+ icehStartupLog("init-catalog", startupStepStartedAt);
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initCalculator();
+ icehStartupLog("init-calculator", startupStepStartedAt);
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initTemporalIndex();
+ icehStartupLog("init-temporal-index", startupStepStartedAt);
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initIcehIntegrity();
+ icehStartupLog("init-iceh-integrity", startupStepStartedAt);
  const status=document.querySelector("#appStatus");
  if(status)status.textContent=loadIssue
   ?(loadIssueRaw!==null
     ?"ATENÇÃO: os dados locais foram preservados em formato bruto. Use Exportar recuperação bruta antes de qualquer reparo."
     :"ATENÇÃO: o armazenamento local não pôde ser lido. Nenhuma gravação foi feita e não há cópia bruta disponível; verifique o acesso ao armazenamento ou importe um backup válido.")
   :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
+ icehStartupLog("startup-modules-complete", ICEH_STARTUP_T0, {catalogEntries: (window.EVENT_CATALOG||[]).length});
 }catch(error){
  reportRuntimeFailure(error,"inicialização");
+ console.error("[ICEH_STARTUP]", JSON.stringify({stage:"startup-exception",message:String(error&&error.message||error),sinceStartMs:Math.round((ICEH_STARTUP_CLOCK()-ICEH_STARTUP_T0)*10)/10}));
 }
 try{
  const diagnosticResult=window.AppDiagnostics?.runReadOnlyChecks({root:window,document});

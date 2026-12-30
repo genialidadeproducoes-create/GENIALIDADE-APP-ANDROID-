@@ -1,0 +1,21 @@
+{
+  "schema": "genialidade-iceh-brand-assets-manifest.v1",
+  "payloadSchema": "genialidade-iceh-brand-assets.v2",
+  "parts": [
+    "brand-assets-source.part0",
+    "brand-assets-source.part1",
+    "brand-assets-source.part2",
+    "brand-assets-source.part3",
+    "brand-assets-source.part4",
+    "brand-assets-source.part5",
+    "brand-assets-source.part6"
+  ],
+  "payloadBytes": 27414,
+  "payloadSha256": "20a0c481b07d70212b00521c129dae6e807aaeabc8bfebdf3519b7f4e25a316d",
+  "imageKey": "icon512",
+  "imageBytes": 20516,
+  "imageSha256": "90d50c6b16f83d879f9897158638e6fed452b691d7768f5d2f18e028ad5e56ed",
+  "imageWidth": 512,
+  "imageHeight": 512,
+  "imageFormat": "WEBP"
+}

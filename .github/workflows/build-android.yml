@@ -2,8 +2,9 @@ name: Compilar e disponibilizar APK Android
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2]
+    branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/genialidade-iceh-single-install-2026-12-29]
   push:
+    branches: [main]
     paths:
       - 'index.html'
       - 'style.css'
@@ -25,6 +26,8 @@ on:
       - 'dimension-status.js'
       - 'iceh-integrity.js'
       - 'tests/**'
+      - 'scripts/android13-smoke-test.mjs'
+      - 'scripts/android13-emulator-smoke.sh'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
@@ -36,6 +39,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Baixar código
         uses: actions/checkout@v7
@@ -92,6 +96,8 @@ jobs:
           NODE
       - name: Verificar sintaxe JavaScript
         run: npm run check:syntax
+      - name: Verificar sintaxe do roteiro Bash Android 13
+        run: bash -n scripts/android13-emulator-smoke.sh
       - name: Executar testes de integridade e acessibilidade
         run: |
           mkdir -p reports
@@ -111,10 +117,47 @@ jobs:
         run: npm run audit:catalog
       - name: Preparar arquivos do aplicativo
         run: npm run build:web
+      # O APK de teste usa um identificador isolado e um nome explícito.
+      # A alteração é feita somente no workspace temporário do GitHub Actions;
+      # capacitor.config.json versionado permanece com o applicationId oficial.
+      - name: Isolar identidade do APK de teste
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const file = "capacitor.config.json";
+          const config = JSON.parse(fs.readFileSync(file, "utf8"));
+          const officialId = "br.com.genialidadeproducoes.projetointegrado";
+          const testId = officialId + ".instalacaoteste20261229";
+          if (config.appId !== officialId) {
+            throw new Error("applicationId oficial inesperado; build de teste bloqueado.");
+          }
+          config.appId = testId;
+          config.appName = "GENIALIDADE ICEH - TESTE ISOLADO";
+          fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+          fs.mkdirSync("reports", { recursive: true });
+          fs.writeFileSync("reports/android-test-identity.txt", [
+            "Build: APK Debug isolado para teste de instalação",
+            "applicationId oficial preservado no repositório: " + officialId,
+            "applicationId deste APK: " + testId,
+            "Nome exibido: " + config.appName,
+            "Alteração aplicada somente ao workspace temporário do CI.",
+            "Não é Release e não substitui nem atualiza o aplicativo oficial."
+          ].join("\n") + "\n");
+          NODE
       - name: Criar projeto Android
         run: npx cap add android
       - name: Sincronizar aplicativo
         run: npx cap sync android
+      - name: Preparar Python para identidade visual ICEH
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Validar fonte e gerar ícones/splash oficiais ICEH
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==13.0.0
+          python -m py_compile scripts/prepare-iceh-brand-assets.py
+          python scripts/prepare-iceh-brand-assets.py --android
+      # Este fluxo gera somente APK Debug; não é versão Release assinada para distribuição.
       - name: Compilar APK de depuração
         working-directory: android
         run: |
@@ -154,14 +197,130 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: diagnostico-identidade-assinatura-android
-          path: reports/android-signing.txt
+          path: |
+            reports/android-signing.txt
+            reports/android-test-identity.txt
           if-no-files-found: warn
           retention-days: 30
-      - name: Disponibilizar APK para download
+      - name: Auditar manifesto, compatibilidade e alinhamento do APK
+        if: success()
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          mkdir -p reports
+          {
+            echo "Diagnóstico técnico de instalação Android"
+            echo "Commit: $GITHUB_SHA"
+            echo "APK: $APK"
+            echo
+            echo "Identidade e SDK:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|uses-permission:)" || true
+            echo
+            echo "Manifesto Android compilado (árvore XML):"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee reports/android-manifest-xmltree.txt
+            echo
+            echo "Badging completo e atividade inicial:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | tee reports/android-badging.txt
+            if ! grep -q '^launchable-activity:' reports/android-badging.txt; then
+              echo "ERRO: APK sem atividade LAUNCHER reconhecida pelo AAPT."
+              exit 1
+            fi
+            echo
+            echo "Permissões declaradas:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump permissions "$APK" || true
+            echo
+            echo "Validação de assinatura:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" || true
+            echo
+            echo "Validação de alinhamento:"
+            "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c -v 4 "$APK" || true
+            echo
+            echo "Tamanho e hash:"
+            stat -c '%s bytes' "$APK"
+            sha256sum "$APK"
+          } | tee reports/android-install-diagnostics.txt
+      - name: Testar instalação, telas, armazenamento e offline em Android 13 (API 33)
+        id: emulator
+        if: success()
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+          ANDROID_TEST_PACKAGE: "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data
+          disable-animations: true
+          # Diagnóstico AOSP sem Google Play Services: isola ANRs/FontsProvider do AVD.
+          # Não altera o APK nem a configuração de produção; depois repetir em google_apis.
+          cores: 4
+          emulator-boot-timeout: 900
+          target: default
+          script: |
+            bash "$GITHUB_WORKSPACE/scripts/android13-emulator-smoke.sh"
+      - name: Registrar estado do emulador mesmo em falha
+        if: always()
+        env:
+          EMULATOR_OUTCOME: ${{ steps.emulator.outcome }}
+        run: |
+          mkdir -p reports
+          {
+            echo "Resultado da etapa do emulador: $EMULATOR_OUTCOME"
+            echo "Commit: $GITHUB_SHA"
+            echo "Dispositivos ADB visíveis após a etapa:"
+            adb devices -l || true
+            echo "Processos de emulador:"
+            pgrep -af 'emulator|qemu' || true
+          } | tee reports/android-emulator-state.txt
+      - name: Publicar diagnóstico técnico de instalação
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: genialidade-producoes-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: diagnostico-tecnico-instalacao-android
+          path: |
+            reports/android-install-diagnostics.txt
+            reports/android-manifest-xmltree.txt
+            reports/android-badging.txt
+            reports/android-resolved-activity.txt
+            reports/android-emulator-install.txt
+            reports/android-emulator-devices.txt
+            reports/android-adb-readiness.txt
+            reports/android-emulator-state.txt
+            reports/android-app-process.txt
+            reports/android-app-launch.txt
+            reports/android-adb-install.txt
+            reports/android-package-path.txt
+            reports/android-activity-state.txt
+            reports/android-window-state.txt
+            reports/android-resumed-activity.txt
+            reports/android-logcat.txt
+            reports/android-logcat-launch-failure.txt
+            reports/android13-app-screen.png
+            reports/android-offline-launch.txt
+            reports/android-offline-process.txt
+            reports/android-offline-activity-state.txt
+            reports/android-offline-logcat.txt
+            reports/android13-offline-screen.png
+            reports/android13-functional-smoke.json
+            reports/android13-pre-probe-screen.png
+            reports/android13-online-screen.png
+            reports/android13-relaunch-screen.png
+            reports/android13-logcat-after.txt
+            reports/android13-logcat-failure.txt
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Preparar nome claro do APK de teste
+        if: success() && steps.emulator.outcome == 'success'
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/GENIALIDADE-ICEH-TESTE-ISOLADO.apk
+          sha256sum dist/GENIALIDADE-ICEH-TESTE-ISOLADO.apk | tee reports/android-apk-sha256.txt
+      - name: Disponibilizar APK para download
+        if: success() && steps.emulator.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: GENIALIDADE-ICEH-TESTE-ISOLADO-APK
+          path: dist/GENIALIDADE-ICEH-TESTE-ISOLADO.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publicar diagnóstico de dependências
