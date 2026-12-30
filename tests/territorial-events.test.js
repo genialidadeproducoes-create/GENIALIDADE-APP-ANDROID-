@@ -29,6 +29,7 @@ test("valida datas reais no formato ISO e rejeita datas impossíveis", () => {
   assert.equal(isIsoDate("2000-02-29"), true);
   assert.equal(isIsoDate("1900-02-29"), false);
   assert.equal(isIsoDate("2026-04-31"), false);
+  assert.equal(isIsoDate("0000-01-01"), false);
   assert.equal(isIsoDate("26/12/1991"), false);
 });
 
