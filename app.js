@@ -404,8 +404,17 @@ syncEventPeriod("impactEvent","impactPeriod");
 syncEventPeriod("causalEvent","causalPeriod");
 syncEventPeriod("assessmentEvent","assessmentPeriod");
 const WORLD_COUNTRIES=["Afeganistão","África do Sul","Albânia","Alemanha","Andorra","Angola","Antígua e Barbuda","Arábia Saudita","Argélia","Argentina","Armênia","Austrália","Áustria","Azerbaijão","Bahamas","Bangladesh","Barbados","Barein","Belarus","Bélgica","Belize","Benim","Bolívia","Bósnia e Herzegovina","Botsuana","Brasil","Brunei","Bulgária","Burkina Faso","Burundi","Butão","Cabo Verde","Camarões","Camboja","Canadá","Catar","Cazaquistão","Chade","Chile","China","Chipre","Colômbia","Comores","Congo","Coreia do Norte","Coreia do Sul","Costa do Marfim","Costa Rica","Croácia","Cuba","Dinamarca","Djibuti","Dominica","Egito","El Salvador","Emirados Árabes Unidos","Equador","Eritreia","Eslováquia","Eslovênia","Espanha","Estados Unidos","Estônia","Eswatini","Etiópia","Fiji","Filipinas","Finlândia","França","Gabão","Gâmbia","Gana","Geórgia","Granada","Grécia","Guatemala","Guiana","Guiné","Guiné-Bissau","Guiné Equatorial","Haiti","Honduras","Hungria","Iêmen","Ilhas Marshall","Ilhas Salomão","Índia","Indonésia","Irã","Iraque","Irlanda","Islândia","Israel","Itália","Jamaica","Japão","Jordânia","Kiribati","Kosovo","Kuwait","Laos","Lesoto","Letônia","Líbano","Libéria","Líbia","Liechtenstein","Lituânia","Luxemburgo","Macedônia do Norte","Madagascar","Malásia","Malaui","Maldivas","Mali","Malta","Marrocos","Maurício","Mauritânia","México","Micronésia","Moçambique","Moldávia","Mônaco","Mongólia","Montenegro","Myanmar","Namíbia","Nauru","Nepal","Nicarágua","Níger","Nigéria","Noruega","Nova Zelândia","Omã","Países Baixos","Palau","Palestina","Panamá","Papua-Nova Guiné","Paquistão","Paraguai","Peru","Polônia","Portugal","Quênia","Quirguistão","Reino Unido","República Centro-Africana","República Democrática do Congo","República Dominicana","República Tcheca","Romênia","Ruanda","Rússia","Samoa","San Marino","Santa Lúcia","São Cristóvão e Névis","São Tomé e Príncipe","São Vicente e Granadinas","Senegal","Serra Leoa","Sérvia","Seicheles","Singapura","Síria","Somália","Sri Lanka","Sudão","Sudão do Sul","Suécia","Suíça","Suriname","Tailândia","Taiwan","Tajiquistão","Tanzânia","Timor-Leste","Togo","Tonga","Trinidad e Tobago","Tunísia","Turcomenistão","Turquia","Tuvalu","Ucrânia","Uganda","Uruguai","Uzbequistão","Vanuatu","Vaticano","Venezuela","Vietnã","Zâmbia","Zimbábue"];
+const ICEH_STARTUP_CLOCK = () => (window.performance && typeof performance.now === "function" ? performance.now() : Date.now());
+const ICEH_STARTUP_T0 = ICEH_STARTUP_CLOCK();
+function icehStartupLog(stage, startedAt, details = {}) {
+ const elapsed = ICEH_STARTUP_CLOCK() - startedAt;
+ const payload = { stage, durationMs: Math.round(elapsed * 10) / 10, sinceStartMs: Math.round((ICEH_STARTUP_CLOCK() - ICEH_STARTUP_T0) * 10) / 10, ...details };
+ console.info("[ICEH_STARTUP]", JSON.stringify(payload));
+}
+const icehRegistryStartedAt = ICEH_STARTUP_CLOCK();
 const WORLD_ENTITY_REGISTRY = [...new Set([...WORLD_COUNTRIES, ...(window.EVENT_CATALOG||[]).flatMap(event => (event.countries||[]).filter(label => window.isCatalogCountryLabel(label))), ...(window.EVENT_CATALOG||[]).flatMap(event => Object.keys(event.countryData||{}))])].sort((a,b)=>a.localeCompare(b,"pt-BR")).map((name,index)=>({id:"world-label-"+(index+1),name,entityType:"CLASSIFICACAO_PENDENTE",sourceStatus:"PENDENTE_FONTE_PRIMARIA",canonicalIdentityStatus:"NAO_RECONCILIADO"}));
 window.WORLD_ENTITY_REGISTRY = WORLD_ENTITY_REGISTRY;
+icehStartupLog("world-entity-registry", icehRegistryStartedAt, {entities: WORLD_ENTITY_REGISTRY.length, catalogEntries: (window.EVENT_CATALOG||[]).length});
 
 function initCatalog(){
  const list=document.querySelector("#catalogList"),detail=document.querySelector("#catalogDetail"),search=document.querySelector("#catalogSearch"),category=document.querySelector("#catalogCategory"),country=document.querySelector("#catalogCountry"),period=document.querySelector("#catalogPeriod"),count=document.querySelector("#catalogCount");
@@ -586,19 +595,31 @@ window.addEventListener("unhandledrejection",event=>{
  reportRuntimeFailure(event.reason,"operação assíncrona");
 });
 try{
+ let startupStepStartedAt = ICEH_STARTUP_CLOCK();
  render();
+ icehStartupLog("render-local-records", startupStepStartedAt, {events: db.events.length, evidences: db.evidences.length, causes: db.causes.length, impacts: db.impacts.length});
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initCatalog();
+ icehStartupLog("init-catalog", startupStepStartedAt);
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initCalculator();
+ icehStartupLog("init-calculator", startupStepStartedAt);
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initTemporalIndex();
+ icehStartupLog("init-temporal-index", startupStepStartedAt);
+ startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initIcehIntegrity();
+ icehStartupLog("init-iceh-integrity", startupStepStartedAt);
  const status=document.querySelector("#appStatus");
  if(status)status.textContent=loadIssue
   ?(loadIssueRaw!==null
     ?"ATENÇÃO: os dados locais foram preservados em formato bruto. Use Exportar recuperação bruta antes de qualquer reparo."
     :"ATENÇÃO: o armazenamento local não pôde ser lido. Nenhuma gravação foi feita e não há cópia bruta disponível; verifique o acesso ao armazenamento ou importe um backup válido.")
   :"Aplicativo carregado · "+(window.EVENT_CATALOG||[]).length+" fichas históricas disponíveis.";
+ icehStartupLog("startup-modules-complete", ICEH_STARTUP_T0, {catalogEntries: (window.EVENT_CATALOG||[]).length});
 }catch(error){
  reportRuntimeFailure(error,"inicialização");
+ console.error("[ICEH_STARTUP]", JSON.stringify({stage:"startup-exception",message:String(error&&error.message||error),sinceStartMs:Math.round((ICEH_STARTUP_CLOCK()-ICEH_STARTUP_T0)*10)/10}));
 }
 try{
  const diagnosticResult=window.AppDiagnostics?.runReadOnlyChecks({root:window,document});
