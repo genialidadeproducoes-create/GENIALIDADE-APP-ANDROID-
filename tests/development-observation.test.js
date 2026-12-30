@@ -200,3 +200,16 @@ test("rejeita credenciais embutidas em URLs de fontes", () => {
     assert.ok(validate(bad, schema).some(error => error.includes("pattern mismatch")), url);
   }
 });
+
+test("rejeita URLs HTTP sem host ou com autoridade malformada", () => {
+  for (const url of [
+    "https:///dataset",
+    "http:///dataset",
+    "https://:443/dataset",
+    "https://example .org/dataset"
+  ]) {
+    const bad = observation();
+    bad.source.url = url;
+    assert.ok(validate(bad, schema).some(error => error.includes("pattern mismatch")), url);
+  }
+});
