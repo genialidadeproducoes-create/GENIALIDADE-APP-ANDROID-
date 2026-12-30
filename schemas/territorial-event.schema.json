@@ -1,21 +1,81 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://genialidadeproducoes.example/schemas/territorial-event.schema.json",
   "title": "GENIALIDADE ICEH — Evento territorial",
   "description": "Evento histórico com referências explícitas às entidades afetadas e à fonte; não determina soberania nem causalidade.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["event_id", "event_type", "effective_date", "predecessor_entity_ids", "successor_entity_ids", "source_ref"],
+  "required": [
+    "event_id",
+    "event_type",
+    "effective_date",
+    "predecessor_entity_ids",
+    "successor_entity_ids",
+    "source_ref"
+  ],
   "properties": {
-    "event_id": {"type": "string", "minLength": 1},
-    "event_type": {"enum": ["succession", "division", "merger", "secession", "transfer", "renaming", "status_change", "boundary_change"]},
-    "effective_date": {"type": "string", "format": "date"},
-    "published_date": {"type": ["string", "null"], "format": "date"},
-    "predecessor_entity_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
-    "successor_entity_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
-    "source_ref": {"type": "string", "minLength": 1},
-    "continuity_note": {"type": "string"},
-    "certainty": {"enum": ["documented", "contested", "uncertain", "under_review"]},
-    "limitations": {"type": "array", "items": {"type": "string"}}
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_type": {
+      "enum": [
+        "succession",
+        "division",
+        "merger",
+        "secession",
+        "transfer",
+        "renaming",
+        "status_change",
+        "boundary_change"
+      ]
+    },
+    "effective_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "published_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "predecessor_entity_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "successor_entity_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "continuity_note": {
+      "type": "string"
+    },
+    "certainty": {
+      "enum": [
+        "documented",
+        "contested",
+        "uncertain",
+        "under_review"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
   }
 }
