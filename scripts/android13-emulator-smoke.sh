@@ -74,13 +74,32 @@ echo "package_presence_check_exit_code=0" >> "$REPORT_DIR/android-emulator-insta
 
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$ANDROID_TEST_PACKAGE" > "$REPORT_DIR/android-resolved-activity.txt" 2>&1
 cat "$REPORT_DIR/android-resolved-activity.txt"
-if ! grep -q '/' "$REPORT_DIR/android-resolved-activity.txt"; then
-  diagnostic_failure "Package Manager não encontrou uma atividade MAIN/LAUNCHER para o pacote de teste."
+RESOLVED_ACTIVITY="$(grep -E '^[^[:space:]]+/[^[:space:]]+  cat "$REPORT_DIR/android-app-launch.txt"
+  diagnostic_failure "adb am start -W falhou ao abrir a atividade do aplicativo."
+  exit 1
+fi
+cat "$REPORT_DIR/android-app-launch.txt"
+if ! grep -q 'Status: ok' "$REPORT_DIR/android-app-launch.txt"; then
+  diagnostic_failure "am start explícito não confirmou Status: ok; revisar process, activity, window, logcat e screenshot."
   exit 1
 fi
 
+echo "app_launch_status=ok" >> "$REPORT_DIR/android-emulator-install.txt"
+sleep 5
+node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
+adb logcat -d -v threadtime > "$REPORT_DIR/android13-logcat-after.txt" 2>&1
+adb devices -l > "$REPORT_DIR/android-emulator-devices-after.txt" 2>&1
+echo "android13_functional_smoke=passed" >> "$REPORT_DIR/android-emulator-install.txt"
+cat "$REPORT_DIR/android-emulator-install.txt"
+ "$REPORT_DIR/android-resolved-activity.txt" | tail -n 1 || true)"
+if [ -z "$RESOLVED_ACTIVITY" ]; then
+  diagnostic_failure "Package Manager não encontrou uma atividade MAIN/LAUNCHER válida para o pacote de teste."
+  exit 1
+fi
+printf 'resolved_activity=%s\\n' "$RESOLVED_ACTIVITY" >> "$REPORT_DIR/android-emulator-install.txt"
+
 adb logcat -c
-if ! adb shell am start -W -n "$ANDROID_TEST_PACKAGE/.MainActivity" > "$REPORT_DIR/android-app-launch.txt" 2>&1; then
+if ! adb shell am start -W -n "$RESOLVED_ACTIVITY" > "$REPORT_DIR/android-app-launch.txt" 2>&1; then
   cat "$REPORT_DIR/android-app-launch.txt"
   diagnostic_failure "adb am start -W falhou ao abrir a atividade do aplicativo."
   exit 1
