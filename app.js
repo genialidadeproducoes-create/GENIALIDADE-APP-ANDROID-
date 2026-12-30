@@ -409,6 +409,8 @@ const ICEH_STARTUP_T0 = ICEH_STARTUP_CLOCK();
 function icehStartupLog(stage, startedAt, details = {}) {
  const elapsed = ICEH_STARTUP_CLOCK() - startedAt;
  const payload = { stage, durationMs: Math.round(elapsed * 10) / 10, sinceStartMs: Math.round((ICEH_STARTUP_CLOCK() - ICEH_STARTUP_T0) * 10) / 10, ...details };
+ const previous = Array.isArray(window.__ICEH_STARTUP_DIAGNOSTICS) ? window.__ICEH_STARTUP_DIAGNOSTICS : [];
+ window.__ICEH_STARTUP_DIAGNOSTICS = [...previous, payload].slice(-20);
  console.info("[ICEH_STARTUP]", JSON.stringify(payload));
 }
 const icehRegistryStartedAt = ICEH_STARTUP_CLOCK();
