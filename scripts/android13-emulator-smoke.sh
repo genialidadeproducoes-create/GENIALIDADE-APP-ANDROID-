@@ -59,6 +59,30 @@ trap capture_failure_diagnostics ERR
 trap restore_network EXIT
 
 adb devices -l > "$REPORT_DIR/android-emulator-devices.txt" 2>&1
+
+# O primeiro boot frio do AVD API 33 pode deixar Play Services e o system_server
+# ocupados mesmo depois de o runner sinalizar que o emulador está disponível.
+# Aguarda boot completo e estabilização antes de instalar/iniciar o WebView.
+BOOT_DEADLINE=$((SECONDS + 180))
+while [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" != "1" ]; do
+  if [ "$SECONDS" -ge "$BOOT_DEADLINE" ]; then
+    diagnostic_failure "Android 13 não concluiu sys.boot_completed dentro de 180 segundos."
+    exit 1
+  fi
+  sleep 2
+done
+while [ "$(adb shell getprop init.svc.bootanim 2>/dev/null | tr -d '\\r')" = "running" ]; do
+  if [ "$SECONDS" -ge "$BOOT_DEADLINE" ]; then
+    diagnostic_failure "Animação de boot do Android 13 não terminou dentro do limite."
+    exit 1
+  fi
+  sleep 2
+done
+# Janela curta para estabilizar serviços e o provedor WebView após boot frio.
+sleep 20
+adb shell getprop sys.boot_completed > "$REPORT_DIR/android-boot-completed.txt" 2>&1
+adb shell getprop init.svc.bootanim >> "$REPORT_DIR/android-boot-completed.txt" 2>&1
+adb shell pidof com.google.android.gms >> "$REPORT_DIR/android-boot-completed.txt" 2>&1 || true
 adb shell getprop ro.build.version.release > "$REPORT_DIR/android-emulator-install.txt" 2>&1
 adb shell getprop ro.build.version.sdk >> "$REPORT_DIR/android-emulator-install.txt" 2>&1
 
