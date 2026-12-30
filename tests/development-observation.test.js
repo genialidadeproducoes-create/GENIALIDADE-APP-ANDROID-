@@ -213,3 +213,62 @@ test("rejeita URLs HTTP sem host ou com autoridade malformada", () => {
     assert.ok(validate(bad, schema).some(error => error.includes("pattern mismatch")), url);
   }
 });
+
+
+const geographicSchema = JSON.parse(fs.readFileSync("schemas/geographic-entity.schema.json", "utf8"));
+
+function geographicEntity(overrides = {}) {
+  return {
+    entity_id: "GEO-123e4567-e89b-12d3-a456-426614174000",
+    canonical_name: "Brasil",
+    names: [{ name: "Brazil", language: "en", name_type: "exonym" }],
+    entity_class: "un_member_state",
+    identifiers: [
+      { scheme: "UN-M49", code: "076", issuer: "United Nations Statistics Division" },
+      { scheme: "ISO-3166-1", code: "BRA", issuer: "ISO" }
+    ],
+    parent_entity_id: null,
+    administrative_level: null,
+    status_claims: [{ status: "UN member state", source_ref: "UN official member states list" }],
+    review_status: "inventoried",
+    source: {
+      institution: "United Nations Statistics Division",
+      dataset: "M49",
+      url: "https://unstats.un.org/unsd/methodology/m49/",
+      accessed_on: "2026-12-30"
+    },
+    limitations: ["Exemplo estrutural; requer reconciliação com a fonte primária."],
+    ...overrides
+  };
+}
+
+test("cadastro geográfico aceita registro rastreável e tipado", () => {
+  assert.deepEqual(validate(geographicEntity(), geographicSchema), []);
+});
+
+test("cadastro geográfico rejeita classe de entidade não documentada e ID malformado", () => {
+  assert.ok(validate(geographicEntity({ entity_class: "developed_country" }), geographicSchema).length > 0);
+  assert.ok(validate(geographicEntity({ entity_id: "BRA" }), geographicSchema).length > 0);
+});
+
+test("cadastro geográfico exige proveniência e impede propriedades não rastreadas", () => {
+  const noSource = geographicEntity();
+  delete noSource.source.url;
+  assert.ok(validate(noSource, geographicSchema).some(error => error.includes("url")));
+  const extra = geographicEntity({ sovereignty_score: 99 });
+  assert.ok(validate(extra, geographicSchema).some(error => error.includes("unexpected property")));
+});
+
+test("cadastro geográfico rejeita identificadores vazios e duplicatas exatas", () => {
+  const empty = geographicEntity({ identifiers: [{ scheme: "UN-M49", code: "", issuer: "ONU" }] });
+  assert.ok(validate(empty, geographicSchema).some(error => error.includes("string too short")));
+  const duplicate = geographicEntity();
+  duplicate.identifiers.push({ ...duplicate.identifiers[0] });
+  assert.ok(validate(duplicate, geographicSchema).some(error => error.includes("duplicate items")));
+});
+
+test("cadastro geográfico preserva classes distintas para territórios e agregados", () => {
+  for (const entity_class of ["territory_dependency", "autonomous_area", "disputed_area", "regional_aggregate", "administrative_subdivision"]) {
+    assert.deepEqual(validate(geographicEntity({ entity_class }), geographicSchema), []);
+  }
+});
