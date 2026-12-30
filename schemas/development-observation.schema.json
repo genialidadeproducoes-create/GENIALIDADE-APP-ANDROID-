@@ -254,6 +254,32 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "then": {
+        "required": [
+          "data_status"
+        ],
+        "properties": {
+          "data_status": {
+            "enum": [
+              "missing",
+              "not_applicable",
+              "not_collected"
+            ]
+          }
+        }
+      }
     }
   ]
 }
