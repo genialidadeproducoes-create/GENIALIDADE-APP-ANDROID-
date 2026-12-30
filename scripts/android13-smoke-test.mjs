@@ -89,7 +89,7 @@ async function connectDevTools() {
     if (response.exceptionDetails) throw new Error(response.exceptionDetails.text || 'Exceção JavaScript no WebView');
     return response.result?.value;
   }
-  // Runtime.evaluate é suficiente para consultas; Runtime.enable não é necessário aqui.
+  // Runtime.evaluate é suficiente para consultas; a habilitação global do domínio não é necessária aqui.
   // A consulta direta separa falha do domínio Runtime de falha de inicialização do WebView.
   const probe = await command('Runtime.evaluate', { expression: '1 + 1', returnByValue: true });
   if (probe.result?.value !== 2) throw new Error('WebView DevTools respondeu de forma inesperada ao teste Runtime.evaluate.');
