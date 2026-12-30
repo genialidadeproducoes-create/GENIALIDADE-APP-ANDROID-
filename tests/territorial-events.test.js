@@ -76,3 +76,40 @@ test("rejeita coleções e cadastros de entidades com tipos incorretos", () => {
   assert.throws(() => validateTerritorialEvents(null, ids), TypeError);
   assert.throws(() => validateTerritorialEvents([], "GEO-A"), TypeError);
 });
+
+test("exige as duas listas de relações, mesmo quando uma delas é vazia", () => {
+  const diagnostics = validateTerritorialEvents([event({ successor_entity_ids: undefined })], ids);
+  assert.ok(diagnostics.some(item => item.code === "INVALID_ENTITY_RELATION_LIST" && item.field === "successor_entity_ids"));
+});
+
+test("valida nível de certeza, nota de continuidade e limitações opcionais", () => {
+  const valid = event({
+    certainty: "contested",
+    continuity_note: "A continuidade estatística exige revisão.",
+    limitations: ["Fronteiras históricas em revisão."]
+  });
+  assert.deepEqual(validateTerritorialEvents([valid], ids), []);
+
+  const diagnostics = validateTerritorialEvents([event({
+    certainty: "certain",
+    continuity_note: 12,
+    limitations: "sem lista"
+  })], ids);
+  const codes = diagnostics.map(item => item.code);
+  assert.ok(codes.includes("INVALID_EVENT_CERTAINTY"));
+  assert.ok(codes.includes("INVALID_CONTINUITY_NOTE"));
+  assert.ok(codes.includes("INVALID_EVENT_LIMITATIONS"));
+});
+
+test("não aceita espaços ocultos em IDs de eventos, entidades ou referências de fonte", () => {
+  const diagnostics = validateTerritorialEvents([event({
+    event_id: " TERR-EVENT-001 ",
+    source_ref: " SRC-OFFICIAL-001 ",
+    predecessor_entity_ids: [" GEO-A "]
+  })], ids);
+  const codes = diagnostics.map(item => item.code);
+  assert.ok(codes.includes("EVENT_ID_WHITESPACE"));
+  assert.ok(codes.includes("EVENT_SOURCE_WHITESPACE"));
+  assert.ok(codes.includes("RELATED_ENTITY_ID_WHITESPACE"));
+  assert.ok(codes.includes("UNKNOWN_RELATED_ENTITY"));
+});
