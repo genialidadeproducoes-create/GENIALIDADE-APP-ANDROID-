@@ -131,3 +131,37 @@ test("catálogo mantém oito dimensões únicas e escopo contextual sem pontuaç
   assert.ok(catalog.rules.some(rule => /Ausência nunca é zero/.test(rule)));
   assert.ok(catalog.rules.some(rule => /Não construir nota composta/.test(rule)));
 });
+
+test("valida datas reais de calendário, incluindo ano bissexto", () => {
+  const leap = observation();
+  leap.source.accessed_on = "2024-02-29";
+  assert.deepEqual(validate(leap, schema), []);
+  for (const invalidDate of ["2025-02-29", "2026-04-31", "2026-13-01", "0000-01-01"]) {
+    const bad = observation();
+    bad.source.accessed_on = invalidDate;
+    assert.ok(validate(bad, schema).some(error => error.includes("invalid date")), invalidDate);
+  }
+});
+
+test("valida hash SHA-256 e unicidade dos vínculos de observações", () => {
+  const good = observation();
+  good.source.sha256 = "a".repeat(64);
+  good.input_observation_ids = ["obs-a", "obs-b"];
+  assert.deepEqual(validate(good, schema), []);
+  const badHash = observation();
+  badHash.source.sha256 = "g".repeat(64);
+  assert.ok(validate(badHash, schema).some(error => error.includes("pattern mismatch")));
+  const duplicateLinks = observation();
+  duplicateLinks.input_observation_ids = ["obs-a", "obs-a"];
+  assert.ok(validate(duplicateLinks, schema).some(error => error.includes("duplicate items")));
+});
+
+test("rejeita metadados extras dentro da fonte e status de ausência com valor numérico", () => {
+  const extraSource = observation();
+  extraSource.source.untracked_field = "not allowed";
+  assert.ok(validate(extraSource, schema).some(error => error.includes("unexpected property")));
+  for (const data_status of ["missing", "not_applicable", "not_collected"]) {
+    const inconsistent = observation({ data_status, value: 12, missing_reason: "Estado sem observação numérica." });
+    assert.ok(validate(inconsistent, schema).length > 0);
+  }
+});
