@@ -302,6 +302,7 @@ jobs:
             reports/android-offline-logcat.txt
             reports/android13-offline-screen.png
             reports/android13-functional-smoke.json
+            reports/android13-pre-probe-screen.png
             reports/android13-online-screen.png
             reports/android13-relaunch-screen.png
             reports/android13-logcat-after.txt
