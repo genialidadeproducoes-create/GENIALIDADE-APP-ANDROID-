@@ -251,9 +251,11 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data
           disable-animations: true
-          cores: 2
+          # Diagnóstico AOSP sem Google Play Services: isola ANRs/FontsProvider do AVD.
+          # Não altera o APK nem a configuração de produção; depois repetir em google_apis.
+          cores: 4
           emulator-boot-timeout: 900
-          target: google_apis
+          target: default
           script: |
             bash "$GITHUB_WORKSPACE/scripts/android13-emulator-smoke.sh"
       - name: Registrar estado do emulador mesmo em falha
