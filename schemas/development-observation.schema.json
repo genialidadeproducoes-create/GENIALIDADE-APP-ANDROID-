@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://genialidadeproducoes.example/schemas/development-observation.schema.json",
+  "title": "GENIALIDADE ICEH — Observação de indicador de desenvolvimento",
+  "description": "Contrato de metadados para observações oficiais ou derivadas. Não define nem altera o cálculo ICEH.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observation_id",
+    "entity_id",
+    "indicator_code",
+    "dimension",
+    "reference_period",
+    "value",
+    "unit",
+    "source",
+    "method",
+    "data_status",
+    "validation_status",
+    "limitations"
+  ],
+  "properties": {
+    "observation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identificador estável do cadastro geográfico; não usar nome livre como chave."
+    },
+    "indicator_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]*$"
+    },
+    "indicator_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dimension": {
+      "enum": [
+        "economy_prosperity",
+        "poverty_inequality",
+        "education_learning",
+        "knowledge_science_technology",
+        "health_wellbeing",
+        "equality_opportunity",
+        "environment_sustainability",
+        "institutions_social_conditions"
+      ]
+    },
+    "subdimension": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference_period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Período original da fonte; preservar sua granularidade."
+    },
+    "frequency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scale_or_denominator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "population_universe": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "institution",
+        "dataset",
+        "url",
+        "accessed_on"
+      ],
+      "properties": {
+        "institution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "series_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "table_or_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#]|$)"
+        },
+        "published_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "accessed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "vintage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_status": {
+      "enum": [
+        "observed",
+        "derived",
+        "estimate",
+        "proxy",
+        "parameter",
+        "missing",
+        "not_applicable",
+        "not_collected"
+      ]
+    },
+    "validation_status": {
+      "enum": [
+        "inventoried",
+        "source_pending",
+        "extracted",
+        "reconciled",
+        "under_review",
+        "validated",
+        "rejected"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "transformation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "input_observation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "revision_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "then": {
+        "required": [
+          "missing_reason"
+        ],
+        "properties": {
+          "missing_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data_status": {
+            "enum": [
+              "missing",
+              "not_applicable",
+              "not_collected"
+            ]
+          }
+        },
+        "required": [
+          "data_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "then": {
+        "required": [
+          "data_status"
+        ],
+        "properties": {
+          "data_status": {
+            "enum": [
+              "missing",
+              "not_applicable",
+              "not_collected"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

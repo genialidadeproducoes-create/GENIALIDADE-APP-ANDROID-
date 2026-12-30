@@ -241,6 +241,7 @@ jobs:
       - name: Testar instalação, telas, armazenamento e offline em Android 13 (API 33)
         id: emulator
         if: success()
+        timeout-minutes: 20
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
           ANDROID_TEST_PACKAGE: "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"

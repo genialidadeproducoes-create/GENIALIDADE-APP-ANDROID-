@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://genialidadeproducoes.example/schemas/geographic-entity.schema.json",
+  "title": "GENIALIDADE ICEH — Entidade geográfica",
+  "description": "Registro de entidade geográfica com proveniência. Não determina soberania nem reconhecimento político.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id",
+    "canonical_name",
+    "entity_class",
+    "identifiers",
+    "status_claims",
+    "review_status",
+    "source",
+    "limitations"
+  ],
+  "properties": {
+    "entity_id": {
+      "type": "string",
+      "pattern": "^GEO-[A-Fa-f0-9-]{36}$"
+    },
+    "canonical_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "language",
+          "name_type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2
+          },
+          "name_type": {
+            "enum": [
+              "official",
+              "endonym",
+              "exonym",
+              "transliteration",
+              "historical",
+              "alternate"
+            ]
+          }
+        }
+      }
+    },
+    "entity_class": {
+      "enum": [
+        "sovereign_state",
+        "un_member_state",
+        "un_observer_state",
+        "territory_dependency",
+        "autonomous_area",
+        "disputed_area",
+        "partially_recognized_state",
+        "statistical_economy",
+        "regional_aggregate",
+        "administrative_subdivision",
+        "historical_entity"
+      ]
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scheme",
+          "code",
+          "issuer"
+        ],
+        "properties": {
+          "scheme": {
+            "enum": [
+              "ISO-3166-1",
+              "ISO-3166-2",
+              "UN-M49",
+              "SOURCE-CODE",
+              "INTERNAL"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "parent_entity_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^GEO-[A-Fa-f0-9-]{36}$"
+    },
+    "administrative_level": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "status_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "source_ref"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      }
+    },
+    "review_status": {
+      "enum": [
+        "inventoried",
+        "source_pending",
+        "reconciled",
+        "under_review",
+        "validated",
+        "rejected"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "institution",
+        "dataset",
+        "url",
+        "accessed_on"
+      ],
+      "properties": {
+        "institution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#]|$)"
+        },
+        "accessed_on": {
+          "type": "string",
+          "minLength": 10
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
