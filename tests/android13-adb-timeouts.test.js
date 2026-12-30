@@ -1,0 +1,39 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const script = fs.readFileSync(path.join(root, "scripts/android13-emulator-smoke.sh"), "utf8");
+
+test("Android 13 smoke test uses operation-specific bounded ADB timeouts", () => {
+  assert.match(script, /function adb_exec|adb_exec\(\)\s*\{/);
+  assert.match(script, /adb_exec "install_test_apk" 120 install/);
+  assert.match(script, /adb_exec "launch_test_activity" 60 shell am start/);
+  assert.match(script, /adb_exec "verify_package_presence" 30 shell pm path/);
+  assert.match(script, /adb_exec "failure_activity_dump" 30 shell dumpsys/);
+  assert.match(script, /adb_exec "failure_logcat" 45 logcat/);
+  assert.match(script, /adb_exec "failure_screenshot" 30 exec-out screencap/);
+  assert.doesNotMatch(script, /adb_quick|8s adb/);
+});
+
+test("every ADB operation records its label, timeout, duration and exit code", () => {
+  assert.match(script, /android-adb-operations\.tsv/);
+  assert.match(script, /operation\\ttimeout_seconds\\tduration_seconds\\texit_code/);
+  assert.match(script, /elapsed=\$\(\(ended_at - started_at\)\)/);
+  assert.match(script, /return "\$status"/);
+  const directInvocations = script.split('adb "$@"').length - 1;
+  assert.equal(directInvocations, 1, "ADB deve ser executado apenas pelo helper instrumentado");
+});
+
+test("timeouts não transformam falhas funcionais em aprovação", () => {
+  const installLine = script.split("\n").find(line => line.includes('adb_exec "install_test_apk"'));
+  const launchLine = script.split("\n").find(line => line.includes('adb_exec "launch_test_activity"'));
+  assert.ok(installLine);
+  assert.ok(launchLine);
+  assert.doesNotMatch(installLine, /\|\|\s*true/);
+  assert.match(launchLine, /if ! adb_exec/);
+  assert.match(script, /node "\$GITHUB_WORKSPACE\/scripts\/android13-smoke-test\.mjs"/);
+});
