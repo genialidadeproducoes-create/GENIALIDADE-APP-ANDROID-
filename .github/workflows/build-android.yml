@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/genialidade-iceh-single-install-2026-12-29]
   push:
-    branches: [main]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30]
     paths:
       - 'index.html'
       - 'style.css'
@@ -241,6 +241,7 @@ jobs:
       - name: Testar instalação, telas, armazenamento e offline em Android 13 (API 33)
         id: emulator
         if: success()
+        timeout-minutes: 20
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
           ANDROID_TEST_PACKAGE: "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"
@@ -296,12 +297,14 @@ jobs:
             reports/android-logcat.txt
             reports/android-logcat-launch-failure.txt
             reports/android13-app-screen.png
+            reports/android-adb-operations.tsv
             reports/android-offline-launch.txt
             reports/android-offline-process.txt
             reports/android-offline-activity-state.txt
             reports/android-offline-logcat.txt
             reports/android13-offline-screen.png
             reports/android13-functional-smoke.json
+            reports/android13-pre-probe-screen.png
             reports/android13-online-screen.png
             reports/android13-relaunch-screen.png
             reports/android13-logcat-after.txt
