@@ -121,7 +121,7 @@
         "url": {
           "type": "string",
           "format": "uri",
-          "pattern": "^https?://"
+          "pattern": "^https?://[^/@]+(?:[/?#]|$)"
         },
         "published_on": {
           "type": [
