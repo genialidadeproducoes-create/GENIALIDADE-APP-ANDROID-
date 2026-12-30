@@ -214,3 +214,8 @@ test("atalhos para telas internas preservam a aba de origem e distinguem localiz
   assert.match(app, /const sourceView=trigger\.closest\("\.view"\)/);
   assert.match(app, /activateView\(trigger\.dataset\.openView,sourceView\?\.id\|\|null\)/);
 });
+test("painéis expansíveis oferecem alvo de toque mínimo e foco visível", () => {
+  assert.match(html, /<details\b[\s\S]*?<summary>/);
+  assert.match(css, /details>summary\{[^}]*min-height:44px/);
+  assert.match(css, /details>summary:focus-visible\{[^}]*outline:3px solid/);
+});
