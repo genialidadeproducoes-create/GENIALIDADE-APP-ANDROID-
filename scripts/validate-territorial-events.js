@@ -7,11 +7,10 @@ const EVENT_TYPES = new Set([
 const CERTAINTY_LEVELS = new Set(["documented", "contested", "uncertain", "under_review"]);
 
 function isIsoDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.slice(0, 4) === "0000") return false;
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
-
 /**
  * Audita eventos territoriais sem reescrever entidades nem inferir soberania.
  * entityIds deve ser um conjunto/array de IDs existentes no cadastro mestre.
