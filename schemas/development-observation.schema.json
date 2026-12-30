@@ -27,7 +27,8 @@
     "entity_id": {
       "type": "string",
       "minLength": 1,
-      "description": "Identificador estável do cadastro geográfico; não usar nome livre como chave."
+      "pattern": "^GEO-[A-Fa-f0-9-]{36}$",
+      "description": "Identificador interno estável do cadastro geográfico; códigos ISO/M49 permanecem em identifiers."
     },
     "indicator_code": {
       "type": "string",
