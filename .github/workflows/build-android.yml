@@ -303,6 +303,7 @@ jobs:
             reports/android13-relaunch-screen.png
             reports/android13-logcat-after.txt
             reports/android13-logcat-failure.txt
+            reports/android13-devtools-diagnostics.json
           if-no-files-found: warn
           retention-days: 30
       - name: Preparar nome claro do APK de teste
