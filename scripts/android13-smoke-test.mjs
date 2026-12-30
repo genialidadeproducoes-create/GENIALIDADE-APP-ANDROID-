@@ -50,7 +50,7 @@ async function captureDevToolsDiagnostics(stage, error) {
     }
   }
   fs.mkdirSync(REPORT_DIR, { recursive: true });
-  fs.writeFileSync(REPORT_DIR + '/android13-devtools-diagnostics.json', JSON.stringify(snapshot, null, 2) + '\\n');
+  fs.writeFileSync(REPORT_DIR + '/android13-devtools-diagnostics.json', JSON.stringify(snapshot, null, 2) + '\n');
 }
 function captureScreen(name) {
   const bytes = execFileSync('adb', ['exec-out', 'screencap', '-p'], { encoding: 'buffer', timeout: 15000, maxBuffer: 16 * 1024 * 1024 });
