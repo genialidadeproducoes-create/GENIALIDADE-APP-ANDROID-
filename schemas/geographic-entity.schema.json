@@ -103,13 +103,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "format": "date"
           },
           "valid_to": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "format": "date"
           }
         }
       },
@@ -150,13 +152,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "format": "date"
           },
           "valid_to": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "format": "date"
           }
         }
       }
