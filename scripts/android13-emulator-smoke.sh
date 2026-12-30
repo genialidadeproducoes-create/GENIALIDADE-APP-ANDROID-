@@ -82,18 +82,16 @@ fi
 printf 'resolved_activity=%s\n' "$RESOLVED_ACTIVITY" >> "$REPORT_DIR/android-emulator-install.txt"
 
 adb logcat -c
-if ! adb shell am start -W -n "$RESOLVED_ACTIVITY" > "$REPORT_DIR/android-app-launch.txt" 2>&1; then
+# Não usar o tempo de espera do am start -W como critério de aprovação.
+# O comando inicia a atividade; o teste Node confirma depois PID, socket DevTools,
+# documento carregado, navegação, persistência e funcionamento offline.
+if ! adb_quick shell am start -n "$RESOLVED_ACTIVITY" > "$REPORT_DIR/android-app-launch.txt" 2>&1; then
   cat "$REPORT_DIR/android-app-launch.txt"
-  diagnostic_failure "adb am start -W falhou ao abrir a atividade do aplicativo."
+  diagnostic_failure "O comando Android am start não conseguiu solicitar a abertura da atividade."
   exit 1
 fi
 cat "$REPORT_DIR/android-app-launch.txt"
-if ! grep -q 'Status: ok' "$REPORT_DIR/android-app-launch.txt"; then
-  diagnostic_failure "am start explícito não confirmou Status: ok; revisar process, activity, window, logcat e screenshot."
-  exit 1
-fi
-
-echo "app_launch_status=ok" >> "$REPORT_DIR/android-emulator-install.txt"
+echo "launch_command=success" >> "$REPORT_DIR/android-emulator-install.txt"
 sleep 5
 node "$GITHUB_WORKSPACE/scripts/android13-smoke-test.mjs"
 adb logcat -d -v threadtime > "$REPORT_DIR/android13-logcat-after.txt" 2>&1
