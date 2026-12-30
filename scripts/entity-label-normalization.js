@@ -8,7 +8,7 @@ function normalizeEntityLabel(value) {
   return String(value ?? "")
     .normalize("NFKC")
     .trim()
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .toLocaleLowerCase("pt-BR");
 }
 
