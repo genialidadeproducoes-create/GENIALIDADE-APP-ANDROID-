@@ -272,3 +272,30 @@ test("cadastro geográfico preserva classes distintas para territórios e agrega
     assert.deepEqual(validate(geographicEntity({ entity_class }), geographicSchema), []);
   }
 });
+
+
+test("cadastro geográfico valida datas de vigência reais para códigos e status", () => {
+  const leap = geographicEntity();
+  leap.identifiers[0].valid_from = "2024-02-29";
+  leap.status_claims[0].valid_to = "2025-12-31";
+  assert.deepEqual(validate(leap, geographicSchema), []);
+
+  for (const invalidDate of ["2025-02-29", "2026-04-31", "2026-13-01", "30/12/2026"]) {
+    const badIdentifier = geographicEntity();
+    badIdentifier.identifiers[0].valid_from = invalidDate;
+    assert.ok(validate(badIdentifier, geographicSchema).some(error => error.includes("invalid date")), invalidDate);
+
+    const badStatus = geographicEntity();
+    badStatus.status_claims[0].valid_to = invalidDate;
+    assert.ok(validate(badStatus, geographicSchema).some(error => error.includes("invalid date")), invalidDate);
+  }
+});
+
+test("cadastro geográfico aceita vigência desconhecida como null, sem inventar datas", () => {
+  const entity = geographicEntity();
+  entity.identifiers[0].valid_from = null;
+  entity.identifiers[0].valid_to = null;
+  entity.status_claims[0].valid_from = null;
+  entity.status_claims[0].valid_to = null;
+  assert.deepEqual(validate(entity, geographicSchema), []);
+});
