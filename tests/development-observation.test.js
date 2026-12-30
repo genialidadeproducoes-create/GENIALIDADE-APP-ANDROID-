@@ -29,7 +29,15 @@ function validate(value, rule, path = "$") {
     if (rule.minLength && value.length < rule.minLength) errors.push(`${path}: string too short`);
     if (rule.pattern && !(new RegExp(rule.pattern).test(value))) errors.push(`${path}: pattern mismatch`);
     if (rule.format === "uri") { try { const u = new URL(value); if (!u.protocol || !u.host) throw Error(); } catch { errors.push(`${path}: invalid uri`); } }
-    if (rule.format === "date" && !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) errors.push(`${path}: invalid date`);
+    if (rule.format === "date") {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      const valid = match && (() => {
+        const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+      })();
+      if (!valid) errors.push(`${path}: invalid date`);
+    }
   }
   if (Array.isArray(value)) {
     if (rule.uniqueItems && new Set(value.map(x => JSON.stringify(x))).size !== value.length) errors.push(`${path}: duplicate items`);
