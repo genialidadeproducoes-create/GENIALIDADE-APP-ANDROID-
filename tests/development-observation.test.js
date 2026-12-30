@@ -1,0 +1,125 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+const schema = JSON.parse(fs.readFileSync("schemas/development-observation.schema.json", "utf8"));
+const catalog = JSON.parse(fs.readFileSync("data/development-dimensions.json", "utf8"));
+
+function validType(value, type) {
+  if (Array.isArray(type)) return type.some(item => validType(value, item));
+  if (type === "null") return value === null;
+  if (type === "object") return value !== null && typeof value === "object" && !Array.isArray(value);
+  if (type === "array") return Array.isArray(value);
+  if (type === "integer") return Number.isInteger(value);
+  if (type === "number") return typeof value === "number" && Number.isFinite(value);
+  return typeof value === type;
+}
+
+// Minimal deterministic evaluator for the JSON Schema keywords used by this contract.
+// It deliberately fails on unknown keywords so a schema change cannot silently weaken this test.
+function validate(value, rule, path = "$") {
+  const errors = [];
+  const known = new Set(["$schema", "$id", "title", "description", "type", "additionalProperties", "required", "properties", "enum", "pattern", "minLength", "format", "items", "uniqueItems", "allOf", "if", "then"]);
+  for (const key of Object.keys(rule)) if (!known.has(key)) errors.push(`${path}: unsupported schema keyword ${key}`);
+  if (rule.type && !validType(value, rule.type)) return [`${path}: expected ${JSON.stringify(rule.type)}`];
+  if (rule.enum && !rule.enum.includes(value)) errors.push(`${path}: value not in enum`);
+  if (typeof value === "string") {
+    if (rule.minLength && value.length < rule.minLength) errors.push(`${path}: string too short`);
+    if (rule.pattern && !(new RegExp(rule.pattern).test(value))) errors.push(`${path}: pattern mismatch`);
+    if (rule.format === "uri") { try { const u = new URL(value); if (!u.protocol || !u.host) throw Error(); } catch { errors.push(`${path}: invalid uri`); } }
+    if (rule.format === "date" && !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) errors.push(`${path}: invalid date`);
+  }
+  if (Array.isArray(value)) {
+    if (rule.uniqueItems && new Set(value.map(x => JSON.stringify(x))).size !== value.length) errors.push(`${path}: duplicate items`);
+    if (rule.items) value.forEach((item, i) => errors.push(...validate(item, rule.items, `${path}[${i}]`)));
+  }
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    for (const key of rule.required || []) if (!(key in value)) errors.push(`${path}: missing ${key}`);
+    if (rule.additionalProperties === false) for (const key of Object.keys(value)) if (!(key in (rule.properties || {}))) errors.push(`${path}: unexpected property ${key}`);
+    for (const [key, childRule] of Object.entries(rule.properties || {})) if (key in value) errors.push(...validate(value[key], childRule, `${path}.${key}`));
+  }
+  for (const clause of rule.allOf || []) {
+    const condition = clause.if;
+    const applies = !validate(value, condition, path).length;
+    if (applies && clause.then) errors.push(...validate(value, clause.then, path));
+  }
+  return errors;
+}
+
+function observation(overrides = {}) {
+  return {
+    observation_id: "obs-test-001",
+    entity_id: "M49-076",
+    indicator_code: "EDU.LIT.RATE",
+    indicator_name: "Taxa de alfabetização",
+    dimension: "education_learning",
+    reference_period: "2022",
+    value: 91.5,
+    unit: "%",
+    source: {
+      institution: "UNESCO Institute for Statistics",
+      dataset: "UIS",
+      series_code: "LIT",
+      url: "https://uis.unesco.org/",
+      accessed_on: "2026-12-30"
+    },
+    method: "Valor transcrito da série oficial; aguardando reconciliação.",
+    data_status: "observed",
+    validation_status: "extracted",
+    limitations: ["Exemplo sintético de teste; não é dado oficial importado."],
+    ...overrides
+  };
+}
+
+test("aceita observação completa e válida", () => {
+  assert.deepEqual(validate(observation(), schema), []);
+});
+
+test("rejeita dimensão desconhecida, URL inválida, data inválida e propriedade extra", () => {
+  const bad = observation({ dimension: "intelligence_score", extra: true });
+  bad.source.url = "javascript:alert(1)";
+  bad.source.accessed_on = "30/12/2026";
+  assert.ok(validate(bad, schema).length >= 4);
+});
+
+test("rejeita campos obrigatórios ausentes e valor com tipo inválido", () => {
+  const bad = observation({ entity_id: "", value: "91,5" });
+  delete bad.source.institution;
+  const errors = validate(bad, schema);
+  assert.ok(errors.some(x => x.includes("entity_id")));
+  assert.ok(errors.some(x => x.includes("expected")));
+  assert.ok(errors.some(x => x.includes("institution")));
+});
+
+test("ausência é null com justificativa; nunca se converte automaticamente em zero", () => {
+  const missing = observation({ value: null, data_status: "missing", missing_reason: "A fonte não publicou a série para este período." });
+  assert.deepEqual(validate(missing, schema), []);
+  const noReason = observation({ value: null, data_status: "missing" });
+  assert.ok(validate(noReason, schema).some(x => x.includes("missing_reason")));
+  const falseZero = observation({ value: 0, data_status: "missing", missing_reason: "Série ausente." });
+  assert.ok(validate(falseZero, schema).some(x => x.includes("expected")));
+});
+
+test("not_applicable e not_collected exigem valor null, não zero", () => {
+  for (const data_status of ["not_applicable", "not_collected"]) {
+    assert.deepEqual(validate(observation({ value: null, data_status, missing_reason: "Estado documentado." }), schema), []);
+    assert.ok(validate(observation({ value: 0, data_status }), schema).length > 0);
+  }
+});
+
+test("não aceita número não finito nem códigos de indicador fora do padrão", () => {
+  assert.ok(validate(observation({ value: Infinity }), schema).length > 0);
+  assert.ok(validate(observation({ indicator_code: "educação livre" }), schema).length > 0);
+});
+
+test("catálogo mantém oito dimensões únicas e escopo contextual sem pontuação composta", () => {
+  const codes = catalog.dimensions.map(item => item.code);
+  assert.equal(codes.length, 8);
+  assert.equal(new Set(codes).size, 8);
+  assert.equal(catalog.status, "proposed_not_validated");
+  assert.equal(catalog.calculation_scope, "contextual_registry_only");
+  assert.ok(catalog.rules.some(rule => /Ausência nunca é zero/.test(rule)));
+  assert.ok(catalog.rules.some(rule => /Não construir nota composta/.test(rule)));
+});
