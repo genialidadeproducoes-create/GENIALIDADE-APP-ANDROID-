@@ -5,6 +5,7 @@
 // Ausência de dado é registrada como pendência, nunca convertida em zero.
 const fs = require("node:fs");
 const vm = require("node:vm");
+const { inspectEntityLabels } = require("./entity-label-normalization");
 
 const source = fs.readFileSync("catalogo.js", "utf8");
 const sandbox = { window: {} };
@@ -71,6 +72,8 @@ let invalidClassifications = 0;
 let emptyIndicatorRecords = 0;
 let invalidIndicatorCollections = 0;
 let duplicateCountryLabels = 0;
+let normalizedCountryLabelCollisions = 0;
+let countryDataKeyNormalizationMismatches = 0;
 let duplicateIndicatorMeasurements = 0;
 const metadataFields = ["name", "value", "unit", "period", "method", "source", "url", "classification", "limitations"];
 const missingFieldsByName = Object.fromEntries(metadataFields.map(field => [field, 0]));
@@ -83,6 +86,9 @@ for (const event of events) {
   const duplicateLabels = countries.filter((country, index) => countries.indexOf(country) !== index);
   duplicateCountryLabels += duplicateLabels.length;
   const data = event.countryData || {};
+  const labelDiagnostics = inspectEntityLabels(countries, Object.keys(data));
+  normalizedCountryLabelCollisions += labelDiagnostics.normalizedCollisions.length;
+  countryDataKeyNormalizationMismatches += labelDiagnostics.keyNormalizationMismatches.length;
   const rows = countries.map(country => {
     const record = data[country];
     if (!record) {
@@ -152,6 +158,9 @@ for (const event of events) {
     catalogCountryDataKeys: Object.keys(data),
     orphanCountryDataKeys: Object.keys(data).filter(country => !countries.includes(country)),
     duplicateCountryLabels: [...new Set(duplicateLabels)],
+    normalizedCountryLabelCollisions: labelDiagnostics.normalizedCollisions,
+    countryDataKeyNormalizationMismatches: labelDiagnostics.keyNormalizationMismatches,
+    normalizedOrphanCountryDataKeys: labelDiagnostics.orphanDataKeys,
     emptyIndicatorRecords: rows.filter(row => row.indicators === 0 && row.status !== "SEM_FICHA_NACIONAL").map(row => row.country),
     excludedLabels,
     rows
@@ -187,6 +196,9 @@ const summary = {
   countryRecordsWithEmptyIndicatorLists: emptyIndicatorRecords,
   invalidIndicatorCollections,
   duplicateCountryLabels,
+  normalizedCountryLabelCollisions,
+  countryDataKeyNormalizationMismatches,
+  normalizedOrphanCountryDataKeys: report.flatMap(event => event.normalizedOrphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
   duplicateIndicatorMeasurements,
   classificationDistribution,
   countryEventSlotsWithAtLeastOneIndicator: allCountryRows.filter(row => row.indicators > 0).length,
@@ -196,7 +208,7 @@ const summary = {
   categoryCoverageDetection: "Correspondência por padrões nos nomes dos indicadores; ausência de correspondência é pendência de classificação/registro, não prova de inexistência do impacto.",
   categoryCoverage,
   orphanCountryDataKeys: report.flatMap(event => event.orphanCountryDataKeys.map(country => ({eventId: event.eventId, country}))),
-  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
+  coverageByEvent: report.map(({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, normalizedCountryLabelCollisions, countryDataKeyNormalizationMismatches, normalizedOrphanCountryDataKeys, emptyIndicatorRecords, excludedLabels, rows}) => ({eventId, countriesListed, countriesWithRecords, countriesWithoutRecords, catalogCountryDataKeys, orphanCountryDataKeys, duplicateCountryLabels, normalizedCountryLabelCollisions, countryDataKeyNormalizationMismatches, normalizedOrphanCountryDataKeys, emptyIndicatorRecords, excludedLabels, missingCountries: rows.filter(row => row.status === "SEM_FICHA_NACIONAL").map(row => row.country), partialCountries: rows.filter(row => row.status === "FICHA_PARCIAL").map(row => ({country: row.country, indicators: row.indicators, duplicateIndicators: row.duplicateIndicators, missing: row.missing}))})),
   report
 };
 
@@ -216,6 +228,9 @@ console.log(JSON.stringify({
   countryRecordsWithEmptyIndicatorLists: summary.countryRecordsWithEmptyIndicatorLists,
   invalidIndicatorCollections: summary.invalidIndicatorCollections,
   duplicateCountryLabels: summary.duplicateCountryLabels,
+  normalizedCountryLabelCollisions: summary.normalizedCountryLabelCollisions,
+  countryDataKeyNormalizationMismatches: summary.countryDataKeyNormalizationMismatches,
+  normalizedOrphanCountryDataKeys: summary.normalizedOrphanCountryDataKeys,
   duplicateIndicatorMeasurements: summary.duplicateIndicatorMeasurements,
   classificationDistribution: summary.classificationDistribution,
   countryEventSlotsWithAtLeastOneIndicator: summary.countryEventSlotsWithAtLeastOneIndicator,
