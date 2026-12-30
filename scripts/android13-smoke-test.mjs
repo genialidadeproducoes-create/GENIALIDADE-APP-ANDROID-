@@ -15,6 +15,43 @@ function adb(args, timeoutMs = 30000) {
     throw new Error('adb ' + args.join(' ') + ' falhou: ' + [error.message, error.stdout, error.stderr].filter(Boolean).join('\n'));
   }
 }
+
+async function captureDevToolsDiagnostics(stage, error) {
+  const snapshot = {
+    stage,
+    error: error?.message || String(error),
+    capturedAt: new Date().toISOString(),
+    adbDevices: null,
+    appPid: null,
+    unixSockets: null,
+    webViewProvider: null,
+    devToolsVersion: null,
+    devToolsPages: null,
+    recentLogcat: null
+  };
+  const safeAdb = (args, timeoutMs = 8000) => {
+    try {
+      return { ok: true, output: execFileSync('adb', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs, maxBuffer: 2 * 1024 * 1024 }).trim() };
+    } catch (failure) {
+      return { ok: false, error: failure.message, stdout: String(failure.stdout || ''), stderr: String(failure.stderr || '') };
+    }
+  };
+  snapshot.adbDevices = safeAdb(['devices', '-l']);
+  snapshot.appPid = safeAdb(['shell', 'pidof', PACKAGE]);
+  snapshot.unixSockets = safeAdb(['shell', 'cat', '/proc/net/unix']);
+  snapshot.webViewProvider = safeAdb(['shell', 'dumpsys', 'webviewupdate']);
+  snapshot.recentLogcat = safeAdb(['logcat', '-d', '-t', '250'], 12000);
+  for (const [key, path] of [['devToolsVersion', '/json/version'], ['devToolsPages', '/json/list']]) {
+    try {
+      const response = await fetch('http://127.0.0.1:' + PORT + path, { signal: AbortSignal.timeout(4000) });
+      snapshot[key] = { status: response.status, body: await response.text() };
+    } catch (failure) {
+      snapshot[key] = { error: failure.message };
+    }
+  }
+  fs.mkdirSync(REPORT_DIR, { recursive: true });
+  fs.writeFileSync(REPORT_DIR + '/android13-devtools-diagnostics.json', JSON.stringify(snapshot, null, 2) + '\\n');
+}
 function captureScreen(name) {
   const bytes = execFileSync('adb', ['exec-out', 'screencap', '-p'], { encoding: 'buffer', timeout: 15000, maxBuffer: 16 * 1024 * 1024 });
   fs.writeFileSync(REPORT_DIR + '/' + name + '.png', bytes);
@@ -76,10 +113,10 @@ async function connectDevTools() {
     if (message.error) waiter.reject(new Error(message.error.message || 'Erro DevTools'));
     else waiter.resolve(message.result || {});
   });
-  function command(method, params = {}) {
+  function command(method, params = {}, timeoutMs = 15000) {
     const id = ++nextId;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error('Timeout DevTools em ' + method)); }, 15000);
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error('Timeout DevTools em ' + method + ' após ' + timeoutMs + ' ms')); }, timeoutMs);
       pending.set(id, { resolve, reject, timer });
       ws.send(JSON.stringify({ id, method, params }));
     });
@@ -89,7 +126,14 @@ async function connectDevTools() {
     if (response.exceptionDetails) throw new Error(response.exceptionDetails.text || 'Exceção JavaScript no WebView');
     return response.result?.value;
   }
-  await command('Runtime.enable');
+  try {
+    // A primeira ativação do domínio Runtime pode demorar em emuladores frios;
+    // o limite maior só amplia a espera e não relaxa nenhum critério funcional.
+    await command('Runtime.enable', {}, 30000);
+  } catch (error) {
+    await captureDevToolsDiagnostics('Runtime.enable', error);
+    throw error;
+  }
   await waitFor('documento pronto no WebView', async () => ['complete', 'interactive'].includes(await evaluate('document.readyState')), 20000, 300);
   return { ws, evaluate };
 }
