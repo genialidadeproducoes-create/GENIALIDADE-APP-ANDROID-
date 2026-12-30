@@ -64,14 +64,14 @@ adb devices -l > "$REPORT_DIR/android-emulator-devices.txt" 2>&1
 # ocupados mesmo depois de o runner sinalizar que o emulador está disponível.
 # Aguarda boot completo e estabilização antes de instalar/iniciar o WebView.
 BOOT_DEADLINE=$((SECONDS + 180))
-while [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" != "1" ]; do
+while [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != "1" ]; do
   if [ "$SECONDS" -ge "$BOOT_DEADLINE" ]; then
     diagnostic_failure "Android 13 não concluiu sys.boot_completed dentro de 180 segundos."
     exit 1
   fi
   sleep 2
 done
-while [ "$(adb shell getprop init.svc.bootanim 2>/dev/null | tr -d '\\r')" = "running" ]; do
+while [ "$(adb shell getprop init.svc.bootanim 2>/dev/null | tr -d '\r')" = "running" ]; do
   if [ "$SECONDS" -ge "$BOOT_DEADLINE" ]; then
     diagnostic_failure "Animação de boot do Android 13 não terminou dentro do limite."
     exit 1
