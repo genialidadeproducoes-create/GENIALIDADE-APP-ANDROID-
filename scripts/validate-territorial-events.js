@@ -16,13 +16,17 @@ function isIsoDate(value) {
  * Audita eventos territoriais sem reescrever entidades nem inferir soberania.
  * entityIds deve ser um conjunto/array de IDs existentes no cadastro mestre.
  */
-function validateTerritorialEvents(events, entityIds) {
+function validateTerritorialEvents(events, entityIds, sourceIds) {
   if (!Array.isArray(events)) throw new TypeError("events deve ser um array");
   if (!(Array.isArray(entityIds) || entityIds instanceof Set)) {
     throw new TypeError("entityIds deve ser um array ou Set");
   }
+  if (!(Array.isArray(sourceIds) || sourceIds instanceof Set)) {
+    throw new TypeError("sourceIds deve ser um array ou Set");
+  }
 
   const knownIds = new Set(entityIds);
+  const knownSourceIds = new Set(sourceIds);
   const diagnostics = [];
   const seenEventIds = new Map();
 
@@ -59,6 +63,8 @@ function validateTerritorialEvents(events, entityIds) {
       diagnostics.push({ code: "MISSING_EVENT_SOURCE", event_id: eventId ?? null });
     } else if (event.source_ref !== event.source_ref.trim()) {
       diagnostics.push({ code: "EVENT_SOURCE_WHITESPACE", event_id: eventId ?? null, source_ref: event.source_ref });
+    } else if (!knownSourceIds.has(event.source_ref)) {
+      diagnostics.push({ code: "UNKNOWN_EVENT_SOURCE", event_id: eventId ?? null, source_ref: event.source_ref });
     }
 
     if (event.certainty !== undefined && !CERTAINTY_LEVELS.has(event.certainty)) {
