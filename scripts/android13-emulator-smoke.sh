@@ -12,6 +12,38 @@ adb_quick() {
   timeout --signal=TERM --kill-after=2s 8s adb "$@"
 }
 
+# Aguarda o transporte ADB ficar realmente utilizável. O estado "offline"
+# não pode avançar para instalação ou para a sonda DevTools.
+wait_for_adb_device() {
+  local serial="${ANDROID_SERIAL:-emulator-5554}"
+  local deadline=$((SECONDS + 120))
+  local restarted=0
+  local state=""
+  adb start-server >/dev/null 2>&1 || true
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    state="$(adb -s "$serial" get-state 2>/dev/null | tr -d '\r' || true)"
+    if [ "$state" = "device" ]; then
+      printf 'serial=%s\nstate=%s\nwaited_seconds=%s\n' "$serial" "$state" "$((120 - (deadline - SECONDS)))" > "$REPORT_DIR/android-adb-readiness.txt"
+      return 0
+    fi
+    if [ "$restarted" -eq 0 ] && [ "$((deadline - SECONDS))" -le 90 ]; then
+      adb reconnect offline >/dev/null 2>&1 || true
+      adb kill-server >/dev/null 2>&1 || true
+      adb start-server >/dev/null 2>&1 || true
+      restarted=1
+    fi
+    sleep 2
+  done
+  {
+    echo "serial=$serial"
+    echo "last_state=${state:-unavailable}"
+    echo "devices:"
+    adb devices -l || true
+  } > "$REPORT_DIR/android-adb-readiness.txt" 2>&1
+  echo "ADB não estabilizou em estado 'device' para $serial dentro de 120 segundos." >&2
+  return 1
+}
+
 capture_failure_diagnostics() {
   local status=$?
   if [ "$status" -ne 0 ]; then
@@ -59,6 +91,7 @@ trap capture_failure_diagnostics ERR
 trap restore_network EXIT
 
 adb devices -l > "$REPORT_DIR/android-emulator-devices.txt" 2>&1
+wait_for_adb_device
 
 # O primeiro boot frio do AVD API 33 pode deixar Play Services e o system_server
 # ocupados mesmo depois de o runner sinalizar que o emulador está disponível.
