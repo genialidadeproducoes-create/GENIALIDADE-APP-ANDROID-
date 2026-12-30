@@ -3,13 +3,21 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 require("../integrated-core.js");
 const Core = globalThis.ProjectIntegratedCore;
+const TEST_EXECUTION = Object.freeze({ mode: "synthetic_test", fixtureId: "ICEH-APP-TABLE-SYNTHETIC-001" });
 
 function makeWorkspace(status = "candidate", value = 100) {
   const workspace = Core.emptyWorkspace();
   for (const component of Core.COMPONENTS) {
     const sourceId = "source-" + component.id;
     const evidenceId = "evidence-" + component.id;
-    workspace.sources.push({ id: sourceId, title: "Fonte sintética " + component.id, kind: "test" });
+    workspace.sources.push({
+      id: sourceId,
+      title: "Fonte sintética " + component.id,
+      kind: "test",
+      responsible: "Responsável sintético",
+      url: "https://example.org/source-" + component.id,
+      locator: "Registro sintético exclusivo de teste"
+    });
     workspace.evidences.push({
       id: evidenceId,
       title: "Evidência sintética " + component.id,
@@ -111,20 +119,45 @@ test("Tabela-Mestre recupera URL da fonte e localizador da evidência vinculada"
   assert.equal(table.aggregate.ICEH, null);
 });
 
-test("execução sintética validada aplica a fórmula e os pesos oficiais sem arredondar F", () => {
-  const table = Core.buildIcehMasterResultsTable(makeWorkspace("validated", 100), makeApprovedMethodology(makeWorkspace("validated", 100)));
-  assert.equal(table.calculationStatus, "calculated_in_controlled_run");
-  assert.equal(table.aggregate.R, 100);
-  assert.equal(table.aggregate.F, 100);
-  assert.equal(table.aggregate.ICEH, 100);
-  assert.equal(table.rows.find(row => row.componentId === "R1").weightedContribution, 10);
-  assert.ok(Math.abs(table.rows.find(row => row.componentId === "F1").weightedContribution - (100 / 12)) < 1e-12);
+test("fixture sintética validada confere os onze componentes mas não produz score nem contribuição persistível", () => {
+  const workspace = makeWorkspace("validated", 100);
+  const table = Core.buildIcehMasterResultsTable(workspace, makeApprovedMethodology(workspace), TEST_EXECUTION);
+  assert.equal(table.calculationStatus, "test_only");
+  assert.equal(table.aggregate.R, null);
+  assert.equal(table.aggregate.F, null);
+  assert.equal(table.aggregate.ICEH, null);
+  assert.equal(table.rows.find(row => row.componentId === "R1").weightedContribution, null);
+  assert.equal(table.rows.find(row => row.componentId === "F1").weightedContribution, null);
+  assert.equal(table.rows.find(row => row.componentId === "R1").includedInScore, false);
+});
+
+test("execução empírica candidata permanece bloqueada até a aprovação G1-G6", () => {
+  const workspace = makeWorkspace("validated", 100);
+  const result = Core.assessIceh(workspace, makeApprovedMethodology(workspace), {
+    mode: "empirical_candidate", caseId: "UKR-2022", runId: "UNAPPROVED-APP-001"
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.score, null);
+  assert.equal(result.canPersist, false);
+  assert.equal(result.canPublish, false);
+  assert.ok(result.blockers.some(item => item.includes("G1–G6")));
+});
+
+test("núcleo ICEH rejeita divergência entre a fonte da entrada e a fonte da evidência", () => {
+  const workspace = makeWorkspace("validated", 100);
+  workspace.sources.push({ ...workspace.sources[0], id: "source-other", title: "Outra fonte" });
+  workspace.evidences[0].sourceId = "source-other";
+  const result = Core.assessIceh(workspace, makeApprovedMethodology(workspace), TEST_EXECUTION);
+  assert.equal(result.status, "blocked");
+  assert.equal(result.score, null);
+  assert.ok(result.blockers.some(item => item.includes("fonte da entrada diverge da fonte da evidência")));
+  assert.ok(result.blockers.some(item => item.includes("fonte da especificação diverge da fonte da evidência")));
 });
 
 test("componente duplicado bloqueia o agregado e fica explícito nos bloqueios", () => {
   const workspace = makeWorkspace("validated", 100);
   workspace.icehInputs.push({ ...workspace.icehInputs[0], id: "input-R1-duplicate", value: 90 });
-  const table = Core.buildIcehMasterResultsTable(workspace, makeApprovedMethodology(workspace));
+  const table = Core.buildIcehMasterResultsTable(workspace, makeApprovedMethodology(workspace), TEST_EXECUTION);
   assert.equal(table.calculationStatus, "blocked");
   assert.equal(table.aggregate.ICEH, null);
   assert.ok(table.blockers.includes("Componente duplicado: R1"));
@@ -212,4 +245,37 @@ test("CSV neutraliza textos que poderiam ser interpretados como fórmulas de pla
   assert.ok(csv.includes(prefix + "+CMD"));
   assert.ok(csv.includes(prefix + "@SUM"));
   assert.ok(csv.includes(String.fromCharCode(34) + "12" + String.fromCharCode(34)));
+});
+
+
+test("núcleo integrado exige metadados canônicos e URL segura para cada fonte SRC", () => {
+  const missingResponsible = makeWorkspace();
+  missingResponsible.sources[0].responsible = " ";
+  assert.throws(
+    () => Core.validateWorkspace(missingResponsible),
+    /Fonte SRC sem metadado obrigatório: responsible/
+  );
+
+  const invalidUrl = makeWorkspace();
+  invalidUrl.sources[0].url = "javascript:alert(1)";
+  assert.throws(
+    () => Core.validateWorkspace(invalidUrl),
+    /URL HTTP\(S\) inválida em fonte SRC/
+  );
+
+  const credentialUrl = makeWorkspace();
+  credentialUrl.sources[0].url = "https://usuario:senha@example.org/fonte";
+  assert.throws(
+    () => Core.validateWorkspace(credentialUrl),
+    /URL HTTP\(S\) inválida em fonte SRC/
+  );
+});
+
+test("núcleo integrado rejeita classe epistemológica fora do vocabulário EVD canônico", () => {
+  const workspace = makeWorkspace();
+  workspace.evidences[0].dataClass = "observado-sem-definição";
+  assert.throws(
+    () => Core.validateWorkspace(workspace),
+    /Classificação epistemológica da evidência inválida/
+  );
 });

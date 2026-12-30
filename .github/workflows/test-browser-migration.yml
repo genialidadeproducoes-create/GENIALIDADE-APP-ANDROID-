@@ -1,7 +1,7 @@
 name: Teste real de concorrência da migração ICEH
 on:
   push:
-    branches: [feat/iceh-integrated-transactional-migration-v1, feat/iceh-master-results-table-ui-v1]
+    branches: [feat/iceh-integrated-transactional-migration-v1, feat/iceh-master-results-table-ui-v1, feat/canonical-source-evidence-links-v1]
     paths:
       - "app.js"
       - "backup-format.js"
@@ -17,7 +17,7 @@ on:
       - "tests/legacy-migration-ui.test.js"
       - ".github/workflows/test-browser-migration.yml"
   pull_request:
-    branches: [feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1]
+    branches: [feat/iceh-candidate-evidence-integration-v1, feat/iceh-integrated-transactional-migration-v1, feat/iceh-master-results-table-ui-v1]
     paths:
       - "app.js"
       - "backup-format.js"

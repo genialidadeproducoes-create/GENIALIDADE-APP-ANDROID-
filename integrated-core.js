@@ -12,6 +12,19 @@
   const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
   const nonBlank = value => typeof value === "string" && value.trim().length > 0;
   const finite = value => typeof value === "number" && Number.isFinite(value);
+  const isHttpUrl = value => {
+    if (!nonBlank(value) || value !== value.trim()) return false;
+    try {
+      const parsed = new URL(value);
+      return (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        Boolean(parsed.hostname) && !parsed.username && !parsed.password;
+    } catch (_) {
+      return false;
+    }
+  };
+  const EVIDENCE_DATA_CLASSES = new Set([
+    "observed","derived","proxy_estimate","projection","hypothesis","pending","inconclusive"
+  ]);
   const emptyWorkspace = () => Object.fromEntries(COLLECTIONS.map(name => [name, []]));
   function validateWorkspace(input) {
     if (!isObject(input)) throw new Error("Workspace inválido.");
@@ -34,12 +47,15 @@
       if (!nonBlank(id) || !ids.get(collection).has(id)) throw new Error("Referência " + label + " inexistente.");
     };
     for (const source of data.sources) {
-      if (!nonBlank(source.title) || !nonBlank(source.kind)) throw new Error("Fonte sem título ou tipo.");
+      for (const field of ["title", "kind", "responsible", "locator"]) {
+        if (!nonBlank(source[field])) throw new Error("Fonte SRC sem metadado obrigatório: " + field);
+      }
+      if (!isHttpUrl(source.url)) throw new Error("URL HTTP(S) inválida em fonte SRC.");
     }
     for (const evidence of data.evidences) {
       if (!nonBlank(evidence.title) || !nonBlank(evidence.locator) || !nonBlank(evidence.claim)) throw new Error("Evidência exige título, afirmação delimitada e localizador.");
       requireRef("sources", evidence.sourceId, "de fonte da evidência");
-      if (!nonBlank(evidence.dataClass)) throw new Error("Classificação epistemológica da evidência ausente.");
+      if (!EVIDENCE_DATA_CLASSES.has(evidence.dataClass)) throw new Error("Classificação epistemológica da evidência inválida.");
     }
     for (const relation of data.relationships) {
       if (!nonBlank(relation.fromType) || !nonBlank(relation.fromId) || !nonBlank(relation.toType) || !nonBlank(relation.toId) || !nonBlank(relation.role)) throw new Error("Vínculo sem origem, destino ou papel explícito.");
@@ -91,16 +107,29 @@
     }
     return data;
   }
-  function assessIceh(workspace, methodology) {
+  function assessIceh(workspace, methodology, executionContext) {
     const data = validateWorkspace(workspace);
     const blockers = [];
     if (!isObject(methodology) || methodology.approved !== true || !nonBlank(methodology.version)) blockers.push("Versão metodológica aprovada não identificada.");
     if (!nonBlank(methodology && methodology.specificationId)) blockers.push("Identificador da especificação-mestre ICEH ausente.");
+
+    const mode = isObject(executionContext) ? executionContext.mode : null;
+    if (!["synthetic_test", "empirical_candidate"].includes(mode)) {
+      blockers.push("Tipo de execução explícito ausente ou inválido.");
+    } else if (mode === "synthetic_test" && !nonBlank(executionContext.fixtureId)) {
+      blockers.push("Fixture sintética sem identificador de teste.");
+    } else if (mode === "empirical_candidate") {
+      if (!nonBlank(executionContext.caseId)) blockers.push("Caso empírico não identificado.");
+      if (!nonBlank(executionContext.runId)) blockers.push("Execução empírica sem identificador.");
+      blockers.push("Pontuação empírica bloqueada até que G1–G6 dos onze componentes estejam aprovados e versionados.");
+    }
+
     const byId = new Map();
     for (const row of data.icehInputs) {
       if (byId.has(row.componentId)) blockers.push("Componente duplicado: " + row.componentId);
       else byId.set(row.componentId, row);
     }
+    const evidenceById = new Map(data.evidences.map(item => [item.id, item]));
     const specifications = isObject(methodology) && Array.isArray(methodology.componentSpecifications)
       ? methodology.componentSpecifications : [];
     const specificationById = new Map();
@@ -127,7 +156,9 @@
         }
         if (specification.status !== "approved") blockers.push(component.id + ": especificação individual não aprovada.");
         if (nonBlank(specification.sourceId) && !data.sources.some(item => item.id === specification.sourceId)) blockers.push(component.id + ": fonte da especificação inexistente.");
-        if (nonBlank(specification.evidenceId) && !data.evidences.some(item => item.id === specification.evidenceId)) blockers.push(component.id + ": evidência da especificação inexistente.");
+        const specificationEvidence = nonBlank(specification.evidenceId) ? evidenceById.get(specification.evidenceId) : null;
+        if (nonBlank(specification.evidenceId) && !specificationEvidence) blockers.push(component.id + ": evidência da especificação inexistente.");
+        if (specificationEvidence && specification.sourceId !== specificationEvidence.sourceId) blockers.push(component.id + ": fonte da especificação diverge da fonte da evidência.");
         if (row.specificationVersion !== specification.version) blockers.push(component.id + ": versão da especificação não corresponde à entrada.");
         if (row.unit !== specification.unit) blockers.push(component.id + ": unidade da entrada diverge da especificação.");
         if (row.normalizationVersion !== specification.normalization) blockers.push(component.id + ": normalização da entrada diverge da especificação.");
@@ -135,23 +166,31 @@
       if (row.status !== "validated") blockers.push(component.id + ": entrada não validada.");
       if (!finite(row.value)) blockers.push(component.id + ": valor ausente ou não numérico.");
       if (!nonBlank(row.sourceId) || !data.sources.some(item => item.id === row.sourceId)) blockers.push(component.id + ": fonte rastreável ausente.");
-      if (!nonBlank(row.evidenceId) || !data.evidences.some(item => item.id === row.evidenceId)) blockers.push(component.id + ": evidência rastreável ausente.");
+      if (!nonBlank(row.evidenceId) || !evidenceById.has(row.evidenceId)) blockers.push(component.id + ": evidência rastreável ausente.");
+      const inputEvidence = nonBlank(row.evidenceId) ? evidenceById.get(row.evidenceId) : null;
+      if (inputEvidence && row.sourceId !== inputEvidence.sourceId) blockers.push(component.id + ": fonte da entrada diverge da fonte da evidência.");
       if (!nonBlank(row.unit) || !nonBlank(row.period) || !nonBlank(row.method) || !nonBlank(row.normalizationVersion)) blockers.push(component.id + ": unidade, período, método ou normalização não documentados.");
       if (row.valueBasis !== "normalized") blockers.push(component.id + ": valor não identificado como normalizado.");
       if (row.definitionApproved !== true) blockers.push(component.id + ": definição individual não aprovada.");
       if (!["observed","derived","proxy_estimate"].includes(row.dataClass)) blockers.push(component.id + ": classe de dado ausente ou não elegível para cálculo.");
     }
-    if (blockers.length) return { status: "blocked", score: null, blockers, componentsExpected: 11, componentsPresent: byId.size };
-    const rComponents = COMPONENTS.filter(component => component.block === "R");
-    const fComponents = COMPONENTS.filter(component => component.block === "F");
-    const r = rComponents.reduce((sum, component) => sum + byId.get(component.id).value, 0) / rComponents.length;
-    const f = fComponents.reduce((sum, component) => sum + byId.get(component.id).value, 0) / fComponents.length;
-    return { status: "calculated_in_controlled_run", score: 0.5 * r + 0.5 * f, R: r, F: f, blockers: [], componentsExpected: 11, componentsPresent: 11, methodologyVersion: methodology.version };
+    if (blockers.length) {
+      return { status: "blocked", score: null, blockers, componentsExpected: 11, componentsPresent: byId.size, canPersist: false, canPublish: false };
+    }
+    return {
+      status: "test_only", score: null, blockers: [],
+      componentsExpected: 11, componentsPresent: 11,
+      methodologyVersion: methodology.version,
+      specificationId: methodology.specificationId,
+      executionMode: mode,
+      fixtureId: executionContext.fixtureId,
+      canPersist: false, canPublish: false
+    };
   }
 
-  function buildIcehMasterResultsTable(workspace, methodology) {
+  function buildIcehMasterResultsTable(workspace, methodology, executionContext) {
     const data = validateWorkspace(workspace);
-    const assessment = assessIceh(data, methodology);
+    const assessment = assessIceh(data, methodology, executionContext);
     const byId = new Map();
     for (const row of data.icehInputs) {
       if (!byId.has(row.componentId)) byId.set(row.componentId, row);
@@ -168,7 +207,7 @@
         : evidence && evidence.sourceId ? sources.get(evidence.sourceId) || null : null;
       const componentBlockers = assessment.blockers.filter(message => message.startsWith(component.id + ":"));
       const hasValue = !!input && finite(input.value);
-      const includedInScore = assessment.status === "calculated_in_controlled_run";
+      const includedInScore = assessment.status === "calculated_empirical_final";
       return {
         componentId: component.id,
         block: component.block,
@@ -213,9 +252,9 @@
       componentCountPresent: byId.size,
       calculationStatus: assessment.status,
       aggregate: {
-        R: assessment.status === "calculated_in_controlled_run" ? assessment.R : null,
-        F: assessment.status === "calculated_in_controlled_run" ? assessment.F : null,
-        ICEH: assessment.status === "calculated_in_controlled_run" ? assessment.score : null
+        R: assessment.status === "calculated_empirical_final" ? assessment.R : null,
+        F: assessment.status === "calculated_empirical_final" ? assessment.F : null,
+        ICEH: assessment.status === "calculated_empirical_final" ? assessment.score : null
       },
       blockers: assessment.blockers,
       preliminaryContext: methodology && methodology.preliminaryContext ? methodology.preliminaryContext : null,
@@ -284,15 +323,16 @@
       status: possibleDoubleCounts.length || rows.some(row => row.value === null || row.value === undefined) ? "review_required" : "classified_not_nettable"
     };
   }
-  function panelSummary(workspace, methodology) {
+  function panelSummary(workspace, methodology, executionContext) {
     const data = validateWorkspace(workspace);
-    const iceh = assessIceh(data, methodology);
+    const iceh = assessIceh(data, methodology, executionContext);
     return {
       events: data.events.length, sources: data.sources.length, evidences: data.evidences.length,
       relationships: data.relationships.length, indicators: data.indicators.length,
       consequenceCases: data.consequenceCases.length, consequenceItems: data.consequenceItems.length, icehStatus: iceh.status,
-      icehScore: iceh.status === "calculated_in_controlled_run" ? iceh.score : null,
-      icehBlockers: iceh.blockers
+      icehScore: null,
+      icehBlockers: iceh.blockers,
+      icehCanPersist: false, icehCanPublish: false
     };
   }
   root.ProjectIntegratedCore = Object.freeze({ COMPONENTS, COLLECTIONS, emptyWorkspace, validateWorkspace, assessIceh, buildIcehMasterResultsTable, icehMasterResultsToCsv, consequenceLedgerSummary, panelSummary });

@@ -36,6 +36,18 @@ test("interface usa o mesmo armazenamento local e conecta a prévia staged ao n�
   assert.match(app, /sourceKey:KEY/);
 });
 
+test("cadastros SRC e EVD são separados e não convertem vínculos legados por semelhança",()=>{
+  assert.match(html,/id="sourceForm"/);
+  assert.match(html,/id="evidenceForm"/);
+  assert.match(html,/name="sourceId" id="evidenceSourceSelect"/);
+  assert.match(html,/name="claim"/);
+  assert.match(html,/name="locator"/);
+  assert.match(app,/function findUniqueById/);
+  assert.match(app,/row\.sourceId===linkedSource\.id/);
+  assert.match(app,/VÍNCULO SRC\/EVD PENDENTE/);
+  assert.match(app,/if\(type==="source"&&\(db\.evidences/);
+});
+
 test("aprovação explícita é nomeada, acessível e reiniciada a cada nova prévia", () => {
   assert.match(html, /id="migrationApprovalInput"[^>]*aria-label=/);
   assert.match(html, /id="migrationApprovalCheck"[^>]*type="checkbox"/);
@@ -52,11 +64,13 @@ test("todos os módulos staged fazem parte do pacote web e do cache offline v53"
     assert.ok(packageJson.scripts["check:syntax"].includes(file), "check de sintaxe não inclui " + file);
     assert.ok(serviceWorker.includes('"./' + file + '"'), 'cache offline não inclui ' + file);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v53/);
+  assert.match(serviceWorker, /genialidade-app-shell-v54/);
 });
 
-test("migração arquiva as seis coleções e mantém conversões não verificadas como bloqueios", () => {
-  assert.match(planner, /LEGACY_COLLECTIONS=Object\.freeze\(\["events","evidences","causes","impacts","assessments","countryStudies"\]\)/);
+test("migração arquiva as sete coleções e mantém SRC/EVD legados sem conversão automática", () => {
+  assert.match(planner, /LEGACY_COLLECTIONS=Object\.freeze\(\["events","sources","evidences","causes","impacts","assessments","countryStudies"\]\)/);
+  assert.match(planner, /legacy\.sources===undefined/);
+  assert.match(planner, /sources:"Fontes SRC precisam ser preservadas/);
   assert.match(planner, /canCommit:false/);
   assert.match(planner, /legacyArchive:deepFreeze\(archive\)/);
   assert.match(planner, /Esquema legado não comprova afirmação delimitada/);

@@ -119,6 +119,29 @@ jobs:
         run: npx cap add android
       - name: Sincronizar aplicativo
         run: npx cap sync android
+      - name: Isolar pacote Debug para instalação paralela
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle_file = Path("android/app/build.gradle")
+          gradle = gradle_file.read_text(encoding="utf-8")
+          if 'applicationIdSuffix ".preview"' not in gradle:
+              match = re.search(r"(?m)^(\s*)buildTypes\s*\{", gradle)
+              if not match:
+                  raise SystemExit("Não foi possível localizar buildTypes em android/app/build.gradle")
+              indent = match.group(1) + "    "
+              block = (
+                  f"{indent}debug {{\n"
+                  f"{indent}    applicationIdSuffix \".preview\"\n"
+                  f"{indent}}}\n"
+              )
+              gradle = gradle[:match.end()] + "\n" + block + gradle[match.end():]
+              gradle_file.write_text(gradle, encoding="utf-8")
+          if 'applicationIdSuffix ".preview"' not in gradle_file.read_text(encoding="utf-8"):
+              raise SystemExit("O sufixo .preview não foi aplicado à variante Debug")
+          PY
       - name: Compilar APK de depuração
         working-directory: android
         run: |
@@ -149,6 +172,10 @@ jobs:
             echo
             echo "Identidade do pacote:"
             "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | sed -n '1p'
+            if ! "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | grep -q "package: name='br.com.genialidadeproducoes.projetointegrado.preview'"; then
+              echo "Identificador Debug isolado não corresponde ao pacote .preview" >&2
+              exit 1
+            fi
             echo
             echo "Certificado de assinatura:"
             "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -E 'Signer #1 certificate (DN|SHA-256 digest)' || true

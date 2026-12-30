@@ -9,12 +9,24 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createBackupValidation() {
   "use strict";
 
-  const COLLECTIONS = ["events", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"];
+  const COLLECTIONS = ["events", "sources", "evidences", "causes", "impacts", "assessments", "countryStudies", "icehCandidates"];
+  const CANONICAL_DATA_CLASSES = new Set(["observed", "derived", "proxy_estimate", "projection", "hypothesis", "pending", "inconclusive"]);
+  function isHttpUrl(value) {
+    if (typeof value !== "string" || !value.trim() || value !== value.trim()) return false;
+    try {
+      const url = new URL(value);
+      return (url.protocol === "http:" || url.protocol === "https:") &&
+        Boolean(url.hostname) && !url.username && !url.password;
+    } catch (_) {
+      return false;
+    }
+  }
   const EVENT_LINKED_COLLECTIONS = ["evidences", "causes", "impacts", "assessments", "icehCandidates"];
 
   function emptyData() {
     return {
       events: [],
+      sources: [],
       evidences: [],
       causes: [],
       impacts: [],
@@ -63,6 +75,35 @@
         if (record.eventId && !eventIds.has(record.eventId)) {
           throw new Error("Registro vinculado a acontecimento inexistente: " + collection);
         }
+      }
+    }
+
+    const sourceById = new Map((data.sources || []).map(source => [source.id, source]));
+    for (const source of data.sources || []) {
+      for (const field of ["title", "kind", "responsible", "locator"]) {
+        if (typeof source[field] !== "string" || !source[field].trim()) {
+          throw new Error("Campo obrigatório ausente em fonte SRC: " + field);
+        }
+      }
+      if (!isHttpUrl(source.url)) {
+        throw new Error("URL HTTP(S) inválida em fonte SRC");
+      }
+    }
+
+    // EVD sem sourceId é legado: importar/exportar sem promoção silenciosa.
+    for (const evidence of data.evidences || []) {
+      if (evidence.sourceId === undefined) continue;
+      if (typeof evidence.sourceId !== "string" || !evidence.sourceId.trim() ||
+          !sourceById.has(evidence.sourceId)) {
+        throw new Error("Vínculo EVD→SRC inexistente ou inválido");
+      }
+      for (const field of ["title", "claim", "locator"]) {
+        if (typeof evidence[field] !== "string" || !evidence[field].trim()) {
+          throw new Error("Campo obrigatório ausente em evidência EVD: " + field);
+        }
+      }
+      if (!CANONICAL_DATA_CLASSES.has(evidence.dataClass)) {
+        throw new Error("Classificação epistemológica inválida em evidência EVD");
       }
     }
 
@@ -141,12 +182,25 @@
           throw new Error("Vínculo documental por ID inválido em candidato ICEH");
         }
         const linkedEvidence = (data.evidences || []).find(item => item.id === candidate.evidenceId);
-        if (typeof linkedEvidence.url !== "string" || linkedEvidence.url !== candidate.sourceUrl) {
+        if (linkedEvidence.eventId && linkedEvidence.eventId !== candidate.eventId) {
+          throw new Error("Evidência vinculada a outro acontecimento");
+        }
+        if (candidate.sourceId !== undefined) {
+          if (typeof candidate.sourceId !== "string" || !candidate.sourceId.trim() ||
+              !sourceById.has(candidate.sourceId)) {
+            throw new Error("Vínculo SRC por ID inválido em candidato ICEH");
+          }
+          if (linkedEvidence.sourceId !== candidate.sourceId) {
+            throw new Error("Vínculo EVD→SRC diverge da fonte do candidato ICEH");
+          }
+          if (sourceById.get(candidate.sourceId).url !== candidate.sourceUrl) {
+            throw new Error("URL do candidato diverge da fonte SRC vinculada");
+          }
+        } else if (typeof linkedEvidence.url !== "string" || linkedEvidence.url !== candidate.sourceUrl) {
           throw new Error("URL do candidato diverge da fonte documental vinculada");
         }
-        if (linkedEvidence.eventId && linkedEvidence.eventId !== candidate.eventId) {
-          throw new Error("Fonte documental vinculada a outro acontecimento");
-        }
+      } else if (candidate.sourceId !== undefined) {
+        throw new Error("Candidato ICEH com SRC exige evidência EVD vinculada");
       }
       if (candidate.status !== "PENDENTE_RECONCILIACAO" || candidate.validated !== false || candidate.normalized !== false) {
         throw new Error("Candidato ICEH não pode ser promovido a dado validado ou normalizado");
@@ -195,6 +249,7 @@
       ...emptyData(),
       ...data,
       events: data.events || [],
+      sources: data.sources || [],
       evidences: data.evidences || [],
       causes: data.causes || [],
       impacts: data.impacts || [],
