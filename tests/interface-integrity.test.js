@@ -313,3 +313,12 @@ test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas
  assert.match(integrationSource,/icehContext/);
  assert.match(appSource,/selectedIcehIntegrationContext/);
 });
+
+test("o catálogo histórico apresenta resultados em lotes sem limitar os filtros ao subconjunto visível",()=>{
+  assert.match(appSource,/const PAGE_SIZE=30/);
+  assert.match(appSource,/const visibleRows=rows\.slice\(0,visibleLimit\)/);
+  assert.match(appSource,/data-catalog-load-more/);
+  assert.match(appSource,/visibleLimit\+=PAGE_SIZE/);
+  assert.match(appSource,/visibleLimit=PAGE_SIZE/);
+  assert.match(appSource,/EVENT_CATALOG\.filter/);
+});
