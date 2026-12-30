@@ -59,20 +59,20 @@ trap capture_failure_diagnostics ERR
 trap restore_network EXIT
 
 adb devices -l > "$REPORT_DIR/android-emulator-devices.txt" 2>&1
-adb shell getprop ro.build.version.release > "$REPORT_DIR/android-emulator-install.txt" 2>&1
-adb shell getprop ro.build.version.sdk >> "$REPORT_DIR/android-emulator-install.txt" 2>&1
+adb_quick shell getprop ro.build.version.release > "$REPORT_DIR/android-emulator-install.txt" 2>&1
+adb_quick shell getprop ro.build.version.sdk >> "$REPORT_DIR/android-emulator-install.txt" 2>&1
 
-adb install -r "$APK" > "$REPORT_DIR/android-adb-install.txt" 2>&1
+adb_quick install -r "$APK" > "$REPORT_DIR/android-adb-install.txt" 2>&1
 cat "$REPORT_DIR/android-adb-install.txt" >> "$REPORT_DIR/android-emulator-install.txt"
 grep -F "Success" "$REPORT_DIR/android-adb-install.txt"
 echo "adb_install_exit_code=0" >> "$REPORT_DIR/android-emulator-install.txt"
 
-adb shell pm path "$ANDROID_TEST_PACKAGE" > "$REPORT_DIR/android-package-path.txt" 2>&1
+adb_quick shell pm path "$ANDROID_TEST_PACKAGE" > "$REPORT_DIR/android-package-path.txt" 2>&1
 cat "$REPORT_DIR/android-package-path.txt" >> "$REPORT_DIR/android-emulator-install.txt"
 grep -F "package:" "$REPORT_DIR/android-package-path.txt"
 echo "package_presence_check_exit_code=0" >> "$REPORT_DIR/android-emulator-install.txt"
 
-adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$ANDROID_TEST_PACKAGE" > "$REPORT_DIR/android-resolved-activity.txt" 2>&1
+adb_quick shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$ANDROID_TEST_PACKAGE" > "$REPORT_DIR/android-resolved-activity.txt" 2>&1
 cat "$REPORT_DIR/android-resolved-activity.txt"
 RESOLVED_ACTIVITY="$(grep -E '^[^[:space:]]+/[^[:space:]]+$' "$REPORT_DIR/android-resolved-activity.txt" | tail -n 1 || true)"
 if [ -z "$RESOLVED_ACTIVITY" ]; then
