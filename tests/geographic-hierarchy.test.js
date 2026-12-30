@@ -58,3 +58,28 @@ test("não confunde ciclos independentes nem pais ausentes com ciclos", () => {
 test("rejeita entrada que não seja uma coleção", () => {
   assert.throws(() => validateGeographicHierarchy(null), TypeError);
 });
+
+test("distingue raiz nula de identificador de pai vazio ou inválido", () => {
+  const diagnostics = validateGeographicHierarchy([
+    entity("GEO-root", null),
+    entity("GEO-empty", ""),
+    entity("GEO-whitespace", "   "),
+    entity("GEO-number", 42),
+    entity("GEO-undefined")
+  ]);
+  assert.equal(diagnostics.filter(item => item.code === "INVALID_PARENT_ID").length, 3);
+  assert.deepEqual(diagnostics.filter(item => item.code === "INVALID_PARENT_ID").map(item => item.entity_id), [
+    "GEO-empty", "GEO-whitespace", "GEO-number"
+  ]);
+  assert.deepEqual(diagnostics.filter(item => item.code === "INVALID_ENTITY_ID"), []);
+});
+
+test("rejeita IDs de entidade vazios, só com espaços e objetos em vez de registros", () => {
+  const diagnostics = validateGeographicHierarchy([
+    entity(""),
+    entity("   "),
+    [],
+    null
+  ]);
+  assert.equal(diagnostics.filter(item => item.code === "INVALID_ENTITY_ID").length, 4);
+});
