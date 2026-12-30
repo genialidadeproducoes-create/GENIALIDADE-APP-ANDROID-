@@ -59,7 +59,7 @@ function validate(value, rule, path = "$") {
 function observation(overrides = {}) {
   return {
     observation_id: "obs-test-001",
-    entity_id: "M49-076",
+    entity_id: "GEO-123e4567-e89b-12d3-a456-426614174000",
     indicator_code: "EDU.LIT.RATE",
     indicator_name: "Taxa de alfabetização",
     dimension: "education_learning",
@@ -83,6 +83,11 @@ function observation(overrides = {}) {
 
 test("aceita observação completa e válida", () => {
   assert.deepEqual(validate(observation(), schema), []);
+});
+
+test("rejeita código externo M49 como identificador interno da observação", () => {
+  const invalid = observation({ entity_id: "M49-076" });
+  assert.ok(validate(invalid, schema).some(error => error.includes("pattern mismatch")));
 });
 
 test("rejeita dimensão desconhecida, URL inválida, data inválida e propriedade extra", () => {
