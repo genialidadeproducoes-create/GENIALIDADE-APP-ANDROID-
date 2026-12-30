@@ -79,7 +79,7 @@ async function connectDevTools() {
   function command(method, params = {}) {
     const id = ++nextId;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error('Timeout DevTools em ' + method)); }, 15000);
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error('Timeout DevTools em ' + method)); }, 30000);
       pending.set(id, { resolve, reject, timer });
       ws.send(JSON.stringify({ id, method, params }));
     });
