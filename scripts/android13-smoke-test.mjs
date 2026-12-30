@@ -89,7 +89,10 @@ async function connectDevTools() {
     if (response.exceptionDetails) throw new Error(response.exceptionDetails.text || 'Exceção JavaScript no WebView');
     return response.result?.value;
   }
-  await command('Runtime.enable');
+  // Runtime.evaluate é suficiente para consultas; Runtime.enable não é necessário aqui.
+  // A consulta direta separa falha do domínio Runtime de falha de inicialização do WebView.
+  const probe = await command('Runtime.evaluate', { expression: '1 + 1', returnByValue: true });
+  if (probe.result?.value !== 2) throw new Error('WebView DevTools respondeu de forma inesperada ao teste Runtime.evaluate.');
   await waitFor('documento pronto no WebView', async () => ['complete', 'interactive'].includes(await evaluate('document.readyState')), 20000, 300);
   return { ws, evaluate };
 }
@@ -140,6 +143,21 @@ function writeStorageExpression(marker) {
     '})()'
   ].join('\n');
 }
+async function collectStartupDiagnostics(client, phase) {
+  const expression = [
+    '(() => {',
+    '  const markers = Array.isArray(window.__ICEH_STARTUP_DIAGNOSTICS) ? window.__ICEH_STARTUP_DIAGNOSTICS : [];',
+    '  const nav = performance.getEntriesByType("navigation")[0];',
+    '  return { phase: ' + JSON.stringify(phase) + ', markerCount: markers.length, markers, navigation: nav ? { domInteractiveMs: Math.round(nav.domInteractive * 10) / 10, domContentLoadedEventEndMs: Math.round(nav.domContentLoadedEventEnd * 10) / 10, loadEventEndMs: Math.round(nav.loadEventEnd * 10) / 10 } : null };',
+    '})()'
+  ].join('\n');
+  const details = await client.evaluate(expression);
+  if (!details || typeof details !== 'object') throw new Error('Diagnóstico de inicialização não retornou um objeto válido.');
+  report.performanceDiagnostics = report.performanceDiagnostics || [];
+  report.performanceDiagnostics.push(details);
+  record('metricas-inicializacao-' + phase, details.markerCount > 0 ? 'COLETADO' : 'AUSENTE', details);
+  return details;
+}
 function persistenceExpression(marker) {
   return [
     '(() => {',
@@ -160,6 +178,7 @@ async function main() {
   saveCheckpoint('conectando-webview-online');
   const online = await connectDevTools();
   try {
+    await collectStartupDiagnostics(online, 'online');
     const screens = await online.evaluate(screenExpression);
     if (screens.missing.length || screens.missingRequired.length || screens.navCount < 5) throw new Error('Falha na navegação/telas: ' + JSON.stringify(screens));
     record('navegacao-telas-online', 'APROVADO', screens);
@@ -177,6 +196,7 @@ async function main() {
   adb(['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1']);
   const relaunched = await connectDevTools();
   try {
+    await collectStartupDiagnostics(relaunched, 'apos-reinicio');
     const persisted = await relaunched.evaluate(persistenceExpression(marker));
     if (!persisted.eventPresent || !persisted.evidencePresent) throw new Error('Dados não sobreviveram ao reinício: ' + JSON.stringify(persisted));
     const screens = await relaunched.evaluate(screenExpression);
@@ -194,6 +214,7 @@ async function main() {
   adb(['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1']);
   const offline = await connectDevTools();
   try {
+    await collectStartupDiagnostics(offline, 'offline');
     const persisted = await offline.evaluate(persistenceExpression(marker));
     if (!persisted.eventPresent || !persisted.evidencePresent) throw new Error('Registros ausentes na abertura sem rede: ' + JSON.stringify(persisted));
     if (persisted.navCount < 5 || persisted.viewCount < 8) throw new Error('Interface incompleta sem rede: ' + JSON.stringify(persisted));
