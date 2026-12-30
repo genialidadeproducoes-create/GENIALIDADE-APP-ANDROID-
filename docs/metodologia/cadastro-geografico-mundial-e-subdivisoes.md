@@ -85,14 +85,18 @@ Não presumir equivalência perfeita entre séries antes e depois de uma mudanç
 
 ## 7. Fontes e reconciliação
 
-Fontes candidatas por domínio:
-- ONU Statistics Division / M49 para regiões e áreas estatísticas;
-- ISO para códigos normalizados, respeitando acesso e licença;
-- Banco Mundial para economias/unidades estatísticas usadas em suas séries;
-- fontes oficiais nacionais para subdivisões administrativas;
-- órgãos internacionais competentes para status e classificações institucionais.
+O inventário inicial de fontes está estruturado em `data/geographic-source-registry.json`, versão `0.1.0-draft`. O arquivo é um registro de proveniência e escopo; **nenhuma lista de países, áreas, códigos ou subdivisões foi importada ou validada por essa etapa**.
 
-Cada fonte terá autoridade apenas para o campo que efetivamente documenta. Divergências serão preservadas como afirmações de fontes diferentes, não resolvidas por inferência automática. Registrar data de consulta, versão, URL, hash e método de reconciliação.
+| Fonte | Uso autorizado no cadastro | Limite explícito |
+|---|---|---|
+| ONU Statistics Division / M49 — https://unstats.un.org/unsd/methodology/M49 | Países ou áreas para fins estatísticos, códigos numéricos M49 e composição de regiões/sub-regiões. | A própria ONU informa que a atribuição a agrupamentos é por conveniência estatística e não implica afiliação política; M49 não é prova de soberania ou reconhecimento. |
+| ISO 3166 — https://www.iso.org/iso-3166-country-codes.html | Crosswalk de nomes e códigos alpha-2, alpha-3 e numéricos, com alterações mantidas pela Maintenance Agency. | Código normalizado não resolve soberania, membro da ONU ou disputa territorial. A edição ISO 3166-1:2020 foi confirmada em 2025 como versão ainda vigente na consulta registrada. |
+| Banco Mundial Country API V2 — https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries | Metadados das unidades econômicas da própria base, incluindo ISO-2/ISO-3 quando disponíveis, região, renda, tipo de financiamento, capital e coordenadas. | O endpoint pode refletir economias e unidades estatísticas; não deve ser tratado como lista jurídica universal de Estados ou territórios. |
+| Banco Mundial Aggregate API — https://datahelpdesk.worldbank.org/knowledgebase/articles/898614-aggregate-api-queries | Códigos de agregados por região, renda e tipo de financiamento. | Agregados devem permanecer separados de entidades nacionais ou economias individuais. |
+
+A reconciliação deve usar o âmbito documentado por cada instituição. M49, ISO e Banco Mundial não serão fundidos por semelhança de nome. Divergências serão preservadas como afirmações distintas, com emissor, data, edição e vigência. Fontes oficiais nacionais serão necessárias para subdivisões administrativas; órgãos competentes serão necessários para afirmações de status político ou administrativo. Uma fonte só terá autoridade sobre os campos que efetivamente publica.
+
+A consulta de referência foi registrada em 30/12/2026. O arquivo de fontes não contém cópias importadas, hashes de datasets ou resultados de reconciliação; esses campos permanecem pendentes até que um snapshot oficial seja obtido e revisado.
 
 ## 8. Testes e controles obrigatórios
 
