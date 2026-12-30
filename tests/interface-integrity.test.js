@@ -333,3 +333,14 @@ test("o catálogo histórico apresenta resultados em lotes sem limitar os filtro
   assert.match(appSource,/visibleLimit=PAGE_SIZE/);
   assert.match(appSource,/EVENT_CATALOG\.filter/);
 });
+
+test("o ensaio Android 13 registra evidência pré-sonda e detecta queda do DevTools sem aguardar timeout", () => {
+  const smokeSource = fs.readFileSync(path.join(root, "scripts", "android13-smoke-test.mjs"), "utf8");
+  assert.match(smokeSource, /android13-pre-probe-screen/);
+  assert.match(smokeSource, /dumpsys', 'webviewupdate/);
+  assert.match(smokeSource, /addEventListener\('close'/);
+  assert.match(smokeSource, /addEventListener\('error'/);
+  assert.match(smokeSource, /function rejectPending\(error\)/);
+  assert.match(smokeSource, /readyState/);
+  assert.match(smokeSource, /transportFailure/);
+});
