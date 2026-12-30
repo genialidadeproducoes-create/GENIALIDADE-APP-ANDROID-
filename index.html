@@ -78,6 +78,35 @@
 </form>
 <p id="evidenceStatus" class="notice" role="status" aria-live="polite">Nenhuma evidência EVD cadastrada.</p>
 <div id="evidenceList" class="records"></div>
+
+<h2>Cadastro de agentes e instituições</h2>
+<p class="muted">Cadastre cada pessoa, grupo ou instituição uma única vez. O cadastro identifica o agente; não declara responsabilidade nem causalidade.</p>
+<form id="agentForm" class="module">
+<label>Nome da pessoa, grupo ou instituição<input name="name" required maxlength="240" placeholder="Nome conforme a fonte"></label>
+<label>Tipo de agente<select name="agentType" required><option value="">Selecione</option><option value="PESSOA">Pessoa</option><option value="INSTITUICAO">Instituição</option><option value="GRUPO">Grupo</option><option value="EMPRESA">Empresa</option><option value="OUTRO">Outro / não especificado</option></select></label>
+<label>Jurisdição ou contexto<input name="jurisdiction" placeholder="País, órgão, organização ou contexto"></label>
+<label>Observações e limites<textarea name="notes" rows="2" placeholder="Identificação conforme a fonte; ambiguidades e homônimos."></textarea></label>
+<button class="primary" type="submit">Salvar agente</button>
+</form>
+<p id="agentStatus" class="notice" role="status" aria-live="polite">Nenhum agente cadastrado.</p>
+<div id="agentList" class="records"></div>
+<h2>Vínculo entre evidência EVD e agente</h2>
+<p class="muted">Cada vínculo representa somente o papel descrito na evidência. Para papéis ou períodos diferentes, registre vínculos separados. A mesma evidência pode ser relacionada a vários agentes.</p>
+<form id="evidenceAgentLinkForm" class="module">
+<label>Evidência EVD<select name="evidenceId" id="associationEvidenceSelect" required><option value="">Selecione uma evidência cadastrada</option></select></label>
+<label>Agente ou instituição<select name="agentId" id="associationAgentSelect" required><option value="">Cadastre ou selecione um agente</option></select></label>
+<label>Tipo de relação<input name="relationType" required maxlength="120" placeholder="Ex.: emitiu decisão, recebeu pagamento, supervisionou"></label>
+<label>Papel documentado<input name="role" required maxlength="240" placeholder="Descreva o papel sem inferir culpa"></label>
+<label>Período de referência<input name="period" required maxlength="120" placeholder="Ex.: junho de 2009"></label>
+<label>Localizador na evidência<input name="locator" required maxlength="500" placeholder="Página, nota, tabela, seção ou parágrafo"></label>
+<label>Código interno do vínculo<select name="status" required><option value="PAPEL_DOCUMENTADO">Papel documentado</option><option value="PAPEL_ALEGADO">Papel alegado</option><option value="PENDENTE_REVISAO">Pendente de revisão</option><option value="CONTESTADO">Contestado</option><option value="NAO_APLICAVEL">Não aplicável</option></select><small class="muted">Vocabulário interno do aplicativo. Em registros importados, este código não substitui o status literal da planilha nem indica uma correspondência aprovada. Consulte o rótulo original e o estado da crosswalk no vínculo.</small></label>
+<label>Observações e limitações<textarea name="notes" rows="2" placeholder="O que a fonte permite afirmar e o que não permite concluir."></textarea></label>
+<button class="primary" type="submit">Salvar vínculo EVD–AGENTE</button><button type="button" data-cancel-association-edit hidden>Cancelar edição</button>
+</form>
+<p id="associationStatus" class="notice" role="status" aria-live="polite">Nenhum vínculo EVD–AGENTE cadastrado.</p>
+<p id="evidenceAgentIntegrityStatus" class="notice" role="status" aria-live="polite">Aguardando verificação dos vínculos EVD–AGENTE.</p>
+<div id="evidenceAgentLinkList" class="records"></div>
+
 </section>
 <section id="calculadora" class="view"><h1>Calculadora das Consequências e Causalidade</h1><p class="muted">Esta área reúne critérios, causas, relações causais e limitações da análise. A consulta comum não exige que você entre aqui.</p><details class="advanced-analysis"><summary>Ver análise completa, fontes e metodologia</summary><p class="muted">Esta área apresenta os detalhes usados para conferir os resultados. Ela não é necessária para fazer uma consulta simples.</p><h2>Como os cálculos são demonstrados</h2><p class="muted">Cada resultado deve mostrar indicador, período, unidade, valor de referência, valor observado, fórmula, fonte e limitações. Índices com base 1929 = 100 permitem calcular variação percentual em relação à base. Taxas médias anuais não devem ser confundidas com queda acumulada.</p><h2>Causas e relações causais documentadas</h2><p class="muted">As causas, os mecanismos de propagação e as consequências já registrados serão apresentados automaticamente quando você selecionar um acontecimento.</p><div id="causeCatalogResults" class="records"><p class="muted">Selecione um acontecimento para consultar a cadeia causal registrada.</p></div><h2>Registro estruturado de relação causal</h2>
 <p class="muted">Registre o que está documentado e identifique o que ainda falta. O sistema mede a completude dos campos, não confirma que a causa foi comprovada. Se a evidência não identificar um agente, marque esse estado e explique a limitação; não preencha um nome por suposição. Múltiplos agentes exigem vínculos individuais e papéis discriminados. Os códigos C1–C8 não são redefinidos por este formulário.</p>

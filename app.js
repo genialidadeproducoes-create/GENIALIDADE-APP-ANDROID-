@@ -1,6 +1,6 @@
 // Interface v34: cadastro canônico SRC/EVD e validação de backups legados.
 const KEY="genialidade-projeto-integrado-v1";
-const empty=()=>({events:[],sources:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[]});
+const empty=()=>({events:[],sources:[],evidences:[],agents:[],evidenceAgentLinks:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[]});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
 function findUniqueById(rows,recordId){
  const matches=(Array.isArray(rows)?rows:[]).filter(item=>item&&item.id===recordId);
@@ -114,6 +114,26 @@ function render(){
   sourceSelect.innerHTML='<option value="">Selecione uma fonte SRC cadastrada</option>'+validSources.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.title||"Fonte sem título")+' · '+esc(item.id)+'</option>').join("");
   sourceSelect.value=validSources.some(item=>item.id===old)?old:"";
  }
+
+ const agentList=document.querySelector("#agentList");
+ if(agentList)agentList.innerHTML=(db.agents||[]).slice().reverse().map(agent=>'<article class="record"><b>'+esc(agent.name||"Agente sem nome")+'</b><p><b>Tipo:</b> '+esc(agent.agentType||"Não informado")+' · <b>Contexto:</b> '+esc(agent.jurisdiction||"Não informado")+'</p><p><b>ID AGT:</b> '+esc(agent.id)+'</p><p>'+esc(agent.notes||"Sem observações adicionais.")+'</p><button type="button" data-delete="agent" data-id="'+esc(agent.id)+'">Excluir agente</button></article>').join("")||'<p class="muted">Nenhum agente cadastrado.</p>';
+ const associationEvidence=document.querySelector("#associationEvidenceSelect");
+ if(associationEvidence){const old=associationEvidence.value;const rows=(db.evidences||[]).filter(item=>findUniqueById(db.evidences,item.id)===item&&findUniqueById(db.sources,item.sourceId));associationEvidence.innerHTML='<option value="">Selecione uma evidência EVD íntegra</option>'+rows.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.title||"Evidência sem título")+' · '+esc(item.id)+'</option>').join("");associationEvidence.value=rows.some(item=>item.id===old)?old:"";}
+ const associationAgent=document.querySelector("#associationAgentSelect");
+ if(associationAgent){const old=associationAgent.value;const rows=(db.agents||[]).filter(item=>findUniqueById(db.agents,item.id)===item);associationAgent.innerHTML='<option value="">Selecione um agente cadastrado</option>'+rows.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name||"Agente sem nome")+' · '+esc(item.id)+'</option>').join("");associationAgent.value=rows.some(item=>item.id===old)?old:"";}
+ const associationList=document.querySelector("#evidenceAgentLinkList");
+ if(associationList)associationList.innerHTML=(db.evidenceAgentLinks||[]).slice().reverse().map(link=>{const evidence=findUniqueById(db.evidences,link.evidenceId),agent=findUniqueById(db.agents,link.agentId);return '<article class="record"><b>'+esc(agent?.name||"Agente não localizado")+' — '+esc(link.role)+'</b><p><b>Evidência:</b> '+esc(evidence?.title||"EVD não localizada")+' · '+esc(link.evidenceId)+'</p><p><b>Tipo:</b> '+esc(link.relationType)+' · <b>Período:</b> '+esc(link.period)+'</p><p><b>Localizador:</b> '+esc(link.locator)+' · <b>Código interno (não é tradução aprovada):</b> '+esc(link.status)+'</p><p><b>Status literal na fonte:</b> '+esc(link.sourceStatusRaw||"Não informado")+' · <b>Crosswalk:</b> '+(link.statusMappingApproved===true&&link.statusMappingVersion?"Aprovada ("+esc(link.statusMappingVersion)+")":"Não aprovada")+'</p><p><b>Limite:</b> registro de papel documental; não representa atribuição causal ou responsabilidade jurídica.</p><p>'+esc(link.notes||"")+'</p><button type="button" data-edit-evidence-agent-link="true" data-id="'+esc(link.id)+'">Editar vínculo</button><button type="button" data-delete="evidenceAgentLink" data-id="'+esc(link.id)+'">Excluir vínculo</button></article>';}).join("")||'<p class="muted">Nenhum vínculo EVD–AGENTE cadastrado.</p>';
+
+ const evidenceAgentIntegrityStatus=document.querySelector("#evidenceAgentIntegrityStatus");
+ if(evidenceAgentIntegrityStatus){
+  const attributionAudit=window.BackupValidation.auditEvidenceAgentConflicts(db);
+  if(attributionAudit.reviewRequired){
+   const detail=attributionAudit.conflicts.map(item=>item.evidenceId+": agente legado "+item.directAgentId+"; agentes EVAG "+item.linkedAgentIds.join(", ")+"; IDs EVAG "+(item.linkIds||[]).join(", ")).join("; ");
+   evidenceAgentIntegrityStatus.textContent="REVISÃO OBRIGATÓRIA — "+attributionAudit.conflicts.length+" divergência(s) entre o agente legado da evidência e a tabela EVD–AGENTE. "+detail+". Os registros foram preservados separadamente; nenhum agente foi escolhido ou corrigido.";
+  }else{
+   evidenceAgentIntegrityStatus.textContent="Nenhuma divergência entre agente legado e vínculos explícitos foi detectada nesta leitura.";
+  }
+ }
  const sourceList=document.querySelector("#sourceList");
  if(sourceList)sourceList.innerHTML=(db.sources||[]).slice().reverse().map(source=>'<article class="record"><b>'+esc(source.title||"Fonte sem título")+'</b><p><b>Tipo:</b> '+esc(source.kind||"Não informado")+' · <b>Responsável:</b> '+esc(source.responsible||"Não informado")+'</p><p><b>URL:</b> '+(safeHref(source.url)?'<a href="'+esc(safeHref(source.url))+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':"URL pendente")+' · <b>Localizador:</b> '+esc(source.locator||"Não informado")+'</p><p><b>ID SRC:</b> '+esc(source.id)+'</p><button type="button" data-delete="source" data-id="'+esc(source.id)+'">Excluir SRC</button></article>').join("")||'<p class="muted">Nenhuma fonte canônica SRC cadastrada.</p>';
  const candidateEvidence=document.querySelector("#icehCandidateEvidence");
@@ -190,6 +210,8 @@ function renderProjectIntegration(){
   events:db.events||[],
   sources:db.sources||[],
   evidences:db.evidences||[],
+  agents:db.agents||[],
+  evidenceAgentLinks:db.evidenceAgentLinks||[],
   causes:db.causes||[],
   impacts:db.impacts||[],
   countryStudies:db.countryStudies||[],
@@ -361,6 +383,62 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{
  db.evidences.push(record);
  if(save()){form.reset();const status=document.querySelector("#evidenceStatus");if(status)status.textContent="Evidência EVD cadastrada e vinculada à SRC "+source.id+"; a classificação não significa validação metodológica.";}
 });
+
+ const agentForm=document.querySelector("#agentForm");
+ if(agentForm)agentForm.addEventListener("submit",e=>{
+  e.preventDefault();if(!canMutate())return;
+  const form=e.currentTarget,x=formData(form);
+  const record={...x,id:id(),createdAt:new Date().toISOString()};
+  try{validateBackupData({...db,agents:[...(db.agents||[]),record]});}
+  catch(error){alert("Cadastro de agente recusado: "+error.message);return;}
+  db.agents.push(record);
+  if(save()){form.reset();const status=document.querySelector("#agentStatus");if(status)status.textContent="Agente cadastrado. A identificação não implica responsabilidade."; }
+ });
+ const associationForm=document.querySelector("#evidenceAgentLinkForm");
+ let editingEvidenceAgentLinkId=null;
+ const cancelAssociationEdit=()=>{
+  editingEvidenceAgentLinkId=null;
+  associationForm?.reset();
+  const submit=associationForm?.querySelector('button[type="submit"]');
+  if(submit)submit.textContent="Salvar vínculo EVD–AGENTE";
+  const cancel=associationForm?.querySelector('[data-cancel-association-edit]');
+  if(cancel)cancel.hidden=true;
+ };
+ if(associationForm)associationForm.addEventListener("submit",e=>{
+  e.preventDefault();if(!canMutate())return;
+  const form=e.currentTarget,x=formData(form);
+  const evidence=findUniqueById(db.evidences,x.evidenceId),agent=findUniqueById(db.agents,x.agentId);
+  if(!evidence||!findUniqueById(db.sources,evidence.sourceId)||!agent){alert("Selecione uma EVD com SRC íntegra e um agente único cadastrado.");return;}
+  const existing=editingEvidenceAgentLinkId?findUniqueById(db.evidenceAgentLinks,editingEvidenceAgentLinkId):null;
+  if(editingEvidenceAgentLinkId&&!existing){alert("O vínculo em edição não existe ou está duplicado. Nenhuma alteração foi salva.");cancelAssociationEdit();return;}
+  const sourceStatusRawChanged=!!existing&&Object.prototype.hasOwnProperty.call(x,"sourceStatusRaw")&&x.sourceStatusRaw!==existing.sourceStatusRaw;
+  const mappingMetadata=existing?.statusMappingApproved===true&&(x.status!==existing.status||sourceStatusRawChanged)?{statusMappingApproved:false,statusMappingVersion:null}:{};
+  const record={...(existing||{}),...mappingMetadata,...x,eventId:evidence.eventId||"",validated:false,causalAttribution:false,legalResponsibility:false,
+   id:existing?existing.id:id(),createdAt:existing?existing.createdAt:new Date().toISOString()};
+  const nextLinks=(db.evidenceAgentLinks||[]).map(item=>item.id===record.id?record:item);
+  if(!existing)nextLinks.push(record);
+  try{validateBackupData({...db,evidenceAgentLinks:nextLinks});}
+  catch(error){alert("Vínculo EVD–AGENTE recusado: "+error.message);return;}
+  db.evidenceAgentLinks=nextLinks;
+  if(save()){cancelAssociationEdit();const status=document.querySelector("#associationStatus");if(status)status.textContent=existing?"Vínculo atualizado; ID e data de criação preservados. Nenhuma atribuição causal ou jurídica foi criada.":"Vínculo salvo como registro documental. Não houve atribuição causal ou jurídica.";}
+ });
+ associationForm?.querySelector('[data-cancel-association-edit]')?.addEventListener("click",cancelAssociationEdit);
+ document.addEventListener("click",e=>{
+  const button=e.target.closest("[data-edit-evidence-agent-link]");
+  if(!button)return;
+  if(!canMutate())return;
+  const link=findUniqueById(db.evidenceAgentLinks,button.dataset.id);
+  if(!link){alert("Vínculo ausente ou ambíguo; edição bloqueada.");return;}
+  const form=document.querySelector("#evidenceAgentLinkForm");
+  for(const field of ["evidenceId","agentId","relationType","role","period","locator","status","notes"]){
+   const input=form?.elements.namedItem(field);if(input)input.value=link[field]||"";
+  }
+  editingEvidenceAgentLinkId=link.id;
+  const submit=form?.querySelector('button[type="submit"]');if(submit)submit.textContent="Salvar alterações do vínculo";
+  const cancel=form?.querySelector('[data-cancel-association-edit]');if(cancel)cancel.hidden=false;
+  document.querySelector("#associationStatus").textContent="Editando vínculo "+link.id+". O registro original será substituído somente após validação integral.";
+  form?.scrollIntoView({behavior:"smooth",block:"start"});
+ });
  const impactForm=document.querySelector("#impactRecordForm");
  if(impactForm)impactForm.addEventListener("submit",e=>{
   e.preventDefault();if(!canMutate())return;
@@ -408,15 +486,17 @@ document.querySelector("#evidenceForm").addEventListener("submit",e=>{
  document.querySelector("#icehCandidateContext")?.addEventListener("change",()=>{initIcehIntegrity();renderDashboard();});
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-delete]");if(!b)return;if(!canMutate())return;
- const type=b.dataset.delete,k={event:"events",source:"sources",evidence:"evidences",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies",icehCandidate:"icehCandidates"}[type];
+ const type=b.dataset.delete,k={event:"events",source:"sources",evidence:"evidences",agent:"agents",evidenceAgentLink:"evidenceAgentLinks",cause:"causes",impact:"impacts",assessment:"assessments",study:"countryStudies",icehCandidate:"icehCandidates"}[type];
  if(!k){console.warn("Tipo de registro não reconhecido:",type);return;}
  const recordId=b.dataset.id;
  if(type==="event"){
   const event=db.events.find(x=>x.id===recordId);
-  const related=[...(db.evidences||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[]),...(db.icehCandidates||[])].filter(x=>x.eventId===recordId).length;
+  const related=[...(db.evidences||[]),...(db.evidenceAgentLinks||[]),...(db.causes||[]),...(db.impacts||[]),...(db.assessments||[]),...(db.icehCandidates||[])].filter(x=>x.eventId===recordId).length;
   const relatedStudies=event?.catalogId?(db.countryStudies||[]).filter(x=>x.catalogId===event.catalogId).length:0;
   if(related||relatedStudies){alert("Este acontecimento possui "+related+" registro(s) vinculado(s) e "+relatedStudies+" ficha(s) nacional(is) associada(s). Para preservar a rastreabilidade, exclua ou reassocie os registros dependentes antes de excluir o acontecimento.");return;}
  }
+ if(type==="agent"&&(db.evidenceAgentLinks||[]).some(x=>x.agentId===recordId)){alert("Este agente possui vínculo(s) EVD–AGENTE. Exclua ou reassocie os vínculos antes de excluir o agente.");return;}
+ if(type==="evidence"&&(db.evidenceAgentLinks||[]).some(x=>x.evidenceId===recordId)){alert("Esta EVD possui vínculo(s) com agentes. Exclua ou reassocie os vínculos antes de excluir a evidência.");return;}
  if(type==="source"&&(db.evidences||[]).some(x=>x.sourceId===recordId)){alert("Esta SRC possui evidência(s) EVD vinculada(s). Reassocie ou arquive as evidências antes de excluir a fonte.");return;}
  if(type==="evidence"&&(db.icehCandidates||[]).some(x=>x.evidenceId===recordId)){alert("Esta EVD está vinculada a uma entrada candidata ICEH. Reassocie ou arquive os candidatos antes de excluir a evidência.");return;}
  if(confirm("Excluir este registro?")){db[k]=db[k].filter(x=>x.id!==recordId);save();}
@@ -446,7 +526,7 @@ document.querySelector("#importFile").addEventListener("change",async e=>{
    "Estrutura do backup inválida",
    "Estrutura principal inválida"
   ];
-  const structural=/^(Lista inválida|Registro inválido|Identificador duplicado|Registro vinculado|Ficha nacional|País da ficha)/.test(error.message||"");
+  const structural=/^(Lista inválida|Registro inválido|Identificador duplicado|Registro vinculado|Ficha nacional|País da ficha|Vínculo EVD-AGENTE|Campo obrigatório ausente em vínculo EVD-AGENTE|Status inválido em vínculo EVD-AGENTE)/.test(error.message||"");
   const reason=known.includes(error.message)||structural?error.message:"arquivo inválido ou danificado";
   msg.textContent="Não foi possível importar: "+reason+".";
   console.error(error);

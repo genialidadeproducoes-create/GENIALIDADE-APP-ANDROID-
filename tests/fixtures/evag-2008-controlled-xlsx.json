@@ -1,0 +1,217 @@
+{
+  "events": [
+    {
+      "id": "EVT-2008-001"
+    }
+  ],
+  "sources": [
+    {
+      "id": "SRC-2008-001",
+      "title": "The Financial Crisis Inquiry Report",
+      "kind": "Relatório oficial de investigação",
+      "responsible": "Financial Crisis Inquiry Commission (FCIC)",
+      "locator": "The Financial Crisis Inquiry Report",
+      "url": "https://www.gpo.gov/fdsys/pkg/GPO-FCIC/pdf/GPO-FCIC.pdf"
+    },
+    {
+      "id": "SRC-2008-005",
+      "title": "Final Report on the Troubled Asset Relief Program",
+      "kind": "Relatório fiscal oficial",
+      "responsible": "Congressional Budget Office (CBO)",
+      "locator": "Final Report on the Troubled Asset Relief Program",
+      "url": "https://www.cbo.gov/publication/59919"
+    },
+    {
+      "id": "SRC-2008-006",
+      "title": "Federal Reserve System: Opportunities Exist to Strengthen Policies and Processes for Managing Emergency Assistance",
+      "kind": "Relatório de auditoria governamental",
+      "responsible": "U.S. Government Accountability Office (GAO)",
+      "locator": "Federal Reserve System: Opportunities Exist to Strengthen Policies and Processes for Managing Emergency Assistance",
+      "url": "https://www.gao.gov/products/gao-11-696"
+    },
+    {
+      "id": "SRC-2008-007",
+      "title": "AIG Program Status",
+      "kind": "Registro oficial de programa",
+      "responsible": "U.S. Department of the Treasury",
+      "locator": "AIG Program Status",
+      "url": "https://home.treasury.gov/data/troubled-assets-relief-program/aig/status"
+    }
+  ],
+  "evidences": [
+    {
+      "id": "EVD-2008-005",
+      "sourceId": "SRC-2008-005",
+      "eventId": "EVT-2008-001",
+      "agentId": "AGT-2008-004",
+      "title": "Final Report on the Troubled Asset Relief Program",
+      "claim": "O TARP autorizou inicialmente US$700 bi; US$444 bi foram desembolsados ao longo do programa; o custo de subsídio total estimado pelo CBO foi US$31 bi.",
+      "locator": "Resumo do relatório final do CBO, publicado em 19/04/2024",
+      "dataClass": "observed"
+    },
+    {
+      "id": "EVD-2008-006",
+      "sourceId": "SRC-2008-006",
+      "eventId": "EVT-2008-001",
+      "agentId": "AGT-2008-003",
+      "title": "Federal Reserve System: Opportunities Exist to Strengthen Policies and Processes for Managing Emergency Assistance",
+      "claim": "Empréstimos em aberto dos programas emergenciais do Federal Reserve atingiram mais de US$1 trilhão no fim de 2008.",
+      "locator": "GAO-11-696, seção Highlights",
+      "dataClass": "observed"
+    },
+    {
+      "id": "EVD-2008-007",
+      "sourceId": "SRC-2008-007",
+      "eventId": "EVT-2008-001",
+      "agentId": "AGT-2008-005",
+      "title": "AIG Program Status",
+      "claim": "Treasury e Federal Reserve registraram compromisso combinado máximo de US$182,3 bi e retorno combinado positivo de US$22,7 bi; a coluna de pagamentos, compromissos cancelados/reduzidos, juros, taxas e ganhos totalizou US$205,0 bi.",
+      "locator": "AIG Program Status, seção consolidada e tabela 'Total'",
+      "dataClass": "observed"
+    }
+  ],
+  "agents": [
+    {
+      "id": "AGT-2008-003",
+      "name": "Securitizadores e instituições financeiras de estruturação/distribuição",
+      "type": "Empresa privada",
+      "country": "Estados Unidos",
+      "role": "Instituições envolvidas em agrupar, estruturar e distribuir créditos e títulos lastreados em hipotecas.",
+      "period": "Pré-crise–2009",
+      "sourceId": "SRC-2008-001",
+      "notes": "Categoria institucional agregada; não implica que todas as instituições tenham tido o mesmo comportamento ou responsabilidade."
+    },
+    {
+      "id": "AGT-2008-004",
+      "name": "Investidores em títulos lastreados em hipotecas (grupo)",
+      "type": "Fundo/investidor",
+      "country": "Estados Unidos e mercados internacionais",
+      "role": "Investidores que detinham ou negociavam títulos e exposições ligados a créditos hipotecários.",
+      "period": "Pré-crise–2009",
+      "sourceId": "SRC-2008-001",
+      "notes": "Grupo amplo; identidade e exposição precisam ser verificadas por instrumento e contraparte."
+    },
+    {
+      "id": "AGT-2008-005",
+      "name": "Federal Reserve System",
+      "type": "Instituição pública",
+      "country": "Estados Unidos",
+      "role": "Autorizou programas emergenciais e assistência a instituições para estabilizar mercados financeiros.",
+      "period": "2007–2010",
+      "sourceId": "SRC-2008-006",
+      "notes": "Empréstimos em aberto dos programas emergenciais superaram US$1 trilhão no pico do fim de 2008; isso não é custo fiscal."
+    },
+    {
+      "id": "AGT-2008-006",
+      "name": "U.S. Department of the Treasury",
+      "type": "Instituição pública",
+      "country": "Estados Unidos",
+      "role": "Administrou o TARP e participou do apoio à AIG.",
+      "period": "2008–2023 (encerramento do TARP)",
+      "sourceId": "SRC-2008-005",
+      "notes": "Não confundir desembolsos, custo líquido do TARP e compromissos conjuntos Treasury/Federal Reserve."
+    },
+    {
+      "id": "AGT-2008-007",
+      "name": "American International Group (AIG)",
+      "type": "Empresa privada",
+      "country": "Estados Unidos",
+      "role": "Instituição seguradora que recebeu apoio público conjunto do Treasury e do Federal Reserve durante a crise.",
+      "period": "2008–2012",
+      "sourceId": "SRC-2008-007",
+      "notes": "O valor agregado de apoio e retorno está registrado separadamente; não equivale ao custo total da crise."
+    }
+  ],
+  "evidenceAgentLinks": [
+    {
+      "id": "EVAG-2008-001",
+      "eventId": "EVT-2008-001",
+      "evidenceId": "EVD-2008-005",
+      "agentId": "AGT-2008-006",
+      "relationType": "VÍNCULO DOCUMENTAL",
+      "role": "Administrador do programa TARP",
+      "period": "2008–2023 (vida do programa)",
+      "locator": "Planilha controlada — Vinculos_Evidencia_Agentes!A5:G5; SRC-2008-005 — CBO, Final Report on the TARP; TARP administrado pelo U.S. Treasury.",
+      "status": "PAPEL_DOCUMENTADO",
+      "validated": false,
+      "causalAttribution": false,
+      "legalResponsibility": false,
+      "notes": "O valor de US$700 bi é autorização inicial e US$444 bi são desembolsos do programa; não atribuir ambos como gasto ou custo isolado do Treasury.",
+      "sourceStatusRaw": "Vínculo documental — escopo delimitado",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
+    },
+    {
+      "id": "EVAG-2008-002",
+      "eventId": "EVT-2008-001",
+      "evidenceId": "EVD-2008-006",
+      "agentId": "AGT-2008-005",
+      "relationType": "VÍNCULO DOCUMENTAL",
+      "role": "Autoridade responsável pelos programas emergenciais de crédito",
+      "period": "Pico no fim de 2008",
+      "locator": "Planilha controlada — Vinculos_Evidencia_Agentes!A6:G6; SRC-2008-006 — GAO-11-696; programas de assistência emergencial do Federal Reserve.",
+      "status": "PAPEL_DOCUMENTADO",
+      "validated": false,
+      "causalAttribution": false,
+      "legalResponsibility": false,
+      "notes": "Saldo máximo em aberto acima de US$1 trilhão não equivale a custo fiscal, perda definitiva ou soma de transações.",
+      "sourceStatusRaw": "Vínculo documental",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
+    },
+    {
+      "id": "EVAG-2008-003",
+      "eventId": "EVT-2008-001",
+      "evidenceId": "EVD-2008-007",
+      "agentId": "AGT-2008-005",
+      "relationType": "VÍNCULO DOCUMENTAL",
+      "role": "Coautor do apoio público à AIG",
+      "period": "2008–2012",
+      "locator": "Planilha controlada — Vinculos_Evidencia_Agentes!A7:G7; SRC-2008-007 — U.S. Treasury, AIG Program Status; compromissos combinados Treasury/Federal Reserve.",
+      "status": "PAPEL_DOCUMENTADO",
+      "validated": false,
+      "causalAttribution": false,
+      "legalResponsibility": false,
+      "notes": "Apoio do Federal Reserve deve permanecer separado da parcela TARP/Treasury por instrumento e perímetro.",
+      "sourceStatusRaw": "Vínculo documental — apoio conjunto",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
+    },
+    {
+      "id": "EVAG-2008-004",
+      "eventId": "EVT-2008-001",
+      "evidenceId": "EVD-2008-007",
+      "agentId": "AGT-2008-006",
+      "relationType": "VÍNCULO DOCUMENTAL",
+      "role": "Coautor/administrador da parcela Treasury do apoio à AIG",
+      "period": "2008–2012",
+      "locator": "Planilha controlada — Vinculos_Evidencia_Agentes!A8:G8; SRC-2008-007 — U.S. Treasury, AIG Program Status; componente Treasury/TARP.",
+      "status": "PAPEL_DOCUMENTADO",
+      "validated": false,
+      "causalAttribution": false,
+      "legalResponsibility": false,
+      "notes": "Não somar a parcela Treasury ao custo total do TARP quando já incluída; distinguir compromisso, desembolso, retorno e custo líquido.",
+      "sourceStatusRaw": "Vínculo documental — apoio conjunto",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
+    },
+    {
+      "id": "EVAG-2008-005",
+      "eventId": "EVT-2008-001",
+      "evidenceId": "EVD-2008-007",
+      "agentId": "AGT-2008-007",
+      "relationType": "VÍNCULO DOCUMENTAL",
+      "role": "Instituição beneficiária do apoio",
+      "period": "2008–2012",
+      "locator": "Planilha controlada — Vinculos_Evidencia_Agentes!A9:G9; SRC-2008-007 — U.S. Treasury, AIG Program Status; AIG como beneficiária dos programas.",
+      "status": "PAPEL_DOCUMENTADO",
+      "validated": false,
+      "causalAttribution": false,
+      "legalResponsibility": false,
+      "notes": "Ser beneficiária não implica culpa, intenção ou responsabilidade jurídica; a evidência trata de apoio e retorno financeiro.",
+      "sourceStatusRaw": "Vínculo documental — beneficiária",
+      "statusMappingApproved": false,
+      "statusMappingVersion": null
+    }
+  ]
+}
