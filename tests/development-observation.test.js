@@ -165,3 +165,14 @@ test("rejeita metadados extras dentro da fonte e status de ausência com valor n
     assert.ok(validate(inconsistent, schema).length > 0);
   }
 });
+
+test("aceita apenas URLs HTTP ou HTTPS como referência de fonte", () => {
+  for (const url of ["https://example.org/dataset", "http://example.org/dataset"]) {
+    assert.deepEqual(validate(observation({ source: { ...observation().source, url } }), schema), []);
+  }
+  for (const url of ["javascript:alert(1)", "file:///etc/passwd", "ftp://example.org/data"]) {
+    const bad = observation();
+    bad.source.url = url;
+    assert.ok(validate(bad, schema).length > 0, url);
+  }
+});
