@@ -206,3 +206,16 @@ test("a especificação GENIALIDADE SYSTEM documenta diagnóstico independente, 
     assert.ok(architecture.includes(requirement), "requisito arquitetural ausente: " + requirement);
   }
 });
+test("atalhos para telas internas preservam a aba de origem e distinguem localização de página atual", () => {
+  assert.match(app, /let currentPrimaryViewId=document\.querySelector/);
+  assert.match(app, /function activateView\(viewId,sourceViewId=null\)/);
+  assert.match(app, /isCurrentPage\)button\.setAttribute\("aria-current","page"\)/);
+  assert.match(app, /isCurrentLocation\)button\.setAttribute\("aria-current","location"\)/);
+  assert.match(app, /const sourceView=trigger\.closest\("\.view"\)/);
+  assert.match(app, /activateView\(trigger\.dataset\.openView,sourceView\?\.id\|\|null\)/);
+});
+test("painéis expansíveis oferecem alvo de toque mínimo e foco visível", () => {
+  assert.match(html, /<details\b[\s\S]*?<summary>/);
+  assert.match(css, /details>summary\{[^}]*min-height:44px/);
+  assert.match(css, /details>summary:focus-visible\{[^}]*outline:3px solid/);
+});
