@@ -217,6 +217,7 @@ async function main() {
     await collectStartupDiagnostics(offline, 'offline');
     const persisted = await offline.evaluate(persistenceExpression(marker));
     if (!persisted.eventPresent || !persisted.evidencePresent) throw new Error('Registros ausentes na abertura sem rede: ' + JSON.stringify(persisted));
+    if (persisted.navigatorOnline !== false) throw new Error('WebView continua reportando estado online na etapa offline: ' + JSON.stringify(persisted));
     if (persisted.navCount < 5 || persisted.viewCount < 8) throw new Error('Interface incompleta sem rede: ' + JSON.stringify(persisted));
     const screens = await offline.evaluate(screenExpression);
     if (screens.missing.length || screens.missingRequired.length) throw new Error('Navegação sem rede falhou: ' + JSON.stringify(screens));
