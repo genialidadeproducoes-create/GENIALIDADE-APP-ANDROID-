@@ -177,27 +177,27 @@ Referência primária: Laeven e Valencia, IMF Working Paper 2026/094, Tabelas A1
 
 ### Janelas temporais
 
-A revisão consolidada distingue a conferência dos valores da conferência dos períodos. Os **23 valores** coincidem com as leituras aproximadas da figura. Quanto aos metadados temporais, **22/23 registros não apresentam divergência identificada**; o **registro 54 (Áustria)** permanece divergente: o período cadastrado começa em 2007, enquanto a nota da fonte informa que o dado rotulado como 2007 para a Áustria se refere a 2008. Nenhum período foi alterado.
+A revisão consolidada distingue a conferência dos valores da conferência dos períodos. Os **23 valores** coincidem com as leituras aproximadas da figura. A nota da Figura 3.4 informa que o rótulo 2007 corresponde a 2008 para Austrália, Finlândia, França, Alemanha, Israel, Itália, México, Nova Zelândia, Noruega, Suécia e Estados Unidos; também informa deslocamentos específicos para Chile e Japão (2007→2006) e para Hungria, Japão e Turquia (2010→2009). Consideradas essas exceções, os metadados temporais dos 23 registros desta matriz estão alinhados com a nota e com o período geral da figura. A Áustria não integra a lista de países cujo rótulo 2007 corresponde a 2008; seu período 2007–2010 não apresenta a divergência anteriormente alegada.
 
-A nota da figura também informa deslocamento do ano rotulado para 2008 em Austrália, Finlândia, França, Alemanha, Israel, Itália, México, Nova Zelândia, Noruega, Suécia e Estados Unidos. Entre os registros desta matriz, os casos aplicáveis estão representados com início em 2008, exceto Áustria. Japão apresenta a exceção própria indicada na matriz (2006–2009). As observações provisórias de 2010 devem ser associadas apenas aos países listados na nota e presentes nesta matriz.
+A nota também informa que 2010 é provisório para Áustria, Bélgica, República Tcheca, Estônia, Finlândia, Grécia, Islândia, Irlanda, Itália, Luxemburgo, Polônia, Portugal, Espanha, Eslováquia e Eslovênia. Essa ressalva de provisionalidade não altera, por si só, o ano inicial de referência. Para os registros desta matriz, os deslocamentos temporais de 2007 e 2010 devem ser aplicados apenas aos países expressamente listados na nota.
 
 ### Correção de metadados pendente
 
-Há duas questões distintas: (1) a limitação textual comum deve mencionar México e Nova Zelândia, cujos dados rotulados como 2007 se referem a 2008; Israel aparece na nota da fonte, mas não integra os 23 registros; (2) o período do registro 54 (Áustria) requer revisão, pois o ano inicial cadastrado não reflete o deslocamento informado pela fonte. Nenhuma dessas questões autoriza alterar valores, períodos ou pontuação sem revisão individual e aprovação.
+A revisão textual ainda deve explicitar que México e Nova Zelândia, presentes nesta matriz, têm dados rotulados como 2007 que se referem a 2008. Israel também aparece na nota da fonte, mas não integra os 23 registros. A alegação anterior de que o período da Áustria exigia correção foi retirada: a nota não inclui a Áustria no deslocamento 2007→2008, e a própria fonte a inclui apenas na lista de dados provisórios de 2010.
 
 ### Proposta de correção textual — Figura 3.4 (sem alteração do catálogo)
 
 Texto proposto para a revisão dos metadados:
 
-> A nota da Figura 3.4 informa que os dados rotulados como 2007 para México e Nova Zelândia referem-se a 2008. A mesma nota inclui Israel, que não integra os 23 registros desta matriz. Para a Áustria (registro 54), o período cadastrado começa em 2007, embora a nota indique que o dado rotulado como 2007 se refere a 2008; o metadado temporal permanece pendente de correção e validação independente.
+> A nota da Figura 3.4 informa que os dados rotulados como 2007 para México e Nova Zelândia referem-se a 2008. A mesma nota inclui Israel, que não integra os 23 registros desta matriz. A Áustria (registro 54) não consta da lista de países com deslocamento 2007→2008; o período cadastrado 2007–2010 permanece coerente com a nota, que identifica a observação de 2010 como provisória para esse país.
 
-**Escopo direto nesta matriz:** registro 2 (Nova Zelândia), registro 4 (México) e registro 54 (Áustria). Israel deve constar apenas na explicação da nota da fonte, não como registro ICEH adicional. Esta redação corrige a documentação da auditoria; não foi aplicada ao catálogo.js e não altera valor, período, classificação ou pontuação. A revisão independente final continua pendente.
+**Escopo direto nesta matriz:** registros 2 (Nova Zelândia) e 4 (México) para explicitar o deslocamento do ano de referência; registro 54 (Áustria) apenas para confirmar que a ressalva aplicável é a provisionalidade de 2010, não um deslocamento do início para 2008. Israel deve constar apenas na explicação da nota da fonte, não como registro ICEH adicional. Nenhum valor ou período do catálogo foi alterado. A revisão independente final continua pendente.
 
 ### Limite de interpretação
 
 A Figura 3.4 compara variações de pobreza relativa e pobreza ancorada; não mede diretamente o número de pessoas pobres, o custo fiscal, o valor monetário da perda ou o efeito causal isolado da crise. O relatório descreve resultados de bem-estar no contexto da crise, mas não atribui cada variação exclusivamente à crise. Não converter estes valores em custos ou pontuações ICEH sem regra metodológica independente aprovada.
 
-**Estado desta subauditoria:** valores 23/23 conferidos; períodos 22/23 sem divergência identificada e 1/23 com divergência pendente (Áustria); metadados textuais de México e Nova Zelândia requerem ajuste. Validação independente final pendente. Nenhum dado do catálogo foi alterado.
+**Estado desta subauditoria:** valores 23/23 conferidos; períodos 23/23 alinhados após aplicação das exceções temporais expressas na nota; metadados textuais de México e Nova Zelândia requerem explicitação. Validação independente final pendente. Nenhum dado do catálogo foi alterado.
 
 
 ## 7. Auditoria de fonte — OCDE, Figura 3.5 (21 registros)
@@ -344,15 +344,17 @@ A nota da Figura 3.14 (p. 87) declara “OECD calculations based on European Uni
 
 **Regra transversal:** para essas três figuras, não usar a classe atual “estimativa” para afirmar automaticamente que a fonte estatística original é estimativa/modelo. Ela pode descrever a aproximação da leitura gráfica no ICEH. Registrar separadamente a natureza da fonte e o método de extração.
 
-## 13. Correção de auditoria — OCDE Figura 3.4: divergência temporal da Áustria
+## 13. Retificação da auditoria temporal — OCDE Figura 3.4
 
-A releitura integral da nota da Figura 3.4 (p. 77) identificou que o dado rotulado como 2007 se refere a 2008 para Austrália, Finlândia, França, Alemanha, Israel, Itália, México, Nova Zelândia, Noruega, Suécia e Estados Unidos. Entre os 23 registros ICEH inventariados, todos esses casos estão representados com início em 2008, exceto **Áustria (registro 54)**, cujo período cadastrado permanece 2007–2010. A janela efetiva indicada pela nota para a Áustria começa em 2008; o metadado cadastrado requer revisão. Nenhum período foi alterado nesta etapa.
+A revisão anterior que apontava divergência temporal para a Áustria (registro 54) estava incorreta e é formalmente retificada nesta matriz. A nota oficial da Figura 3.4 (p. 77) lista Austrália, Finlândia, França, Alemanha, Israel, Itália, México, Nova Zelândia, Noruega, Suécia e Estados Unidos como países cujo dado rotulado como 2007 se refere a 2008. **A Áustria não consta dessa lista.** A nota inclui a Áustria somente entre os países para os quais o dado de 2010 é provisório. Portanto, o período cadastrado 2007–2010 para a Áustria não apresenta a divergência anteriormente alegada e não deve ser alterado com base nessa nota.
 
-A nota também informa que 2010 é provisório para Áustria, Bélgica, República Tcheca, Estônia, Finlândia, Grécia, Islândia, Irlanda, Itália, Luxemburgo, Polônia, Portugal, Espanha, Eslováquia e Eslovênia. Associar essa limitação somente aos registros da matriz que efetivamente correspondam a esses países.
+A mesma nota informa que o dado rotulado como 2007 se refere a 2006 para Chile e Japão, e que o dado de 2010 se refere a 2009 para Hungria, Japão e Turquia. Essas exceções devem ser verificadas apenas nos registros correspondentes presentes na matriz. México e Nova Zelândia estão entre os registros desta matriz afetados pelo deslocamento 2007→2008; Israel aparece na nota, mas não integra os 23 registros ICEH aqui inventariados.
 
-A fonte da Figura 3.4 é a base OECD Income Distribution (OECD Social and Welfare Statistics). A figura não autoriza presumir uma única pesquisa nacional subjacente idêntica para todos os países. A barra azul representa mudança na pobreza ancorada em 2005; os valores ICEH são leituras gráficas aproximadas e não medidas monetárias nem efeitos causais isolados da crise.
+A nota também identifica 2010 como provisório para Áustria, Bélgica, República Tcheca, Estônia, Finlândia, Grécia, Islândia, Irlanda, Itália, Luxemburgo, Polônia, Portugal, Espanha, Eslováquia e Eslovênia. Provisionalidade e deslocamento temporal são atributos distintos e não devem ser confundidos.
 
-**Correção do estado anterior:** a declaração “períodos 23/23 conferidos” é excessiva. O estado documental correto é **22/23 sem divergência temporal identificada e 1/23 com discrepância pendente (Áustria)**. O valor da Áustria permanece inalterado. Revisão independente final pendente.
+A fonte da Figura 3.4 é a base OECD Income Distribution (OECD Social and Welfare Statistics). A barra azul representa mudança na pobreza ancorada em 2005; os valores ICEH são leituras gráficas aproximadas, não medidas monetárias nem efeitos causais isolados da crise.
+
+**Estado retificado:** valores 23/23 conferidos; períodos 23/23 alinhados às notas temporais da fonte, sujeito à revisão independente final; nenhuma alteração de valor ou período no catálogo. A correção é documental e não aprova automaticamente os 23 registros.
 
 ## 14. Estado de revisão após complementos
 
