@@ -84,6 +84,22 @@ test("preserva o conteúdo dos 423 indicadores originais ou registra cada revis�
       assert.ok(Array.isArray(revision.changed_fields) && revision.changed_fields.length > 0);
       assert.ok(currentHashes.has(revision.current_sha256), "versão revisada declarada não existe no catálogo: " + key);
       assert.ok(!currentHashes.has(revision.original_sha256), "revisão declarada não corresponde a uma substituição: " + key);
+
+      const currentRevision = currentIndicators.find(indicator => indicatorHash(indicator) === revision.current_sha256);
+      assert.ok(currentRevision, "objeto revisado não foi localizado: " + key);
+      assert.equal(revision.original_value, revision.current_value, "valor numérico de origem não pode mudar nesta revisão: " + key);
+      assert.equal(revision.original_unit, revision.current_unit, "unidade original não pode mudar nesta revisão: " + key);
+      assert.equal(revision.original_period, revision.current_period, "período original não pode mudar nesta revisão: " + key);
+      assert.equal(revision.original_source, revision.current_source, "fonte original não pode mudar nesta revisão: " + key);
+      assert.ok(
+        revision.changed_fields.every(field => field === "classification" || field === "limitations") &&
+          revision.changed_fields.includes("limitations"),
+        "somente classificação e limitações podem ser revisadas neste lote: " + key
+      );
+      assert.equal(currentRevision.value, revision.original_value);
+      assert.equal(currentRevision.unit, revision.original_unit);
+      assert.equal(currentRevision.period, revision.original_period);
+      assert.equal(currentRevision.source, revision.original_source);
       usedRevisions.add(originalHash);
     }
   }
