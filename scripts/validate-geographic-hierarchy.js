@@ -5,7 +5,7 @@
  * A função é deliberadamente não destrutiva: não corrige, funde nem reclassifica entidades.
  */
 
-const GEO_ENTITY_ID_PATTERN = /^GEO-[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$/;
+const GEO_ENTITY_ID_PATTERN = /^GEO-[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[1-8][0-9A-Fa-f]{3}-[89ABab][0-9A-Fa-f]{3}-[0-9A-Fa-f]{12}$/;
 
 function isGeoEntityId(value) {
   return typeof value === "string" && GEO_ENTITY_ID_PATTERN.test(value);
@@ -78,6 +78,10 @@ function validateGeographicHierarchy(entities, sourceIds) {
 
   for (const [entityId, record] of byId) {
     const item = record.entity;
+    auditValidityRange(diagnostics, item, entityId, 0, "entity");
+    if (typeof item.canonical_language !== "string" || item.canonical_language.trim().length < 2) {
+      diagnostics.push({ code: "INVALID_CANONICAL_LANGUAGE", entity_id: entityId });
+    }
     const parentId = item.parent_entity_id;
     if (parentId !== undefined && parentId !== null) {
       if (typeof parentId !== "string" || parentId.trim().length === 0) {
@@ -97,7 +101,49 @@ function validateGeographicHierarchy(entities, sourceIds) {
     if (item.identifiers !== undefined && !Array.isArray(item.identifiers)) {
       diagnostics.push({ code: "INVALID_IDENTIFIERS_LIST", entity_id: entityId });
     } else if (Array.isArray(item.identifiers)) {
-      item.identifiers.forEach((identifier, index) => auditValidityRange(diagnostics, identifier, entityId, index, "identifier"));
+      const seenIdentifiers = new Set();
+      item.identifiers.forEach((identifier, index) => {
+        auditValidityRange(diagnostics, identifier, entityId, index, "identifier");
+        if (!identifier || typeof identifier !== "object" || Array.isArray(identifier)) {
+          diagnostics.push({ code: "INVALID_IDENTIFIER_RECORD", entity_id: entityId, identifier_index: index });
+          return;
+        }
+        if (typeof identifier.scheme !== "string" || !identifier.scheme.trim() ||
+            typeof identifier.code !== "string" || !identifier.code.trim()) {
+          diagnostics.push({ code: "INVALID_EXTERNAL_IDENTIFIER", entity_id: entityId, identifier_index: index });
+        }
+        const identity = String(identifier.scheme || "") + ":" + String(identifier.code || "");
+        if (seenIdentifiers.has(identity)) {
+          diagnostics.push({ code: "DUPLICATE_EXTERNAL_IDENTIFIER", entity_id: entityId, identifier_index: index, identity });
+        }
+        seenIdentifiers.add(identity);
+        if (typeof identifier.source_ref !== "string" || identifier.source_ref.trim().length === 0) {
+          diagnostics.push({ code: "MISSING_IDENTIFIER_SOURCE", entity_id: entityId, identifier_index: index });
+        } else if (identifier.source_ref !== identifier.source_ref.trim()) {
+          diagnostics.push({ code: "IDENTIFIER_SOURCE_WHITESPACE", entity_id: entityId, identifier_index: index, source_ref: identifier.source_ref });
+        } else if (knownSourceIds === null) {
+          diagnostics.push({ code: "SOURCE_REGISTRY_NOT_PROVIDED", entity_id: entityId, identifier_index: index, source_ref: identifier.source_ref });
+        } else if (!knownSourceIds.has(identifier.source_ref)) {
+          diagnostics.push({ code: "UNKNOWN_IDENTIFIER_SOURCE", entity_id: entityId, identifier_index: index, source_ref: identifier.source_ref });
+        }
+      });
+    }
+
+    if (item.geometry_reference !== undefined && item.geometry_reference !== null) {
+      const geometry = item.geometry_reference;
+      if (!geometry || typeof geometry !== "object" || Array.isArray(geometry) ||
+          typeof geometry.source_ref !== "string" || geometry.source_ref.trim().length === 0) {
+        diagnostics.push({ code: "MISSING_GEOMETRY_SOURCE", entity_id: entityId });
+      } else if (geometry.source_ref !== geometry.source_ref.trim()) {
+        diagnostics.push({ code: "GEOMETRY_SOURCE_WHITESPACE", entity_id: entityId, source_ref: geometry.source_ref });
+      } else if (knownSourceIds === null) {
+        diagnostics.push({ code: "SOURCE_REGISTRY_NOT_PROVIDED", entity_id: entityId, source_ref: geometry.source_ref, record_kind: "geometry" });
+      } else if (!knownSourceIds.has(geometry.source_ref)) {
+        diagnostics.push({ code: "UNKNOWN_GEOMETRY_SOURCE", entity_id: entityId, source_ref: geometry.source_ref });
+      }
+      if (geometry && typeof geometry === "object" && !Array.isArray(geometry)) {
+        auditValidityRange(diagnostics, geometry, entityId, 0, "geometry");
+      }
     }
 
     if (item.status_claims !== undefined && !Array.isArray(item.status_claims)) {
