@@ -175,6 +175,40 @@
    duplicateEvidenceIds,checkedReferenceCount,unreferencedEvidenceCount,issues
   };
  }
+ function auditEvidenceMetadata(evidences){
+  const requiredFields=["title","author","period","url","notes"];
+  const issues=[];
+  let completeCount=0;
+  let validUrlCount=0;
+  for(let index=0;index<list(evidences).length;index++){
+   const evidence=list(evidences)[index];
+   const missingFields=requiredFields.filter(field=>
+    typeof evidence?.[field]!=="string"||!evidence[field].trim()
+   );
+   const urlValid=isHttpUrl(evidence?.url);
+   if(urlValid)validUrlCount++;
+   if(!urlValid&&!missingFields.includes("url"))missingFields.push("url");
+   if(missingFields.length===0)completeCount++;
+   if(missingFields.length){
+    issues.push({
+     index,evidenceId:typeof evidence?.id==="string"?evidence.id:"",
+     reason:"METADADOS_DOCUMENTAIS_INCOMPLETOS",missingFields
+    });
+   }
+   if(evidence?.kind==="Registro / evidência"){
+    issues.push({
+     index,evidenceId:typeof evidence?.id==="string"?evidence.id:"",
+     reason:"TIPO_DOCUMENTAL_GENERICO_PENDENTE",missingFields:[]
+    });
+   }
+  }
+  return {
+   status:issues.length?"PENDENTE_METADADOS_DOCUMENTAIS":"METADADOS_DOCUMENTAIS_COMPLETOS",
+   recordCount:list(evidences).length,completeCount,
+   incompleteCount:list(evidences).length-completeCount,
+   validUrlCount,issues
+  };
+ }
  function build(input,services){
   const data=isObject(input)?input:{};
   const deps=isObject(services)?services:{};
@@ -238,6 +272,7 @@
   const causes=list(data.causes);
   const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);
   const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,data.icehCandidates);
+  const evidenceMetadataAudit=auditEvidenceMetadata(data.evidences);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
@@ -298,6 +333,7 @@
    status:"INTEGRACAO_COM_PENDENCIAS",
    eventReferences:eventReferenceAudit,
    evidenceReferences:evidenceReferenceAudit,
+   evidenceMetadata:evidenceMetadataAudit,
    calculator:{
     status:comparisons.length===0?"SEM_LINHA_BASE_EXPLICITA":pendingComparisons===0?"COMPARACOES_CALCULADAS":"COMPARACOES_PARCIAIS",
     catalogCountryCount,
@@ -350,6 +386,6 @@
    ]
   };
  }
- root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences,auditEvidenceReferences};
+ root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences,auditEvidenceReferences,auditEvidenceMetadata};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
 })(typeof window!=="undefined"?window:globalThis);
