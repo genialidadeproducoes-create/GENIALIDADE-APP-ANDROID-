@@ -253,6 +253,9 @@
     "Ausência, não aplicabilidade, dado não observado, fonte não localizada e pendência de avaliação são estados distintos; ausência nunca é convertida em zero.",
     "Cada observação deve manter fonte, evidência, unidade, período, universo, método, classificação e limitações.",
     "Nenhuma carga geográfica pode fundir automaticamente M49, ISO, Banco Mundial ou SALB por semelhança de nomes.",
-    "A arquitetura não autoriza importação, persistência, cálculo ICEH/ICEH* ou publicação de resultados reais."
-  ]
+    "A arquitetura não autoriza importação, persistência, cálculo ICEH/ICEH* ou publicação de resultados reais.",
+    "Os índices futuros seguem framework metodológico independente; nenhuma família ou coeficiente é padrão, e os pesos do ICEH 1.0 não são transferidos para outros índices."
+  ],
+  "future_index_methodology_framework_ref": "data/future-index-methodology-framework.json",
+  "future_index_methodology_framework_status": "proposed_not_validated"
 }
