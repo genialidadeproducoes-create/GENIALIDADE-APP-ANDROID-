@@ -80,5 +80,12 @@ test("build web publica e o cache offline preserva o registro arquitetural e sua
   for (const file of ["./data/module-architecture-registry.json","./data/development-dimensions.json","./schemas/module-architecture-registry.schema.json"]) {
     assert.ok(serviceWorker.includes(file), "arquivo não está no cache offline: " + file);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v52/);
+  assert.match(serviceWorker, /genialidade-app-shell-v53/);
+});
+
+test("registro arquitetural aponta para framework de ponderação ainda não validado", () => {
+  assert.equal(registry.future_index_methodology_framework_ref, "data/future-index-methodology-framework.json");
+  assert.equal(registry.future_index_methodology_framework_status, "proposed_not_validated");
+  assert.ok(registry.rules.some(rule => rule.includes("não são transferidos")));
+  assert.equal(schema.properties.future_index_methodology_framework_status.const, "proposed_not_validated");
 });
