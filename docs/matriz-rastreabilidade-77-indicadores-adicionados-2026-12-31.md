@@ -117,8 +117,8 @@ A presença de metadados não prova a validade substantiva do valor, da fonte ou
 | 73 | crise-asiatica-1997 | Malásia | Montante de recapitalização dos bancos | 16.4 | % do PIB | 1997–1998 (período cadastrado; desembolso não informado) | derivado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026 |
 | 74 | bolha-mar-do-sul-1720 | Grã-Bretanha | Valorização das ações da South Sea Company | 8 | vezes o valor anterior (aproximação reportada) | Primeira metade de 1720 | observado | Stuart Banner — The South Sea Bubble and English law, 1720–1722, Cambridge University Press, capítulo 2 |
 | 75 | panico-1893 | Estados Unidos | Produção industrial — variação | -15.3 | % | 1892–1894 | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
-| 76 | panico-1893 | Estados Unidos | Desemprego — limite inferior da faixa estimada | 17 | % (limite inferior da faixa) | 1893 (estimativa citada na fonte) | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
-| 77 | panico-1893 | Estados Unidos | Desemprego — limite superior da faixa estimada | 19 | % (limite superior da faixa) | 1893 (estimativa citada na fonte) | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
+| 76 | panico-1893 | Estados Unidos | Desemprego — limite inferior da faixa estimada | 17 | % (limite inferior da faixa) | Não informado pela fonte (episódio: Pânico de 1893) | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
+| 77 | panico-1893 | Estados Unidos | Desemprego — limite superior da faixa estimada | 19 | % (limite superior da faixa) | Não informado pela fonte (episódio: Pânico de 1893) | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
 
 ## 4. Regras de revisão individual
 
@@ -315,17 +315,17 @@ O resumo oficial da Cambridge afirma que o valor das ações da South Sea Compan
 
 ### Federal Reserve History — Pânico de 1893
 
-**Fonte primária institucional:** Gary Richardson e Tim Sablik, “Banking Panics of the Gilded Age”, Federal Reserve History, seção sobre o Pânico de 1893: https://www.federalreservehistory.org/essays/banking-panics-of-the-gilded-age.
+**Fonte institucional secundária (síntese histórica):** Gary Richardson e Tim Sablik, “Banking Panics of the Gilded Age”, Federal Reserve History, seção sobre o Pânico de 1893: https://www.federalreservehistory.org/essays/banking-panics-of-the-gilded-age.
 
 A fonte afirma que:
 - a produção industrial caiu **15,3% entre 1892 e 1894**, segundo estimativas de Andrew Jalil e Charles Hoffman;
 - o desemprego aumentou para uma faixa de **17% a 19%**, também apresentada como estimativa citada.
 
-Assim, os três valores da matriz (−15,3%; limite inferior 17%; limite superior 19%) coincidem com o texto institucional. A fonte identifica a produção industrial como variação entre 1892 e 1894, mas não apresenta uma série anual no artigo. Para desemprego, o artigo informa a faixa sem atribuir explicitamente um ano de observação nem uma janela precisa de medição. Portanto, o período cadastrado como **“1893”** para a faixa de desemprego é mais específico do que a evidência textual disponível e deve permanecer **pendente de revisão temporal**; não se deve presumir que os dois limites sejam observações independentes no ano de 1893.
+Assim, os três valores da matriz (−15,3%; limite inferior 17%; limite superior 19%) coincidem com o texto institucional. A fonte identifica a produção industrial como variação entre 1892 e 1894, mas não apresenta uma série anual no artigo. Para desemprego, o artigo informa a faixa sem atribuir explicitamente um ano de observação nem uma janela precisa de medição. Por isso, a matriz passa a registrar o período da faixa como **“não informado pela fonte (episódio: Pânico de 1893)”**, em vez de atribuir indevidamente o valor ao ano de 1893. Os dois limites continuam sendo extremos de uma única faixa citada, não observações independentes.
 
 **Ressalva de atribuição bibliográfica identificada na nota de rodapé:** no texto publicado da Federal Reserve History, a chamada de nota que acompanha a frase com as duas estimativas remete à nota 1, cuja referência é Andrew Jalil, “A New History of Banking Panics in the United States, 1825–1929: Construction and Implications”, p. 323. A referência a Charles Hoffman, *The Depression of the Nineties*, p. 109, aparece na nota 2, associada à citação sobre a atuação da clearing house, e não está explicitamente ligada à faixa de desemprego na página. Portanto, a atribuição da faixa de 17%–19% a Hoffman não está demonstrada pela nota exibida e deve ser retirada até conferência direta da fonte subjacente. A página institucional confirma os valores, mas não apresenta uma série anual nem a janela exata da faixa de desemprego. O artigo é fonte institucional secundária, não uma base anual primária. A classificação “estimativa” é compatível com a redação da fonte. Não transformar os limites da faixa em duas medições independentes nem interpretar a variação como efeito causal exclusivo do Pânico.
 
-**Estado:** 3/3 valores confirmados no artigo institucional; período 1892–1894 confirmado para produção industrial; período exato da faixa de desemprego não informado no artigo e pendente; validação independente final pendente. Nenhum valor ou período do catálogo foi alterado.
+**Estado:** 3/3 valores confirmados no artigo institucional; período 1892–1894 confirmado para produção industrial; faixa de desemprego sem período de medição informado, agora explicitado como tal na matriz de auditoria; validação independente final pendente. Nenhum valor ou período do catálogo foi alterado.
 
 
 ## 12. Complementos de proveniência — OCDE Figuras 3.5, 3.6 e 3.14
