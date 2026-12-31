@@ -199,6 +199,36 @@ async function preDevToolsSoak() {
     .find(line => /mResumedActivity|ResumedActivity/.test(line))?.trim() || 'não identificada';
   const memory = adb(['shell', 'dumpsys', 'meminfo', PACKAGE]).split('\n').slice(0, 16).join('\n');
 
+  let cacheRootWritable = false;
+  let cacheWriteProbe = '';
+  try {
+    const probeName = 'cache/.android13-webview-cache-probe-' + Date.now();
+    cacheWriteProbe = adb([
+      'shell', 'run-as', PACKAGE, 'sh', '-c',
+      'test -d cache && test -w cache && : > "' + probeName + '" && rm "' + probeName + '" && echo CACHE_ROOT_WRITABLE'
+    ]);
+    cacheRootWritable = cacheWriteProbe.includes('CACHE_ROOT_WRITABLE');
+  } catch (error) {
+    cacheWriteProbe = error.message;
+  }
+
+  let cachePathDetails = '';
+  try {
+    cachePathDetails = adb([
+      'shell', 'run-as', PACKAGE, 'sh', '-c',
+      'for p in cache cache/WebView cache/WebView/Default "cache/WebView/Default/HTTP Cache" "cache/WebView/Default/HTTP Cache/Code Cache" "cache/WebView/Default/HTTP Cache/Code Cache/wasm"; do if [ -e "$p" ]; then ls -ld "$p"; else echo "MISSING $p"; fi; done'
+    ]);
+  } catch (error) {
+    cachePathDetails = error.message;
+  }
+
+  let dataFilesystem = '';
+  try {
+    dataFilesystem = adb(['shell', 'df', '-Pk', '/data']);
+  } catch (error) {
+    dataFilesystem = error.message;
+  }
+
   captureScreen('android13-pre-probe-screen');
 
   const details = {
@@ -207,13 +237,17 @@ async function preDevToolsSoak() {
     webviewProvider,
     webViewDebugSocketPresent: Boolean(socketName),
     resumedActivity,
-    memorySummary: memory
+    memorySummary: memory,
+    cacheRootWritable,
+    cacheWriteProbe,
+    cachePathDetails,
+    dataFilesystem
   };
 
-  if (!pids.length || !socketName) {
+  if (!pids.length || !socketName || !cacheRootWritable) {
     record('estabilidade-sem-devtools', 'FALHOU', details);
     throw new Error(
-      'O aplicativo/WebView não permaneceu estável antes da conexão DevTools: ' +
+      'O aplicativo/WebView ou o cache privado não permaneceu acessível antes da conexão DevTools: ' +
       JSON.stringify(details)
     );
   }
