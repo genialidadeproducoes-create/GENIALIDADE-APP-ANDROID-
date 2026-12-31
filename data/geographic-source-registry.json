@@ -2,7 +2,7 @@
   "registry_id": "iceh-geographic-source-registry",
   "version": "0.1.0-draft",
   "status": "proposed_not_validated",
-  "accessed_on": "2026-12-30",
+  "accessed_on": "2026-12-31",
   "data_imported": false,
   "sources": [
     {
@@ -81,6 +81,28 @@
       ],
       "interpretation_note": "Agregados regionais e grupos devem permanecer em classe separada de Estados, países/áreas e economias individuais.",
       "accessed_on": "2026-12-30",
+      "data_imported": false
+    },
+    {
+      "source_id": "SRC-UN-SALB",
+      "institution": "United Nations Secretariat — Geospatial Information Section and Statistics Division",
+      "dataset": "Second Administrative Level Boundaries (SALB) — administrative units, names, geospatial data and historical tables",
+      "url": "https://salb.un.org/en/data",
+      "methodology_url": "https://www.un.org/geospatial/en/salb/methodology",
+      "authority_scope": [
+        "estrutura e nomes de unidades administrativas subnacionais até o segundo nível abaixo do nível nacional, quando publicados",
+        "dados geoespaciais de unidades administrativas dos níveis subnacionais 1 e 2, na escala de referência do programa, quando disponíveis",
+        "tabelas históricas de alterações de unidades administrativas e nomes, quando disponíveis",
+        "metadados e contatos das autoridades nacionais de informação geoespacial"
+      ],
+      "not_authoritative_for": [
+        "soberania ou estatuto jurídico internacional de países, territórios, cidades ou áreas",
+        "reconhecimento político internacional",
+        "decisão jurídica final sobre delimitação de fronteiras ou disputas territoriais",
+        "estrutura administrativa acima do segundo nível subnacional ou cobertura de entidades não publicadas pelo programa"
+      ],
+      "interpretation_note": "O SALB compila informações fornecidas pelas autoridades nacionais de informação geoespacial, padroniza os dados e os disponibiliza após validação pela autoridade nacional competente. Na convenção SALB, nível 0 é o nível nacional e os níveis 1 e 2 são subnacionais. Disponibilidade, cobertura e histórico variam por país. A ausência de um registro no portal não prova inexistência da unidade. O aviso oficial do programa não expressa posição sobre status jurídico nem delimitação de fronteiras.",
+      "accessed_on": "2026-12-31",
       "data_imported": false
     }
   ],
