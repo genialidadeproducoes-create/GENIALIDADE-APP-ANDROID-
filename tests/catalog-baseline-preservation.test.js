@@ -220,6 +220,65 @@ test("reconcilia as 42 leituras aproximadas das Figuras 3.5, 3.6 e 3.14 da OCDE"
   }
 });
 
+test("reconcilia oito medidas da crise asiática com as Tabelas A1 e A2 do FMI", () => {
+  const event = events.find(item => item.id === "crise-asiatica-1997");
+  assert.ok(event, "evento da crise asiática precisa existir");
+  const expected = [
+    ["Tailândia", "Montante de recapitalização dos bancos", 18.8, "% do PIB", "1997–1998", "A2"],
+    ["Indonésia", "Montante de recapitalização dos bancos", 37.3, "% do PIB", "1997–1998", "A2"],
+    ["Coreia do Sul", "Montante de recapitalização dos bancos", 19.31, "% do PIB", "1997–1998", "A2"],
+    ["Malásia", "Montante de recapitalização dos bancos", 16.4, "% do PIB", "1997–1998", "A2"],
+    ["Coreia do Sul", "Perda acumulada do produto real em relação à tendência", 57.6, "% do PIB tendencial acumulado em quatro anos", "1997–2000 (janela [T,T+3]); episódio bancário 1997–1998", "A1"],
+    ["Coreia do Sul", "Custo fiscal direto de reestruturação do setor financeiro", 31.2, "% do PIB", "Episódio bancário 1997–1998", "A1"],
+    ["Coreia do Sul", "Pico de liquidez bancária — razão de suporte de liquidez", 27.4, "% dos depósitos e passivos com não residentes", "Episódio bancário 1997–1998", "A1"],
+    ["Coreia do Sul", "Pico de inadimplência bancária (NPLs)", 17.7, "% do total de empréstimos", "Episódio bancário 1997–1998", "A1"]
+  ];
+
+  assert.equal(expected.length, 8);
+  for (const [country, name, value, unit, period, table] of expected) {
+    const record = event.countryData[country];
+    assert.ok(record, "ficha do FMI ausente: " + country);
+    const matches = (record.indicators || []).filter(item => item.name === name && item.period === period);
+    assert.equal(matches.length, 1, "medida/tabela ausente ou duplicada: " + country + " / " + name);
+    const indicator = matches[0];
+    assert.equal(indicator.value, value, "valor da Tabela " + table + " divergente: " + country + " / " + name);
+    assert.equal(indicator.unit, unit);
+    assert.match(indicator.source, new RegExp("FMI.*Tabela " + table));
+    assert.match(indicator.url, /wpiea2026094-source-pdf\.pdf$/);
+  }
+});
+
+test("mantém os três dados documentais do Pânico de 1893 e o múltiplo da Bolha do Mar do Sul", () => {
+  const panic = events.find(item => item.id === "panico-1893");
+  assert.ok(panic, "Pânico de 1893 precisa existir");
+  const us = panic.countryData["Estados Unidos"];
+  assert.ok(us, "ficha dos Estados Unidos ausente");
+  const panicExpected = [
+    ["Produção industrial — variação", -15.3, "%", "1892–1894"],
+    ["Desemprego — limite inferior da faixa estimada", 17, "% (limite inferior da faixa)", "1893 (estimativa citada na fonte)"],
+    ["Desemprego — limite superior da faixa estimada", 19, "% (limite superior da faixa)", "1893 (estimativa citada na fonte)"]
+  ];
+  for (const [name, value, unit, period] of panicExpected) {
+    const matches = (us.indicators || []).filter(item => item.name === name && item.period === period);
+    assert.equal(matches.length, 1, "indicador do Pânico de 1893 ausente/duplicado: " + name);
+    assert.equal(matches[0].value, value);
+    assert.equal(matches[0].unit, unit);
+    assert.equal(matches[0].source, "Federal Reserve History — Banking Panics of the Gilded Age");
+    assert.equal(matches[0].url, "https://www.federalreservehistory.org/essays/banking-panics-of-the-gilded-age");
+  }
+
+  const bubble = events.find(item => item.id === "bolha-mar-do-sul-1720");
+  assert.ok(bubble, "Bolha do Mar do Sul precisa existir");
+  const uk = bubble.countryData["Grã-Bretanha"];
+  assert.ok(uk, "ficha da Grã-Bretanha ausente");
+  const shares = (uk.indicators || []).filter(item => item.name === "Valorização das ações da South Sea Company");
+  assert.equal(shares.length, 1);
+  assert.equal(shares[0].value, 8);
+  assert.equal(shares[0].unit, "vezes o valor anterior (aproximação reportada)");
+  assert.equal(shares[0].period, "Primeira metade de 1720");
+  assert.match(shares[0].source, /Stuart Banner.*Cambridge University Press/);
+});
+
 test("mantém chaves event_id + entity_name únicas no catálogo atual", () => {
   const keys = currentPairs.map(pairKey);
   assert.equal(new Set(keys).size, keys.length, "fichas duplicadas no catálogo atual");
