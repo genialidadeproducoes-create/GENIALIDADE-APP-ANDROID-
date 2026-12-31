@@ -188,6 +188,7 @@
    const urlValid=isHttpUrl(evidence?.url);
    if(urlValid)validUrlCount++;
    if(!urlValid&&!missingFields.includes("url"))missingFields.push("url");
+   missingFields.sort((left,right)=>requiredFields.indexOf(left)-requiredFields.indexOf(right));
    if(missingFields.length===0)completeCount++;
    if(missingFields.length){
     issues.push({
