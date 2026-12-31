@@ -112,6 +112,8 @@ function scheduleDeferredPanels(){
     icehStartupLog("deferred-panels",started,{diagnostics:diagnosticResult?.status||"unavailable"});
    }catch(error){
     reportRuntimeFailure(error,"painéis integrados");
+    const diagnosticStatus=document.querySelector("#diagnosticsStatus");
+    if(diagnosticStatus)diagnosticStatus.textContent="A verificação local falhou; o estado permanece inconclusivo. Nenhuma correção automática foi tentada.";
     console.error("[ICEH_DEFERRED_PANELS]",JSON.stringify({stage:"deferred-panels-exception",message:String(error&&error.message||error),sinceStartMs:Math.round((ICEH_STARTUP_CLOCK()-ICEH_STARTUP_T0)*10)/10}));
    }
   };
