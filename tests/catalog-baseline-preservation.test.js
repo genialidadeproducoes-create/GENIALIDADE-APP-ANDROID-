@@ -2,6 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
@@ -25,6 +26,70 @@ test("preserva integralmente as 90 fichas país–acontecimento do snapshot hist
 
   const missing = fixture.pairs.filter(pair => !currentKeys.has(pairKey(pair)));
   assert.deepEqual(missing, [], "nenhuma ficha do snapshot histórico pode desaparecer");
+});
+
+const contentBaseline = JSON.parse(fs.readFileSync("tests/fixtures/catalog-ficha-content-baseline-90.json", "utf8"));
+const currentRecordMap = new Map(events.flatMap(event =>
+  Object.entries(event.countryData || {}).map(([entity_name, record]) => [pairKey({ event_id: event.id, entity_name }) , record])
+));
+function canonicalJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonicalJson(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+function indicatorHash(indicator) {
+  return crypto.createHash("sha256").update(canonicalJson(indicator), "utf8").digest("hex");
+}
+
+test("preserva o conteúdo dos 423 indicadores originais ou registra cada revisão pendente", () => {
+  assert.equal(contentBaseline.reference_commit, fixture.reference_commit);
+  assert.equal(contentBaseline.reference_catalog_blob_sha, fixture.reference_blob_sha);
+  assert.equal(contentBaseline.baseline_fiche_count, 90);
+  assert.equal(contentBaseline.records.length, 90);
+  assert.equal(contentBaseline.baseline_indicator_object_count, 423);
+  assert.equal(contentBaseline.revisions.length, 9);
+
+  const revisionsByOriginalHash = new Map(contentBaseline.revisions.map(revision => [revision.original_sha256, revision]));
+  const usedRevisions = new Set();
+  let checkedIndicators = 0;
+
+  for (const baselineRecord of contentBaseline.records) {
+    const key = baselineRecord.event_id + "\u001f" + baselineRecord.entity_name;
+    const currentRecord = currentRecordMap.get(key);
+    assert.ok(currentRecord, "ficha histórica ausente: " + key);
+    const currentIndicators = (currentRecord.indicators || []).filter(item => item && typeof item === "object");
+    const currentHashes = new Set(currentIndicators.map(indicatorHash));
+
+    const currentNonIndicatorHash = indicatorHash(Object.fromEntries(
+      Object.entries(currentRecord).filter(([field]) => field !== "indicators")
+    ));
+    assert.equal(
+      currentNonIndicatorHash,
+      baselineRecord.non_indicator_fields_sha256,
+      "campos não relacionados aos indicadores foram alterados: " + key
+    );
+
+    for (const originalHash of baselineRecord.original_indicator_hashes) {
+      checkedIndicators += 1;
+      if (currentHashes.has(originalHash)) continue;
+
+      const revision = revisionsByOriginalHash.get(originalHash);
+      assert.ok(revision, "indicador original removido/alterado sem registro: " + key + " / " + originalHash);
+      assert.equal(revision.event_id, baselineRecord.event_id);
+      assert.equal(revision.entity_name, baselineRecord.entity_name);
+      assert.equal(revision.status, "PENDING_REVIEW", "revisões históricas precisam permanecer pendentes até aprovação");
+      assert.equal(revision.approval_reference, null);
+      assert.ok(Array.isArray(revision.changed_fields) && revision.changed_fields.length > 0);
+      assert.ok(currentHashes.has(revision.current_sha256), "versão revisada declarada não existe no catálogo: " + key);
+      assert.ok(!currentHashes.has(revision.original_sha256), "revisão declarada não corresponde a uma substituição: " + key);
+      usedRevisions.add(originalHash);
+    }
+  }
+
+  assert.equal(checkedIndicators, 423);
+  assert.equal(usedRevisions.size, contentBaseline.revisions.length, "manifesto contém revisões sem correspondência real");
 });
 
 test("mantém chaves event_id + entity_name únicas no catálogo atual", () => {
