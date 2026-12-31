@@ -310,6 +310,17 @@ A linha “Korea” da Tabela A1 confirma, na ordem dos cabeçalhos, os valores 
 
 Os quatro números coincidem com a linha da Tabela A1. A nota metodológica da tabela define a perda de produto como janela de quatro anos [T,T+3]; ela não deve ser confundida com duração do episódio bancário.
 
+### Conferência dos campos de método e período no catálogo — oito registros FMI
+
+A leitura da ficha atual no `catalogo.js` revela uma distinção adicional entre a descrição da fonte e a redação local do campo `method`:
+
+- **Quatro recapitalizações (Tabela A2):** as fichas descrevem o percentual do PIB e citam a Tabela A2, mas acrescentam que “a data e o valor estão associados ao episódio nacional”. A tabela confirma o valor e a unidade, porém não fornece data, duração ou série anual de desembolso. A frase sobre associação temporal não deve ser interpretada como data de pagamento ou janela de desembolso. **Proposta para revisão futura:** descrever apenas que o valor percentual consta na coluna “Bank Recapitalization — In percent of GDP” da Tabela A2; declarar explicitamente que a fonte não informa data/período do desembolso.
+- **Perda acumulada do produto da Coreia (Tabela A1):** a ficha registra [T,T+3] e 1997–2000 como janela de cálculo, separando o episódio bancário 1997–1998. Essa distinção deve ser mantida; a janela de quatro anos não é a duração da crise.
+- **Custo fiscal direto da Coreia (Tabela A1):** a definição da fonte expressa desembolsos como percentual do PIB nominal do ano do desembolso. A ficha atual também exibe “Episódio bancário 1997–1998”; esse campo identifica o contexto do evento, mas não determina em que ano ou anos os desembolsos ocorreram. A ficha não deve sugerir que todos os pagamentos ocorreram durante toda a janela do episódio.
+- **Picos de suporte de liquidez e NPL da Coreia (Tabela A1):** são razões de pico durante o episódio, com denominadores distintos (depósitos e passivos com não residentes; total de empréstimos). A janela do episódio não revela a data exata em que cada pico ocorreu. Preservar os denominadores e não converter os valores em séries anuais.
+
+**Ação nesta auditoria:** registrar as quatro descrições de recapitalização como candidatas a esclarecimento textual e os campos temporais dos indicadores A1 como contexto de episódio versus janela de cálculo/ano de desembolso/pico. Nenhuma ficha foi editada. A redação proposta depende de revisão independente e aprovação metodológica.
+
 ### Divergência temporal que exige correção futura de metadados
 
 A Tabela A1 registra as janelas de episódio:
