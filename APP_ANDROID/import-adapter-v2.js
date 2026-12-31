@@ -1,7 +1,7 @@
 "use strict";
 
 /*
- * CELULAR 2 — ICEH lossless staging adapter.
+ * Adaptador de intercâmbio e staging do projeto integrado GENIALIDADE ICEH.
  * Preview only: no storage, network, import, scoring, or production side effects.
  */
 const TABLES = Object.freeze([
