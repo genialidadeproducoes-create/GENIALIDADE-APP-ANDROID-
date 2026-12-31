@@ -1,7 +1,8 @@
 "use strict";
 
 /*
- * Celular 2 — read-only ICEH preview screen.
+ * GENIALIDADE ICEH — integrated read-only audit window.
+ * This screen is accessed from the Mais tab of the single official app.
  * Parses selected files in memory. Never writes to storage, imports records,
  * scores, sends network requests, or changes the active app database.
  */
