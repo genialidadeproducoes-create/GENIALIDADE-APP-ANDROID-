@@ -36,7 +36,7 @@ test("mantém chaves event_id + entity_name únicas no catálogo atual", () => {
 test("toda entidade nacional listada tem ficha vinculada e agregados permanecem fora do cadastro nacional", () => {
   assert.equal(typeof isCatalogCountryLabel, "function");
   for (const event of events) {
-    const listed = (event.countries || []).filter(isCatalogCountryLabel).sort();
+    const listed = Array.from(event.countries || []).filter(isCatalogCountryLabel).sort();
     const records = Object.keys(event.countryData || {}).sort();
     assert.deepEqual(records, listed, "divergência entre countries e countryData no evento " + event.id);
     for (const name of records) {
