@@ -119,6 +119,29 @@ test("verifica referências de fontes de alegações de status sem validar autom
   assert.ok(validateGeographicHierarchy([missing], []).some(item => item.code === "MISSING_STATUS_CLAIM_SOURCE"));
 });
 
+test("permite reutilização temporal não sobreposta do mesmo código e separa emissores", () => {
+  const record = entity("historical-identifiers", null, {
+    identifiers: [
+      { scheme: "SOURCE-CODE", code: "001", issuer: "ORG-A", source_ref: "SRC-A", valid_from: "2000-01-01", valid_to: "2009-12-31" },
+      { scheme: "SOURCE-CODE", code: "001", issuer: "ORG-A", source_ref: "SRC-A", valid_from: "2010-01-01", valid_to: "2019-12-31" },
+      { scheme: "SOURCE-CODE", code: "001", issuer: "ORG-B", source_ref: "SRC-B", valid_from: "2000-01-01", valid_to: "2019-12-31" }
+    ]
+  });
+  const diagnostics = validateGeographicHierarchy([record], ["SRC-A", "SRC-B"]);
+  assert.equal(diagnostics.filter(item => item.code === "DUPLICATE_EXTERNAL_IDENTIFIER").length, 0);
+});
+
+test("detecta vigências sobrepostas para o mesmo esquema, emissor e código", () => {
+  const record = entity("overlapping-identifiers", null, {
+    identifiers: [
+      { scheme: "SOURCE-CODE", code: "001", issuer: "ORG-A", source_ref: "SRC-A", valid_from: "2000-01-01", valid_to: "2010-06-30" },
+      { scheme: "SOURCE-CODE", code: "001", issuer: "ORG-A", source_ref: "SRC-A", valid_from: "2010-06-30", valid_to: "2020-12-31" }
+    ]
+  });
+  const diagnostics = validateGeographicHierarchy([record], ["SRC-A"]);
+  assert.equal(diagnostics.filter(item => item.code === "DUPLICATE_EXTERNAL_IDENTIFIER").length, 1);
+});
+
 test("rejeita datas impossíveis e intervalos de vigência invertidos", () => {
   assert.equal(isIsoDate("2000-02-29"), true);
   assert.equal(isIsoDate("1900-02-29"), false);
