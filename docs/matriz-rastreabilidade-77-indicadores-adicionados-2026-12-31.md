@@ -1,0 +1,163 @@
+# Matriz de rastreabilidade — indicadores adicionados ao catálogo
+
+**Estado:** inventário preliminar; todos os registros permanecem **PENDENTES DE VALIDAÇÃO INDIVIDUAL**.  
+**Data:** 31/12/2026  
+**Referência histórica:** `catalogo.js` no commit `99b6786217bdb687da60e3a07eae06d2d7ca62c4`.  
+**Catálogo comparado:** branch `docs/iceh-reconciled-90-fichas-2026-12-30`.
+
+## 1. Reconciliação de contagem
+
+- Manifesto histórico: 423 objetos válidos de indicadores.
+- Snapshot histórico bruto: 424 posições, incluindo um elemento `null` na ficha da Letônia em `crise-2008`.
+- Catálogo atual: 500 objetos válidos.
+- Acréscimos identificados por chave `event_id + entidade + nome do indicador`: **77**.
+- Revisões conhecidas de metadados FMI de 2008: **9** (tratadas separadamente; não são acréscimos).
+- Elemento nulo histórico: removido; os quatro indicadores válidos da Letônia permanecem.
+
+Distribuição dos 77 acréscimos:
+- OCDE: 65
+- FMI — crise asiática de 1997: 8
+- Cambridge University Press — Bolha do Mar do Sul: 1
+- Federal Reserve History — Pânico de 1893: 3
+
+A soma dos grupos é 77. Esta matriz corrige a contagem documental anterior de 73: os grupos efetivamente identificados somam 77.
+
+## 2. Campos presentes e ausentes
+
+Contagem de campos vazios/ausentes no conjunto inventariado:
+
+- `name`: 0
+- `value`: 0
+- `unit`: 0
+- `period`: 0
+- `method`: 0
+- `source`: 0
+- `url`: 0
+- `classification`: 0
+- `limitations`: 0
+
+A presença de metadados não prova a validade substantiva do valor, da fonte ou do método. URLs ainda precisam ser abertas e confrontadas com o trecho/figura/tabela citados.
+
+## 3. Matriz dos acréscimos
+
+| Nº | Evento | Entidade | Indicador | Valor | Unidade | Período | Classe atual | Fonte cadastrada |
+|---:|---|---|---|---:|---|---|---|---|
+| 1 | crise-2008 | Austrália | Variação da pobreza de renda ancorada no padrão de 2005 | 0.2 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 2 | crise-2008 | Nova Zelândia | Variação da pobreza de renda ancorada no padrão de 2005 | 0.8 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 3 | crise-2008 | Coreia do Sul | Variação da pobreza de renda ancorada no padrão de 2005 | -0.4 | p.p. | 2007–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 4 | crise-2008 | México | Variação da pobreza de renda ancorada no padrão de 2005 | 2.1 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 5 | crise-2008 | Estados Unidos | Variação da pobreza de renda ancorada no padrão de 2005 | 0.3 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 6 | crise-2008 | Estados Unidos | Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100) | 73 | índice (2007=100) | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 7 | crise-2008 | Estados Unidos | Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100) | 80 | índice (2007=100) | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 8 | crise-2008 | Estados Unidos | Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100) | 88 | índice (2007=100) | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 9 | crise-2008 | Estados Unidos | Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100) | 87.5 | índice (2007=100) | 2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 10 | crise-2008 | Estados Unidos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 97 | índice (2007=100) | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 11 | crise-2008 | Estados Unidos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 94.5 | índice (2007=100) | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 12 | crise-2008 | Estados Unidos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 94 | índice (2007=100) | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 13 | crise-2008 | Estados Unidos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 94.5 | índice (2007=100) | 2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 14 | crise-2008 | Alemanha | Variação da pobreza de renda ancorada no padrão de 2005 | -1.1 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 15 | crise-2008 | França | Variação da pobreza de renda ancorada no padrão de 2005 | 0.4 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 16 | crise-2008 | França | Índice de população que declara saúde ruim (2007=100) | 110 | índice | 2007–2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.14, p. 87; published 2013 |
+| 17 | crise-2008 | Reino Unido | Variação da pobreza de renda ancorada no padrão de 2005 | -0.6 | p.p. | 2007–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 18 | crise-2008 | Reino Unido | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 89 | índice (2007=100) | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 19 | crise-2008 | Reino Unido | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 91 | índice (2007=100) | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 20 | crise-2008 | Reino Unido | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 94 | índice (2007=100) | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 21 | crise-2008 | Reino Unido | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 92.5 | índice (2007=100) | 2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 22 | crise-2008 | Islândia | Variação da pobreza de renda ancorada no padrão de 2005 | 1.9 | p.p. | 2007–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 23 | crise-2008 | Irlanda | Variação da pobreza de renda ancorada no padrão de 2005 | 3.7 | p.p. | 2007–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 24 | crise-2008 | Irlanda | Índice de população que declara saúde ruim (2007=100) | 120 | índice | 2007–2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.14, p. 87; published 2013 |
+| 25 | crise-2008 | Irlanda | Habitação — percentual da população que considera os custos um forte encargo | 20.5 | % da população | 2007 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 26 | crise-2008 | Irlanda | Habitação — percentual da população que considera os custos um forte encargo | 23.5 | % da população | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 27 | crise-2008 | Irlanda | Habitação — percentual da população que considera os custos um forte encargo | 28.5 | % da população | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 28 | crise-2008 | Irlanda | Habitação — percentual da população que considera os custos um forte encargo | 31 | % da população | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 29 | crise-2008 | Espanha | Variação da pobreza de renda ancorada no padrão de 2005 | 5.1 | p.p. | 2007–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 30 | crise-2008 | Espanha | Habitação — percentual da população que considera os custos um forte encargo | 49 | % da população | 2007 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 31 | crise-2008 | Espanha | Habitação — percentual da população que considera os custos um forte encargo | 51.5 | % da população | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 32 | crise-2008 | Espanha | Habitação — percentual da população que considera os custos um forte encargo | 52 | % da população | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 33 | crise-2008 | Espanha | Habitação — percentual da população que considera os custos um forte encargo | 50.5 | % da população | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 34 | crise-2008 | Grécia | Variação da pobreza de renda ancorada no padrão de 2005 | 5.1 | p.p. | 2007–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 35 | crise-2008 | Grécia | Índice de população que declara saúde ruim (2007=100) | 110 | índice | 2007–2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.14, p. 87; published 2013 |
+| 36 | crise-2008 | Grécia | Habitação — percentual da população que considera os custos um forte encargo | 28.5 | % da população | 2007 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 37 | crise-2008 | Grécia | Habitação — percentual da população que considera os custos um forte encargo | 30.5 | % da população | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 38 | crise-2008 | Grécia | Habitação — percentual da população que considera os custos um forte encargo | 30 | % da população | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 39 | crise-2008 | Grécia | Habitação — percentual da população que considera os custos um forte encargo | 32 | % da população | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 40 | crise-2008 | Itália | Variação da pobreza de renda ancorada no padrão de 2005 | 2.1 | p.p. | 2008–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 41 | crise-2008 | Itália | Índice de população que declara saúde ruim (2007=100) | 108 | índice | 2007–2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.14, p. 87; published 2013 |
+| 42 | crise-2008 | Itália | Habitação — percentual da população que considera os custos um forte encargo | 56 | % da população | 2007 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 43 | crise-2008 | Itália | Habitação — percentual da população que considera os custos um forte encargo | 58.5 | % da população | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 44 | crise-2008 | Itália | Habitação — percentual da população que considera os custos um forte encargo | 55.5 | % da população | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 45 | crise-2008 | Itália | Habitação — percentual da população que considera os custos um forte encargo | 54 | % da população | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.6, p. 79; published 2013 |
+| 46 | crise-2008 | Portugal | Variação da pobreza de renda ancorada no padrão de 2005 | -1.7 | p.p. | 2007–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 47 | crise-2008 | Portugal | Índice de população que declara saúde ruim (2007=100) | 95 | índice | 2007–2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.14, p. 87; published 2013 |
+| 48 | crise-2008 | Países Baixos | Variação da pobreza de renda ancorada no padrão de 2005 | 0.6 | p.p. | 2007–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 49 | crise-2008 | Países Baixos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 107 | índice (2007=100) | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 50 | crise-2008 | Países Baixos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 111 | índice (2007=100) | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 51 | crise-2008 | Países Baixos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 114 | índice (2007=100) | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 52 | crise-2008 | Países Baixos | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 109.5 | índice (2007=100) | 2011 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 53 | crise-2008 | Bélgica | Variação da pobreza de renda ancorada no padrão de 2005 | -0.7 | p.p. | 2007–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 54 | crise-2008 | Áustria | Variação da pobreza de renda ancorada no padrão de 2005 | -0.2 | p.p. | 2007–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 55 | crise-2008 | Noruega | Variação da pobreza de renda ancorada no padrão de 2005 | 0.3 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 56 | crise-2008 | Suécia | Variação da pobreza de renda ancorada no padrão de 2005 | -0.1 | p.p. | 2008–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 57 | crise-2008 | Dinamarca | Variação da pobreza de renda ancorada no padrão de 2005 | -0.5 | p.p. | 2007–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 58 | crise-2008 | Finlândia | Variação da pobreza de renda ancorada no padrão de 2005 | -0.1 | p.p. | 2008–2010 (2010 provisório) | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 59 | crise-2008 | Japão | Variação da pobreza de renda ancorada no padrão de 2005 | 0.8 | p.p. | 2006–2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 60 | crise-2008 | Japão | Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100) | 96 | índice (2007=100) | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 61 | crise-2008 | Japão | Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100) | 101 | índice (2007=100) | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 62 | crise-2008 | Japão | Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100) | 104 | índice (2007=100) | 2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 63 | crise-2008 | Japão | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 104 | índice (2007=100) | 2008 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 64 | crise-2008 | Japão | Recuperação do patrimônio habitacional das famílias — índice anual (2007=100) | 101.5 | índice (2007=100) | 2009 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.5, p. 78; published 2013 |
+| 65 | crise-2008 | Canadá | Variação da pobreza de renda ancorada no padrão de 2005 | -0.2 | p.p. | 2007–2010 | estimativa | OCDE — How’s Life? 2013: Measuring Well-being, Chapter 3, Figure 3.4, p. 77; published 2013 |
+| 66 | crise-asiatica-1997 | Tailândia | Montante de recapitalização dos bancos | 18.8 | % do PIB | 1997–1998 | derivado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026 |
+| 67 | crise-asiatica-1997 | Indonésia | Montante de recapitalização dos bancos | 37.3 | % do PIB | 1997–1998 | derivado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026 |
+| 68 | crise-asiatica-1997 | Coreia do Sul | Perda acumulada do produto real em relação à tendência | 57.6 | % do PIB tendencial acumulado em quatro anos | 1997–2000 (janela [T,T+3]); episódio bancário 1997–1998 | derivado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A1; publicado em 15/05/2026 |
+| 69 | crise-asiatica-1997 | Coreia do Sul | Custo fiscal direto de reestruturação do setor financeiro | 31.2 | % do PIB | Episódio bancário 1997–1998 | observado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A1; publicado em 15/05/2026 |
+| 70 | crise-asiatica-1997 | Coreia do Sul | Pico de liquidez bancária — razão de suporte de liquidez | 27.4 | % dos depósitos e passivos com não residentes | Episódio bancário 1997–1998 | observado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A1; publicado em 15/05/2026 |
+| 71 | crise-asiatica-1997 | Coreia do Sul | Pico de inadimplência bancária (NPLs) | 17.7 | % do total de empréstimos | Episódio bancário 1997–1998 | observado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A1; publicado em 15/05/2026 |
+| 72 | crise-asiatica-1997 | Coreia do Sul | Montante de recapitalização dos bancos | 19.31 | % do PIB | 1997–1998 | derivado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026 |
+| 73 | crise-asiatica-1997 | Malásia | Montante de recapitalização dos bancos | 16.4 | % do PIB | 1997–1998 | derivado | FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026 |
+| 74 | bolha-mar-do-sul-1720 | Grã-Bretanha | Valorização das ações da South Sea Company | 8 | vezes o valor anterior (aproximação reportada) | Primeira metade de 1720 | observado | Stuart Banner — The South Sea Bubble and English law, 1720–1722, Cambridge University Press, capítulo 2 |
+| 75 | panico-1893 | Estados Unidos | Produção industrial — variação | -15.3 | % | 1892–1894 | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
+| 76 | panico-1893 | Estados Unidos | Desemprego — limite inferior da faixa estimada | 17 | % (limite inferior da faixa) | 1893 (estimativa citada na fonte) | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
+| 77 | panico-1893 | Estados Unidos | Desemprego — limite superior da faixa estimada | 19 | % (limite superior da faixa) | 1893 (estimativa citada na fonte) | estimativa | Federal Reserve History — Banking Panics of the Gilded Age |
+
+## 4. Regras de revisão individual
+
+Para cada linha, preencher em etapa posterior, sem modificar o valor atual:
+
+1. **Localizador da fonte:** página, tabela, figura, série, coluna/linha ou identificador de dataset.
+2. **Valor:** transcrição exata ou aproximação; precisão decimal compatível com a fonte.
+3. **Unidade:** definição, denominador, moeda, preços correntes/constantes e PPP, quando aplicável.
+4. **Período:** ano-base, período de observação, janela de episódio e janela de cálculo mantidos separados.
+5. **Operação do projeto:** transcrição sem transformação ou cálculo executado pelo ICEH, com fórmula e insumos.
+6. **Natureza da fonte:** medição/registro, cálculo dos autores, estimativa/modelo, proxy ou método não esclarecido.
+7. **Extração:** tabela/base estruturada, transformação documentada, leitura de gráfico ou não resolvida.
+8. **Limitações:** cobertura, comparabilidade, revisões, observações provisórias, incerteza e limites de causalidade.
+9. **Revisão independente:** decisão, responsável, data e referência de aprovação.
+
+### Tratamento específico dos 65 registros OCDE
+
+Os 65 registros são leituras aproximadas das Figuras 3.4, 3.5, 3.6 e 3.14 de *How’s Life? 2013*. A fonte oficial confirma que o relatório mede bem-estar em múltiplas dimensões; isso não transforma automaticamente as leituras em custos econômicos causados exclusivamente pela crise. Conferir individualmente notas, anos efetivos por país, valores provisórios, unidades e resolução gráfica.
+
+Referência primária: OECD (2013), *How’s Life? 2013: Measuring Well-being*, DOI https://doi.org/10.1787/9789264201392-en. Figuras 3.4 (p. 77), 3.5 (p. 78), 3.6 (p. 79) e 3.14 (p. 87).
+
+### Tratamento específico dos 8 registros FMI
+
+Separar os quatro valores de recapitalização da Tabela A2 dos quatro indicadores coreanos da Tabela A1. Não somar recapitalização a custo fiscal direto, suporte de liquidez ou perda de produto. A janela do episódio não deve ser tratada como período de desembolso sem fonte explícita.
+
+Referência primária: Laeven e Valencia, IMF Working Paper 2026/094, Tabelas A1 e A2, https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf.
+
+### Cambridge e Federal Reserve History
+
+- O múltiplo da South Sea Company deve continuar como relação reportada, sem conversão para riqueza líquida ou prejuízo agregado.
+- Os dados do Pânico de 1893 devem permanecer como estimativas citadas; os limites inferior e superior da faixa de desemprego não são observações pontuais independentes.
+
+## 5. Estado e salvaguardas
+
+- Nenhum dos 77 acréscimos é aprovado por esta matriz.
+- Nenhum valor, período, unidade, classe ou fonte foi alterado no catálogo.
+- As nove revisões FMI históricas continuam pendentes.
+- Nenhuma fórmula, peso, planilha original ou pontuação ICEH foi alterada.
+- Nenhum dado foi importado para o cadastro geográfico canônico.
+- Nenhum merge ou deploy é autorizado por este documento.
+
+**Critério de encerramento:** só marcar um registro como validado quando houver localizador primário verificável, conferência de valor/unidade/período, classificação metodológica justificada e revisão independente registrada.
