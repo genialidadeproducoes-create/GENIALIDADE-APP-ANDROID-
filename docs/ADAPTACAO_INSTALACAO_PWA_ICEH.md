@@ -19,10 +19,10 @@ Reutilizar o padrão de instalação web/PWA observado no GENIALIDADE-PRATA, man
 3. Tratar aceitação, recusa e evento `appinstalled` sem declarar instalação antes da confirmação do navegador.
 4. Oferecer instruções manuais para Chrome/Android e Safari/iOS quando o prompt programático não estiver disponível.
 5. Ocultar a ação de instalação quando o app já estiver em modo standalone.
-6. Incluir o módulo no build web e no cache offline, com nova chave de cache.
+6. Incluir o módulo e os ícones no build web e no cache offline, com nova chave de cache.\n7. Restringir a limpeza de caches antigos ao prefixo exclusivo do ICEH, preservando caches de outros aplicativos no mesmo domínio.
 7. Manter HTTPS como requisito de hospedagem e não alterar a configuração Cloudflare nesta etapa.
 
-## Limitações e condições
+## Testes automatizados adicionados\n\n- Contrato do manifesto, identidade e ícones gerados.\n- Presença do módulo no HTML, build e cache offline.\n- Simulação do fallback manual, prompt nativo aceito e evento de instalação concluída.\n- Verificação de que a limpeza do service worker não remove caches de outros aplicativos.\n\n## Limitações e condições
 
 - O botão não força o navegador a instalar. A disponibilidade do prompt depende do navegador, da plataforma e dos critérios de instalação PWA.
 - A instalação PWA não gera APK, não assina pacote Android e não prova compatibilidade de atualização nativa.
