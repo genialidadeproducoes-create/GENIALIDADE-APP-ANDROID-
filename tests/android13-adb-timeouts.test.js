@@ -9,6 +9,12 @@ const root = path.resolve(__dirname, "..");
 const script = fs.readFileSync(path.join(root, "scripts/android13-emulator-smoke.sh"), "utf8");
 const workflow = fs.readFileSync(path.join(root, ".github/workflows/build-android.yml"), "utf8");
 
+test("workflow Android cancela builds obsoletos apenas no mesmo evento e branch", () => {
+  assert.ok(workflow.includes("concurrency:"));
+  assert.ok(workflow.includes("group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}"));
+  assert.ok(workflow.includes("cancel-in-progress: true"));
+});
+
 test("Android 13 runner uses Google APIs image and records its WebView provider", () => {
   assert.ok(workflow.includes("target: google_apis"));
   assert.ok(!workflow.includes("target: default"));
