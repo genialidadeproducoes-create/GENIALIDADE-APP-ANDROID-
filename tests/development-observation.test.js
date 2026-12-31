@@ -226,11 +226,14 @@ function geographicEntity(overrides = {}) {
   return {
     entity_id: "GEO-123e4567-e89b-12d3-a456-426614174000",
     canonical_name: "Brasil",
+    canonical_language: "pt-BR",
+    valid_from: null,
+    valid_to: null,
     names: [{ name: "Brazil", language: "en", name_type: "exonym" }],
     entity_class: "un_member_state",
     identifiers: [
-      { scheme: "UN-M49", code: "076", issuer: "United Nations Statistics Division" },
-      { scheme: "ISO-3166-1", code: "BRA", issuer: "ISO" }
+      { scheme: "UN-M49", code: "076", issuer: "United Nations Statistics Division", source_ref: "SRC-UNSD-M49" },
+      { scheme: "ISO-3166-1", code: "BRA", issuer: "ISO", source_ref: "SRC-ISO-3166-1" }
     ],
     parent_entity_id: null,
     administrative_level: null,

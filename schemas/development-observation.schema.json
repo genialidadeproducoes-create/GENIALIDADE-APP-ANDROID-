@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://genialidadeproducoes.example/schemas/development-observation.schema.json",
   "title": "GENIALIDADE ICEH — Observação de indicador de desenvolvimento",
   "description": "Contrato de metadados para observações oficiais ou derivadas. Não define nem altera o cálculo ICEH.",
   "type": "object",
