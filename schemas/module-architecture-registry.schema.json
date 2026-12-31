@@ -87,80 +87,157 @@
       "prefixItems": [
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "label",
+            "meaning"
+          ],
           "properties": {
             "code": {
               "const": "structured"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "code"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "label",
+            "meaning"
+          ],
           "properties": {
             "code": {
               "const": "implemented"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "code"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "label",
+            "meaning"
+          ],
           "properties": {
             "code": {
               "const": "tested"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "code"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "label",
+            "meaning"
+          ],
           "properties": {
             "code": {
               "const": "method_approved"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "code"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "label",
+            "meaning"
+          ],
           "properties": {
             "code": {
               "const": "data_partial"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "code"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "label",
+            "meaning"
+          ],
           "properties": {
             "code": {
               "const": "calculated"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "code"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "label",
+            "meaning"
+          ],
           "properties": {
             "code": {
               "const": "validated"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "code"
-          ]
+          }
         }
       ],
       "items": false
@@ -172,157 +249,1193 @@
       "prefixItems": [
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "calculator-consequences-causality"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "iceh-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "integrated-panel"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "world-development-catalog"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "poverty-inequality-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "education-learning-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "health-wellbeing-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "housing-habitability-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "calamity-resilience-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "intellectual-development-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "environment-sustainability-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "institutions-social-conditions-index"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "opportunity-window"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "type",
+            "scope",
+            "implementation_status",
+            "methodology_status",
+            "data_status",
+            "calculation_status",
+            "weight_status",
+            "notes"
+          ],
           "properties": {
             "id": {
               "const": "virtual-windows"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "core",
+                "catalog",
+                "index",
+                "window"
+              ]
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation_status": {
+              "enum": [
+                "em_desenvolvimento",
+                "estrutura_candidata",
+                "estrutura_planejada"
+              ]
+            },
+            "methodology_status": {
+              "enum": [
+                "parcial_documentada_revisao_pendente",
+                "mestre_1_0_autoridade_preservada",
+                "contratos_em_revisao",
+                "fontes_e_classes_em_reconciliacao",
+                "definicao_operacional_pendente",
+                "nao_aplicavel"
+              ]
+            },
+            "data_status": {
+              "enum": [
+                "parcial",
+                "incompleto",
+                "fontes_nao_importadas",
+                "nao_importado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "calculation_status": {
+              "enum": [
+                "sem_total_agregado",
+                "bloqueado_por_gates",
+                "somente_resultados_liberados",
+                "sem_calculo",
+                "nao_implementado",
+                "conforme_modulo_vinculado"
+              ]
+            },
+            "weight_status": {
+              "enum": [
+                "nao_aplicavel_ao_modulo",
+                "oficial_preservado",
+                "nao_aplicavel_ao_cadastro",
+                "nao_definido"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
             }
-          },
-          "required": [
-            "id"
-          ]
+          }
         }
       ],
       "items": false
