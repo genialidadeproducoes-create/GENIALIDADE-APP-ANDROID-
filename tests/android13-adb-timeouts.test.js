@@ -28,7 +28,9 @@ test("Android 13 smoke test uses bounded per-operation ADB timeouts and startup 
   assert.match(script, /wait_for_adb_device\(\)\s*\{/);
   assert.match(script, /sys\.boot_completed/);
   assert.match(script, /init\.svc\.bootanim/);
-  assert.match(script, /sleep 20/);
+  assert.match(script, /sleep 45/);
+  assert.match(script, /ANRs em serviços do/);
+  assert.match(workflow, /-memory 4096/);
   assert.doesNotMatch(script, /adb_quick|8s adb/);
 });
 
