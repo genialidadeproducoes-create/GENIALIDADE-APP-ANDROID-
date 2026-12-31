@@ -85,3 +85,17 @@ test("a etapa offline exige que o WebView confirme navigator.onLine false antes 
   assert.ok(smoke.includes("'svc', 'wifi', 'disable'"));
   assert.ok(smoke.includes("'svc', 'data', 'disable'"));
 });
+
+
+test("falha de screenshot é registrada como diagnóstico indisponível sem substituir os gates funcionais", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts/android13-smoke-test.mjs"), "utf8");
+  assert.match(smoke, /async function captureScreen\(name\)/);
+  assert.match(smoke, /attempt <= 2/);
+  assert.match(smoke, /timeout: 15000/);
+  assert.match(smoke, /status: 'unavailable'/);
+  assert.match(smoke, /Screenshot is diagnostic evidence, not a functional acceptance gate/);
+  assert.match(smoke, /!pids\.length \|\| !socketName \|\| !cacheRootWritable/);
+  for (const stage of ["online","apos-reinicio","offline"]) {
+    assert.match(smoke, new RegExp("captura-tela-" + stage));
+  }
+});
