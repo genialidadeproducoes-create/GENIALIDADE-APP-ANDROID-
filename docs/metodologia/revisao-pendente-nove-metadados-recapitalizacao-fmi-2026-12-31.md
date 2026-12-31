@@ -40,6 +40,26 @@ Consequências para a interpretação:
 
 Os nove registros mantêm valor, unidade, período e fonte segundo o manifesto de hashes. Esta revisão não reexecuta nem altera esses números.
 
+## 3.1. Cruzamento dos períodos cadastrados com a janela de crise da Tabela A1
+
+O cruzamento abaixo compara duas informações diferentes: o período atualmente cadastrado na ficha e a janela do episódio bancário identificada na Tabela A1. **A janela da Tabela A1 não é período de desembolso de recapitalização.** A Tabela A2 não informa datas, duração nem série anual dos desembolsos.
+
+| País | Período cadastrado na ficha | Janela do episódio na Tabela A1 | Resultado do confronto |
+|---|---|---|---|
+| Áustria | 2008–2012 | 2008–2012 | coincide |
+| Bélgica | 2008 | 2008–2012 | diverge |
+| Dinamarca | 2008–2009 | 2008–2009 | coincide |
+| Grécia | 2008–2012 | 2008–2012 | coincide |
+| Islândia | 2008–2012 | 2008–2012 | coincide |
+| Irlanda | 2008–2012 | 2008–2012 | coincide |
+| Rússia | 2008 | 2008–2009 | diverge |
+| Reino Unido | 2007–2011 | 2007–2011 | coincide |
+| Estados Unidos | 2007–2011 | 2007–2011 | coincide |
+
+**Resultado:** sete dos nove períodos cadastrados coincidem com a janela de episódio da Tabela A1; Bélgica e Rússia divergem. Essa constatação não autoriza substituir automaticamente os períodos das fichas: a Tabela A1 descreve o episódio, não o cronograma de desembolsos da Tabela A2. Para os nove registros, o período de desembolso permanece **não informado pela fonte consultada**. Qualquer decisão sobre o significado e a manutenção do campo `period` exige aprovação metodológica individual e rastreável.
+
+**Preservação:** esta comparação é documental. Não altera os nove períodos, os valores, a unidade, as classes, as limitações, o catálogo ou o manifesto de hashes.
+
 ## 4. Decisão que falta antes de aprovar
 
 É necessário aprovar uma regra geral de classificação aplicável a todas as fontes, não apenas a este lote. A regra deve responder, de modo explícito:
