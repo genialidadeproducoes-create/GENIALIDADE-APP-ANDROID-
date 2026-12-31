@@ -40,6 +40,22 @@ function auditValidityRange(diagnostics, record, entityId, index, kind) {
 }
 
 /**
+ * Compara vigências inclusivas. Datas ausentes representam limites não
+ * informados; datas inválidas tornam a separação temporal inconclusiva.
+ */
+function validityRangesOverlap(left, right) {
+  const dates = [left.valid_from, left.valid_to, right.valid_from, right.valid_to];
+  if (dates.some(value => value !== undefined && value !== null && !isIsoDate(value))) return true;
+  const leftFrom = left.valid_from ?? null;
+  const leftTo = left.valid_to ?? null;
+  const rightFrom = right.valid_from ?? null;
+  const rightTo = right.valid_to ?? null;
+  if (leftTo !== null && rightFrom !== null && leftTo < rightFrom) return false;
+  if (rightTo !== null && leftFrom !== null && rightTo < leftFrom) return false;
+  return true;
+}
+
+/**
  * @param {Array<object>} entities
  * @param {Array<string>|Set<string>} [sourceIds] IDs do cadastro de fontes.
  *        Se omitidos e houver status_claims, a integridade referencial fica pendente.
@@ -101,22 +117,36 @@ function validateGeographicHierarchy(entities, sourceIds) {
     if (item.identifiers !== undefined && !Array.isArray(item.identifiers)) {
       diagnostics.push({ code: "INVALID_IDENTIFIERS_LIST", entity_id: entityId });
     } else if (Array.isArray(item.identifiers)) {
-      const seenIdentifiers = new Set();
+      const seenIdentifiers = new Map();
       item.identifiers.forEach((identifier, index) => {
         auditValidityRange(diagnostics, identifier, entityId, index, "identifier");
         if (!identifier || typeof identifier !== "object" || Array.isArray(identifier)) {
           diagnostics.push({ code: "INVALID_IDENTIFIER_RECORD", entity_id: entityId, identifier_index: index });
           return;
         }
-        if (typeof identifier.scheme !== "string" || !identifier.scheme.trim() ||
-            typeof identifier.code !== "string" || !identifier.code.trim()) {
+        const scheme = typeof identifier.scheme === "string" ? identifier.scheme.trim() : "";
+        const code = typeof identifier.code === "string" ? identifier.code.trim() : "";
+        const issuer = typeof identifier.issuer === "string" ? identifier.issuer.trim() : "";
+        if (!scheme || !code || !issuer) {
           diagnostics.push({ code: "INVALID_EXTERNAL_IDENTIFIER", entity_id: entityId, identifier_index: index });
+        } else {
+          // Scheme + issuer + code form the namespace. A code may be reused
+          // by another issuer or in a non-overlapping historical validity range.
+          const identity = JSON.stringify([scheme, issuer, code]);
+          const prior = seenIdentifiers.get(identity) || [];
+          const overlapping = prior.find(entry => validityRangesOverlap(entry.identifier, identifier));
+          if (overlapping) {
+            diagnostics.push({
+              code: "DUPLICATE_EXTERNAL_IDENTIFIER",
+              entity_id: entityId,
+              identifier_index: index,
+              previous_identifier_index: overlapping.index,
+              identity
+            });
+          }
+          prior.push({ identifier, index });
+          seenIdentifiers.set(identity, prior);
         }
-        const identity = String(identifier.scheme || "") + ":" + String(identifier.code || "");
-        if (seenIdentifiers.has(identity)) {
-          diagnostics.push({ code: "DUPLICATE_EXTERNAL_IDENTIFIER", entity_id: entityId, identifier_index: index, identity });
-        }
-        seenIdentifiers.add(identity);
         if (typeof identifier.source_ref !== "string" || identifier.source_ref.trim().length === 0) {
           diagnostics.push({ code: "MISSING_IDENTIFIER_SOURCE", entity_id: entityId, identifier_index: index });
         } else if (identifier.source_ref !== identifier.source_ref.trim()) {
