@@ -69,3 +69,40 @@ Até a aprovação dessa taxonomia, a mudança de `observed` para `derived` nos 
 - Liberação de score ICEH: **não**.
 
 **Regra de integridade:** não promover revisão candidata a aprovada por inferência, nem tratar a aprovação documental da fonte como aprovação metodológica do indicador.
+
+## 7. Modelo candidato para separar o valor da origem do cálculo
+
+Para evitar que duas perguntas diferentes sejam respondidas pelo mesmo rótulo, fica registrada a seguinte proposta **para discussão e revisão independente**, sem adoção no schema nesta PR:
+
+**Eixo A — operação realizada pelo GENIALIDADE ICEH**
+- transcribed_from_source: valor copiado sem transformação de uma tabela ou campo publicado pela fonte.
+- derived_by_project: valor calculado, convertido, agregado, interpolado ou transformado pelo próprio projeto.
+- unresolved: não há evidência suficiente para determinar a operação.
+
+**Eixo B — natureza declarada pela fonte**
+- source_measured_or_admin: medição ou registro administrativo, conforme documentação da fonte.
+- source_calculated: cálculo realizado pela instituição/autores da fonte.
+- source_estimated_or_modelled: estimativa ou resultado de modelo explicitamente identificado pela fonte.
+- source_proxy: proxy explicitamente identificado e justificado pela fonte ou pelo método aprovado.
+- source_method_unknown: a documentação consultada não esclarece a natureza do valor.
+
+**Eixo C — forma de extração**
+- direct_table_or_dataset: transcrição de tabela, base ou campo estruturado.
+- documented_transformation: transformação reproduzível realizada pelo projeto, com fórmula e insumos registrados.
+- graph_reading: leitura de gráfico; deve guardar método, resolução/precisão e incerteza. Não converter em observação exata.
+- unresolved_extraction: forma de extração não demonstrada.
+
+### Exemplo de interpretação — Tabela A2 do FMI
+
+Se o projeto transcreveu exatamente um número publicado na Tabela A2, o Eixo A pode ser transcribed_from_source, enquanto o Eixo B pode ser source_calculated porque a própria fonte informa “authors' calculations”. Isso não torna o valor uma medição direta, mas também não significa que o ICEH o calculou.
+
+Somente quando o ICEH recalcular, converter ou transformar o valor, o Eixo A deverá indicar derived_by_project, com fórmula, insumos, versão e trilha de auditoria. A presença de cálculo na fonte não deve ser convertida automaticamente em estimate ou proxy; esses estados exigem declaração ou evidência metodológica específica.
+
+### Condições para qualquer adoção
+
+1. Definir formalmente os eixos, vocabulário, regras de precedência e compatibilidade com o schema existente.
+2. Testar o modelo em fontes observadas, cálculos de autores, estimativas explicitamente declaradas, proxies e leituras de gráficos.
+3. Demonstrar que o modelo não altera os valores, unidades, períodos, fontes nem hashes originais.
+4. Submeter a proposta a revisão metodológica independente e registrar aprovação explícita antes de alterar o schema ou reclassificar qualquer ficha.
+
+**Estado desta proposta:** candidata, não aprovada e não implementada. As nove fichas continuam PENDING_REVIEW; nenhum score ICEH é liberado por esta documentação.
