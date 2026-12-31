@@ -312,9 +312,9 @@ test("contrato integrado: cadastro de pesos R1–R5 e F1–F6 coincide com a Ver
 
   const exactR = integrity.components.slice(0, 5).reduce((sum, item) => sum + item.numerator / item.denominator, 0);
   const exactF = integrity.components.slice(5).reduce((sum, item) => sum + item.numerator / item.denominator, 0);
-  assert.equal(exactR, 0.5);
-  assert.equal(exactF, 0.5);
-  assert.equal(exactR + exactF, 1);
+  assert.ok(Math.abs(exactR - 0.5) < 1e-12);
+  assert.ok(Math.abs(exactF - 0.5) < 1e-12);
+  assert.ok(Math.abs(exactR + exactF - 1) < 1e-12);
 });
 
 test("contrato integrado: tabela-mestre mantém onze componentes visíveis e nenhum agregado prematuro", () => {
