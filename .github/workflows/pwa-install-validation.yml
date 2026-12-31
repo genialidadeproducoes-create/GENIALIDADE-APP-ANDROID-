@@ -3,14 +3,13 @@ name: Validar instalação PWA do GENIALIDADE ICEH
 on:
   push:
     branches:
-      - feat/iceh-pwa-install-flow-2026-12-31
+      - fix/iceh-install-flow-match-prata-2026-12-31
     paths:
       - "index.html"
       - "style.css"
       - "package.json"
       - "manifest.webmanifest"
       - "sw.js"
-      - "pwa-install.js"
       - "scripts/prepare-iceh-brand-assets.js"
       - "tests/**"
       - ".github/workflows/pwa-install-validation.yml"
@@ -41,8 +40,6 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Verificar sintaxe do instalador
-        run: node --check pwa-install.js
       - name: Construir ativos web e identidade visual
         run: npm run build:web
       - name: Executar testes PWA e de integridade da interface
