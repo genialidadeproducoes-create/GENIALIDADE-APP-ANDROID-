@@ -1,7 +1,7 @@
 name: Testes de integridade do aplicativo
 on:
   push:
-    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, fix/android13-smoke-exact-five-tabs-2026-12-31]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30]
     paths:
       - "*.js"
       - "index.html"
