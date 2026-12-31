@@ -133,6 +133,14 @@
   }
   const duplicateEvidenceIds=[...counts].filter(([,count])=>count>1).map(([id])=>id);
   const referencedIds=new Set(),issues=[];
+  const invalidEvidenceIds=[];
+  for(let index=0;index<list(evidences).length;index++){
+   const id=list(evidences)[index]?.id;
+   if(typeof id!=="string"||!id.trim()){
+    invalidEvidenceIds.push(index);
+    issues.push({kind:"REGISTRO_DOCUMENTAL",index,reason:"ID_EVIDENCIA_AUSENTE"});
+   }
+  }
   let checkedReferenceCount=0;
   const inspect=(record,kind,index,required)=>{
    const evidenceId=record?.evidenceId;
@@ -170,9 +178,10 @@
   const uniqueEvidenceIds=[...counts].filter(([,count])=>count===1).map(([id])=>id);
   const unreferencedEvidenceCount=uniqueEvidenceIds.filter(id=>!referencedIds.has(id)).length;
   return {
-   status:issues.length||duplicateEvidenceIds.length?"PENDENTE_REFERENCIAS_EVIDENCIA":"REFERENCIAS_EVIDENCIA_CONSISTENTES",
+   status:issues.length||duplicateEvidenceIds.length||invalidEvidenceIds.length?"PENDENTE_REFERENCIAS_EVIDENCIA":"REFERENCIAS_EVIDENCIA_CONSISTENTES",
    evidenceCount:list(evidences).length,uniqueEvidenceCount:uniqueEvidenceIds.length,
-   duplicateEvidenceIds,checkedReferenceCount,unreferencedEvidenceCount,issues
+   duplicateEvidenceIds,invalidEvidenceIds,invalidEvidenceIdCount:invalidEvidenceIds.length,
+   checkedReferenceCount,unreferencedEvidenceCount,issues
   };
  }
  function auditEvidenceMetadata(evidences){
