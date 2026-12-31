@@ -177,25 +177,27 @@ Referência primária: Laeven e Valencia, IMF Working Paper 2026/094, Tabelas A1
 
 ### Janelas temporais
 
-Os 23 períodos cadastrados foram conferidos contra as notas da Figura 3.4. As exceções de ano-base estão refletidas nos períodos individuais: Austrália, México, Nova Zelândia, Estados Unidos, Alemanha, França, Itália, Finlândia, Noruega e Suécia usam 2008 como ano inicial apresentado no gráfico; Japão usa 2006 como início e 2009 como fim; Coreia do Sul, Reino Unido, Islândia, Irlanda, Espanha, Grécia, Portugal, Países Baixos, Bélgica, Áustria, Dinamarca e Canadá mantêm a janela 2007–2010, com observações provisórias de 2010 assinaladas onde aplicável.
+A revisão consolidada distingue a conferência dos valores da conferência dos períodos. Os **23 valores** coincidem com as leituras aproximadas da figura. Quanto aos metadados temporais, **22/23 registros não apresentam divergência identificada**; o **registro 54 (Áustria)** permanece divergente: o período cadastrado começa em 2007, enquanto a nota da fonte informa que o dado rotulado como 2007 para a Áustria se refere a 2008. Nenhum período foi alterado.
 
-### Correção de metadado textual pendente
+A nota da figura também informa deslocamento do ano rotulado para 2008 em Austrália, Finlândia, França, Alemanha, Israel, Itália, México, Nova Zelândia, Noruega, Suécia e Estados Unidos. Entre os registros desta matriz, os casos aplicáveis estão representados com início em 2008, exceto Áustria. Japão apresenta a exceção própria indicada na matriz (2006–2009). As observações provisórias de 2010 devem ser associadas apenas aos países listados na nota e presentes nesta matriz.
 
-A descrição comum de limitações nos 23 registros omite dois países da lista da nota da fonte cujo dado rotulado como 2007 refere-se a 2008: **México e Nova Zelândia**. A nota original da figura também inclui Israel, que não está entre estes 23 registros. A correção deve ser feita em etapa própria de metadados, sem tocar nos valores, períodos, fórmula, pesos ou pontuação. Portanto, os valores e janelas passaram na comparação; a descrição comum de limitações permanece **pendente de ajuste textual**.
+### Correção de metadados pendente
+
+Há duas questões distintas: (1) a limitação textual comum deve mencionar México e Nova Zelândia, cujos dados rotulados como 2007 se referem a 2008; Israel aparece na nota da fonte, mas não integra os 23 registros; (2) o período do registro 54 (Áustria) requer revisão, pois o ano inicial cadastrado não reflete o deslocamento informado pela fonte. Nenhuma dessas questões autoriza alterar valores, períodos ou pontuação sem revisão individual e aprovação.
 
 ### Proposta de correção textual — Figura 3.4 (sem alteração do catálogo)
 
-Texto de limitação proposto para a revisão dos metadados dos registros desta figura:
+Texto proposto para a revisão dos metadados:
 
-> A nota da Figura 3.4 informa que os dados rotulados como 2007 para México e Nova Zelândia referem-se a 2008. A mesma nota também identifica Israel, que não integra os 23 registros desta matriz. Essa observação afeta a interpretação do ano inicial apresentado e não altera os valores extraídos nem autoriza substituir os períodos registrados sem nova conferência individual.
+> A nota da Figura 3.4 informa que os dados rotulados como 2007 para México e Nova Zelândia referem-se a 2008. A mesma nota inclui Israel, que não integra os 23 registros desta matriz. Para a Áustria (registro 54), o período cadastrado começa em 2007, embora a nota indique que o dado rotulado como 2007 se refere a 2008; o metadado temporal permanece pendente de correção e validação independente.
 
-**Escopo direto nesta matriz:** registro 2 (Nova Zelândia) e registro 4 (México). Israel deve constar apenas na explicação da nota da fonte, não como registro ICEH adicional. A redação é uma proposta para revisão textual; não foi aplicada ao catálogo.js, não altera período, valor, classificação ou pontuação e ainda requer aprovação independente.
+**Escopo direto nesta matriz:** registro 2 (Nova Zelândia), registro 4 (México) e registro 54 (Áustria). Israel deve constar apenas na explicação da nota da fonte, não como registro ICEH adicional. Esta redação corrige a documentação da auditoria; não foi aplicada ao catálogo.js e não altera valor, período, classificação ou pontuação. A revisão independente final continua pendente.
 
 ### Limite de interpretação
 
 A Figura 3.4 compara variações de pobreza relativa e pobreza ancorada; não mede diretamente o número de pessoas pobres, o custo fiscal, o valor monetário da perda ou o efeito causal isolado da crise. O relatório descreve resultados de bem-estar no contexto da crise, mas não atribui cada variação exclusivamente à crise. Não converter estes valores em custos ou pontuações ICEH sem regra metodológica independente aprovada.
 
-**Estado desta subauditoria:** valores 23/23 conferidos; períodos 23/23 conferidos; texto de limitações com uma omissão identificada; validação independente final ainda pendente. Nenhum dado do catálogo foi alterado.
+**Estado desta subauditoria:** valores 23/23 conferidos; períodos 22/23 sem divergência identificada e 1/23 com divergência pendente (Áustria); metadados textuais de México e Nova Zelândia requerem ajuste. Validação independente final pendente. Nenhum dado do catálogo foi alterado.
 
 
 ## 7. Auditoria de fonte — OCDE, Figura 3.5 (21 registros)
