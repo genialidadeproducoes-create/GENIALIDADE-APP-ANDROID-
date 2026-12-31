@@ -110,7 +110,10 @@ const screenExpression = [
   '    visited.push(button.dataset.tab);',
   '  }',
   '  const required = ["inicio","catalogo","calculadora","painel","mais"];',
-  '  return { navCount: nav.length, visited, missing, missingRequired: required.filter(id => !document.getElementById(id)), activeView: document.querySelector(".view.active")?.id || null, viewCount: document.querySelectorAll(".view").length };',
+  '  const expectedNav = [["inicio","Início"],["catalogo","Consultar"],["calculadora","Análise"],["painel","Meu painel"],["mais","Mais"]];',
+  '  const actualNav = nav.map(button => [button.dataset.tab, button.textContent.trim()]);',
+  '  const navExact = nav.length === expectedNav.length && expectedNav.every((item, index) => actualNav[index]?.[0] === item[0] && actualNav[index]?.[1] === item[1]);',
+  '  return { navCount: nav.length, navExact, navTabs: actualNav, visited, missing, missingRequired: required.filter(id => !document.getElementById(id)), activeView: document.querySelector(".view.active")?.id || null, viewCount: document.querySelectorAll(".view").length };',
   '})()'
 ].join('\n');
 
@@ -164,9 +167,93 @@ function persistenceExpression(marker) {
     '  const data = JSON.parse(localStorage.getItem(' + JSON.stringify(STORAGE_KEY) + ') || "null");',
     '  const event = data?.events?.find(item => item.title === ' + JSON.stringify(marker) + ');',
     '  const evidence = data?.evidences?.find(item => item.title === ' + JSON.stringify(marker + ' — evidência') + ');',
-    '  return { eventPresent: Boolean(event), evidencePresent: Boolean(evidence), eventCount: data?.events?.length ?? null, evidenceCount: data?.evidences?.length ?? null, appStatus: document.querySelector("#appStatus")?.textContent || "", title: document.title, navCount: document.querySelectorAll("nav button[data-tab]").length, viewCount: document.querySelectorAll(".view").length, navigatorOnline: navigator.onLine };',
+    '  const nav = [...document.querySelectorAll("nav button[data-tab]")];',
+    '  const expectedNav = [["inicio","Início"],["catalogo","Consultar"],["calculadora","Análise"],["painel","Meu painel"],["mais","Mais"]];',
+    '  const actualNav = nav.map(button => [button.dataset.tab, button.textContent.trim()]);',
+    '  const navExact = nav.length === expectedNav.length && expectedNav.every((item, index) => actualNav[index]?.[0] === item[0] && actualNav[index]?.[1] === item[1]);',
+    '  return { eventPresent: Boolean(event), evidencePresent: Boolean(evidence), eventCount: data?.events?.length ?? null, evidenceCount: data?.evidences?.length ?? null, appStatus: document.querySelector("#appStatus")?.textContent || "", title: document.title, navCount: nav.length, navExact, navTabs: actualNav, viewCount: document.querySelectorAll(".view").length, navigatorOnline: navigator.onLine };',
     '})()'
   ].join('\n');
+}
+
+
+async function preDevToolsSoak() {
+  const configuredMs = Number(process.env.ANDROID_PRE_DEVTOOLS_SOAK_MS || 20000);
+  const soakMs = Number.isFinite(configuredMs)
+    ? Math.min(Math.max(configuredMs, 10000), 60000)
+    : 20000;
+
+  saveCheckpoint('estabilidade-sem-devtools');
+  await sleep(soakMs);
+
+  const pids = adb(['shell', 'pidof', PACKAGE]).split(/\s+/).filter(Boolean);
+  const webviewProvider = adb(['shell', 'dumpsys', 'webviewupdate'])
+    .split('\n')
+    .find(line => line.includes('Current WebView package'))?.trim() || 'não identificado';
+  const unixSockets = adb(['shell', 'cat', '/proc/net/unix']);
+  const socketName = pids
+    .map(pid => 'webview_devtools_remote_' + pid)
+    .find(name => unixSockets.includes(name)) || null;
+  const activity = adb(['shell', 'dumpsys', 'activity', 'activities']);
+  const resumedActivity = activity.split('\n')
+    .find(line => /mResumedActivity|ResumedActivity/.test(line))?.trim() || 'não identificada';
+  const memory = adb(['shell', 'dumpsys', 'meminfo', PACKAGE]).split('\n').slice(0, 16).join('\n');
+
+  let cacheRootWritable = false;
+  let cacheWriteProbe = '';
+  try {
+    const probeName = 'cache/.android13-webview-cache-probe-' + Date.now();
+    cacheWriteProbe = adb([
+      'shell', 'run-as', PACKAGE, 'sh', '-c',
+      'test -d cache && test -w cache && : > "' + probeName + '" && rm "' + probeName + '" && echo CACHE_ROOT_WRITABLE'
+    ]);
+    cacheRootWritable = cacheWriteProbe.includes('CACHE_ROOT_WRITABLE');
+  } catch (error) {
+    cacheWriteProbe = error.message;
+  }
+
+  let cachePathDetails = '';
+  try {
+    cachePathDetails = adb([
+      'shell', 'run-as', PACKAGE, 'sh', '-c',
+      'for p in cache cache/WebView cache/WebView/Default "cache/WebView/Default/HTTP Cache" "cache/WebView/Default/HTTP Cache/Code Cache" "cache/WebView/Default/HTTP Cache/Code Cache/wasm"; do if [ -e "$p" ]; then ls -ld "$p"; else echo "MISSING $p"; fi; done'
+    ]);
+  } catch (error) {
+    cachePathDetails = error.message;
+  }
+
+  let dataFilesystem = '';
+  try {
+    dataFilesystem = adb(['shell', 'df', '-Pk', '/data']);
+  } catch (error) {
+    dataFilesystem = error.message;
+  }
+
+  captureScreen('android13-pre-probe-screen');
+
+  const details = {
+    soakMs,
+    appPids: pids,
+    webviewProvider,
+    webViewDebugSocketPresent: Boolean(socketName),
+    resumedActivity,
+    memorySummary: memory,
+    cacheRootWritable,
+    cacheWriteProbe,
+    cachePathDetails,
+    dataFilesystem
+  };
+
+  if (!pids.length || !socketName || !cacheRootWritable) {
+    record('estabilidade-sem-devtools', 'FALHOU', details);
+    throw new Error(
+      'O aplicativo/WebView ou o cache privado não permaneceu acessível antes da conexão DevTools: ' +
+      JSON.stringify(details)
+    );
+  }
+
+  record('estabilidade-sem-devtools', 'APROVADO', details);
+  return details;
 }
 
 async function main() {
@@ -176,11 +263,12 @@ async function main() {
   saveCheckpoint('inicializado');
 
   saveCheckpoint('conectando-webview-online');
+  await preDevToolsSoak();
   const online = await connectDevTools();
   try {
     await collectStartupDiagnostics(online, 'online');
     const screens = await online.evaluate(screenExpression);
-    if (screens.missing.length || screens.missingRequired.length || screens.navCount < 5) throw new Error('Falha na navegação/telas: ' + JSON.stringify(screens));
+    if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Falha na navegação/telas: ' + JSON.stringify(screens));
     record('navegacao-telas-online', 'APROVADO', screens);
     const written = await online.evaluate(writeStorageExpression(marker));
     record('persistencia-gravacao-online', 'APROVADO', written);
@@ -200,7 +288,7 @@ async function main() {
     const persisted = await relaunched.evaluate(persistenceExpression(marker));
     if (!persisted.eventPresent || !persisted.evidencePresent) throw new Error('Dados não sobreviveram ao reinício: ' + JSON.stringify(persisted));
     const screens = await relaunched.evaluate(screenExpression);
-    if (screens.missing.length || screens.missingRequired.length) throw new Error('Telas falharam após reinício: ' + JSON.stringify(screens));
+    if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Telas/abas falharam após reinício: ' + JSON.stringify(screens));
     record('persistencia-apos-reinicio', 'APROVADO', persisted);
     record('navegacao-apos-reinicio', 'APROVADO', screens);
     captureScreen('android13-relaunch-screen');
@@ -218,7 +306,7 @@ async function main() {
     const persisted = await offline.evaluate(persistenceExpression(marker));
     if (!persisted.eventPresent || !persisted.evidencePresent) throw new Error('Registros ausentes na abertura sem rede: ' + JSON.stringify(persisted));
     if (persisted.navigatorOnline !== false) throw new Error('WebView continua reportando estado online na etapa offline: ' + JSON.stringify(persisted));
-    if (persisted.navCount < 5 || persisted.viewCount < 8) throw new Error('Interface incompleta sem rede: ' + JSON.stringify(persisted));
+    if (!persisted.navExact || persisted.viewCount < 8) throw new Error('Interface incompleta sem rede: ' + JSON.stringify(persisted));
     const screens = await offline.evaluate(screenExpression);
     if (screens.missing.length || screens.missingRequired.length) throw new Error('Navegação sem rede falhou: ' + JSON.stringify(screens));
     record('abertura-offline-e-dados-preservados', 'APROVADO', persisted);

@@ -383,3 +383,13 @@ test("o catálogo histórico apresenta resultados em lotes sem limitar os filtro
   assert.match(appSource,/visibleLimit=PAGE_SIZE/);
   assert.match(appSource,/EVENT_CATALOG\.filter/);
 });
+
+test("o smoke test Android 13 exige exatamente as cinco abas oficiais na ordem e com os rótulos corretos", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts", "android13-smoke-test.mjs"), "utf8");
+  const expected = '[["inicio","Início"],["catalogo","Consultar"],["calculadora","Análise"],["painel","Meu painel"],["mais","Mais"]]';
+  assert.ok(smoke.includes(expected), "o contrato das cinco abas deve estar explícito no smoke test");
+  assert.match(smoke, /navExact/);
+  assert.match(smoke, /!screens\.navExact/);
+  assert.match(smoke, /!persisted\.navExact/);
+  assert.doesNotMatch(smoke, /navCount\s*<\s*5/);
+});

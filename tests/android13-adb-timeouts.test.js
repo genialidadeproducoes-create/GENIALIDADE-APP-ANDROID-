@@ -11,7 +11,7 @@ const workflow = fs.readFileSync(path.join(root, ".github/workflows/build-androi
 
 test("workflow Android cancela builds obsoletos apenas no mesmo evento e branch", () => {
   assert.ok(workflow.includes("concurrency:"));
-  assert.ok(workflow.includes("group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}"));
+  assert.ok(workflow.includes("group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}"));
   assert.ok(workflow.includes("cancel-in-progress: true"));
 });
 
@@ -51,6 +51,17 @@ test("each ADB operation is logged as real tab-delimited TSV with duration and e
   const directCommands = script.split("\n").filter(line => /^\s*adb\s/.test(line));
   assert.deepEqual(directCommands, [], "todas as chamadas adb devem passar pelo helper instrumentado");
   assert.equal(script.split('adb "$@"').length - 1, 1, "ADB deve ser executado apenas pelo helper instrumentado");
+});
+
+
+test("preflight Android 13 verifica acesso ao cache privado antes do DevTools", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts/android13-smoke-test.mjs"), "utf8");
+  assert.ok(smoke.includes("cacheRootWritable"));
+  assert.ok(smoke.includes("CACHE_ROOT_WRITABLE"));
+  assert.ok(smoke.includes("cachePathDetails"));
+  assert.ok(smoke.includes("dataFilesystem"));
+  assert.ok(smoke.includes("run-as"));
+  assert.ok(smoke.includes("!cacheRootWritable"), "cache privado inacessível deve bloquear o ensaio");
 });
 
 test("timeouts do ADB não transformam falhas funcionais em aprovação", () => {
