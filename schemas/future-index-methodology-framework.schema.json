@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GENIALIDADE ICEH — Framework de metodologia e pesos de índices futuros",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "framework_id",
+    "version",
+    "status",
+    "language",
+    "purpose",
+    "scope",
+    "principles",
+    "phases",
+    "candidate_weighting_families",
+    "comparison_requirements",
+    "approval_record_required_fields",
+    "decision_state",
+    "release_conditions"
+  ],
+  "properties": {
+    "framework_id": {
+      "const": "iceh-future-index-methodology-framework"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+-draft$"
+    },
+    "status": {
+      "const": "proposed_not_validated"
+    },
+    "language": {
+      "const": "pt-BR"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 30
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applies_to",
+        "excludes",
+        "iceh_authority",
+        "iceh_formula_preserved",
+        "weight_transfer_allowed"
+      ],
+      "properties": {
+        "applies_to": {
+          "type": "string"
+        },
+        "excludes": {
+          "type": "string"
+        },
+        "iceh_authority": {
+          "const": "DOC-ICEH-005 — Versão-Mestre ICEH 1.0"
+        },
+        "iceh_formula_preserved": {
+          "const": "ICEH = 0,5R + 0,5F; R1–R5 = 10% cada; F1–F6 = 1/12 cada."
+        },
+        "weight_transfer_allowed": {
+          "const": false
+        }
+      }
+    },
+    "principles": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 20
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sequence",
+          "title",
+          "objective",
+          "required_outputs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "title": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "required_outputs": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "candidate_weighting_families": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "status",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "equal_reference",
+              "structured_expert_elicitation",
+              "empirical_statistical",
+              "explicit_policy_priority",
+              "transparent_hybrid"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "const": "candidate_only"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 30
+          }
+        }
+      }
+    },
+    "comparison_requirements": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_record_required_fields": {
+      "type": "array",
+      "minItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+      }
+    },
+    "decision_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selected_family",
+        "approved_weights",
+        "approved_by",
+        "approved_on",
+        "method_version"
+      ],
+      "properties": {
+        "selected_family": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "equal_reference",
+            "structured_expert_elicitation",
+            "empirical_statistical",
+            "explicit_policy_priority",
+            "transparent_hybrid",
+            null
+          ]
+        },
+        "approved_weights": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "approved_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "approved_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "method_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "release_conditions": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 30
+      }
+    }
+  }
+}
