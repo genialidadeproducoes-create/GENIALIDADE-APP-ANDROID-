@@ -204,57 +204,65 @@
     "candidate_weighting_families": {
       "type": "array",
       "minItems": 5,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "label",
-          "status",
-          "description"
-        ],
-        "properties": {
-          "id": {
-            "enum": [
-              "equal_reference",
-              "structured_expert_elicitation",
-              "empirical_statistical",
-              "explicit_policy_priority",
-              "transparent_hybrid"
-            ]
-          },
-          "label": {
-            "type": "string"
-          },
-          "status": {
-            "const": "candidate_only"
-          },
-          "description": {
-            "type": "string",
-            "minLength": 30
-          }
-        }
-      },
       "maxItems": 5,
-      "contains": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "enum": [
-              "equal_reference",
-              "structured_expert_elicitation",
-              "empirical_statistical",
-              "explicit_policy_priority",
-              "transparent_hybrid"
-            ]
-          }
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "equal_reference"
+            }
+          },
+          "required": [
+            "id"
+          ]
         },
-        "required": [
-          "id"
-        ]
-      },
-      "minContains": 5,
-      "maxContains": 5
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "structured_expert_elicitation"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "empirical_statistical"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "explicit_policy_priority"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "transparent_hybrid"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      ],
+      "items": false
     },
     "comparison_requirements": {
       "type": "array",
