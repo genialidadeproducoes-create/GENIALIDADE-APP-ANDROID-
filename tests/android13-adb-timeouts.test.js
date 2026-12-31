@@ -104,3 +104,20 @@ test("falha de screenshot é registrada como diagnóstico indisponível sem subs
     assert.match(smoke, new RegExp("captura-tela-" + stage));
   }
 });
+
+test("capturas opcionais são registradas depois da captura e usam identificadores declarados", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts/android13-smoke-test.mjs"), "utf8");
+  const cases = [
+    ["android13OnlineScreen", "android13-online-screen", "captura-tela-online"],
+    ["android13RelaunchScreen", "android13-relaunch-screen", "captura-tela-apos-reinicio"],
+    ["android13OfflineScreen", "android13-offline-screen", "captura-tela-offline"]
+  ];
+  for (const [variable, file, stage] of cases) {
+    const capture = smoke.indexOf("const " + variable + " = await captureScreen('" + file + "')");
+    const record = smoke.indexOf("record('" + stage + "'");
+    assert.ok(capture >= 0, variable + " deve ser declarado");
+    assert.ok(record > capture, stage + " só pode ser registrado depois da captura");
+    assert.ok(smoke.includes("record('" + stage + "', " + variable + ".status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', " + variable + ")"),
+      stage + " deve usar o mesmo identificador declarado");
+  }
+});
