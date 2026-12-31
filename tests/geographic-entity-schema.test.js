@@ -82,7 +82,7 @@ test("SALB é fonte separada para unidades administrativas subnacionais, sem ser
   assert.equal(salb.data_imported, false);
   assert.ok(salb.authority_scope.some(value => /unidades administrativas subnacionais/i.test(value)));
   assert.ok(salb.not_authoritative_for.some(value => /soberania/i.test(value)));
-  assert.ok(salb.not_authoritative_for.some(value => /delimitação jurídica/i.test(value)));
+  assert.ok(salb.not_authoritative_for.some(value => /delimitação de fronteiras/i.test(value)));
   assert.match(salb.interpretation_note, /variam por país/i);
   assert.equal(sourceRegistry.data_imported, false);
 });
