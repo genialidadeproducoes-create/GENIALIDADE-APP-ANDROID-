@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GENIALIDADE ICEH — Framework de metodologia e pesos de índices futuros",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "framework_id",
+    "version",
+    "status",
+    "language",
+    "purpose",
+    "scope",
+    "principles",
+    "phases",
+    "candidate_weighting_families",
+    "comparison_requirements",
+    "approval_record_required_fields",
+    "decision_state",
+    "release_conditions"
+  ],
+  "properties": {
+    "framework_id": {
+      "const": "iceh-future-index-methodology-framework"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+-draft$"
+    },
+    "status": {
+      "const": "proposed_not_validated"
+    },
+    "language": {
+      "const": "pt-BR"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 30
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applies_to",
+        "excludes",
+        "iceh_authority",
+        "iceh_formula_preserved",
+        "weight_transfer_allowed"
+      ],
+      "properties": {
+        "applies_to": {
+          "type": "string"
+        },
+        "excludes": {
+          "type": "string"
+        },
+        "iceh_authority": {
+          "const": "DOC-ICEH-005 — Versão-Mestre ICEH 1.0"
+        },
+        "iceh_formula_preserved": {
+          "const": "ICEH = 0,5R + 0,5F; R1–R5 = 10% cada; F1–F6 = 1/12 cada."
+        },
+        "weight_transfer_allowed": {
+          "const": false
+        }
+      }
+    },
+    "principles": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 20
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "define-purpose-and-construct"
+            },
+            "sequence": {
+              "const": 1
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "build-domain-model"
+            },
+            "sequence": {
+              "const": 2
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "select-indicators-and-evidence"
+            },
+            "sequence": {
+              "const": 3
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "define-direction-and-transformations"
+            },
+            "sequence": {
+              "const": 4
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "compare-weighting-families"
+            },
+            "sequence": {
+              "const": 5
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "test-sensitivity-and-robustness"
+            },
+            "sequence": {
+              "const": 6
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "independent-review-and-approval"
+            },
+            "sequence": {
+              "const": 7
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "controlled-release-and-monitoring"
+            },
+            "sequence": {
+              "const": 8
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        }
+      ],
+      "items": false
+    },
+    "candidate_weighting_families": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "equal_reference"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "structured_expert_elicitation"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "empirical_statistical"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "explicit_policy_priority"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "transparent_hybrid"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      ],
+      "items": false
+    },
+    "comparison_requirements": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_record_required_fields": {
+      "type": "array",
+      "minItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+      }
+    },
+    "decision_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selected_family",
+        "approved_weights",
+        "approved_by",
+        "approved_on",
+        "method_version"
+      ],
+      "properties": {
+        "selected_family": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "equal_reference",
+            "structured_expert_elicitation",
+            "empirical_statistical",
+            "explicit_policy_priority",
+            "transparent_hybrid",
+            null
+          ]
+        },
+        "approved_weights": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "approved_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "approved_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "method_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "release_conditions": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 30
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision_state": {
+            "properties": {
+              "selected_family": {
+                "const": null
+              }
+            },
+            "required": [
+              "selected_family"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "decision_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision_state": {
+            "properties": {
+              "approved_weights": {
+                "type": "null"
+              },
+              "approved_by": {
+                "maxItems": 0,
+                "type": "array"
+              },
+              "approved_on": {
+                "type": "null"
+              },
+              "method_version": {
+                "type": "null"
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "decision_state": {
+            "properties": {
+              "approved_weights": {
+                "type": "object",
+                "minProperties": 1
+              },
+              "approved_by": {
+                "type": "array",
+                "minItems": 1
+              },
+              "approved_on": {
+                "type": "string",
+                "format": "date",
+                "minLength": 1
+              },
+              "method_version": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}

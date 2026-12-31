@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GENIALIDADE ICEH — Registro da arquitetura de módulos e índices",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registry_id",
+    "version",
+    "status",
+    "language",
+    "principle",
+    "product_structure",
+    "primary_tabs",
+    "development_dimensions_ref",
+    "shared_record_contract",
+    "state_model",
+    "modules",
+    "rules",
+    "future_index_methodology_framework_ref",
+    "future_index_methodology_framework_status"
+  ],
+  "properties": {
+    "registry_id": {
+      "const": "genialidade-iceh-module-architecture"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+-draft$"
+    },
+    "status": {
+      "const": "proposed_not_validated"
+    },
+    "language": {
+      "const": "pt-BR"
+    },
+    "principle": {
+      "type": "string",
+      "minLength": 20
+    },
+    "product_structure": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "primary_tabs": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        {
+          "const": "Início"
+        },
+        {
+          "const": "Consultar"
+        },
+        {
+          "const": "Análise"
+        },
+        {
+          "const": "Meu painel"
+        },
+        {
+          "const": "Mais"
+        }
+      ],
+      "items": false
+    },
+    "development_dimensions_ref": {
+      "const": "data/development-dimensions.json"
+    },
+    "shared_record_contract": {
+      "type": "array",
+      "minItems": 15,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "state_model": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "structured"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "implemented"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "tested"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "method_approved"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "data_partial"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "calculated"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "validated"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        }
+      ],
+      "items": false
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "calculator-consequences-causality"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "iceh-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "integrated-panel"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "world-development-catalog"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "poverty-inequality-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "education-learning-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "health-wellbeing-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "housing-habitability-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "calamity-resilience-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "intellectual-development-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "environment-sustainability-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "institutions-social-conditions-index"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "opportunity-window"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "virtual-windows"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      ],
+      "items": false
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "string",
+        "minLength": 10
+      }
+    },
+    "future_index_methodology_framework_ref": {
+      "const": "data/future-index-methodology-framework.json"
+    },
+    "future_index_methodology_framework_status": {
+      "const": "proposed_not_validated"
+    }
+  }
+}

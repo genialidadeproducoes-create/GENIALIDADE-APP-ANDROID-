@@ -1,0 +1,261 @@
+{
+  "registry_id": "genialidade-iceh-module-architecture",
+  "version": "0.1.0-draft",
+  "status": "proposed_not_validated",
+  "language": "pt-BR",
+  "principle": "Construir a arquitetura integrada completa primeiro; preencher dados, executar pesquisas e validar resultados progressivamente.",
+  "product_structure": [
+    "Calculadora das Consequências e Causalidade",
+    "ICEH",
+    "Painel Integrado"
+  ],
+  "primary_tabs": [
+    "Início",
+    "Consultar",
+    "Análise",
+    "Meu painel",
+    "Mais"
+  ],
+  "development_dimensions_ref": "data/development-dimensions.json",
+  "shared_record_contract": [
+    "identificador_estavel",
+    "nome_e_nomenclatura",
+    "finalidade",
+    "escopo_e_universo",
+    "fundamentos_e_requisitos",
+    "variaveis_e_indicadores",
+    "unidade_escala_direcao",
+    "periodo_e_frequencia",
+    "fontes_e_evidencias",
+    "transformacao_e_normalizacao",
+    "formula_e_metodo",
+    "regra_de_agregacao_e_pesos",
+    "classificacoes",
+    "limitacoes_e_quebras",
+    "versao_metodologica",
+    "estado_de_implementacao",
+    "estado_de_cobertura",
+    "estado_de_aprovacao",
+    "estado_de_calculo",
+    "estado_de_validacao"
+  ],
+  "state_model": [
+    {
+      "code": "structured",
+      "label": "Estrutura definida",
+      "meaning": "Contrato, finalidade, campos e relações especificados."
+    },
+    {
+      "code": "implemented",
+      "label": "Implementado",
+      "meaning": "Fluxo ou componente executável presente no produto."
+    },
+    {
+      "code": "tested",
+      "label": "Testado",
+      "meaning": "Testes reproduzíveis aprovados para o escopo declarado."
+    },
+    {
+      "code": "method_approved",
+      "label": "Metodologia aprovada",
+      "meaning": "Definições e regras metodológicas aprovadas com autoridade e versão."
+    },
+    {
+      "code": "data_partial",
+      "label": "Dados parciais",
+      "meaning": "Há dados com cobertura ou períodos incompletos e lacunas explícitas."
+    },
+    {
+      "code": "calculated",
+      "label": "Calculado",
+      "meaning": "Cálculo executado com entradas e memória de cálculo rastreáveis."
+    },
+    {
+      "code": "validated",
+      "label": "Validado",
+      "meaning": "Resultado revisado, aprovado e liberado conforme os gates aplicáveis."
+    }
+  ],
+  "modules": [
+    {
+      "id": "calculator-consequences-causality",
+      "name": "Calculadora das Consequências e Causalidade",
+      "type": "core",
+      "scope": "Investigar acontecimentos, agentes, causas, relações e consequências humanas, econômicas e naturais.",
+      "implementation_status": "em_desenvolvimento",
+      "methodology_status": "parcial_documentada_revisao_pendente",
+      "data_status": "parcial",
+      "calculation_status": "sem_total_agregado",
+      "weight_status": "nao_aplicavel_ao_modulo",
+      "notes": "O livro de consequências separa perda realizada, atividade não gerada, prevenção, resposta, reconstrução, transferência, ganho concentrado e impacto humano; não soma categorias incompatíveis."
+    },
+    {
+      "id": "iceh-index",
+      "name": "ICEH — Índice de Consequências Econômicas Humanas",
+      "type": "core",
+      "scope": "Mensurar consequências econômicas humanas segundo a Versão-Mestre ICEH 1.0.",
+      "implementation_status": "em_desenvolvimento",
+      "methodology_status": "mestre_1_0_autoridade_preservada",
+      "data_status": "incompleto",
+      "calculation_status": "bloqueado_por_gates",
+      "weight_status": "oficial_preservado",
+      "notes": "Preservar ICEH = 0,5R + 0,5F; R1–R5 = 10% cada; F1–F6 = 1/12 cada. Nenhuma pontuação empírica é liberada sem evidência e aprovações G1–G6."
+    },
+    {
+      "id": "integrated-panel",
+      "name": "Painel Integrado",
+      "type": "core",
+      "scope": "Apresentar consulta, estados de módulos, cobertura, evidências, auditorias e resultados liberados.",
+      "implementation_status": "em_desenvolvimento",
+      "methodology_status": "contratos_em_revisao",
+      "data_status": "parcial",
+      "calculation_status": "somente_resultados_liberados",
+      "weight_status": "nao_aplicavel_ao_modulo",
+      "notes": "Deve distinguir estrutura, implementação, testes, aprovação metodológica, disponibilidade de dados, cálculo e validação."
+    },
+    {
+      "id": "world-development-catalog",
+      "name": "Cadastro Mundial de Desenvolvimento",
+      "type": "catalog",
+      "scope": "Organizar países, áreas, territórios, entidades históricas e subdivisões com fontes, classificações e vigências.",
+      "implementation_status": "estrutura_candidata",
+      "methodology_status": "fontes_e_classes_em_reconciliacao",
+      "data_status": "fontes_nao_importadas",
+      "calculation_status": "sem_calculo",
+      "weight_status": "nao_aplicavel_ao_cadastro",
+      "notes": "M49, ISO, Banco Mundial e SALB têm escopos diferentes. O cadastro não decide soberania nem cria identificadores canônicos por semelhança de nome."
+    },
+    {
+      "id": "poverty-inequality-index",
+      "name": "Índice de Pobreza, Privação e Desigualdade",
+      "type": "index",
+      "scope": "Organizar pobreza monetária e multidimensional, desigualdade, insegurança alimentar e privações.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Manter linhas de pobreza, PPC, população de referência, conceitos e métodos das fontes."
+    },
+    {
+      "id": "education-learning-index",
+      "name": "Índice de Educação e Aprendizagem",
+      "type": "index",
+      "scope": "Organizar alfabetização, escolaridade, matrícula, conclusão, abandono e aprendizagem.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Registrar idade, etapa, amostra, edição e cobertura. Não extrapolar avaliações de países participantes para universos não avaliados."
+    },
+    {
+      "id": "health-wellbeing-index",
+      "name": "Índice de Saúde e Bem-Estar",
+      "type": "index",
+      "scope": "Organizar expectativa de vida, mortalidade, serviços essenciais, vacinação e nutrição.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Preservar definições epidemiológicas, denominadores, faixas etárias e quebras metodológicas."
+    },
+    {
+      "id": "housing-habitability-index",
+      "name": "Índice de Moradia e Habitabilidade",
+      "type": "index",
+      "scope": "Organizar acesso, qualidade, segurança, custo, superlotação, infraestrutura e saneamento habitacional.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Separar estoque habitacional, condições da moradia, acessibilidade financeira e exposição a riscos; não confundir custo de habitação com preço de ativos."
+    },
+    {
+      "id": "calamity-resilience-index",
+      "name": "Índice de Calamidade, Exposição e Resiliência",
+      "type": "index",
+      "scope": "Organizar exposição, vulnerabilidade, perdas, resposta, recuperação e resiliência a calamidades.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Distinguir perigo, exposição, vulnerabilidade, impacto observado, perdas, capacidade de resposta e recuperação."
+    },
+    {
+      "id": "intellectual-development-index",
+      "name": "Índice de Desenvolvimento Intelectual e Conhecimento",
+      "type": "index",
+      "scope": "Organizar educação, aprendizagem, formação, pesquisa, produção científica, inovação e acesso ao conhecimento.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Usar indicadores institucionais observáveis; não atribuir notas de inteligência a populações nem inferir capacidades individuais de médias nacionais."
+    },
+    {
+      "id": "environment-sustainability-index",
+      "name": "Índice de Meio Ambiente e Sustentabilidade",
+      "type": "index",
+      "scope": "Organizar qualidade do ar e da água, emissões, energia, biodiversidade, desmatamento e riscos ambientais.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Registrar território, unidade física, período, fonte, método e limites de comparabilidade."
+    },
+    {
+      "id": "institutions-social-conditions-index",
+      "name": "Índice de Instituições e Condições Sociais",
+      "type": "index",
+      "scope": "Organizar capacidade estatística, acesso à justiça, segurança, serviços públicos e proteção de direitos.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "Não fundir escalas institucionais distintas sem conceito, universo e método equivalentes."
+    },
+    {
+      "id": "opportunity-window",
+      "name": "Janela de Oportunidades",
+      "type": "window",
+      "scope": "Apresentar oportunidades, condições, indicadores, períodos, riscos e critérios documentados.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "definicao_operacional_pendente",
+      "data_status": "nao_importado",
+      "calculation_status": "nao_implementado",
+      "weight_status": "nao_definido",
+      "notes": "A janela organiza oportunidades; não gera recomendação ou pontuação sem método aprovado e evidência."
+    },
+    {
+      "id": "virtual-windows",
+      "name": "Janelas Virtuais e Áreas de Acompanhamento",
+      "type": "window",
+      "scope": "Organizar atalhos, quadros, módulos, consultas, comparações e acompanhamento por área.",
+      "implementation_status": "estrutura_planejada",
+      "methodology_status": "nao_aplicavel",
+      "data_status": "conforme_modulo_vinculado",
+      "calculation_status": "conforme_modulo_vinculado",
+      "weight_status": "nao_aplicavel_ao_modulo",
+      "notes": "A navegação virtual não altera fórmulas, dados, evidências, aprovações nem estados dos módulos vinculados."
+    }
+  ],
+  "rules": [
+    "Os estados de estrutura, implementação, teste, aprovação metodológica, cobertura, cálculo e validação são independentes e nunca devem ser tratados como equivalentes.",
+    "A Versão-Mestre ICEH 1.0 e seus coeficientes oficiais são preservados; esta arquitetura não reabre nem recalcula os pesos aprovados.",
+    "Nenhum peso ou fórmula de índice futuro será presumido; permanecerá não definido até decisão metodológica documentada e aprovada.",
+    "Ausência, não aplicabilidade, dado não observado, fonte não localizada e pendência de avaliação são estados distintos; ausência nunca é convertida em zero.",
+    "Cada observação deve manter fonte, evidência, unidade, período, universo, método, classificação e limitações.",
+    "Nenhuma carga geográfica pode fundir automaticamente M49, ISO, Banco Mundial ou SALB por semelhança de nomes.",
+    "A arquitetura não autoriza importação, persistência, cálculo ICEH/ICEH* ou publicação de resultados reais.",
+    "Os índices futuros seguem framework metodológico independente; nenhuma família ou coeficiente é padrão, e os pesos do ICEH 1.0 não são transferidos para outros índices."
+  ],
+  "future_index_methodology_framework_ref": "data/future-index-methodology-framework.json",
+  "future_index_methodology_framework_status": "proposed_not_validated"
+}
