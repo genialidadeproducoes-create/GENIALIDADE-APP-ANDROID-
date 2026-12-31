@@ -161,3 +161,30 @@ Referência primária: Laeven e Valencia, IMF Working Paper 2026/094, Tabelas A1
 - Nenhum merge ou deploy é autorizado por este documento.
 
 **Critério de encerramento:** só marcar um registro como validado quando houver localizador primário verificável, conferência de valor/unidade/período, classificação metodológica justificada e revisão independente registrada.
+
+
+## 6. Auditoria de fonte — OCDE, Figura 3.4 (23 registros)
+
+**Fonte primária conferida:** OECD (2013), *How’s Life? 2013: Measuring Well-being*, Capítulo 3, Figura 3.4, página impressa 77, DOI https://doi.org/10.1787/9789264201392-en. Localização verificável no PDF: tabela/figura da página 77 e notas imediatamente abaixo.
+
+### Resultado da comparação
+
+- Registros ICEH desta figura: **23**.
+- Valores comparados com a coluna de barras azuis (“Poverty threshold anchored in 2005”): **23/23 coincidem** com as leituras aproximadas apresentadas na extração textual da figura.
+- Não foi identificada divergência numérica nesta conferência.
+- A unidade “p.p.” e a interpretação como variação da pobreza ancorada em 2005 estão consistentes com a legenda e a descrição da figura.
+- Os valores continuam classificados como estimativas, corretamente, pois são leituras aproximadas de barras, não valores de tabela estruturada.
+
+### Janelas temporais
+
+Os 23 períodos cadastrados foram conferidos contra as notas da Figura 3.4. As exceções de ano-base estão refletidas nos períodos individuais: Austrália, México, Nova Zelândia, Estados Unidos, Alemanha, França, Itália, Finlândia, Noruega e Suécia usam 2008 como ano inicial apresentado no gráfico; Japão usa 2006 como início e 2009 como fim; Coreia do Sul, Reino Unido, Islândia, Irlanda, Espanha, Grécia, Portugal, Países Baixos, Bélgica, Áustria, Dinamarca e Canadá mantêm a janela 2007–2010, com observações provisórias de 2010 assinaladas onde aplicável.
+
+### Correção de metadado textual pendente
+
+A descrição comum de limitações nos 23 registros omite dois países da lista da nota da fonte cujo dado rotulado como 2007 refere-se a 2008: **México e Nova Zelândia**. A nota original da figura também inclui Israel, que não está entre estes 23 registros. A correção deve ser feita em etapa própria de metadados, sem tocar nos valores, períodos, fórmula, pesos ou pontuação. Portanto, os valores e janelas passaram na comparação; a descrição comum de limitações permanece **pendente de ajuste textual**.
+
+### Limite de interpretação
+
+A Figura 3.4 compara variações de pobreza relativa e pobreza ancorada; não mede diretamente o número de pessoas pobres, o custo fiscal, o valor monetário da perda ou o efeito causal isolado da crise. O relatório descreve resultados de bem-estar no contexto da crise, mas não atribui cada variação exclusivamente à crise. Não converter estes valores em custos ou pontuações ICEH sem regra metodológica independente aprovada.
+
+**Estado desta subauditoria:** valores 23/23 conferidos; períodos 23/23 conferidos; texto de limitações com uma omissão identificada; validação independente final ainda pendente. Nenhum dado do catálogo foi alterado.
