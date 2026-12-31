@@ -67,3 +67,24 @@ O artefato `auditoria-catalogo.json` da execução automatizada registra:
 | Recuperação | 15/106 | 14,2% |
 
 Estes percentuais medem presença nominal de indicadores por ficha, não qualidade, comparabilidade, causalidade ou pontuação ICEH. O sucesso da auditoria significa que as regras estruturais executadas passaram; as dimensões ainda pendentes continuam explícitas e não são tratadas como zero.
+
+## Conferência das fontes primárias — OCDE e FMI
+
+### OCDE, *How's Life? 2013*
+
+A Figura 3.4 apresenta variações em pontos percentuais de pobreza relativa e pobreza ancorada para a janela-base 2007–2010. A nota da própria figura esclarece que, para alguns países, os dados identificados como 2007 correspondem a 2008, e que alguns valores de 2010 são provisórios. A reconciliação corrigiu três períodos nas fichas da crise de 2008: Austrália passou a `2008–2010` sem qualificador de provisório; Nova Zelândia e México passaram a `2008–2010`. Os 23 valores aproximados foram conferidos contra a figura e estão protegidos por teste que verifica país, valor, unidade, período, provisório e classificação.
+
+As Figuras 3.5, 3.6 e 3.14 também foram verificadas como leituras aproximadas dos gráficos:
+- Figura 3.5: 21 observações anuais de patrimônio financeiro/habitacional, com base 2007=100.
+- Figura 3.6: 16 observações de pressão de custos de habitação, nos anos 2007–2010.
+- Figura 3.14: cinco leituras do índice de saúde autorreferida (2007=100), no período 2007–2011.
+
+Essas leituras permanecem classificadas como estimativas extraídas de gráficos, com limitações registradas; não se convertem automaticamente em medidas observadas de custo econômico causal da crise.
+
+### FMI, Laeven e Valencia, *Systemic Banking Crises Database: 1970–2025*, WP/26/94 (maio de 2026)
+
+A Tabela A2 confirma os valores de recapitalização bancária que foram introduzidos para os episódios asiáticos: Tailândia 18,80% do PIB, Indonésia 37,30%, Malásia 16,40% e Coreia 19,31%. O quadro é de instrumentos de resposta de política, com uma coluna específica “Bank Recapitalization (in percent of GDP)”; portanto, esses números não devem ser confundidos nem somados automaticamente aos custos fiscais diretos agregados reportados separadamente na Tabela A1.
+
+A Tabela A1 também confirma para a Coreia (crise iniciada em 1997) a perda de produto acumulada em relação à tendência (57,6), o custo fiscal direto (31,2% do PIB), o pico de suporte de liquidez (27,4) e o pico de NPLs (17,7%). A ficha mantém cada dimensão e unidade separadas, sem somá-las em um valor único.
+
+**Limite:** a conferência documental confirma a correspondência dos valores e das tabelas de origem. Ela não aprova a classificação das nove revisões históricas, não prova causalidade exclusiva e não libera pontuação ICEH. O FMI identifica o documento como *Working Paper*, pesquisa em andamento, e ressalva que as opiniões são dos autores, não necessariamente do FMI, de sua Diretoria ou Administração.
