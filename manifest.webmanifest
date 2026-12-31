@@ -1,12 +1,12 @@
 {
+  "id": "./",
   "name": "GENIALIDADE ICEH",
   "short_name": "GENIALIDADE ICEH",
   "description": "Calculadora das Consequências, ICEH e Painel Integrado — GENIALIDADE PRODUÇÕES",
   "lang": "pt-BR",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#020816",
   "theme_color": "#020816",
   "icons": [

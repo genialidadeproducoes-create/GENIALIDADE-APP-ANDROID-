@@ -19,7 +19,7 @@ on:
       - "docs/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main, fix/android13-smoke-exact-five-tabs-2026-12-31, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/genialidade-iceh-single-install-2026-12-29, docs/iceh-reconciled-90-fichas-2026-12-30]
+    branches: [main, fix/android13-smoke-exact-five-tabs-2026-12-31, fix/iceh-install-flow-match-prata-2026-12-31, fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/genialidade-iceh-single-install-2026-12-29, docs/iceh-reconciled-90-fichas-2026-12-30]
     paths:
       - "*.js"
       - "index.html"

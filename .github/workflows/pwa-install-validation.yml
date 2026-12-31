@@ -1,0 +1,46 @@
+name: Validar instalação PWA do GENIALIDADE ICEH
+
+on:
+  push:
+    branches:
+      - fix/iceh-install-flow-match-prata-2026-12-31
+    paths:
+      - "index.html"
+      - "app.js"
+      - "style.css"
+      - "package.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "scripts/prepare-iceh-brand-assets.js"
+      - "tests/**"
+      - ".github/workflows/pwa-install-validation.yml"
+  pull_request:
+    branches:
+      - fix/android13-smoke-exact-five-tabs-2026-12-31
+    paths:
+      - "index.html"
+      - "style.css"
+      - "package.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "scripts/prepare-iceh-brand-assets.js"
+      - "tests/**"
+      - ".github/workflows/pwa-install-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pwa-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Construir ativos web e identidade visual
+        run: npm run build:web
+      - name: Executar testes PWA e de integridade da interface
+        run: node --test tests/pwa-install.test.js tests/interface-integrity.test.js

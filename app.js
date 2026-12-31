@@ -615,7 +615,22 @@ function initTemporalIndex(){
  cadence.addEventListener("change",draw);
  draw();
 }
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredPrompt=event;
+ document.querySelector("#installBtn").hidden=false;
+});
+document.querySelector("#installBtn").addEventListener("click",async()=>{
+ if(!deferredPrompt)return;
+ deferredPrompt.prompt();
+ await deferredPrompt.userChoice;
+ deferredPrompt=null;
+ document.querySelector("#installBtn").hidden=true;
+});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
 
 function reportRuntimeFailure(error,kind="execução"){
  const status=document.querySelector("#appStatus");let report=null;
