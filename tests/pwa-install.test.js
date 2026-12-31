@@ -18,6 +18,8 @@ test("manifest mantém identidade ICEH e modo instalável independente de APK", 
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.scope, "./");
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.svg" && icon.sizes === "192x192"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.webp" && icon.sizes === "512x512"));
 });
 
 test("interface oferece ação acessível de instalação e carrega o módulo PWA no build", () => {
@@ -40,8 +42,24 @@ test("fluxo usa prompt nativo quando disponível e orienta instalação manual q
 });
 
 test("service worker atualiza o cache e disponibiliza o módulo de instalação offline", () => {
-  assert.match(worker, /genialidade-app-shell-v52/);
+  assert.match(worker, /genialidade-app-shell-v53/);
+  assert.match(worker, /CACHE_PREFIX="genialidade-app-shell-"/);
+  assert.match(worker, /key\.startsWith\(CACHE_PREFIX\)/);
+  assert.doesNotMatch(worker, /keys\.filter\(key=>key!==CACHE\)/);
   assert.match(worker, /"\.\/pwa-install\.js"/);
   assert.match(worker, /self\.skipWaiting\(\)/);
   assert.match(worker, /self\.clients\.claim\(\)/);
+});
+
+test("ícones PWA declarados no manifesto são gerados pelo build oficial", () => {
+  const generator = fs.readFileSync(path.join(root, "scripts/prepare-iceh-brand-assets.js"), "utf8");
+  assert.match(generator, /icon-512\.webp/);
+  assert.match(generator, /icon-192\.svg/);
+  assert.match(pkg.scripts["build:web"], /prepare-iceh-brand-assets\.js --web/);
+});
+
+test("service worker registra apenas a aplicação ICEH e preserva caches de outros aplicativos", () => {
+  assert.match(worker, /CACHE_PREFIX="genialidade-app-shell-"/);
+  assert.match(worker, /key\.startsWith\(CACHE_PREFIX\)/);
+  assert.match(worker, /await cache\.addAll\(FILES\)/);
 });
