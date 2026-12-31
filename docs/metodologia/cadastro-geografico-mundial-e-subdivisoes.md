@@ -140,3 +140,30 @@ Este cadastro é contextual e não altera fórmulas, pesos, parâmetros, compone
 - amostra auditada manualmente antes de qualquer publicação geral.
 
 **Estado atual:** documento de especificação. Nenhum cadastro mundial completo, conjunto de subdivisões, mapa ou cobertura universal é declarado como implementado ou validado.
+
+
+## 11. Classificações de desenvolvimento — camada separada do cadastro geográfico
+
+O cadastro geográfico não deve produzir, por si só, uma classificação de desenvolvimento. A ONU informa que não existe uma definição de países desenvolvidos e em desenvolvimento no sistema ONU e que os agrupamentos regionais “Developed regions” e “Developing regions” foram removidos do M49 em dezembro de 2021. Portanto, M49 serve para unidades e agrupamentos estatísticos, não para decidir se uma entidade é desenvolvida ou subdesenvolvida.
+
+A camada de desenvolvimento deverá preservar classificações distintas, com fonte, período, edição e unidade próprios:
+
+| Fonte | O que pode informar | O que não deve ser inferido |
+|---|---|---|
+| Banco Mundial — grupos de renda | Low, lower-middle, upper-middle e high income, baseados em GNI per capita pelo método Atlas e exercício fiscal | Não equivale automaticamente a desenvolvimento humano, soberania ou classe binária desenvolvido/subdesenvolvido |
+| PNUD — HDI | Valor e categoria do Índice de Desenvolvimento Humano, com ano e edição | Não cobre sozinho desigualdade, pobreza, segurança humana, empoderamento e todas as dimensões do desenvolvimento |
+| UNESCO-UIS | Indicadores temáticos de educação, ciência, cultura e demografia, com suas desagregações e metadados | Um indicador isolado não constitui classificação geral de desenvolvimento |
+| M49 | Códigos de país/área, regiões e sub-regiões estatísticas | Não classifica estágio de desenvolvimento e não decide soberania |
+
+### 11.1 Regra de integração
+
+- Manter cada classificação em seu campo e namespace de origem; não substituir categoria oficial por rótulo interpretativo do ICEH.
+- Registrar exercício fiscal/ano de referência, versão, unidade estatística, limiares, cobertura, notas e URL.
+- Não converter automaticamente “high income” em “desenvolvido”, nem “low income” em “subdesenvolvido”.
+- Se o produto vier a apresentar uma síntese visual “desenvolvimento”, ela deverá ser uma camada analítica independente, com regra explícita, fontes compatíveis, tratamento de territórios/áreas e aprovação metodológica. A tela também deve permitir consultar as classificações originais lado a lado.
+- Dados ausentes, unidades não cobertas e divergências entre fontes permanecem explícitos; não preencher por inferência.
+- Nenhuma dessas classificações altera fórmula, pesos, componentes ou pontuação ICEH.
+
+**Estado:** fontes registradas como candidatas no inventário; nenhum conjunto foi importado nem validado por esta atualização.
+
+**Referências oficiais consultadas em 31/12/2026:** [ONU M49](https://unstats.un.org/unsd/methodology/m49/overview/), [Banco Mundial — grupos de renda](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups-), [PNUD — HDI](https://hdr.undp.org/data-center/human-development-index) e [UNESCO-UIS Data Browser](https://databrowser.uis.unesco.org/).
