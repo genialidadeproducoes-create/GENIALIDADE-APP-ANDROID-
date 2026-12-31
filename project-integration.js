@@ -383,7 +383,8 @@
     "Registros causais e de custos completos ficam disponíveis para revisão humana, não são automaticamente validados.",
     "Grupos de possível sobreposição são sinalizados e não são somados.",
     "Nenhum indicador é associado a R1–R5 ou F1–F6 sem regra metodológica e evidência aprovadas.",
-    "O ICEH permanece sem score enquanto houver regra de componente, dado ou validação pendente."
+    "O ICEH permanece sem score enquanto houver regra de componente, dado ou validação pendente.",
+    "A auditoria documental verifica campos operacionais e referências estruturais; não autentica documentos, não avalia a qualidade da fonte e não classifica conteúdo metodológico."
    ]
   };
  }
