@@ -210,7 +210,7 @@ A Figura 3.4 compara variações de pobreza relativa e pobreza ancorada; não me
 - Valores comparados com as séries do gráfico: **21/21 coincidem** com as leituras aproximadas apresentadas na extração textual da fonte.
 - Cobertura verificada: patrimônio financeiro líquido das famílias (Estados Unidos e Japão) e patrimônio habitacional (Estados Unidos, Reino Unido, Países Baixos e Japão), nos anos em que a figura efetivamente apresenta pontos.
 - Os valores estão classificados como estimativas/leitura aproximada, de forma coerente com a extração gráfica.
-- Os períodos anuais cadastrados correspondem aos anos apresentados na figura; a ausência de pontos do Japão para patrimônio habitacional em 2010–2011 e patrimônio financeiro em 2011 não foi preenchida com zero ou valor imputado.
+- Para esta subauditoria específica da Figura 3.5, os 21 anos-registro correspondem aos pontos efetivamente apresentados no gráfico. A ausência de pontos do Japão para patrimônio habitacional em 2010–2011 e patrimônio financeiro em 2011 não foi preenchida com zero ou valor imputado. Esta conclusão limita-se à Figura 3.5 e não substitui nem amplia a auditoria temporal da Figura 3.4, cuja divergência da Áustria (registro 54) permanece pendente conforme a seção 13.
 
 ### Unidades e limites de interpretação
 
