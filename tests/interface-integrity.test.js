@@ -81,6 +81,31 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
   }
 });
 
+test("o GENIALIDADE ICEH mantém cinco abas e a auditoria como janela secundária do mesmo app", () => {
+  const tabs = [...html.matchAll(/<button\b([^>]*?)data-tab=["']([^"']+)["']([^>]*)>([\s\S]*?)<\/button>/g)];
+  const actual = tabs.map(match => [
+    match[2],
+    match[4].replace(/<[^>]+>/g, "").trim()
+  ]);
+  assert.deepEqual(actual, [
+    ["inicio", "Início"],
+    ["catalogo", "Consultar"],
+    ["calculadora", "Análise"],
+    ["painel", "Meu painel"],
+    ["mais", "Mais"]
+  ]);
+  const more = html.match(/<section\b[^>]*id=["']mais["'][\s\S]*?<\/section>/);
+  assert.ok(more, "a aba Mais deve existir");
+  assert.match(more[0], /data-open-view=["']auditoria-iceh["']/);
+  assert.match(more[0], /Auditoria ICEH · prévia somente leitura/);
+  assert.ok(sectionIds.has("auditoria-iceh"), "a auditoria deve ser uma tela secundária interna");
+  assert.doesNotMatch(actual.map(row => row[0]).join(","), /auditoria-iceh/);
+  assert.match(html, /<script\b[^>]*src=["']\.\/APP_ANDROID\/iceh-preview-ui\.js["']/);
+  const auditUi = fs.readFileSync(path.join(root, "APP_ANDROID/iceh-preview-ui.js"), "utf8");
+  assert.match(auditUi, /integrated read-only audit window/i);
+  assert.doesNotMatch(auditUi, /Celular\s*[12]/i);
+});
+
 test("identificadores HTML estáticos são únicos", () => {
   const ids = captures(/\bid=["']([^"']+)["']/g, html);
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
