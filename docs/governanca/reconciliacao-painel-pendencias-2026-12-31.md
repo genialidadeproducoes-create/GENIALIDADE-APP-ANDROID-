@@ -47,6 +47,31 @@ Este documento propõe uma camada de reconciliação entre o quadro histórico d
 
 [PR #82](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/82) permanece aberta e Draft. No commit inicial `da71d3adc495671ae81e6b29edb63fe7882327aa`, as execuções `push` (run 1259) e `pull_request` (run 1260) passaram; o relatório indicou 416 testes aprovados. Na revisão posterior, commit `eda4d3d064cce0074691b26711433df8df4c0d73`, retirei da PR #82 a alteração duplicada do filtro `pull_request.branches` que incluía a branch-base reconciliada. A PR #79 permanece como proposta única para esse filtro de base; a PR #82 conserva apenas a inclusão da própria branch no filtro `push`, para executar CI no branch de testes. A execução `push` 1261 passou nesse novo commit, incluindo verificação de sintaxe e testes unitários; não foi localizada execução `pull_request` vinculada ao novo SHA. Isso valida o pipeline executado, não comprova instalação, persistência/offline em aparelho físico, nem autoriza deploy. Nenhuma PR foi mesclada nesta reconciliação.
 
+## Atualização de evidências — 31/12/2026, revisão posterior
+
+Esta seção complementa o retrato anterior sem substituir a data-base histórica do painel.
+
+### PR #75 — atualização verificável da revisão FMI 2008
+
+- HEAD documental: `ad3b39df4c0940a596ae6dfb39d4dd33fbc05d04`.
+- Estado consultado: aberta, Draft, não mesclada; GitHub informou mergeabilidade `true` nesta consulta.
+- A comparação individual encontrou 7/9 períodos cadastrados coincidentes com a janela de episódio da Tabela A1; Bélgica e Rússia divergem.
+- A Tabela A2 não informa período de desembolso. A janela de episódio não pode ser usada como substituto.
+- A revisão permanece documental e candidata. Nenhum dos nove períodos, valores, classes ou fichas foi alterado.
+- Não foi localizada execução de CI associada ao HEAD documental consultado.
+
+### PR #78 — atualização da matriz de 77 indicadores
+
+- HEAD documental: `90e3e103d355cc427ea46bafaa49d54af2707dc2`.
+- Estado consultado: aberta, Draft, não mesclada; GitHub informou mergeabilidade `true` nesta consulta.
+- O complemento da auditoria FMI separa a janela [T,T+3] da perda de produto coreana, o ano do PIB de referência do custo fiscal e as medidas de pico de liquidez/NPL. Também esclarece que a redação das quatro fichas A2 não prova data de desembolso.
+- Os 77 indicadores continuam pendentes de revisão individual independente. Não foi localizada execução de CI para este HEAD.
+- Nenhum valor, período, classificação, ficha, fórmula ou peso foi alterado.
+
+### Leitura consolidada para o painel
+
+A situação dessas duas frentes deve ser exibida como **trabalho documental avançado, ainda não integrado e sem aprovação metodológica final**. A mergeabilidade informada pelo GitHub não significa aprovação, integração ou autorização para mesclar. O próximo critério verificável é obter revisão independente documentada e CI correspondente ao HEAD final de cada PR, antes de qualquer proposta de integração.
+
 ## Defeito de apresentação identificado no painel
 
 O bloco projectClosure em index.html está explicitamente datado de 20/12/2026 e corretamente se descreve como retrato histórico. Entretanto, as seis linhas são o resumo de frentes prioritárias, não um registro exaustivo nem um estado reconciliado com os trabalhos posteriores.
