@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
-const { REQUIRED_HEADERS, parseM49Csv, buildStagingDocument, isIsoDate } = require("../scripts/import-m49-overview");
+const { REQUIRED_HEADERS, parseCsv, parseM49Csv, buildStagingDocument, isIsoDate } = require("../scripts/import-m49-overview");
 
 function csvRow(values, delimiter = ",") {
   return values.map(value => {
@@ -24,6 +24,17 @@ function fixtureRows(delimiter = ",") {
   ];
   return [csvRow(REQUIRED_HEADERS, delimiter), csvRow(first, delimiter), csvRow(second, delimiter)].join("\r\n");
 }
+
+test("parser CSV preserva delimitadores, quebras de linha e aspas escapadas em campos citados", () => {
+  const parsed = parseCsv('"Nome, alternativo","Linha 1\r\nLinha 2","Texto ""citado"""', ",");
+  assert.deepEqual(parsed, [["Nome, alternativo", "Linha 1\r\nLinha 2", 'Texto "citado"']]);
+});
+
+test("parser CSV rejeita aspas em campos não citados e texto após aspas de fechamento", () => {
+  assert.throws(() => parseCsv('campo"quebrado,valor', ","), /aspas em campo não delimitado/);
+  assert.throws(() => parseCsv('"campo"texto,valor', ","), /caractere após aspas de fechamento/);
+  assert.throws(() => parseCsv('"campo sem fechamento,valor', ","), /termina dentro de um campo entre aspas/);
+});
 
 test("importa staging M49 mantendo códigos como texto e zeros à esquerda", () => {
   const csv = fixtureRows();
