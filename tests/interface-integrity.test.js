@@ -107,9 +107,9 @@ test("o GENIALIDADE ICEH mantém cinco abas e a auditoria como janela secundári
 });
 
 test("o quadro de pendências identifica a data-base histórica e não promete status em tempo real", () => {
-  const closure = html.match(/<section\\b[^>]*id=["']projectClosure["'][\\s\\S]*?<\\/section>/);
+  const closure = html.match(/<section\b[^>]*id=["']projectClosure["'][\s\S]*?<\/section>/);
   assert.ok(closure, "o quadro resumido de pendências deve existir");
-  assert.match(closure[0], /Data-base:\\s*<strong>20\\/12\\/2026<\\/strong>/);
+  assert.match(closure[0], /Data-base:\s*<strong>20\/12\/2026<\/strong>/);
   assert.match(closure[0], /retrato histórico/);
   assert.match(closure[0], /não um status em tempo real/);
   assert.match(closure[0], /não devem ser tratadas isoladamente como situação atual/);
