@@ -8,6 +8,8 @@ const registry = JSON.parse(fs.readFileSync(path.join(root, "data/module-archite
 const schema = JSON.parse(fs.readFileSync(path.join(root, "schemas/module-architecture-registry.schema.json"), "utf8"));
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const dimensions = JSON.parse(fs.readFileSync(path.join(root, "data/development-dimensions.json"), "utf8"));
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 
 test("registro arquitetural mantém um produto integrado e as cinco abas oficiais", () => {
   assert.equal(registry.status, "proposed_not_validated");
@@ -67,4 +69,16 @@ test("registro e schema proíbem campos não previstos e separam estados de exec
   assert.ok(registry.shared_record_contract.includes("estado_de_cobertura"));
   assert.ok(registry.shared_record_contract.includes("estado_de_validacao"));
   assert.ok(registry.rules.some(rule => rule.includes("Ausência") && rule.includes("zero")));
+});
+
+test("build web publica e o cache offline preserva o registro arquitetural e suas dimensões", () => {
+  const build = packageJson.scripts["build:web"];
+  assert.ok(build.includes("www/data"));
+  assert.ok(build.includes("data/module-architecture-registry.json"));
+  assert.ok(build.includes("data/development-dimensions.json"));
+  assert.ok(build.includes("schemas/module-architecture-registry.schema.json"));
+  for (const file of ["./data/module-architecture-registry.json","./data/development-dimensions.json","./schemas/module-architecture-registry.schema.json"]) {
+    assert.ok(serviceWorker.includes(file), "arquivo não está no cache offline: " + file);
+  }
+  assert.match(serviceWorker, /genialidade-app-shell-v52/);
 });
