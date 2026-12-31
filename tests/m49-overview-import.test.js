@@ -83,6 +83,17 @@ test("snapshot registra proveniência, hash e bloqueia vinculação canônica au
   assert.equal(document.source.url, "https://unstats.un.org/unsd/methodology/m49/overview/");
 });
 
+test("declara que o CSV M49 é fornecido pelo operador e não uma captura automática", () => {
+  const csv = fixtureRows();
+  const document = buildStagingDocument(Buffer.from(csv, "utf8"), csv, "2026-12-31");
+  assert.equal(document.source.access_method, "operator_supplied_csv_export");
+  assert.match(document.source.acquisition_note, /does not fetch the live page/);
+  assert.match(document.source.acquisition_note, /retain the exact source artifact/);
+  assert.equal(document.staging_status, "PENDING_REVIEW");
+  assert.equal(document.canonical_registry_updated, false);
+  assert.equal(document.records[0].canonical_entity_id, null);
+});
+
 test("datas ISO são verificadas pelo calendário, não só pelo formato", () => {
   assert.equal(isIsoDate("2024-02-29"), true);
   assert.equal(isIsoDate("2025-02-29"), false);
