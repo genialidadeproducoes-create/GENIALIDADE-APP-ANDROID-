@@ -8,7 +8,9 @@ const { REQUIRED_HEADERS, parseM49Csv, buildStagingDocument, isIsoDate } = requi
 function csvRow(values, delimiter = ",") {
   return values.map(value => {
     const text = String(value ?? "");
-    return /["\r\n,;]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    const mustQuote = text.includes('"') || text.includes("\\r") ||
+      text.includes("\\n") || text.includes(delimiter);
+    return mustQuote ? '"' + text.replace(/"/g, '""') + '"' : text;
   }).join(delimiter);
 }
 
