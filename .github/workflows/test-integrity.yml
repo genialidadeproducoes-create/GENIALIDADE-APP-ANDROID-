@@ -1,7 +1,7 @@
 name: Testes de integridade do aplicativo
 on:
   push:
-    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, docs/separate-development-classifications-from-m49-2026-12-31]
     paths:
       - "*.js"
       - "index.html"
