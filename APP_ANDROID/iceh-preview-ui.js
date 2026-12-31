@@ -204,6 +204,17 @@ async function preparePreviewFromText(rawOutputText,reportText,reconciliationTex
   );
   // Pass exact File.text() bytes to the adapter; never reserialize the parsed object.
   const built=adapterAPI.buildEnvelopeFromExtractor(extraction,report,rawOutputText);
+  // Bind the upstream reproducibility report to the exact JSON bytes selected by the reviewer.
+  // Semantically equivalent JSON with changed whitespace or line endings is still a different artifact.
+  const observedOutputHash=adapterAPI.sha256Hex(rawOutputText);
+  if(report.output_sha256!==observedOutputHash || report.repeat_output_sha256!==observedOutputHash) {
+    const diagnostic={code:"EXTRACTOR_OUTPUT_BYTES_NOT_VERIFIED",
+      detail:{observed_sha256:observedOutputHash,reported_sha256:report.output_sha256??null,
+        repeat_sha256:report.repeat_output_sha256??null}};
+    built.mappingDiagnostics.push(diagnostic);
+    const bridgeDiagnostics=built.envelope.sources?.[0]?.rawExtraction?.adapterBridge?.mappingDiagnostics;
+    if(Array.isArray(bridgeDiagnostics)) bridgeDiagnostics.push(diagnostic);
+  }
   const contractValidation=validatorAPI.validateInterchangePreviewV2(built.envelope);
   const plan=adapterAPI.buildLosslessImportPreview(built.envelope);
   const reviewReady=contractValidation.valid===true &&
