@@ -151,6 +151,28 @@ Referência primária: Laeven e Valencia, IMF Working Paper 2026/094, Tabelas A1
 - O múltiplo da South Sea Company deve continuar como relação reportada, sem conversão para riqueza líquida ou prejuízo agregado.
 - Os dados do Pânico de 1893 devem permanecer como estimativas citadas; os limites inferior e superior da faixa de desemprego não são observações pontuais independentes.
 
+### Distinção obrigatória entre classe legada, operação, natureza da fonte e extração
+
+A coluna `Classe atual` da matriz reproduz a classificação já existente no inventário (`observado`, `estimativa` ou `derivado`). Ela é preservada para rastreabilidade histórica, mas **não deve ser interpretada isoladamente** como descrição completa da origem estatística ou do procedimento de obtenção do número.
+
+Na revisão metodológica, registrar separadamente quatro perguntas:
+
+1. **Classe legada:** qual rótulo já consta no inventário, sem reinterpretá-lo automaticamente.
+2. **Operação ICEH:** o projeto transcreveu o número, executou cálculo próprio ou ainda não conseguiu determinar a operação.
+3. **Natureza declarada pela fonte:** a publicação apresenta medição/registro, cálculo dos autores, estimativa/modelo, proxy ou não esclarece o método.
+4. **Extração no ICEH:** o valor foi lido diretamente de tabela/base, obtido por transformação documentada, aproximado de gráfico/resumo editorial ou permanece sem resolução.
+
+Aplicação orientadora, sem reclassificar fichas nesta etapa:
+
+- **OCDE:** “leitura gráfica aproximada” descreve a extração ICEH; não prova que a estatística original seja estimativa/modelo. Nas Figuras 3.5, 3.6 e 3.14, as notas identificam cálculos da OCDE baseados em Contas Nacionais ou EU-SILC, conforme cada figura.
+- **FMI, Tabela A2:** a presença do valor na tabela permite rastrear a transcrição, enquanto a publicação atribui cálculos aos autores. Não inferir, sem documentação adicional, que o período do episódio seja período de desembolso ou que o valor seja uma série anual.
+- **Cambridge:** o múltiplo oito vezes está confirmado no resumo editorial do capítulo, mas não há série tabular nem método reproduzível no resumo. A extração a partir do resumo deve ser distinguida da natureza da evidência histórica subjacente.
+- **Federal Reserve History:** a faixa de desemprego é apresentada por uma síntese institucional secundária. Os limites 17% e 19% representam uma única faixa citada; a página não informa a janela exata de medição. Não atribuir a faixa a uma fonte primária específica sem conferir diretamente a referência subjacente.
+
+**Regra de não inferência:** não converter a classe legada em uma das quatro dimensões acima por simples equivalência de palavras. Quando a cadeia documental não permitir a decisão, registrar “não esclarecido” ou “pendente”, em vez de preencher por suposição.
+
+Esta seção é uma regra de auditoria documental. Não altera o esquema de dados, os campos das fichas, os valores, períodos, classes legadas, fórmulas ou pesos. A adoção de novos campos ou a migração de classificações exige proposta separada, evidência e aprovação metodológica.
+
 ## 5. Estado e salvaguardas
 
 - Nenhum dos 77 acréscimos é aprovado por esta matriz.
