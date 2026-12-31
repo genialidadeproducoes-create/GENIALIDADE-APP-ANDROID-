@@ -253,10 +253,13 @@ test("registro geográfico mantém proveniência mínima, IDs únicos e estado d
     assert.ok(source.dataset.trim().length > 0);
     assert.match(source.url, /^https:\/\//);
     assert.ok(Array.isArray(source.authority_scope) && source.authority_scope.length > 0);
+    assert.ok(source.authority_scope.every(item => typeof item === "string" && item.trim().length > 0), source.source_id + " possui escopo de autoridade vazio ou inválido");
     assert.ok(Array.isArray(source.not_authoritative_for) && source.not_authoritative_for.length > 0);
+    assert.ok(source.not_authoritative_for.every(item => typeof item === "string" && item.trim().length > 0), source.source_id + " possui limite de autoridade vazio ou inválido");
     assert.equal(typeof source.interpretation_note, "string");
     assert.ok(source.interpretation_note.trim().length > 0);
-    assert.match(source.accessed_on, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(source.accessed_on, /^\\d{4}-\\d{2}-\\d{2}$/);
+    assert.equal(new Date(source.accessed_on + "T00:00:00.000Z").toISOString().slice(0, 10), source.accessed_on, source.source_id + " possui data de acesso impossível");
     assert.equal(source.data_imported, false, source.source_id + " não pode ser marcado como importado sem dados reconciliados");
   }
 });
