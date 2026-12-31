@@ -183,6 +183,14 @@ Os 23 períodos cadastrados foram conferidos contra as notas da Figura 3.4. As e
 
 A descrição comum de limitações nos 23 registros omite dois países da lista da nota da fonte cujo dado rotulado como 2007 refere-se a 2008: **México e Nova Zelândia**. A nota original da figura também inclui Israel, que não está entre estes 23 registros. A correção deve ser feita em etapa própria de metadados, sem tocar nos valores, períodos, fórmula, pesos ou pontuação. Portanto, os valores e janelas passaram na comparação; a descrição comum de limitações permanece **pendente de ajuste textual**.
 
+### Proposta de correção textual — Figura 3.4 (sem alteração do catálogo)
+
+Texto de limitação proposto para a revisão dos metadados dos registros desta figura:
+
+> A nota da Figura 3.4 informa que os dados rotulados como 2007 para México e Nova Zelândia referem-se a 2008. A mesma nota também identifica Israel, que não integra os 23 registros desta matriz. Essa observação afeta a interpretação do ano inicial apresentado e não altera os valores extraídos nem autoriza substituir os períodos registrados sem nova conferência individual.
+
+**Escopo direto nesta matriz:** registro 2 (Nova Zelândia) e registro 4 (México). Israel deve constar apenas na explicação da nota da fonte, não como registro ICEH adicional. A redação é uma proposta para revisão textual; não foi aplicada ao catálogo.js, não altera período, valor, classificação ou pontuação e ainda requer aprovação independente.
+
 ### Limite de interpretação
 
 A Figura 3.4 compara variações de pobreza relativa e pobreza ancorada; não mede diretamente o número de pessoas pobres, o custo fiscal, o valor monetário da perda ou o efeito causal isolado da crise. O relatório descreve resultados de bem-estar no contexto da crise, mas não atribui cada variação exclusivamente à crise. Não converter estes valores em custos ou pontuações ICEH sem regra metodológica independente aprovada.
