@@ -577,3 +577,21 @@ test("build integrado expõe auditoria documental sem promover evidência a scor
  assert.equal(result.evidenceMetadata.pendingCount,0);
  assert.equal(result.iceh.score,null);
 });
+
+
+test("auditoria de evidências: registros sem ID próprio são pendências, sem gerar identificadores",()=>{
+ const evidences=[
+  {id:"ev-valid",author:"Instituição",url:"https://example.org/valid"},
+  {author:"Documento legado",url:"https://example.org/legacy"},
+  {id:"   ",author:"Documento sem ID",url:"https://example.org/no-id"}
+ ];
+ const audit=require("../project-integration.js").auditEvidenceReferences([],evidences,[]);
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.deepEqual(audit.invalidEvidenceIds,[1,2]);
+ assert.equal(audit.invalidEvidenceIdCount,2);
+ assert.deepEqual(audit.issues.map(item=>item.reason),[
+  "ID_EVIDENCIA_AUSENTE","ID_EVIDENCIA_AUSENTE"
+ ]);
+ assert.equal(evidences[1].id,undefined);
+ assert.equal(evidences[2].id,"   ");
+});
