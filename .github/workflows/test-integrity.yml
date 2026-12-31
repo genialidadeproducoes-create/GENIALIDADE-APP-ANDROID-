@@ -1,7 +1,7 @@
 name: Testes de integridade do aplicativo
 on:
   push:
-    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, feat/module-architecture-catalog-ui-2026-12-31]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, feat/module-architecture-catalog-ui-2026-12-31, fix/architecture-registry-schema-contract-2026-12-31]
     paths:
       - "*.js"
       - "index.html"

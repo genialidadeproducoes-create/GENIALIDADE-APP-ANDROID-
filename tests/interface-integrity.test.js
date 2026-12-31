@@ -383,3 +383,51 @@ test("o catálogo histórico apresenta resultados em lotes sem limitar os filtro
   assert.match(appSource,/visibleLimit=PAGE_SIZE/);
   assert.match(appSource,/EVENT_CATALOG\.filter/);
 });
+
+
+
+test("a tela de arquitetura espelha todos os módulos do registro versionado sem omissões ou duplicações", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(root, "data/module-architecture-registry.json"), "utf8"));
+  const ids = [...html.matchAll(/data-module-id="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(ids, registry.modules.map(module => module.id),
+    "a ordem e a lista de módulos da interface devem acompanhar o registro");
+  for (const module of registry.modules) {
+    const marker = 'data-module-id="' + module.id + '"';
+    const position = html.indexOf(marker);
+    assert.ok(position >= 0, "cartão ausente: " + module.id);
+    const cardStart = html.lastIndexOf("<article", position);
+    const cardEnd = html.indexOf("</article>", position);
+    const card = html.slice(cardStart, cardEnd);
+    assert.ok(card.includes("<h3>" + module.name + "</h3>"), "nome divergente: " + module.id);
+    assert.ok(card.includes(module.scope), "escopo divergente: " + module.id);
+    for (const field of ["implementation_status","methodology_status","data_status","calculation_status","weight_status","notes"]) {
+      assert.ok(module[field], "registro sem " + field + ": " + module.id);
+    }
+  }
+});
+
+test("as oito dimensões exibidas correspondem ao cadastro versionado de dimensões", () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, "data/development-dimensions.json"), "utf8"));
+  const ids = [...html.matchAll(/data-dimension-id="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(ids, catalog.dimensions.map(dimension => dimension.code));
+  for (const dimension of catalog.dimensions) {
+    const marker = 'data-dimension-id="' + dimension.code + '"';
+    const position = html.indexOf(marker);
+    assert.ok(position >= 0, "dimensão ausente: " + dimension.code);
+    const cardStart = html.lastIndexOf("<article", position);
+    const cardEnd = html.indexOf("</article>", position);
+    const card = html.slice(cardStart, cardEnd);
+    assert.ok(card.includes("<h3>" + dimension.name + "</h3>"), "nome divergente: " + dimension.code);
+    for (const concept of dimension.indicator_concepts) {
+      assert.ok(card.includes(concept), "conceito ausente em " + dimension.code + ": " + concept);
+    }
+  }
+});
+
+test("o build web distribui os registros versionados usados pela tela de arquitetura", () => {
+  const build = packageJson.scripts["build:web"];
+  for (const file of ["data/module-architecture-registry.json","data/development-dimensions.json","data/future-index-methodology-framework.json","schemas/module-architecture-registry.schema.json","schemas/future-index-methodology-framework.schema.json"]) {
+    assert.ok(build.includes(file), "arquivo da arquitetura ausente do build web: " + file);
+    assert.ok(fs.existsSync(path.join(root, file)), "arquivo da arquitetura ausente no repositório: " + file);
+  }
+});
