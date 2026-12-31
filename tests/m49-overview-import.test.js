@@ -153,3 +153,16 @@ test("marcadores M49 em branco permanecem desconhecidos, nunca são convertidos 
   assert.equal(document.summary.lldc_count, 0);
   assert.equal(document.summary.sids_count, 1);
 });
+
+
+test("rejeita cabeçalhos duplicados após normalização, evitando leitura ambígua de colunas", () => {
+  const headers = REQUIRED_HEADERS.slice();
+  headers[1] = "Global-Name";
+  const duplicateHeaderCsv = [
+    csvRow(headers),
+    csvRow([
+      "001","World","002","Africa","015","Northern Africa","","","Algeria","012","DZ","DZA","","",""
+    ])
+  ].join("\\r\\n");
+  assert.throws(() => parseM49Csv(duplicateHeaderCsv), /cabeçalho duplicado/);
+});
