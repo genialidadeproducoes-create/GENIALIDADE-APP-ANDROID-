@@ -96,3 +96,12 @@ test("schema exige rótulo e significado em cada estado do ciclo de vida", () =>
   delete missing.state_model[0].meaning;
   assert.equal(validateRegistry(missing), false);
 });
+
+test("schema rejeita individualmente a ausência de cada campo obrigatório do módulo", () => {
+  const required = ["id","name","type","scope","implementation_status","methodology_status","data_status","calculation_status","weight_status","notes"];
+  for (const field of required) {
+    const invalid = clone(registry);
+    delete invalid.modules[0][field];
+    assert.equal(validateRegistry(invalid), false, "campo aceito sem obrigatoriedade: " + field);
+  }
+});
