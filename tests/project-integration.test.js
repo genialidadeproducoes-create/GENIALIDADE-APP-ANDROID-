@@ -526,13 +526,13 @@ test("auditoria documental: metadados completos e URL HTTP(S) válida são conta
 
 test("auditoria documental: campos ausentes e URL inválida permanecem pendentes",()=>{
  const audit=require("../project-integration.js").auditEvidenceMetadata([
-  {id:"ev-incomplete",title:"Documento",author:"Instituição",period:"",url:"javascript:alert(1)",notes:""}
+  {id:"ev-incomplete",title:"Documento",kind:"Fonte primária",author:"Instituição",period:"",url:"javascript:alert(1)",notes:""}
  ]);
  assert.equal(audit.status,"PENDENTE_METADADOS_DOCUMENTAIS");
  assert.equal(audit.completeCount,0);
  assert.equal(audit.incompleteCount,1);
  assert.equal(audit.validUrlCount,0);
- assert.deepEqual(audit.issues[0].missingFields,["period","url","notes"]);
+ assert.deepEqual(audit.issues[0].missingFields,["period","url"]);
 });
 
 test("auditoria documental: tipo genérico não é confundido com fonte classificada",()=>{
@@ -550,5 +550,15 @@ test("auditoria documental: coleção vazia não inventa documentos nem pendênc
  assert.equal(audit.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
  assert.equal(audit.recordCount,0);
  assert.equal(audit.completeCount,0);
+ assert.equal(audit.issues.length,0);
+});
+
+
+test("auditoria documental: respeita os quatro campos da ficha de qualidade existente",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-legacy",kind:"Fonte secundária",author:"Instituição",period:"2020",url:"https://example.org/source"}
+ ]);
+ assert.equal(audit.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(audit.completeCount,1);
  assert.equal(audit.issues.length,0);
 });
