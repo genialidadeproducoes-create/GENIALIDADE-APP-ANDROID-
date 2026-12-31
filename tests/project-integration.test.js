@@ -510,3 +510,45 @@ test("auditoria de evidências: divergência de acontecimento entre registro e f
  assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
  assert.equal(audit.issues[0].reason,"EVENTO_DA_EVIDENCIA_DIVERGENTE");
 });
+
+
+test("auditoria documental: metadados completos e URL HTTP(S) válida são contabilizados",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-complete",title:"Relatório oficial",author:"Instituição",period:"2022",url:"https://example.org/report",notes:"Tabela 2",kind:"Fonte primária"}
+ ]);
+ assert.equal(audit.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(audit.recordCount,1);
+ assert.equal(audit.completeCount,1);
+ assert.equal(audit.incompleteCount,0);
+ assert.equal(audit.validUrlCount,1);
+ assert.equal(audit.issues.length,0);
+});
+
+test("auditoria documental: campos ausentes e URL inválida permanecem pendentes",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-incomplete",title:"Documento",author:"Instituição",period:"",url:"javascript:alert(1)",notes:""}
+ ]);
+ assert.equal(audit.status,"PENDENTE_METADADOS_DOCUMENTAIS");
+ assert.equal(audit.completeCount,0);
+ assert.equal(audit.incompleteCount,1);
+ assert.equal(audit.validUrlCount,0);
+ assert.deepEqual(audit.issues[0].missingFields,["period","url","notes"]);
+});
+
+test("auditoria documental: tipo genérico não é confundido com fonte classificada",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-generic",title:"Documento",author:"Instituição",period:"2022",url:"https://example.org/doc",notes:"Observação",kind:"Registro / evidência"}
+ ]);
+ assert.equal(audit.status,"PENDENTE_METADADOS_DOCUMENTAIS");
+ assert.equal(audit.completeCount,1);
+ assert.equal(audit.incompleteCount,0);
+ assert.equal(audit.issues[0].reason,"TIPO_DOCUMENTAL_GENERICO_PENDENTE");
+});
+
+test("auditoria documental: coleção vazia não inventa documentos nem pendências",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([]);
+ assert.equal(audit.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(audit.recordCount,0);
+ assert.equal(audit.completeCount,0);
+ assert.equal(audit.issues.length,0);
+});
