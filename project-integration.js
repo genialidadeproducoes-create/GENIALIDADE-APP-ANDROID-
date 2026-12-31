@@ -176,7 +176,7 @@
   };
  }
  function auditEvidenceMetadata(evidences){
-  const requiredFields=["title","author","period","url","notes"];
+  const requiredFields=["kind","author","period","url"];
   const issues=[];
   let completeCount=0;
   let validUrlCount=0;
