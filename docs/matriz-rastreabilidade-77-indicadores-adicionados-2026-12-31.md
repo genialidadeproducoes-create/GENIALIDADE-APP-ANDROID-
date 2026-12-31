@@ -229,3 +229,21 @@ O Painel B mede a proporção da população que declara que os custos totais de
 Esses valores são respostas de percepção/autorrelato aproximadas do gráfico. Não são taxas de inadimplência, despejo, custo fiscal ou valor monetário do gasto habitacional. A evolução temporal não prova causalidade exclusiva da crise.
 
 **Estado desta subauditoria:** valores 16/16 conferidos; anos 16/16 conferidos; nenhuma divergência identificada. Validação independente final permanece pendente. Nenhum dado do catálogo foi alterado.
+
+
+## 9. Auditoria de fonte — OCDE, Figura 3.14 (5 registros)
+
+**Fonte primária conferida:** OECD (2013), *How’s Life? 2013: Measuring Well-being*, Capítulo 3, Figura 3.14, página impressa 87, DOI https://doi.org/10.1787/9789264201392-en. A figura mede o índice da porcentagem de pessoas que declaram estado de saúde ruim, com 2007 = 100, entre 2007 e 2011.
+
+### Resultado da comparação
+
+- Registros ICEH desta figura: **5** (França, Irlanda, Grécia, Itália e Portugal).
+- Valores finais cadastrados para 2011: **5/5 coincidem** com a série da figura.
+- As sequências anuais registradas no campo de método também coincidem com os pontos extraídos para os cinco países.
+- Período 2007–2011, base 2007=100, unidade índice e classificação estimativa/leitura gráfica são coerentes.
+
+### Limites de interpretação
+
+A variável é saúde ruim autorreferida, não diagnóstico clínico, incidência de doença, mortalidade ou medida direta de acesso a serviços. A fonte declara que os dados se baseiam em EU-SILC e cálculos da OCDE. O próprio texto do relatório ressalta que a evolução não pode ser generalizada para a OCDE como um todo e que a associação temporal não identifica causalidade exclusiva da crise.
+
+**Estado desta subauditoria:** valores 5/5 conferidos; sequências anuais 5/5 conferidas; períodos 5/5 conferidos; nenhuma divergência identificada. Validação independente final permanece pendente. Nenhum dado do catálogo foi alterado.
