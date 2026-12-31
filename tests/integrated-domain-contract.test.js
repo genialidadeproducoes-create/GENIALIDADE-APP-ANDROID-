@@ -161,3 +161,52 @@ test("painel ICEH expõe metadados inválidos e componentes sem entrada para rev
   assert.match(source, /audit\.missingComponents/);
   assert.match(source, /Campos pendentes por componente/);
 });
+
+test("contrato integrado de ponta a ponta: os módulos permanecem conectados e o ICEH não libera score prematuro", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const CausalRecordIntegrity = require("../causal-record.js");
+  const ImpactCostIntegrity = require("../impact-cost-integrity.js");
+  const snapshot = ProjectIntegration.build({
+    catalog: [],
+    events: [],
+    evidences: [],
+    causes: [],
+    impacts: [],
+    countryStudies: [],
+    icehContext: { selected: false },
+    master
+  }, {
+    calculator: { calculateChange },
+    impactIntegrity: ImpactCostIntegrity,
+    causalIntegrity: CausalRecordIntegrity,
+    icehIntegrity: ICEH
+  });
+
+  assert.equal(snapshot.status, "INTEGRACAO_COM_PENDENCIAS");
+  assert.equal(snapshot.calculator.status, "SEM_LINHA_BASE_EXPLICITA");
+  assert.equal(snapshot.causality.status, "PENDENTE_REVISAO");
+  assert.equal(snapshot.impacts.status, "PENDENTE_REVISAO");
+  assert.equal(snapshot.iceh.status, "PENDENTE_REGRAS_COMPONENTE");
+  assert.equal(snapshot.iceh.score, null);
+  assert.equal(snapshot.iceh.gatePreserved, true);
+  assert.equal(snapshot.panel.eventCount, 0);
+  assert.equal(snapshot.panel.evidenceCount, 0);
+});
+
+test("contrato integrado: linha de base zero gera variação absoluta, mas percentual indefinido", () => {
+  const change = calculateChange({
+    baseline: 0,
+    observed: 12,
+    unit: "unidades",
+    baselinePeriod: "2020",
+    observedPeriod: "2021",
+    source: "Fonte sintética de teste",
+    sourceUrl: "https://example.org/zero-baseline",
+    method: "Comparação direta em unidade comum",
+    limitations: "Cenário sintético; não representa observação histórica."
+  });
+
+  assert.equal(change.status, "CALCULADO");
+  assert.equal(change.absoluteChange, 12);
+  assert.equal(change.percentChange, null);
+});
