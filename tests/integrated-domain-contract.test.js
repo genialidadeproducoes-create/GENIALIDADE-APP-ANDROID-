@@ -238,3 +238,46 @@ test("contrato integrado: referência válida de evento permanece consistente", 
   assert.equal(audit.status, "REFERENCIAS_EVENTO_CONSISTENTES");
   assert.equal(audit.issues.length, 0);
 });
+
+
+test("contrato integrado: impacto pode referenciar evento do catálogo histórico", () => {
+  const result = build({
+    catalog: [{ id: "catalog-event-2008", title: "Crise histórica" }],
+    events: [],
+    impacts: [{ eventId: "catalog-event-2008" }],
+    causes: []
+  }, services);
+
+  assert.equal(result.eventReferences.status, "REFERENCIAS_EVENTO_CONSISTENTES");
+  assert.equal(result.eventReferences.eventCount, 0);
+  assert.equal(result.eventReferences.catalogEventCount, 1);
+  assert.equal(result.eventReferences.issues.length, 0);
+});
+
+test("contrato integrado: cadastro local prevalece sobre colisão no catálogo conforme o resolvedor do app", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEventReferences(
+    [{ id: "event-local" }],
+    [{ eventId: "event-local" }],
+    [],
+    [{ id: "event-local" }, { id: "event-local" }]
+  );
+
+  assert.equal(audit.status, "REFERENCIAS_EVENTO_CONSISTENTES");
+  assert.deepEqual(audit.duplicateEventIds, []);
+  assert.equal(audit.issues.length, 0);
+});
+
+test("contrato integrado: duplicidade no catálogo sem cadastro local permanece ambígua", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEventReferences(
+    [],
+    [{ eventId: "catalog-duplicate" }],
+    [],
+    [{ id: "catalog-duplicate" }, { id: "catalog-duplicate" }]
+  );
+
+  assert.equal(audit.status, "PENDENTE_REFERENCIAS_EVENTO");
+  assert.deepEqual(audit.duplicateEventIds, ["catalog-duplicate"]);
+  assert.equal(audit.issues[0].reason, "EVENTO_AMBIGUO");
+});
