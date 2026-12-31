@@ -1,0 +1,74 @@
+# Reconciliação do painel de pendências — 31/12/2026
+
+## Objetivo e limite
+
+Este documento propõe uma camada de reconciliação entre o quadro histórico de seis frentes exibido em Meu painel e as evidências técnicas produzidas depois da data-base de 20/12/2026.
+
+É um registro de governança e rastreabilidade. **Não altera** o catálogo de 90 fichas, os indicadores, valores, períodos, fontes primárias, fórmula ICEH, pesos, planilha original, scores, cadastro geográfico canônico ou produção. Não encerra automaticamente nenhuma pendência.
+
+## Regra de leitura
+
+- Entregável concluído não significa frente integrada concluída.
+- CI aprovado comprova somente os testes executados no commit e evento identificados; não aprova metodologia ou dados.
+- PR aberta/Draft representa trabalho proposto, não integrado à base.
+- Ausência de atualização não significa conclusão nem zero.
+- A data de revisão deste documento não transforma evidência antiga em estado atual; cada linha precisa de fonte, commit/PR, escopo e critério de encerramento.
+
+## Reconciliação das seis linhas históricas
+
+| ID | Linha exibida no painel em 20/12 | Evidência posterior identificada | Leitura segura para o painel | Critério para alterar o estado |
+|---|---|---|---|---|
+| PEND-001 | Autoridade da Versão-Mestre ICEH 1.0 | DOC-ICEH-005 permanece identificado como autoridade; a base documenta a fórmula e mantém o motor bloqueado enquanto regras individuais não forem reconciliadas. | Manter a conclusão histórica da adoção da autoridade, mas explicitar que isso não encerra regras dos componentes nem libera score. | Preservar a adoção documental e vincular as pendências técnicas remanescentes por componente. |
+| PEND-002 | Ucrânia 2022 | Há bloqueios documentais anteriormente registrados para U9/F4, U10 e U11; os materiais citados não autorizam completar séries ou pontuar. | Estado atual não confirmado nesta reconciliação; manter pendente até revisão individual dos bloqueios e evidências. | Para cada componente: fonte primária, período, unidade, transformação, memória de cálculo e revisão independente. |
+| PEND-003 | ICEH 2008 | Existe cobertura financeira bruta organizada para 2008, explicitamente separada de scores oficiais; o painel informa que não entra no cálculo. | Não confundir organização de observações com normalização, validação ou cálculo dos componentes F1–F6. | Reconciliar série, moeda, unidade, período, regra do componente e memória de cálculo; validação independente antes de qualquer score. |
+| PEND-004 | Calculadora C1–C8 | A base contém módulos e registros estruturados para causas, agentes, mecanismos, contrafactuais e fatores concorrentes; os próprios módulos indicam campos e vínculos ainda pendentes. | A existência do módulo/testes não comprova completude das investigações nem atribuição causal validada. | Evidência por registro, vínculo documental, agente conforme fonte, mecanismo, contrafactual, fatores concorrentes, método e revisão. |
+| PEND-005 | Dívida | A documentação histórica registra reconciliação de contratos, decisões, desembolsos, juros, amortizações e saldos por credor como trabalho necessário. | Não há base suficiente neste documento para declarar a frente concluída ou quantificar saldo consolidado. | Reconciliação por instrumento e credor, com moeda, datas, fluxo, saldo, fonte, regras de conversão e prevenção de dupla contagem. |
+| PEND-006 | Ciclo histórico 1982–2000 | Há materiais e revisões de indicadores históricos em PRs de documentação; períodos de crise e períodos de desembolso/recapitalização não podem ser tratados como equivalentes sem prova. | Manter revisão pendente; não propagar automaticamente janelas de crise como períodos de desembolso. | Validar país, instituição, instrumento, período de fluxo, unidade, fonte e transformação para cada ficha/indicador. |
+
+## Evidências de trabalho posterior — sem efeito automático de encerramento
+
+### PR #75 — nove metadados históricos do FMI
+
+[PR #75](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/75) mantém nove revisões de metadados em estado PENDING_REVIEW. A Tabela A2 do estudo do FMI informa valores de recapitalização bancária em percentual do PIB, mas não fornece datas/duração dos desembolsos nem série anual. As janelas da Tabela A1 são episódios de crise e não devem ser convertidas em períodos de desembolso. A divergência de período para Bélgica e Rússia permanece sem alteração do catálogo.
+
+### PR #77 — fontes e classificações geográficas
+
+[PR #77](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/77) separa M49, grupos de renda do Banco Mundial, IDH do PNUD e fontes UNESCO-UIS. O CI executado no commit fe95a6a31c601e0c3c8287010b552430c288162f passou, mas a captura oficial do CSV M49 e a reconciliação das entidades continuam necessárias. A aprovação do CI não equivale a importação ou validação geográfica.
+
+### PR #78 — rastreabilidade dos 77 indicadores adicionados
+
+[PR #78](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/78) permanece aberta e Draft. Os 77 registros continuam sujeitos a revisão individual. As 65 leituras de gráficos da OCDE foram comparadas com as figuras correspondentes, mas ainda aguardam revisão independente. Os oito registros do FMI, o registro Cambridge e os três registros associados ao Federal Reserve também não devem ser tratados como validação concluída. A correção de atribuição bibliográfica do Pânico de 1893 não altera valor ou período.
+
+### PR #79 — correção do gatilho de CI
+
+[PR #79](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/79) permanece aberta e Draft. As execuções de push e pull_request verificadas passaram no commit 1636a165c781ae4e67d3bec49a1cec59a704ee03. Enquanto a PR não for integrada à branch-base, isso não comprova que PRs destinadas à base recebam o gatilho corrigido.
+
+## Defeito de apresentação identificado no painel
+
+O bloco projectClosure em index.html está explicitamente datado de 20/12/2026 e corretamente se descreve como retrato histórico. Entretanto, as seis linhas são o resumo de frentes prioritárias, não um registro exaustivo nem um estado reconciliado com os trabalhos posteriores.
+
+**Proposta de melhoria de interface, ainda não implementada:** manter o quadro histórico intacto e acrescentar um segundo bloco, separado, denominado “Atualizações posteriores em reconciliação”, com data de corte, referência de evidência, estado de integração (PR aberta/Draft/mesclada), escopo coberto, pendência residual e próximo critério verificável. Não substituir o estado histórico por inferências.
+
+## Campos mínimos recomendados para cada atualização
+
+1. ID estável da pendência e frente relacionada.
+2. Estado histórico preservado e sua data-base.
+3. Estado de trabalho atual com vocabulário controlado: NAO_REVISADO, EM_REVISAO, BLOQUEADO_POR_FONTE, AGUARDANDO_REVISAO_INDEPENDENTE, PR_ABERTA_DRAFT, INTEGRADO_VERIFICADO ou CONCLUIDO_COM_CRITERIO.
+4. Evidência identificável: URL/arquivo, commit, PR, execução CI e escopo exato.
+5. Critério de encerramento e evidência ainda ausente.
+6. Responsável/revisor e data da revisão.
+7. Efeito autorizado: documentação, staging, catálogo, metodologia ou produção — com aprovação explícita quando aplicável.
+
+Os estados acima descrevem o fluxo de trabalho; não são pontuações e não devem alimentar a fórmula ICEH.
+
+## Critérios de aceitação desta reconciliação
+
+- O quadro de 20/12 permanece preservado como histórico.
+- Nenhuma PR aberta/Draft é apresentada como integrada.
+- Nenhum CI é apresentado como validação metodológica.
+- Nenhum dado ausente é convertido em zero ou estimativa.
+- Nenhum período de crise é tratado como período de desembolso sem fonte.
+- O ICEH continua sem score final até evidência, regras individuais e revisão independente.
+- Nenhuma alteração de catálogo, pesos, fórmula, planilha original, scores ou produção é autorizada por este documento.
+
+**Estado deste documento:** proposta documental para revisão; não implementada no painel e não constitui encerramento de pendências.
