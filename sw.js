@@ -1,4 +1,5 @@
-const CACHE="genialidade-app-shell-v52";
+const CACHE="genialidade-app-shell-v53";
+const CACHE_PREFIX="genialidade-app-shell-";
 const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./dimension-status.js","./consequence-calculator.js","./causal-record.js","./impact-cost-integrity.js","./iceh-integrity.js","./event-reference.js","./diagnostics.js","./project-integration.js","./catalogo.js","./APP_ANDROID/interchange-preview-v2.js","./APP_ANDROID/import-adapter-v2.js","./APP_ANDROID/iceh-preview-ui.js","./manifest.webmanifest","./pwa-install.js","./icon.svg","./icon-192.svg","./icon-512.webp"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -7,7 +8,7 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
  const keys=await caches.keys();
- await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));
+ await Promise.all(keys.filter(key=>key.startsWith(CACHE_PREFIX)&&key!==CACHE).map(key=>caches.delete(key)));
  await self.clients.claim();
 })()));
 self.addEventListener("fetch",event=>{
