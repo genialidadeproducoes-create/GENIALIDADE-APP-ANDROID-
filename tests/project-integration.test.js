@@ -615,3 +615,20 @@ test("ICEH rejeita ID de evidência vazio ou ausente antes de formar componente"
   "ID_EVIDENCIA_AUSENTE","ID_EVIDENCIA_AUSENTE"
  ]);
 });
+
+
+test("build integrado audita referências de icehComponents além das candidaturas e fichas",()=>{
+ const result=build({
+  evidences:[{id:"ev-present"}],
+  icehComponents:{
+   R1:{evidenceId:"ev-missing"},
+   R2:{value:10}
+  },
+  icehContext:{selected:false}
+ },services);
+ assert.equal(result.evidenceReferences.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.deepEqual(result.evidenceReferences.issues.map(item=>item.reason),[
+  "EVIDENCIA_INEXISTENTE","EVIDENCE_ID_AUSENTE"
+ ]);
+ assert.equal(result.iceh.score,null);
+});
