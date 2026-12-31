@@ -59,7 +59,7 @@ test("schema do framework bloqueia famílias candidatas duplicadas", () => {
   assert.equal(validateFramework(invalid), false);
 });
 
-test("schema do framework impede seleção ou pesos sem aprovação completa", () => {
+test("schema do framework impede aprovação parcial e aceita registro completo coerente", () => {
   const selectedWithoutApproval = clone(framework);
   selectedWithoutApproval.decision_state.selected_family = "equal_reference";
   assert.equal(validateFramework(selectedWithoutApproval), false);
