@@ -42,3 +42,22 @@ Reutilizar o padrão de instalação web/PWA observado no GENIALIDADE-PRATA, man
 - Separadamente, continuar os testes Android 13/Capacitor e a trilha de APK Release assinada.
 
 Cada cenário deve ser registrado como aprovado, reprovado, bloqueado ou não executado. Não executado não é aprovado.
+
+## Matriz de validação
+
+| Verificação | Estado |
+|---|---|
+| Contrato do manifesto e identidade ICEH | Coberto por teste automatizado; CI final pendente |
+| Fallback de instrução manual | Coberto por simulação automatizada; CI final pendente |
+| Prompt nativo e resposta de aceite | Coberto por simulação automatizada; CI final pendente |
+| Evento de instalação concluída | Coberto por simulação automatizada; CI final pendente |
+| Isolamento dos caches de outros aplicativos | Coberto por teste de contrato; CI final pendente |
+| Build web e integridade dos ativos | CI final pendente |
+| Preview HTTPS publicado | Não executado |
+| Instalação em Android 13 físico | Não executado |
+| Navegação nas cinco abas após instalar | Não executado |
+| Persistência após reinício | Não executado |
+| Funcionamento offline em modo instalado | Não executado |
+| Atualização do cache sem perda de dados | Não executado |
+
+Nenhum item marcado como “não executado” deve ser interpretado como aprovado.
