@@ -293,7 +293,8 @@ async function main() {
     const screens = await online.evaluate(screenExpression);
     if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Falha na navegação/telas: ' + JSON.stringify(screens));
     record('navegacao-telas-online', 'APROVADO', screens);
-    record('captura-tela-online', onlineScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', onlineScreen);
+    const android13OnlineScreen = await captureScreen('android13-online-screen');
+    record('captura-tela-online', android13OnlineScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', android13OnlineScreen);
     const written = await online.evaluate(writeStorageExpression(marker));
     record('persistencia-gravacao-online', 'APROVADO', written);
     const beforeRestart = await online.evaluate(persistenceExpression(marker));
@@ -315,8 +316,8 @@ async function main() {
     if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Telas/abas falharam após reinício: ' + JSON.stringify(screens));
     record('persistencia-apos-reinicio', 'APROVADO', persisted);
     record('navegacao-apos-reinicio', 'APROVADO', screens);
-    record('captura-tela-apos-reinicio', relaunchedScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', relaunchedScreen);
     const android13RelaunchScreen = await captureScreen('android13-relaunch-screen');
+    record('captura-tela-apos-reinicio', android13RelaunchScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', android13RelaunchScreen);
   } finally { try { relaunched.ws.close(); } catch {} }
 
   saveCheckpoint('preparando-validacao-offline');
@@ -336,8 +337,8 @@ async function main() {
     if (screens.missing.length || screens.missingRequired.length) throw new Error('Navegação sem rede falhou: ' + JSON.stringify(screens));
     record('abertura-offline-e-dados-preservados', 'APROVADO', persisted);
     record('navegacao-offline', 'APROVADO', screens);
-    record('captura-tela-offline', offlineScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', offlineScreen);
     const android13OfflineScreen = await captureScreen('android13-offline-screen');
+    record('captura-tela-offline', android13OfflineScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', android13OfflineScreen);
   } finally { try { offline.ws.close(); } catch {} }
 
   report.conclusion = 'SUCCESS';
