@@ -173,7 +173,7 @@ Referência primária: Laeven e Valencia, IMF Working Paper 2026/094, Tabelas A1
 - Valores comparados com a coluna de barras azuis (“Poverty threshold anchored in 2005”): **23/23 coincidem** com as leituras aproximadas apresentadas na extração textual da figura.
 - Não foi identificada divergência numérica nesta conferência.
 - A unidade “p.p.” e a interpretação como variação da pobreza ancorada em 2005 estão consistentes com a legenda e a descrição da figura.
-- Os valores continuam classificados como estimativas, corretamente, pois são leituras aproximadas de barras, não valores de tabela estruturada.
+- A leitura dos valores pelo ICEH é aproximada, por ter sido extraída de barras, e não de uma tabela estruturada. Isso descreve o **método de extração do projeto**, não determina se a estatística subjacente da OCDE é estimada, modelada ou observada; essa natureza deve ser classificada separadamente conforme a documentação da fonte.
 
 ### Janelas temporais
 
@@ -209,8 +209,8 @@ A Figura 3.4 compara variações de pobreza relativa e pobreza ancorada; não me
 - Registros ICEH desta figura: **21**.
 - Valores comparados com as séries do gráfico: **21/21 coincidem** com as leituras aproximadas apresentadas na extração textual da fonte.
 - Cobertura verificada: patrimônio financeiro líquido das famílias (Estados Unidos e Japão) e patrimônio habitacional (Estados Unidos, Reino Unido, Países Baixos e Japão), nos anos em que a figura efetivamente apresenta pontos.
-- Os valores estão classificados como estimativas/leitura aproximada, de forma coerente com a extração gráfica.
-- Para esta subauditoria específica da Figura 3.5, os 21 anos-registro correspondem aos pontos efetivamente apresentados no gráfico. A ausência de pontos do Japão para patrimônio habitacional em 2010–2011 e patrimônio financeiro em 2011 não foi preenchida com zero ou valor imputado. Esta conclusão limita-se à Figura 3.5 e não substitui nem amplia a auditoria temporal da Figura 3.4, cuja divergência da Áustria (registro 54) permanece pendente conforme a seção 13.
+- A extração ICEH é uma leitura gráfica aproximada. Essa característica não autoriza classificar automaticamente a série estatística subjacente como estimativa/modelo; natureza da fonte e método de extração são dimensões distintas.
+- Para esta subauditoria específica da Figura 3.5, os 21 anos-registro correspondem aos pontos efetivamente apresentados no gráfico. A ausência de pontos do Japão para patrimônio habitacional em 2010–2011 e patrimônio financeiro em 2011 não foi preenchida com zero ou valor imputado. Esta conclusão limita-se à Figura 3.5. A retificação da Figura 3.4 está registrada na seção 13: a alegada divergência temporal da Áustria foi retirada, pois a nota da OCDE não inclui esse país no deslocamento 2007→2008.
 
 ### Unidades e limites de interpretação
 
@@ -230,7 +230,7 @@ O relatório destaca que as perdas de patrimônio financeiro foram heterogêneas
 - Registros ICEH desta figura: **16**.
 - Valores comparados com os pontos do Painel B: **16/16 coincidem** com a extração textual da fonte.
 - Anos: quatro observações anuais por país, 2007–2010, presentes nos 16 registros.
-- Unidade: percentual da população; classificação como estimativa/leitura aproximada está adequada.
+- Unidade: percentual da população. A extração ICEH é leitura aproximada dos pontos do gráfico; isso não define, por si só, a natureza estatística da série EU-SILC/cálculos OCDE.
 
 ### Semântica e não equivalência
 
@@ -250,7 +250,7 @@ Esses valores são respostas de percepção/autorrelato aproximadas do gráfico.
 - Registros ICEH desta figura: **5** (França, Irlanda, Grécia, Itália e Portugal).
 - Valores finais cadastrados para 2011: **5/5 coincidem** com a série da figura.
 - As sequências anuais registradas no campo de método também coincidem com os pontos extraídos para os cinco países.
-- Período 2007–2011, base 2007=100, unidade índice e classificação estimativa/leitura gráfica são coerentes.
+- Período 2007–2011, base 2007=100 e unidade índice são coerentes. A leitura gráfica aproximada descreve a extração ICEH; não deve ser confundida com a natureza da série estatística subjacente.
 
 ### Limites de interpretação
 
