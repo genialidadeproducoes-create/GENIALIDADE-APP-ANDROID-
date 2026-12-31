@@ -246,7 +246,8 @@ function buildStagingDocument(csvBuffer, csvText, accessedOn) {
     source: {
       source_ref: "SRC-UNSD-M49",
       url: SOURCE_URL,
-      access_method: "official_csv_export",
+      access_method: "operator_supplied_csv_export",
+      acquisition_note: "The importer does not fetch the live page or verify an official CSV endpoint. The operator must export or compile the submitted CSV from the official M49 table and retain the exact source artifact for review.",
       accessed_on: accessedOn,
       source_version: "Live overview export; no release/version field supplied with the CSV.",
       input_sha256: crypto.createHash("sha256").update(csvBuffer).digest("hex")
