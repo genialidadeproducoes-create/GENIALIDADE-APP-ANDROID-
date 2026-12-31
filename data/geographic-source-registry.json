@@ -99,7 +99,8 @@
         "soberania ou estatuto jurídico internacional de países, territórios, cidades ou áreas",
         "reconhecimento político internacional",
         "decisão jurídica final sobre delimitação de fronteiras ou disputas territoriais",
-        "estrutura administrativa acima do segundo nível subnacional ou cobertura de entidades não publicadas pelo programa"
+        "estrutura administrativa acima do segundo nível subnacional ou cobertura de entidades não publicadas pelo programa",
+        "delimitação jurídica final de fronteiras ou resolução de disputas territoriais"
       ],
       "interpretation_note": "O SALB compila informações fornecidas pelas autoridades nacionais de informação geoespacial, padroniza os dados e os disponibiliza após validação pela autoridade nacional competente. Na convenção SALB, nível 0 é o nível nacional e os níveis 1 e 2 são subnacionais. Disponibilidade, cobertura e histórico variam por país. A ausência de um registro no portal não prova inexistência da unidade. O aviso oficial do programa não expressa posição sobre status jurídico nem delimitação de fronteiras.",
       "accessed_on": "2026-12-31",
