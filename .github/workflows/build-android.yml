@@ -250,7 +250,7 @@ jobs:
           api-level: 33
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data -memory 4096
           disable-animations: true
           # Chromium recomenda uma imagem Google APIs para desenvolver/testar WebView.
           # A imagem AOSP anterior trazia WebView 101.0.4951.61; o renderer terminou em SIGTRAP
