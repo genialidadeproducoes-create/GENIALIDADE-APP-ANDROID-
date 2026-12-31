@@ -595,3 +595,23 @@ test("auditoria de evidências: registros sem ID próprio são pendências, sem 
  assert.equal(evidences[1].id,undefined);
  assert.equal(evidences[2].id,"   ");
 });
+
+
+test("ICEH rejeita ID de evidência vazio ou ausente antes de formar componente",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[
+  {icehComponent:"R3",value:10,unit:"índice",period:"2022",evidenceId:"   ",method:"Método",limitations:"Limite"},
+  {icehComponent:"F4",value:20,unit:"%",period:"2022",method:"Método",limitations:"Limite"}
+ ]}];
+ const evidences=[
+  {id:"   ",author:"Fonte sem ID",url:"https://example.org/blank",notes:"Limite"},
+  {id:"ev-valid",author:"Fonte válida",url:"https://example.org/valid",notes:"Limite"}
+ ];
+ const extracted=collectInTestContext(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("R3"),true);
+ assert.equal(extracted.missing.includes("F4"),true);
+ assert.deepEqual(extracted.rejected.map(item=>item.reason),[
+  "ID_EVIDENCIA_AUSENTE","ID_EVIDENCIA_AUSENTE"
+ ]);
+});
