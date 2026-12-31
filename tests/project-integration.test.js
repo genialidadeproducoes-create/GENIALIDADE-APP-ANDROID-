@@ -562,3 +562,18 @@ test("auditoria documental: respeita os quatro campos da ficha de qualidade exis
  assert.equal(audit.completeCount,1);
  assert.equal(audit.issues.length,0);
 });
+
+
+test("build integrado expõe auditoria documental sem promover evidência a score ICEH",()=>{
+ const result=build({
+  evidences:[{
+   id:"ev-panel",kind:"Fonte primária",author:"Instituição",period:"2021",
+   url:"https://example.org/panel",title:"Relatório",notes:"Tabela"
+  }],
+  icehContext:{selected:false}
+ },services);
+ assert.equal(result.evidenceMetadata.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(result.evidenceMetadata.completeCount,1);
+ assert.equal(result.evidenceMetadata.pendingCount,0);
+ assert.equal(result.iceh.score,null);
+});
