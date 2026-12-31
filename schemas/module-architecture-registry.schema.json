@@ -15,7 +15,9 @@
     "shared_record_contract",
     "state_model",
     "modules",
-    "rules"
+    "rules",
+    "future_index_methodology_framework_ref",
+    "future_index_methodology_framework_status"
   ],
   "properties": {
     "registry_id": {
@@ -193,6 +195,12 @@
         "type": "string",
         "minLength": 10
       }
+    },
+    "future_index_methodology_framework_ref": {
+      "const": "data/future-index-methodology-framework.json"
+    },
+    "future_index_methodology_framework_status": {
+      "const": "proposed_not_validated"
     }
   }
 }
