@@ -284,7 +284,8 @@
 
   const causes=list(data.causes);
   const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);
-  const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,data.icehCandidates);
+  const candidateComponentRecords=Object.entries(isObject(data.icehComponents)?data.icehComponents:{}).map(([component,record])=>isObject(record)?{...record,component}:record);
+  const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,[...list(data.icehCandidates),...candidateComponentRecords]);
   const evidenceMetadataAudit=auditEvidenceMetadata(data.evidences);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
