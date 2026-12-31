@@ -459,3 +459,54 @@ test("eventId explicitamente vazio ou nulo não ativa fallback por catalogId",()
   assert.equal(extracted.missing.includes("F1"),true);
  }
 });
+
+
+test("auditoria de evidências: confirma vínculos únicos entre ficha nacional, candidatura e registro documental",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [{eventId:"event-1",catalogId:"catalog-1",indicatorData:[
+   {icehComponent:"F1",evidenceId:"ev-1"}
+  ]}],
+  [{id:"ev-1",eventId:"event-1",catalogId:"catalog-1"},{id:"ev-unused"}],
+  [{eventId:"event-1",evidenceId:"ev-1"}]
+ );
+ assert.equal(audit.status,"REFERENCIAS_EVIDENCIA_CONSISTENTES");
+ assert.equal(audit.checkedReferenceCount,2);
+ assert.equal(audit.duplicateEvidenceIds.length,0);
+ assert.equal(audit.unreferencedEvidenceCount,1);
+ assert.equal(audit.issues.length,0);
+});
+
+test("auditoria de evidências: referências ausentes e inexistentes ficam pendentes sem apagar registros",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [{indicatorData:[{icehComponent:"R1"}]}],
+  [{id:"ev-available"}],
+  [{evidenceId:"ev-missing"}]
+ );
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.deepEqual(audit.issues.map(item=>item.reason),[
+  "EVIDENCE_ID_AUSENTE","EVIDENCIA_INEXISTENTE"
+ ]);
+ assert.equal(audit.evidenceCount,1);
+ assert.equal(audit.unreferencedEvidenceCount,1);
+});
+
+test("auditoria de evidências: IDs documentais duplicados não são escolhidos automaticamente",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [{indicatorData:[{icehComponent:"F2",evidenceId:"ev-duplicate"}]}],
+  [{id:"ev-duplicate"},{id:"ev-duplicate"}],
+  []
+ );
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.deepEqual(audit.duplicateEvidenceIds,["ev-duplicate"]);
+ assert.equal(audit.issues[0].reason,"EVIDENCIA_AMBIGUA");
+});
+
+test("auditoria de evidências: divergência de acontecimento entre registro e fonte é sinalizada",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [],
+  [{id:"ev-1",eventId:"event-source"}],
+  [{evidenceId:"ev-1",eventId:"event-record"}]
+ );
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.equal(audit.issues[0].reason,"EVENTO_DA_EVIDENCIA_DIVERGENTE");
+});
