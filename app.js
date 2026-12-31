@@ -288,14 +288,20 @@ function initCalculator(){
 }
 function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
 function preferredScrollBehavior(){return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth";}
-function activateView(viewId){
+let currentPrimaryViewId=document.querySelector('nav button[data-tab][aria-current="page"]')?.dataset.tab||"catalogo";
+function activateView(viewId,sourceViewId=null){
  const target=document.getElementById(viewId);
  if(!target||!target.classList.contains("view"))return;
+ const isPrimaryView=Boolean(document.querySelector('nav button[data-tab="'+viewId+'"]'));
+ if(isPrimaryView)currentPrimaryViewId=viewId;
+ else if(sourceViewId&&document.querySelector('nav button[data-tab="'+sourceViewId+'"]'))currentPrimaryViewId=sourceViewId;
  document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===target));
  document.querySelectorAll("nav button[data-tab]").forEach(button=>{
-  const isCurrent=button.dataset.tab===viewId;
-  button.classList.toggle("active",isCurrent);
-  if(isCurrent)button.setAttribute("aria-current","page");
+  const isCurrentPage=button.dataset.tab===viewId;
+  const isCurrentLocation=!isPrimaryView&&button.dataset.tab===currentPrimaryViewId;
+  button.classList.toggle("active",isCurrentPage||isCurrentLocation);
+  if(isCurrentPage)button.setAttribute("aria-current","page");
+  else if(isCurrentLocation)button.setAttribute("aria-current","location");
   else button.removeAttribute("aria-current");
  });
  const heading=target.querySelector("h1");
@@ -306,7 +312,12 @@ function activateView(viewId){
  window.scrollTo({top:0,behavior:preferredScrollBehavior()});
 }
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
-document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
+document.addEventListener("click",e=>{
+ const trigger=e.target.closest("[data-open-view]");
+ if(!trigger)return;
+ const sourceView=trigger.closest(".view");
+ activateView(trigger.dataset.openView,sourceView?.id||null);
+});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
 document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
  const impactForm=document.querySelector("#impactRecordForm");

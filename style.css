@@ -107,3 +107,7 @@ nav button.active{
 .app-splash img{display:block;width:min(88vw,480px);height:min(88vw,480px);max-height:74vh;object-fit:contain}
 .app-splash.is-hidden{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){.app-splash{transition:none}}
+
+
+/* Áreas expansíveis: alvo de toque e foco visível consistentes em telas pequenas. */
+details>summary{min-height:44px;padding:10px 8px;cursor:pointer;border-radius:8px}details>summary:focus-visible{outline:3px solid #c49b48;outline-offset:2px}
