@@ -54,3 +54,15 @@ test("timeouts do ADB não transformam falhas funcionais em aprovação", () => 
   assert.match(launchLine, /if ! adb_exec/);
   assert.match(script, /node "\$GITHUB_WORKSPACE\/scripts\/android13-smoke-test\.mjs"/);
 });
+
+
+test("a etapa offline exige que o WebView confirme navigator.onLine false antes de registrar aprovação", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts/android13-smoke-test.mjs"), "utf8");
+  const offlineAssertion = smoke.indexOf("persisted.navigatorOnline !== false");
+  const offlineApproval = smoke.indexOf("record('abertura-offline-e-dados-preservados', 'APROVADO', persisted)");
+  assert.ok(offlineAssertion >= 0, "o estado reportado pelo WebView deve ser verificado");
+  assert.ok(offlineApproval > offlineAssertion, "o ensaio não pode aprovar offline antes de confirmar a desconexão");
+  assert.ok(smoke.includes("navigatorOnline: navigator.onLine"));
+  assert.ok(smoke.includes("'svc', 'wifi', 'disable'"));
+  assert.ok(smoke.includes("'svc', 'data', 'disable'"));
+});
