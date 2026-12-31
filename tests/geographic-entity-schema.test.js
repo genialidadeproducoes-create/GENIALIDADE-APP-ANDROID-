@@ -71,6 +71,28 @@ test("registro de fontes mundiais fica em rascunho e não afirma importação", 
   assert.ok(m49.not_authoritative_for.includes("soberania"));
 });
 
+test("SALB é fonte separada para unidades administrativas subnacionais, sem ser usada como prova de soberania", () => {
+  const salb = sourceRegistry.sources.find(source => source.source_id === "SRC-UN-SALB");
+  const m49 = sourceRegistry.sources.find(source => source.source_id === "SRC-UNSD-M49");
+  assert.ok(salb, "fonte SALB deve estar registrada");
+  assert.ok(m49, "fonte M49 deve continuar registrada");
+  assert.notEqual(salb.source_id, m49.source_id);
+  assert.match(salb.url, /^https:\/\/salb\.un\.org\//);
+  assert.match(salb.methodology_url, /^https:\/\/www\.un\.org\//);
+  assert.equal(salb.data_imported, false);
+  assert.ok(salb.authority_scope.some(value => /unidades administrativas subnacionais/i.test(value)));
+  assert.ok(salb.not_authoritative_for.some(value => /soberania/i.test(value)));
+  assert.ok(salb.not_authoritative_for.some(value => /delimitação jurídica/i.test(value)));
+  assert.match(salb.interpretation_note, /variam por país/i);
+  assert.equal(sourceRegistry.data_imported, false);
+});
+
+test("IDs de fontes mundiais são únicos e SALB não amplia automaticamente o universo geográfico", () => {
+  const ids = sourceRegistry.sources.map(source => source.source_id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(sourceRegistry.rules.some(rule => /Não importar uma lista final nem anunciar contagem mundial/i.test(rule)));
+});
+
 test("regras de fonte mantêm unidade estatística, agregado e status político separados", () => {
   assert.ok(sourceRegistry.rules.some(rule => /não prova afiliação política ou soberania/i.test(rule)));
   assert.ok(sourceRegistry.rules.some(rule => /agregados do Banco Mundial/i.test(rule)));
