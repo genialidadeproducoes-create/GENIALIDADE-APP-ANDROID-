@@ -289,3 +289,28 @@ Portanto, o período **1997–1998** atualmente exibido nos quatro registros de 
 A classificação atual “derivado” dos quatro valores de recapitalização também não foi aprovada nem alterada. A presença do valor na Tabela A2 confirma a transcrição da fonte, mas a natureza exata da construção do indicador e a classificação metodológica no ICEH ainda exigem registro explícito. Não confundir recapitalização com custo fiscal total, suporte de liquidez ou perda de produto.
 
 **Estado desta subauditoria:** 8/8 valores conferidos contra as tabelas primárias; unidade confirmada nos quatro valores A2; divergência/indeterminação temporal identificada nos quatro registros de recapitalização; revisão metodológica independente ainda pendente. Nenhum dado do catálogo foi alterado.
+
+
+## 11. Auditoria de fonte — Cambridge (1) e Federal Reserve History (3)
+
+### Cambridge University Press — South Sea Company
+
+**Fonte primária editorial:** Stuart Banner, “The South Sea Bubble and English law, 1720–1722”, capítulo 2 de *Anglo-American Securities Regulation: Cultural and Political Roots, 1690–1860*, Cambridge University Press, pp. 41–87. DOI do capítulo: https://doi.org/10.1017/CBO9780511523045.004.
+
+O resumo oficial da Cambridge afirma que o valor das ações da South Sea Company teve uma **alta de oito vezes durante a primeira metade de 1720**. Isso confirma o múltiplo 8 e a janela temporal ampla registrada na matriz. A fonte descreve uma elevação do valor das ações; não é medida de retorno de um investidor específico, patrimônio agregado, lucro realizado ou prejuízo líquido. A expressão “aproximação reportada” deve ser preservada, pois o resumo editorial não fornece uma série de preços nem um método de cálculo reproduzível.
+
+**Estado:** 1/1 valor e janela geral confirmados no resumo oficial do capítulo; extração baseada em resumo editorial, não em série tabular; validação independente final pendente. A classificação atual “observado” não é ratificada apenas por esta conferência.
+
+### Federal Reserve History — Pânico de 1893
+
+**Fonte primária institucional:** Gary Richardson e Tim Sablik, “Banking Panics of the Gilded Age”, Federal Reserve History, seção sobre o Pânico de 1893: https://www.federalreservehistory.org/essays/banking-panics-of-the-gilded-age.
+
+A fonte afirma que:
+- a produção industrial caiu **15,3% entre 1892 e 1894**, segundo estimativas de Andrew Jalil e Charles Hoffman;
+- o desemprego aumentou para uma faixa de **17% a 19%**, também apresentada como estimativa citada.
+
+Assim, os três valores da matriz (−15,3%; limite inferior 17%; limite superior 19%) coincidem com o texto institucional. A fonte identifica a produção industrial como variação entre 1892 e 1894, mas não apresenta uma série anual no artigo. Para desemprego, o artigo informa a faixa sem atribuir explicitamente um ano de observação nem uma janela precisa de medição. Portanto, o período cadastrado como **“1893”** para a faixa de desemprego é mais específico do que a evidência textual disponível e deve permanecer **pendente de revisão temporal**; não se deve presumir que os dois limites sejam observações independentes no ano de 1893.
+
+As notas da Federal Reserve History atribuem a estimativa de produção industrial ao trabalho de Andrew Jalil e a de desemprego a Charles Hoffman, *The Depression of the Nineties*, p. 109. O artigo da Federal Reserve é fonte institucional secundária que reproduz essas estimativas, não uma base anual primária. A classificação “estimativa” é compatível com a própria redação da fonte. Não transformar os limites da faixa em duas medições independentes nem interpretar a variação como efeito causal exclusivo do Pânico.
+
+**Estado:** 3/3 valores confirmados no artigo institucional; período 1892–1894 confirmado para produção industrial; período exato da faixa de desemprego não informado no artigo e pendente; validação independente final pendente. Nenhum valor ou período do catálogo foi alterado.
