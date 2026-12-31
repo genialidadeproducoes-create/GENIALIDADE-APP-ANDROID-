@@ -46,7 +46,7 @@ test("importa staging M49 mantendo códigos como texto e zeros à esquerda", () 
   assert.equal(parsed.records[1].small_island_developing_state, true);
 });
 
-test("rejeita linhas de agrupamento global ou regional como países/áreas", () => {
+test("rejeita códigos M49 que colidem com agrupamentos globais, regionais ou sub-regionais", () => {
   const worldAggregate = fixtureRows().replace(
     "Algeria,012,DZ,DZA",
     "World,001,,"
@@ -55,9 +55,21 @@ test("rejeita linhas de agrupamento global ou regional como países/áreas", () 
 
   const regionAggregate = fixtureRows().replace(
     "Algeria,012,DZ,DZA",
-    "Northern Africa,015,,"
-  ).replace("World,001,002,Africa", "World,001,015,Northern Africa");
+    "Algeria,002,DZ,DZA"
+  );
   assert.throws(() => parseM49Csv(regionAggregate), /código de agrupamento Region/);
+
+  const subRegionAggregate = fixtureRows().replace(
+    "Algeria,012,DZ,DZA",
+    "Algeria,015,DZ,DZA"
+  );
+  assert.throws(() => parseM49Csv(subRegionAggregate), /código de agrupamento Sub-region/);
+
+  const intermediateAggregate = fixtureRows().replace(
+    "Brazil,076,BR,BRA",
+    "Brazil,005,BR,BRA"
+  );
+  assert.throws(() => parseM49Csv(intermediateAggregate), /código de agrupamento Intermediate Region/);
 });
 
 test("preserva Country or Area como designação estatística sem atribuir soberania", () => {
