@@ -186,18 +186,18 @@ async function preDevToolsSoak() {
   saveCheckpoint('estabilidade-sem-devtools');
   await sleep(soakMs);
 
-  const pids = adb(['shell', 'pidof', PACKAGE]).split(/\\s+/).filter(Boolean);
+  const pids = adb(['shell', 'pidof', PACKAGE]).split(/\s+/).filter(Boolean);
   const webviewProvider = adb(['shell', 'dumpsys', 'webviewupdate'])
-    .split('\\n')
+    .split('\n')
     .find(line => line.includes('Current WebView package'))?.trim() || 'não identificado';
   const unixSockets = adb(['shell', 'cat', '/proc/net/unix']);
   const socketName = pids
     .map(pid => 'webview_devtools_remote_' + pid)
     .find(name => unixSockets.includes(name)) || null;
   const activity = adb(['shell', 'dumpsys', 'activity', 'activities']);
-  const resumedActivity = activity.split('\\n')
+  const resumedActivity = activity.split('\n')
     .find(line => /mResumedActivity|ResumedActivity/.test(line))?.trim() || 'não identificada';
-  const memory = adb(['shell', 'dumpsys', 'meminfo', PACKAGE]).split('\\n').slice(0, 16).join('\\n');
+  const memory = adb(['shell', 'dumpsys', 'meminfo', PACKAGE]).split('\n').slice(0, 16).join('\n');
 
   captureScreen('android13-pre-probe-screen');
 
