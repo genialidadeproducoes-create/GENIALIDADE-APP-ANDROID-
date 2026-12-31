@@ -296,7 +296,8 @@
 
   return {
    status:"INTEGRACAO_COM_PENDENCIAS",
-   eventReferences:eventReferenceAudit,\n   evidenceReferences:evidenceReferenceAudit,
+   eventReferences:eventReferenceAudit,
+   evidenceReferences:evidenceReferenceAudit,
    calculator:{
     status:comparisons.length===0?"SEM_LINHA_BASE_EXPLICITA":pendingComparisons===0?"COMPARACOES_CALCULADAS":"COMPARACOES_PARCIAIS",
     catalogCountryCount,
