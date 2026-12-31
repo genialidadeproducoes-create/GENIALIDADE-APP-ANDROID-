@@ -188,3 +188,24 @@ A descrição comum de limitações nos 23 registros omite dois países da lista
 A Figura 3.4 compara variações de pobreza relativa e pobreza ancorada; não mede diretamente o número de pessoas pobres, o custo fiscal, o valor monetário da perda ou o efeito causal isolado da crise. O relatório descreve resultados de bem-estar no contexto da crise, mas não atribui cada variação exclusivamente à crise. Não converter estes valores em custos ou pontuações ICEH sem regra metodológica independente aprovada.
 
 **Estado desta subauditoria:** valores 23/23 conferidos; períodos 23/23 conferidos; texto de limitações com uma omissão identificada; validação independente final ainda pendente. Nenhum dado do catálogo foi alterado.
+
+
+## 7. Auditoria de fonte — OCDE, Figura 3.5 (21 registros)
+
+**Fonte primária conferida:** OECD (2013), *How’s Life? 2013: Measuring Well-being*, Capítulo 3, Figura 3.5, página impressa 78, DOI https://doi.org/10.1787/9789264201392-en. A figura apresenta índices anuais com base 2007 = 100.
+
+### Resultado da comparação
+
+- Registros ICEH desta figura: **21**.
+- Valores comparados com as séries do gráfico: **21/21 coincidem** com as leituras aproximadas apresentadas na extração textual da fonte.
+- Cobertura verificada: patrimônio financeiro líquido das famílias (Estados Unidos e Japão) e patrimônio habitacional (Estados Unidos, Reino Unido, Países Baixos e Japão), nos anos em que a figura efetivamente apresenta pontos.
+- Os valores estão classificados como estimativas/leitura aproximada, de forma coerente com a extração gráfica.
+- Os períodos anuais cadastrados correspondem aos anos apresentados na figura; a ausência de pontos do Japão para patrimônio habitacional em 2010–2011 e patrimônio financeiro em 2011 não foi preenchida com zero ou valor imputado.
+
+### Unidades e limites de interpretação
+
+O rodapé da figura informa que o patrimônio financeiro líquido é expresso em dólares dos Estados Unidos a PPP de 2005 por habitante. A figura apresenta ambas as séries como índice 2007 = 100; a série de patrimônio habitacional deriva de valores de contas nacionais por habitante, com comparabilidade mais limitada, conforme a discussão adjacente do relatório. Os indicadores não são preços de imóveis, patrimônio nominal total de cada país, perdas fiscais ou custo da crise.
+
+O relatório destaca que as perdas de patrimônio financeiro foram heterogêneas entre países e que a informação sobre ativos não financeiros é mais limitada e menos comparável. Não inferir causalidade exclusiva da crise a partir da sequência temporal.
+
+**Estado desta subauditoria:** valores 21/21 conferidos; anos 21/21 conferidos; nenhuma divergência identificada. Validação independente final permanece pendente. Nenhum dado do catálogo foi alterado.
