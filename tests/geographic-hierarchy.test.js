@@ -1,5 +1,7 @@
 "use strict";
 
+const pathModule = require("node:path");
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -202,4 +204,88 @@ test("exige fonte e identificador externo sem duplicidade e vigência da própri
     identifiers: [{ scheme: "ISO-3166-1", code: "BR", issuer: "ISO" }]
   });
   assert.ok(validateGeographicHierarchy([missingSource], []).some(item => item.code === "MISSING_IDENTIFIER_SOURCE"));
+});
+
+
+test("M49 não é usado como classificação de desenvolvimento e as fontes temáticas permanecem separadas", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/geographic-source-registry.json"), "utf8"));
+  const m49 = registry.sources.find(source => source.source_id === "SRC-UNSD-M49");
+  const worldBank = registry.sources.find(source => source.source_id === "SRC-WB-INCOME-GROUPS");
+  const undp = registry.sources.find(source => source.source_id === "SRC-UNDP-HDR-HDI");
+  const unesco = registry.sources.find(source => source.source_id === "SRC-UNESCO-UIS");
+
+  assert.ok(m49.not_authoritative_for.includes("classificação geral de desenvolvimento socioeconômico"));
+  assert.match(m49.interpretation_note, /não define estágio de desenvolvimento/);
+  assert.ok(worldBank.authority_scope.some(item => item.includes("low, lower-middle, upper-middle e high income")));
+  assert.ok(worldBank.not_authoritative_for.includes("classificação universal de desenvolvimento humano ou social"));
+  assert.ok(undp.authority_scope.some(item => item.includes("Índice de Desenvolvimento Humano")));
+  assert.ok(undp.not_authoritative_for.includes("descrição completa de todas as dimensões do desenvolvimento"));
+  assert.ok(unesco.authority_scope.some(item => item.includes("educação, ciência, cultura e demografia")));
+  assert.ok(unesco.not_authoritative_for.includes("classificação geral de desenvolvimento socioeconômico de países"));
+
+  for (const source of [m49, worldBank, undp, unesco]) {
+    assert.equal(source.data_imported, false, source.source_id + " não pode ser marcado como importado sem evidência");
+  }
+  assert.ok(registry.rules.some(rule => rule.includes("M49 não deve ser usado para classificar nível de desenvolvimento")));
+  assert.ok(registry.rules.some(rule => rule.includes("Não consolidar fontes M49, Banco Mundial, PNUD e UNESCO")));
+});
+
+
+test("registro geográfico mantém proveniência mínima, IDs únicos e estado de importação explícito", () => {
+  const registryPath = pathModule.resolve(__dirname, "../data/geographic-source-registry.json");
+  const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+  assert.equal(registry.registry_id, "iceh-geographic-source-registry");
+  assert.equal(registry.status, "proposed_not_validated");
+  assert.equal(registry.data_imported, false);
+  assert.ok(Array.isArray(registry.sources) && registry.sources.length > 0);
+  assert.ok(Array.isArray(registry.rules) && registry.rules.length > 0);
+
+  const seen = new Set();
+  for (const source of registry.sources) {
+    assert.ok(source && typeof source === "object" && !Array.isArray(source));
+    assert.equal(typeof source.source_id, "string");
+    assert.ok(source.source_id.trim().length > 0);
+    assert.ok(!seen.has(source.source_id), "source_id duplicado: " + source.source_id);
+    seen.add(source.source_id);
+    assert.equal(typeof source.institution, "string");
+    assert.ok(source.institution.trim().length > 0);
+    assert.equal(typeof source.dataset, "string");
+    assert.ok(source.dataset.trim().length > 0);
+    assert.match(source.url, /^https:\/\//);
+    assert.ok(Array.isArray(source.authority_scope) && source.authority_scope.length > 0);
+    assert.ok(source.authority_scope.every(item => typeof item === "string" && item.trim().length > 0), source.source_id + " possui escopo de autoridade vazio ou inválido");
+    assert.ok(Array.isArray(source.not_authoritative_for) && source.not_authoritative_for.length > 0);
+    assert.ok(source.not_authoritative_for.every(item => typeof item === "string" && item.trim().length > 0), source.source_id + " possui limite de autoridade vazio ou inválido");
+    assert.equal(typeof source.interpretation_note, "string");
+    assert.ok(source.interpretation_note.trim().length > 0);
+    assert.match(source.accessed_on, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(new Date(source.accessed_on + "T00:00:00.000Z").toISOString().slice(0, 10), source.accessed_on, source.source_id + " possui data de acesso impossível");
+    assert.equal(source.data_imported, false, source.source_id + " não pode ser marcado como importado sem dados reconciliados");
+  }
+});
+
+
+test("registro geográfico preserva os oito domínios de fonte previstos sem declarar importação", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/geographic-source-registry.json"), "utf8"));
+  const requiredSourceIds = [
+    "SRC-UNSD-M49",
+    "SRC-ISO-3166-1",
+    "SRC-WB-COUNTRY-API",
+    "SRC-WB-AGGREGATES",
+    "SRC-UN-SALB",
+    "SRC-WB-INCOME-GROUPS",
+    "SRC-UNDP-HDR-HDI",
+    "SRC-UNESCO-UIS"
+  ];
+  const actualSourceIds = registry.sources.map(source => source.source_id);
+  assert.equal(new Set(actualSourceIds).size, actualSourceIds.length, "o registro não pode conter source_id duplicado");
+  for (const sourceId of requiredSourceIds) {
+    assert.ok(actualSourceIds.includes(sourceId), "domínio de fonte ausente: " + sourceId);
+  }
+  assert.equal(registry.accessed_on, "2026-12-31");
+  assert.equal(new Date(registry.accessed_on + "T00:00:00.000Z").toISOString().slice(0, 10), registry.accessed_on);
+  assert.equal(new Set(registry.rules).size, registry.rules.length, "regras repetidas devem ser reconciliadas");
+  assert.ok(registry.sources.every(source => source.data_imported === false));
+  assert.equal(registry.data_imported, false);
+  assert.equal(registry.status, "proposed_not_validated");
 });

@@ -129,6 +129,16 @@ function detectCsv(text) {
   }
 
   const selected = validCandidates[0];
+  const normalizedHeaders = (selected.rows[0] || []).map(normalizeHeader);
+  const seenHeaders = new Set();
+  const duplicateHeaders = new Set();
+  normalizedHeaders.forEach(header => {
+    if (seenHeaders.has(header)) duplicateHeaders.add(header);
+    seenHeaders.add(header);
+  });
+  if (duplicateHeaders.size) {
+    throw new Error("CSV possui cabeçalho duplicado: " + Array.from(duplicateHeaders).join(", "));
+  }
   if (selected.matched !== REQUIRED_HEADERS.length) {
     const present = new Set((selected.rows[0] || []).map(normalizeHeader));
     const missing = REQUIRED_HEADERS.filter(header => !present.has(normalizeHeader(header)));
@@ -148,7 +158,7 @@ function isIsoDate(value) {
 
 function parseFlag(value, label, rowNumber, errors) {
   const normalized = String(value || "").trim().toLowerCase();
-  if (normalized === "") return false;
+  if (normalized === "") return null;
   if (normalized === "x") return true;
   errors.push("linha " + rowNumber + ": marcador " + label + " inválido: " + value);
   return null;

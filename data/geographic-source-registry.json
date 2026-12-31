@@ -19,9 +19,11 @@
       "not_authoritative_for": [
         "soberania",
         "reconhecimento político",
-        "titularidade de território"
+        "titularidade de território",
+        "classificação geral de desenvolvimento socioeconômico",
+        "classificação binária de país desenvolvido ou subdesenvolvido"
       ],
-      "interpretation_note": "A atribuição e o agrupamento M49 são para conveniência estatística e não implicam afiliação política de países ou territórios.",
+      "interpretation_note": "A atribuição e o agrupamento M49 são para conveniência estatística e não implicam afiliação política ou soberania. M49 não define estágio de desenvolvimento; a ONU informa que não há definição universal de países desenvolvidos e em desenvolvimento no sistema ONU e que os agrupamentos regionais 'Developed regions' e 'Developing regions' foram removidos em dezembro de 2021.",
       "accessed_on": "2026-12-30",
       "data_imported": false
     },
@@ -105,6 +107,60 @@
       "interpretation_note": "O SALB compila informações fornecidas pelas autoridades nacionais de informação geoespacial, padroniza os dados e os disponibiliza após validação pela autoridade nacional competente. Na convenção SALB, nível 0 é o nível nacional e os níveis 1 e 2 são subnacionais. Disponibilidade, cobertura e histórico variam por país. A ausência de um registro no portal não prova inexistência da unidade. O aviso oficial do programa não expressa posição sobre status jurídico nem delimitação de fronteiras.",
       "accessed_on": "2026-12-31",
       "data_imported": false
+    },
+    {
+      "source_id": "SRC-WB-INCOME-GROUPS",
+      "institution": "World Bank",
+      "dataset": "Country and Lending Groups — income classification by fiscal year",
+      "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups-",
+      "authority_scope": [
+        "classificação de economias em low, lower-middle, upper-middle e high income, conforme metodologia Atlas e exercício fiscal publicado",
+        "limites de renda e alterações anuais da classificação, conforme versão oficial"
+      ],
+      "not_authoritative_for": [
+        "soberania ou independência política",
+        "classificação universal de desenvolvimento humano ou social",
+        "classificação de áreas sem cobertura na edição consultada"
+      ],
+      "interpretation_note": "Grupo de renda é classificação econômica específica, baseada em GNI per capita pelo método Atlas e atualizada por exercício fiscal. Não deve ser renomeada automaticamente como 'desenvolvido' ou 'subdesenvolvido'; preservar categoria, ano fiscal, limites e unidade econômica da fonte.",
+      "accessed_on": "2026-12-31",
+      "data_imported": false
+    },
+    {
+      "source_id": "SRC-UNDP-HDR-HDI",
+      "institution": "United Nations Development Programme — Human Development Report Office",
+      "dataset": "Human Development Index (HDI) and Human Development Reports statistical data",
+      "url": "https://hdr.undp.org/data-center/human-development-index",
+      "authority_scope": [
+        "valores e categorias do Índice de Desenvolvimento Humano publicados pelo PNUD, com ano de referência e metodologia da edição",
+        "indicadores e dimensões de saúde, educação e padrão de vida conforme documentação do HDR"
+      ],
+      "not_authoritative_for": [
+        "soberania ou reconhecimento político",
+        "descrição completa de todas as dimensões do desenvolvimento",
+        "classificação econômica de renda do Banco Mundial"
+      ],
+      "interpretation_note": "HDI é medida sintética de realizações médias em saúde, educação e padrão de vida; representa apenas parte do desenvolvimento humano. Preservar valor, categoria, ano de referência, edição, componentes e limitações.",
+      "accessed_on": "2026-12-31",
+      "data_imported": false
+    },
+    {
+      "source_id": "SRC-UNESCO-UIS",
+      "institution": "UNESCO Institute for Statistics",
+      "dataset": "UIS Data Browser — Education, Science, Culture and Demographics",
+      "url": "https://databrowser.uis.unesco.org/",
+      "authority_scope": [
+        "indicadores e metadados publicados pelo UIS em educação, ciência, cultura e demografia",
+        "desagregações, séries temporais, unidades e notas metodológicas específicas de cada indicador"
+      ],
+      "not_authoritative_for": [
+        "soberania ou reconhecimento político",
+        "classificação geral de desenvolvimento socioeconômico de países",
+        "substituição do HDI ou dos grupos de renda do Banco Mundial"
+      ],
+      "interpretation_note": "UIS é fonte temática de indicadores e metadados; não atribuir uma classe geral de desenvolvimento a partir de um indicador isolado. Preservar indicador, unidade, período, desagregação, cobertura e metadados.",
+      "accessed_on": "2026-12-31",
+      "data_imported": false
     }
   ],
   "rules": [
@@ -115,6 +171,11 @@
     "Unidades e agregados do Banco Mundial devem manter a classe e os metadados publicados pela própria fonte.",
     "Cada registro importado deve guardar source_ref, URL, data de acesso, versão ou hash quando disponível e limitações.",
     "Nenhuma fonte isolada é autoridade para todos os campos de uma entidade geográfica.",
-    "Ausência em uma fonte significa ausência naquela fonte/edição, não inexistência da entidade."
+    "Ausência em uma fonte significa ausência naquela fonte/edição, não inexistência da entidade.",
+    "M49 não deve ser usado para classificar nível de desenvolvimento, nem para criar a dicotomia desenvolvido/subdesenvolvido; seus códigos e regiões são estatísticos.",
+    "Classificações do Banco Mundial por renda devem preservar quatro grupos, exercício fiscal, limites Atlas e unidade econômica; não equivalem automaticamente a uma classificação universal de desenvolvimento.",
+    "HDI do PNUD deve preservar edição, ano, valor, categoria, dimensões e limitações; não representa sozinho todas as dimensões do desenvolvimento humano.",
+    "Indicadores UNESCO-UIS são temáticos; não usar um indicador isolado como classificação geral de desenvolvimento.",
+    "Não consolidar fontes M49, Banco Mundial, PNUD e UNESCO em uma única classe binária sem método explícito, período comparável e aprovação metodológica."
   ]
 }
