@@ -126,8 +126,12 @@ while [ "$(adb_exec "read_boot_animation" 15 shell getprop init.svc.bootanim 2>/
   fi
   sleep 2
 done
-# Janela curta para estabilizar serviços e o provedor WebView após boot frio.
-sleep 20
+# Janela de estabilização do AVD Google APIs. A execução anterior confirmou
+# instalação do APK e abertura do processo, mas registrou ANRs em serviços do
+# sistema/Google e travamento da System UI durante a inicialização do WebView.
+# Aumentamos a reserva de RAM na configuração do AVD e aguardamos 45s antes
+# de iniciar a aplicação para reduzir contenção no primeiro boot frio.
+sleep 45
 adb_exec "write_boot_completed" 15 shell getprop sys.boot_completed > "$REPORT_DIR/android-boot-completed.txt" 2>&1
 adb_exec "write_boot_animation" 15 shell getprop init.svc.bootanim >> "$REPORT_DIR/android-boot-completed.txt" 2>&1
 adb_exec "google_play_services_pid" 15 shell pidof com.google.android.gms >> "$REPORT_DIR/android-boot-completed.txt" 2>&1 || true
