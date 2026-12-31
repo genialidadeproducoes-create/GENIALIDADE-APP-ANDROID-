@@ -45,3 +45,25 @@ As 73 adições não são automaticamente validadas por essa comparação; conti
 ## Limite da conclusão
 
 A presença e a integridade estrutural do conteúdo histórico são verificadas em relação ao snapshot de referência. A aprovação substantiva das nove revisões e a validação das 73 adições permanecem etapas separadas. Não se deve interpretar “90 fichas preservadas” como “conteúdo histórico integralmente inalterado” sem consultar este relatório e o manifesto de hashes.
+
+
+## Auditoria estrutural do catálogo — execução 31/12/2026 06:22 UTC
+
+O artefato `auditoria-catalogo.json` da execução automatizada registra:
+
+- 21 acontecimentos e 106 fichas país–acontecimento listadas; 106 com ficha vinculada, 0 sem ficha e 0 rótulos nacionais duplicados. Esses 106 são vínculos por acontecimento, não 106 entidades únicas nem cobertura mundial.
+- 92 fichas com ao menos um indicador e 14 registros explicitamente `PENDENTE_DE_SERIES`; nenhum registro com lista vazia sem justificativa.
+- 0 metadados obrigatórios ausentes; 0 valores numéricos inválidos; 0 URLs inválidas; 0 classificações inválidas; 0 coleções inválidas; 0 medições duplicadas.
+- 9 de 106 fichas cobrem todas as sete categorias detectadas; 97 têm lacunas de categoria. Foram contabilizados 287 estados `INDICADOR_LOCALIZADO` e 455 estados `PENDENTE_AVALIACAO` nas sete dimensões.
+
+| Dimensão | Fichas com indicador correspondente | Cobertura nominal |
+|---|---:|---:|
+| Macroeconomia | 73/106 | 68,9% |
+| Emprego e renda | 47/106 | 44,3% |
+| Comércio | 46/106 | 43,4% |
+| Social e humano | 47/106 | 44,3% |
+| Financeiro | 36/106 | 34,0% |
+| Custos e danos | 23/106 | 21,7% |
+| Recuperação | 15/106 | 14,2% |
+
+Estes percentuais medem presença nominal de indicadores por ficha, não qualidade, comparabilidade, causalidade ou pontuação ICEH. O sucesso da auditoria significa que as regras estruturais executadas passaram; as dimensões ainda pendentes continuam explícitas e não são tratadas como zero.
