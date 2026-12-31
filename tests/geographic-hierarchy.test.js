@@ -256,7 +256,7 @@ test("registro geográfico mantém proveniência mínima, IDs únicos e estado d
     assert.ok(Array.isArray(source.not_authoritative_for) && source.not_authoritative_for.length > 0);
     assert.equal(typeof source.interpretation_note, "string");
     assert.ok(source.interpretation_note.trim().length > 0);
-    assert.match(source.accessed_on, /^\\d{4}-\\d{2}-\\d{2}$/);
+    assert.match(source.accessed_on, /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(source.data_imported, false, source.source_id + " não pode ser marcado como importado sem dados reconciliados");
   }
 });
