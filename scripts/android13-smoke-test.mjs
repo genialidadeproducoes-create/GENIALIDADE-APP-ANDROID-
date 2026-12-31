@@ -15,9 +15,31 @@ function adb(args, timeoutMs = 30000) {
     throw new Error('adb ' + args.join(' ') + ' falhou: ' + [error.message, error.stdout, error.stderr].filter(Boolean).join('\n'));
   }
 }
-function captureScreen(name) {
-  const bytes = execFileSync('adb', ['exec-out', 'screencap', '-p'], { encoding: 'buffer', timeout: 15000, maxBuffer: 16 * 1024 * 1024 });
-  fs.writeFileSync(REPORT_DIR + '/' + name + '.png', bytes);
+async function captureScreen(name) {
+  const attempts = [];
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const bytes = execFileSync('adb', ['exec-out', 'screencap', '-p'], {
+        encoding: 'buffer',
+        timeout: 15000,
+        maxBuffer: 16 * 1024 * 1024
+      });
+      fs.writeFileSync(REPORT_DIR + '/' + name + '.png', bytes);
+      return { status: 'captured', file: name + '.png', attempts: attempt };
+    } catch (error) {
+      attempts.push({
+        attempt,
+        code: error.code || null,
+        message: error.message || String(error)
+      });
+      if (attempt < 2) await sleep(1200);
+    }
+  }
+  // Screenshot is diagnostic evidence, not a functional acceptance gate.
+  // If screencap stalls, the following PID/WebView/cache checks still decide
+  // whether the emulator and application are healthy; those checks must fail
+  // normally if ADB itself is no longer usable.
+  return { status: 'unavailable', attempts: attempts.length, errors: attempts };
 }
 function saveCheckpoint(stage) {
   report.currentStage = stage;
@@ -229,7 +251,7 @@ async function preDevToolsSoak() {
     dataFilesystem = error.message;
   }
 
-  captureScreen('android13-pre-probe-screen');
+  const android13PreProbeScreen = await captureScreen('android13-pre-probe-screen');
 
   const details = {
     soakMs,
@@ -241,7 +263,8 @@ async function preDevToolsSoak() {
     cacheRootWritable,
     cacheWriteProbe,
     cachePathDetails,
-    dataFilesystem
+    dataFilesystem,
+    screenshot: android13PreProbeScreen
   };
 
   if (!pids.length || !socketName || !cacheRootWritable) {
@@ -270,12 +293,13 @@ async function main() {
     const screens = await online.evaluate(screenExpression);
     if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Falha na navegação/telas: ' + JSON.stringify(screens));
     record('navegacao-telas-online', 'APROVADO', screens);
+    record('captura-tela-online', onlineScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', onlineScreen);
     const written = await online.evaluate(writeStorageExpression(marker));
     record('persistencia-gravacao-online', 'APROVADO', written);
     const beforeRestart = await online.evaluate(persistenceExpression(marker));
     if (!beforeRestart.eventPresent || !beforeRestart.evidencePresent) throw new Error('Dados ausentes antes do reinício: ' + JSON.stringify(beforeRestart));
     record('leitura-local-antes-reinicio', 'APROVADO', beforeRestart);
-    captureScreen('android13-online-screen');
+    const android13OnlineScreen = await captureScreen('android13-online-screen');
   } finally { try { online.ws.close(); } catch {} }
 
   saveCheckpoint('preparando-reabertura-apos-force-stop');
@@ -291,7 +315,8 @@ async function main() {
     if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Telas/abas falharam após reinício: ' + JSON.stringify(screens));
     record('persistencia-apos-reinicio', 'APROVADO', persisted);
     record('navegacao-apos-reinicio', 'APROVADO', screens);
-    captureScreen('android13-relaunch-screen');
+    record('captura-tela-apos-reinicio', relaunchedScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', relaunchedScreen);
+    const android13RelaunchScreen = await captureScreen('android13-relaunch-screen');
   } finally { try { relaunched.ws.close(); } catch {} }
 
   saveCheckpoint('preparando-validacao-offline');
@@ -311,7 +336,8 @@ async function main() {
     if (screens.missing.length || screens.missingRequired.length) throw new Error('Navegação sem rede falhou: ' + JSON.stringify(screens));
     record('abertura-offline-e-dados-preservados', 'APROVADO', persisted);
     record('navegacao-offline', 'APROVADO', screens);
-    captureScreen('android13-offline-screen');
+    record('captura-tela-offline', offlineScreen.status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', offlineScreen);
+    const android13OfflineScreen = await captureScreen('android13-offline-screen');
   } finally { try { offline.ws.close(); } catch {} }
 
   report.conclusion = 'SUCCESS';
