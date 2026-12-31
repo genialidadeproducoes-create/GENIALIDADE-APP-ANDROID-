@@ -77,40 +77,129 @@
       "type": "array",
       "minItems": 8,
       "maxItems": 8,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "sequence",
-          "title",
-          "objective",
-          "required_outputs"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "sequence": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 8
-          },
-          "title": {
-            "type": "string"
-          },
-          "objective": {
-            "type": "string"
-          },
-          "required_outputs": {
-            "type": "array",
-            "minItems": 3,
-            "items": {
-              "type": "string"
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "define-purpose-and-construct"
+            },
+            "sequence": {
+              "const": 1
             }
-          }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "build-domain-model"
+            },
+            "sequence": {
+              "const": 2
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "select-indicators-and-evidence"
+            },
+            "sequence": {
+              "const": 3
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "define-direction-and-transformations"
+            },
+            "sequence": {
+              "const": 4
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "compare-weighting-families"
+            },
+            "sequence": {
+              "const": 5
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "test-sensitivity-and-robustness"
+            },
+            "sequence": {
+              "const": 6
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "independent-review-and-approval"
+            },
+            "sequence": {
+              "const": 7
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "controlled-release-and-monitoring"
+            },
+            "sequence": {
+              "const": 8
+            }
+          },
+          "required": [
+            "id",
+            "sequence"
+          ]
         }
-      }
+      ],
+      "items": false
     },
     "candidate_weighting_families": {
       "type": "array",
@@ -145,7 +234,27 @@
             "minLength": 30
           }
         }
-      }
+      },
+      "maxItems": 5,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "equal_reference",
+              "structured_expert_elicitation",
+              "empirical_statistical",
+              "explicit_policy_priority",
+              "transparent_hybrid"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "minContains": 5,
+      "maxContains": 5
     },
     "comparison_requirements": {
       "type": "array",
@@ -193,6 +302,7 @@
             "object",
             "null"
           ],
+          "minProperties": 1,
           "additionalProperties": {
             "type": "number",
             "minimum": 0,
@@ -228,5 +338,71 @@
         "minLength": 30
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision_state": {
+            "properties": {
+              "selected_family": {
+                "const": null
+              }
+            },
+            "required": [
+              "selected_family"
+            ]
+          }
+        },
+        "required": [
+          "decision_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision_state": {
+            "properties": {
+              "approved_weights": {
+                "type": "null"
+              },
+              "approved_by": {
+                "maxItems": 0
+              },
+              "approved_on": {
+                "type": "null"
+              },
+              "method_version": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "decision_state": {
+            "properties": {
+              "approved_weights": {
+                "type": "object",
+                "minProperties": 1
+              },
+              "approved_by": {
+                "type": "array",
+                "minItems": 1
+              },
+              "approved_on": {
+                "type": "string",
+                "format": "date",
+                "minLength": 1
+              },
+              "method_version": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
