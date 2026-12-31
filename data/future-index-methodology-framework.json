@@ -1,0 +1,192 @@
+{
+  "framework_id": "iceh-future-index-methodology-framework",
+  "version": "0.1.0-draft",
+  "status": "proposed_not_validated",
+  "language": "pt-BR",
+  "purpose": "Processo auditável para fundamentar, comparar, testar e aprovar pesos de cada índice futuro sem antecipar coeficientes.",
+  "scope": {
+    "applies_to": "Índices futuros do GENIALIDADE ICEH, cada um após definição de finalidade, construto, universo e uso.",
+    "excludes": "Não reabre, altera ou recalcula a metodologia ICEH 1.0.",
+    "iceh_authority": "DOC-ICEH-005 — Versão-Mestre ICEH 1.0",
+    "iceh_formula_preserved": "ICEH = 0,5R + 0,5F; R1–R5 = 10% cada; F1–F6 = 1/12 cada.",
+    "weight_transfer_allowed": false
+  },
+  "principles": [
+    "Cada índice exige finalidade, construto, universo e decisão de uso próprios antes da ponderação.",
+    "Peso é uma decisão metodológica justificável, não um número escolhido para completar uma fórmula.",
+    "Nenhum método de ponderação é universalmente neutro; pressupostos, limites e efeitos devem ser explicitados.",
+    "Ausência de dado não é zero e não autoriza redistribuição automática de pesos.",
+    "Qualidade, comparabilidade e representatividade das fontes precedem a agregação.",
+    "A ponderação não corrige indicadores inválidos, duplicados, enviesados ou conceitualmente incompatíveis.",
+    "A decisão deve ser submetida a testes de sensibilidade, robustez e revisão independente.",
+    "Os pesos oficiais do ICEH são exclusivos do ICEH e não são padrão automático dos índices futuros."
+  ],
+  "phases": [
+    {
+      "id": "define-purpose-and-construct",
+      "sequence": 1,
+      "title": "Definir finalidade e construto",
+      "objective": "Especificar fenômeno, público, decisões apoiadas, usos proibidos, unidade territorial e temporal, população de referência e limites interpretativos.",
+      "required_outputs": [
+        "nota de finalidade e não finalidade",
+        "definição operacional do construto",
+        "universo, unidade de análise e período",
+        "mapa de conceitos e exclusões"
+      ]
+    },
+    {
+      "id": "build-domain-model",
+      "sequence": 2,
+      "title": "Construir o modelo conceitual",
+      "objective": "Decompor o construto em dimensões e relações, distinguindo causas, condições, resultados, impactos e variáveis de contexto.",
+      "required_outputs": [
+        "mapa dimensional documentado",
+        "justificativa de cada dimensão",
+        "relações e sobreposições identificadas",
+        "hipóteses e limites"
+      ]
+    },
+    {
+      "id": "select-indicators-and-evidence",
+      "sequence": 3,
+      "title": "Selecionar indicadores e evidências",
+      "objective": "Admitir apenas indicadores com definição, fonte, universo, unidade, período, método, cobertura e limitações rastreáveis.",
+      "required_outputs": [
+        "dicionário de indicadores",
+        "matriz de fontes e proveniência",
+        "avaliação de validade e comparabilidade",
+        "registro de lacunas e exclusões"
+      ]
+    },
+    {
+      "id": "define-direction-and-transformations",
+      "sequence": 4,
+      "title": "Definir direção e transformações",
+      "objective": "Estabelecer direção, escala, comparabilidade temporal, normalização, tratamento de extremos e dados ausentes antes da agregação.",
+      "required_outputs": [
+        "direção e interpretação",
+        "regras de transformação",
+        "política de dados ausentes",
+        "testes de qualidade e quebras"
+      ]
+    },
+    {
+      "id": "compare-weighting-families",
+      "sequence": 5,
+      "title": "Comparar famílias de ponderação",
+      "objective": "Avaliar alternativas apropriadas ao construto e ao uso, registrando fundamentos normativos, teóricos, empíricos e consequências de cada alternativa.",
+      "required_outputs": [
+        "alternativas e pressupostos",
+        "justificativa de inclusão e exclusão",
+        "cenários comparáveis",
+        "memória de decisão"
+      ]
+    },
+    {
+      "id": "test-sensitivity-and-robustness",
+      "sequence": 6,
+      "title": "Testar sensibilidade e robustez",
+      "objective": "Verificar reação dos resultados a alternativas plausíveis, lacunas, correlações, qualidade dos dados e mudanças de período.",
+      "required_outputs": [
+        "análise de sensibilidade",
+        "análise de robustez e incerteza",
+        "diagnóstico de redundância e correlação",
+        "efeitos territoriais e limites de estabilidade"
+      ]
+    },
+    {
+      "id": "independent-review-and-approval",
+      "sequence": 7,
+      "title": "Revisão independente e aprovação",
+      "objective": "Submeter definição, indicadores, método, pesos, testes e limitações a revisão técnica e metodológica independente.",
+      "required_outputs": [
+        "pareceres e conflitos declarados",
+        "respostas às ressalvas",
+        "autoridade e aprovadores",
+        "data e versão",
+        "histórico de dissensos"
+      ]
+    },
+    {
+      "id": "controlled-release-and-monitoring",
+      "sequence": 8,
+      "title": "Liberação controlada e monitoramento",
+      "objective": "Liberar somente versão aprovada, mantendo memória de cálculo, entradas, hashes, versões de fontes, auditoria e critérios de revisão.",
+      "required_outputs": [
+        "versão metodológica",
+        "memória reproduzível",
+        "gates e critérios de bloqueio",
+        "plano de monitoramento",
+        "trilha de auditoria"
+      ]
+    }
+  ],
+  "candidate_weighting_families": [
+    {
+      "id": "equal_reference",
+      "label": "Ponderação igual como referência comparativa",
+      "status": "candidate_only",
+      "description": "Pode servir como cenário transparente de comparação, mas não é presumida neutra nem adotada automaticamente."
+    },
+    {
+      "id": "structured_expert_elicitation",
+      "label": "Elicitação estruturada de especialistas",
+      "status": "candidate_only",
+      "description": "Exige critérios prévios, competência, diversidade, registro de julgamentos, incerteza, conflitos e dissensos."
+    },
+    {
+      "id": "empirical_statistical",
+      "label": "Métodos estatísticos ou empíricos",
+      "status": "candidate_only",
+      "description": "Exige pressupostos verificáveis, base representativa e explicação; variância ou correlação não equivalem automaticamente à importância social."
+    },
+    {
+      "id": "explicit_policy_priority",
+      "label": "Prioridades normativas ou de política pública",
+      "status": "candidate_only",
+      "description": "Exige explicitação de valores, objetivos, públicos afetados, legitimidade e consequências distributivas."
+    },
+    {
+      "id": "transparent_hybrid",
+      "label": "Abordagem híbrida transparente",
+      "status": "candidate_only",
+      "description": "Combina fundamentos somente quando contribuições, regras, pressupostos e efeitos podem ser auditados separadamente."
+    }
+  ],
+  "comparison_requirements": [
+    "Comparar alternativas no mesmo universo, período, conjunto elegível de indicadores e regras de dados ausentes.",
+    "Separar escolha normativa de estimação empírica e explicar a função de cada uma.",
+    "Avaliar sensibilidade a dados ausentes sem converter ausência em zero nem redistribuir pesos silenciosamente.",
+    "Investigar redundância, correlação, dupla contagem e sobreposição entre dimensões.",
+    "Examinar estabilidade temporal, mudanças de classificação e possíveis inversões de ordenação.",
+    "Apresentar incerteza, cobertura e limitações junto a qualquer resultado liberado."
+  ],
+  "approval_record_required_fields": [
+    "index_id_and_version",
+    "construct_and_scope_reference",
+    "indicator_set_version",
+    "source_and_evidence_manifest",
+    "transformation_rules_version",
+    "weighting_family_and_rationale",
+    "sensitivity_and_robustness_report",
+    "independent_review_reference",
+    "approving_authority",
+    "approvers_and_conflicts",
+    "approval_date",
+    "reproducible_calculation_reference"
+  ],
+  "decision_state": {
+    "selected_family": null,
+    "approved_weights": null,
+    "approved_by": [],
+    "approved_on": null,
+    "method_version": null
+  },
+  "release_conditions": [
+    "Nenhum score futuro é calculado enquanto construto, indicadores, transformação e método estiverem pendentes.",
+    "Nenhuma ponderação é aprovada sem justificativa, alternativas, sensibilidade, robustez e revisão independente.",
+    "Nenhum resultado é liberado sem evidência rastreável, memória reproduzível, versão e autoridade.",
+    "Mudança de construto, universo, indicador, fonte, transformação ou peso exige avaliação de impacto e nova versão.",
+    "Este framework não altera dados, parâmetros, pesos, fórmulas, planilhas, U1–U11 ou resultados ICEH."
+  ]
+}
