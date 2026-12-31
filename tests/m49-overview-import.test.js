@@ -46,6 +46,29 @@ test("importa staging M49 mantendo códigos como texto e zeros à esquerda", () 
   assert.equal(parsed.records[1].small_island_developing_state, true);
 });
 
+test("rejeita linhas de agrupamento global ou regional como países/áreas", () => {
+  const worldAggregate = fixtureRows().replace(
+    "Algeria,012,DZ,DZA",
+    "World,001,,"
+  );
+  assert.throws(() => parseM49Csv(worldAggregate), /código de agrupamento Global/);
+
+  const regionAggregate = fixtureRows().replace(
+    "Algeria,012,DZ,DZA",
+    "Northern Africa,015,,"
+  ).replace("World,001,002,Africa", "World,001,015,Northern Africa");
+  assert.throws(() => parseM49Csv(regionAggregate), /código de agrupamento Region/);
+});
+
+test("preserva Country or Area como designação estatística sem atribuir soberania", () => {
+  const document = buildStagingDocument(Buffer.from(fixtureRows(), "utf8"), fixtureRows(), "2026-12-31");
+  for (const record of document.records) {
+    assert.equal(record.entity_link_status, "UNRECONCILED");
+    assert.equal(record.canonical_entity_id, null);
+    assert.ok(record.limitations.some(item => item.includes("não equivale, por si só, a Estado soberano")));
+  }
+});
+
 test("detecta delimitador ponto e vírgula e preserva vírgula em nomes", () => {
   const rows = fixtureRows(";");
   const quoted = rows.replace("Latin America and the Caribbean", "Latin America, Caribbean");
