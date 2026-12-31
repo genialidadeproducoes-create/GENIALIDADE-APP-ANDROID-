@@ -263,3 +263,29 @@ test("registro geográfico mantém proveniência mínima, IDs únicos e estado d
     assert.equal(source.data_imported, false, source.source_id + " não pode ser marcado como importado sem dados reconciliados");
   }
 });
+
+
+test("registro geográfico preserva os oito domínios de fonte previstos sem declarar importação", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/geographic-source-registry.json"), "utf8"));
+  const requiredSourceIds = [
+    "SRC-UNSD-M49",
+    "SRC-ISO-3166-1",
+    "SRC-WB-COUNTRY-API",
+    "SRC-WB-AGGREGATES",
+    "SRC-UN-SALB",
+    "SRC-WB-INCOME-GROUPS",
+    "SRC-UNDP-HDR-HDI",
+    "SRC-UNESCO-UIS"
+  ];
+  const actualSourceIds = registry.sources.map(source => source.source_id);
+  assert.equal(new Set(actualSourceIds).size, actualSourceIds.length, "o registro não pode conter source_id duplicado");
+  for (const sourceId of requiredSourceIds) {
+    assert.ok(actualSourceIds.includes(sourceId), "domínio de fonte ausente: " + sourceId);
+  }
+  assert.equal(registry.accessed_on, "2026-12-31");
+  assert.equal(new Date(registry.accessed_on + "T00:00:00.000Z").toISOString().slice(0, 10), registry.accessed_on);
+  assert.equal(new Set(registry.rules).size, registry.rules.length, "regras repetidas devem ser reconciliadas");
+  assert.ok(registry.sources.every(source => source.data_imported === false));
+  assert.equal(registry.data_imported, false);
+  assert.equal(registry.status, "proposed_not_validated");
+});
