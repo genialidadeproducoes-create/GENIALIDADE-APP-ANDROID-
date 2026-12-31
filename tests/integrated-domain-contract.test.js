@@ -241,12 +241,21 @@ test("contrato integrado: referência válida de evento permanece consistente", 
 
 
 test("contrato integrado: impacto pode referenciar evento do catálogo histórico", () => {
-  const result = build({
+  const ProjectIntegration = require("../project-integration.js");
+  const CausalRecordIntegrity = require("../causal-record.js");
+  const ImpactCostIntegrity = require("../impact-cost-integrity.js");
+  const result = ProjectIntegration.build({
     catalog: [{ id: "catalog-event-2008", title: "Crise histórica" }],
     events: [],
     impacts: [{ eventId: "catalog-event-2008" }],
-    causes: []
-  }, services);
+    causes: [],
+    master
+  }, {
+    calculator: { calculateChange },
+    impactIntegrity: ImpactCostIntegrity,
+    causalIntegrity: CausalRecordIntegrity,
+    icehIntegrity: ICEH
+  });
 
   assert.equal(result.eventReferences.status, "REFERENCIAS_EVENTO_CONSISTENTES");
   assert.equal(result.eventReferences.eventCount, 0);
