@@ -322,3 +322,36 @@ Assim, os três valores da matriz (−15,3%; limite inferior 17%; limite superio
 **Ressalva de atribuição bibliográfica identificada na nota de rodapé:** no texto publicado da Federal Reserve History, a chamada de nota que acompanha a frase com as duas estimativas remete à nota 1, cuja referência é Andrew Jalil, “A New History of Banking Panics in the United States, 1825–1929: Construction and Implications”, p. 323. A referência a Charles Hoffman, *The Depression of the Nineties*, p. 109, aparece na nota 2, associada à citação sobre a atuação da clearing house, e não está explicitamente ligada à faixa de desemprego na página. Portanto, a atribuição da faixa de 17%–19% a Hoffman não está demonstrada pela nota exibida e deve ser retirada até conferência direta da fonte subjacente. A página institucional confirma os valores, mas não apresenta uma série anual nem a janela exata da faixa de desemprego. O artigo é fonte institucional secundária, não uma base anual primária. A classificação “estimativa” é compatível com a redação da fonte. Não transformar os limites da faixa em duas medições independentes nem interpretar a variação como efeito causal exclusivo do Pânico.
 
 **Estado:** 3/3 valores confirmados no artigo institucional; período 1892–1894 confirmado para produção industrial; período exato da faixa de desemprego não informado no artigo e pendente; validação independente final pendente. Nenhum valor ou período do catálogo foi alterado.
+
+
+## 12. Complementos de proveniência — OCDE Figuras 3.5, 3.6 e 3.14
+
+### Figura 3.5 — patrimônio financeiro e habitacional (21 registros)
+
+A nota da Figura 3.5 (p. 78) declara que o patrimônio financeiro líquido das famílias é expresso em dólares dos EUA a PPP de 2005 por habitante. A fonte indicada é “Calculations based on OECD (2013a), OECD National Accounts Statistics (database)”. Portanto, os índices publicados são cálculos baseados na base de Contas Nacionais da OCDE; a extração ICEH continua sendo leitura aproximada do gráfico, uma operação distinta.
+
+A unidade monetária/PPP indicada na nota refere-se ao patrimônio financeiro líquido e não deve ser estendida automaticamente ao painel de patrimônio habitacional. A discussão adjacente ressalta que os dados de ativos não financeiros são mais limitados e menos comparáveis entre países. Preservar essa limitação e não tratar os índices como preços de imóveis, patrimônio nominal total, perdas fiscais ou custo da crise.
+
+### Figura 3.6 — encargo financeiro habitacional autorrelatado (16 registros)
+
+A nota da Figura 3.6 (p. 79) identifica a fonte como cálculos da OCDE baseados na EU-SILC. Os registros inventariados correspondem ao Painel B (“Heavy financial burden of total housing costs”). O Painel B mede a proporção da população que declara que os custos totais de habitação representam um forte encargo; não é equivalente ao Painel A, que mede sobrecarga de custos líquidos de benefícios habitacionais em relação à renda disponível equivalente. Natureza da produção estatística (cálculo OCDE/EU-SILC) e extração ICEH (leitura gráfica aproximada) devem permanecer em campos conceituais separados.
+
+### Figura 3.14 — saúde ruim autorreferida (5 registros)
+
+A nota da Figura 3.14 (p. 87) declara “OECD calculations based on European Union Statistics on Income and Living Conditions (EU-SILC)”. A variável é a porcentagem de pessoas que declaram saúde ruim, apresentada como índice 2007=100. Não equivale a diagnóstico clínico, incidência de doença ou mortalidade. A figura também contém uma série agregada “OECD Europe”, que não deve ser tratada como país nem adicionada como registro nacional. O texto adjacente alerta que os resultados não podem ser generalizados para a OCDE como um todo.
+
+**Regra transversal:** para essas três figuras, não usar a classe atual “estimativa” para afirmar automaticamente que a fonte estatística original é estimativa/modelo. Ela pode descrever a aproximação da leitura gráfica no ICEH. Registrar separadamente a natureza da fonte e o método de extração.
+
+## 13. Correção de auditoria — OCDE Figura 3.4: divergência temporal da Áustria
+
+A releitura integral da nota da Figura 3.4 (p. 77) identificou que o dado rotulado como 2007 se refere a 2008 para Austrália, Finlândia, França, Alemanha, Israel, Itália, México, Nova Zelândia, Noruega, Suécia e Estados Unidos. Entre os 23 registros ICEH inventariados, todos esses casos estão representados com início em 2008, exceto **Áustria (registro 54)**, cujo período cadastrado permanece 2007–2010. A janela efetiva indicada pela nota para a Áustria começa em 2008; o metadado cadastrado requer revisão. Nenhum período foi alterado nesta etapa.
+
+A nota também informa que 2010 é provisório para Áustria, Bélgica, República Tcheca, Estônia, Finlândia, Grécia, Islândia, Irlanda, Itália, Luxemburgo, Polônia, Portugal, Espanha, Eslováquia e Eslovênia. Associar essa limitação somente aos registros da matriz que efetivamente correspondam a esses países.
+
+A fonte da Figura 3.4 é a base OECD Income Distribution (OECD Social and Welfare Statistics). A figura não autoriza presumir uma única pesquisa nacional subjacente idêntica para todos os países. A barra azul representa mudança na pobreza ancorada em 2005; os valores ICEH são leituras gráficas aproximadas e não medidas monetárias nem efeitos causais isolados da crise.
+
+**Correção do estado anterior:** a declaração “períodos 23/23 conferidos” é excessiva. O estado documental correto é **22/23 sem divergência temporal identificada e 1/23 com discrepância pendente (Áustria)**. O valor da Áustria permanece inalterado. Revisão independente final pendente.
+
+## 14. Estado de revisão após complementos
+
+Os complementos acima refinam a proveniência das Figuras 3.5, 3.6 e 3.14 e corrigem a conclusão temporal da Figura 3.4. Eles não validam automaticamente os registros individuais. Todos os 77 acréscimos continuam pendentes de revisão independente; nenhum valor, período, unidade, classe, fórmula, peso, score ou dado do catálogo foi alterado. Nenhuma PR foi mesclada e nenhuma produção Cloudflare foi modificada.
