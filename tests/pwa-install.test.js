@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -62,4 +63,55 @@ test("service worker registra apenas a aplicação ICEH e preserva caches de out
   assert.match(worker, /CACHE_PREFIX="genialidade-app-shell-"/);
   assert.match(worker, /key\.startsWith\(CACHE_PREFIX\)/);
   assert.match(worker, /await cache\.addAll\(FILES\)/);
+});
+
+
+function createInstallHarness() {
+  const windowHandlers = {};
+  const buttonHandlers = {};
+  const button = { hidden: false, disabled: false, textContent: "Instalar GENIALIDADE ICEH",
+    addEventListener(name, handler) { buttonHandlers[name] = handler; } };
+  const status = { hidden: true, textContent: "" };
+  const context = {
+    document: { querySelector(selector) { return selector === "#pwaInstallBtn" ? button : status; } },
+    window: {
+      matchMedia() { return { matches: false }; },
+      addEventListener(name, handler) { windowHandlers[name] = handler; }
+    },
+    navigator: { standalone: false }
+  };
+  vm.runInNewContext(install, context);
+  return { button, status, windowHandlers, buttonHandlers };
+}
+
+test("fallback orienta instalação manual sem simular sucesso", () => {
+  const h = createInstallHarness();
+  h.buttonHandlers.click();
+  assert.match(h.status.textContent, /Chrome/);
+  assert.match(h.status.textContent, /Adicionar à tela inicial/);
+  assert.equal(h.button.hidden, false);
+  assert.equal(h.status.hidden, false);
+});
+
+test("prompt nativo registra aceite somente após resposta do navegador", async () => {
+  const h = createInstallHarness();
+  let prompted = false;
+  let prevented = false;
+  h.windowHandlers.beforeinstallprompt({
+    preventDefault() { prevented = true; },
+    async prompt() { prompted = true; },
+    userChoice: Promise.resolve({ outcome: "accepted" })
+  });
+  assert.equal(prevented, true);
+  await h.buttonHandlers.click();
+  assert.equal(prompted, true);
+  assert.match(h.status.textContent, /Pedido de instalação aceito/);
+  assert.equal(h.button.hidden, false);
+});
+
+test("evento appinstalled oculta a ação e confirma o estado instalado", () => {
+  const h = createInstallHarness();
+  h.windowHandlers.appinstalled();
+  assert.equal(h.button.hidden, true);
+  assert.match(h.status.textContent, /foi instalado/);
 });
