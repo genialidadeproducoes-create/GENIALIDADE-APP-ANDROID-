@@ -176,6 +176,52 @@ function persistenceExpression(marker) {
   ].join('\n');
 }
 
+
+async function preDevToolsSoak() {
+  const configuredMs = Number(process.env.ANDROID_PRE_DEVTOOLS_SOAK_MS || 20000);
+  const soakMs = Number.isFinite(configuredMs)
+    ? Math.min(Math.max(configuredMs, 10000), 60000)
+    : 20000;
+
+  saveCheckpoint('estabilidade-sem-devtools');
+  await sleep(soakMs);
+
+  const pids = adb(['shell', 'pidof', PACKAGE]).split(/\\s+/).filter(Boolean);
+  const webviewProvider = adb(['shell', 'dumpsys', 'webviewupdate'])
+    .split('\\n')
+    .find(line => line.includes('Current WebView package'))?.trim() || 'não identificado';
+  const unixSockets = adb(['shell', 'cat', '/proc/net/unix']);
+  const socketName = pids
+    .map(pid => 'webview_devtools_remote_' + pid)
+    .find(name => unixSockets.includes(name)) || null;
+  const activity = adb(['shell', 'dumpsys', 'activity', 'activities']);
+  const resumedActivity = activity.split('\\n')
+    .find(line => /mResumedActivity|ResumedActivity/.test(line))?.trim() || 'não identificada';
+  const memory = adb(['shell', 'dumpsys', 'meminfo', PACKAGE]).split('\\n').slice(0, 16).join('\\n');
+
+  captureScreen('android13-pre-probe-screen');
+
+  const details = {
+    soakMs,
+    appPids: pids,
+    webviewProvider,
+    webViewDebugSocketPresent: Boolean(socketName),
+    resumedActivity,
+    memorySummary: memory
+  };
+
+  if (!pids.length || !socketName) {
+    record('estabilidade-sem-devtools', 'FALHOU', details);
+    throw new Error(
+      'O aplicativo/WebView não permaneceu estável antes da conexão DevTools: ' +
+      JSON.stringify(details)
+    );
+  }
+
+  record('estabilidade-sem-devtools', 'APROVADO', details);
+  return details;
+}
+
 async function main() {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   const marker = 'ANDROID13-CI-' + Date.now();
@@ -183,6 +229,7 @@ async function main() {
   saveCheckpoint('inicializado');
 
   saveCheckpoint('conectando-webview-online');
+  await preDevToolsSoak();
   const online = await connectDevTools();
   try {
     await collectStartupDiagnostics(online, 'online');
