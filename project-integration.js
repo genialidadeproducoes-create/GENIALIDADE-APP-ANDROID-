@@ -236,7 +236,8 @@
   const impactOverlaps=list(impactIntegrity.analyzeOverlap(impacts));
 
   const causes=list(data.causes);
-  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);\n  const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,data.icehCandidates);
+  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);
+  const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,data.icehCandidates);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
