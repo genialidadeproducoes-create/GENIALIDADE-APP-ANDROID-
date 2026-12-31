@@ -247,3 +247,45 @@ Esses valores são respostas de percepção/autorrelato aproximadas do gráfico.
 A variável é saúde ruim autorreferida, não diagnóstico clínico, incidência de doença, mortalidade ou medida direta de acesso a serviços. A fonte declara que os dados se baseiam em EU-SILC e cálculos da OCDE. O próprio texto do relatório ressalta que a evolução não pode ser generalizada para a OCDE como um todo e que a associação temporal não identifica causalidade exclusiva da crise.
 
 **Estado desta subauditoria:** valores 5/5 conferidos; sequências anuais 5/5 conferidas; períodos 5/5 conferidos; nenhuma divergência identificada. Validação independente final permanece pendente. Nenhum dado do catálogo foi alterado.
+
+
+## 10. Auditoria de fonte — FMI, oito registros da crise asiática
+
+**Fonte primária conferida:** Laeven e Valencia (2026), *Systemic Banking Crises Database: 1970–2025*, IMF Working Paper 2026/094, Appendix I, Tabelas A1 e A2. PDF oficial: https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf. Publicação: 15/05/2026.
+
+### Quatro valores de recapitalização — Tabela A2
+
+A coluna intitulada **“Bank Recapitalization — In percent of GDP”** contém os seguintes valores:
+
+| País | Valor cadastrado | Valor na Tabela A2 | Resultado |
+|---|---:|---:|---|
+| Tailândia | 18,8 | 18,80 | coincide |
+| Indonésia | 37,3 | 37,30 | coincide |
+| Coreia | 19,31 | 19,31 | coincide |
+| Malásia | 16,4 | 16,40 | coincide |
+
+Os quatro valores e a unidade percentual do PIB coincidem com a Tabela A2. A tabela separa a coluna de recapitalização da coluna final **“IMF Program”**. O ano exibido na coluna de programa não é uma data de desembolso da recapitalização. A Tabela A2 não fornece série anual de desembolsos nem data/duração de recapitalização para esses quatro registros.
+
+### Quatro indicadores coreanos — Tabela A1
+
+A linha “Korea” da Tabela A1 confirma, na ordem dos cabeçalhos, os valores cadastrados:
+- perda de produto: **57,6**, calculada como soma acumulada das diferenças entre PIB real observado e tendência no intervalo [T,T+3], em percentual do PIB tendencial;
+- custos fiscais: **31,2% do PIB**;
+- pico de suporte de liquidez: **27,4%** dos depósitos e passivos com não residentes;
+- pico de NPL: **17,7%** do total de empréstimos.
+
+Os quatro números coincidem com a linha da Tabela A1. A nota metodológica da tabela define a perda de produto como janela de quatro anos [T,T+3]; ela não deve ser confundida com duração do episódio bancário.
+
+### Divergência temporal que exige correção futura de metadados
+
+A Tabela A1 registra as janelas de episódio:
+- Tailândia: 1997–2000;
+- Indonésia: 1997–2001;
+- Coreia: 1997–1998;
+- Malásia: 1997–1999.
+
+Portanto, o período **1997–1998** atualmente exibido nos quatro registros de recapitalização não representa corretamente a janela de episódio para Tailândia, Indonésia e Malásia. Entretanto, substituir esse período diretamente pela janela da Tabela A1 também seria metodologicamente incorreto: a Tabela A2 não informa o período efetivo dos desembolsos. O campo temporal dos quatro registros deve ficar **pendente de decisão metodológica**, distinguindo, no mínimo, ano de início da crise, janela do episódio e período de desembolso (não informado pela fonte). Nenhum período do catálogo foi alterado nesta auditoria.
+
+A classificação atual “derivado” dos quatro valores de recapitalização também não foi aprovada nem alterada. A presença do valor na Tabela A2 confirma a transcrição da fonte, mas a natureza exata da construção do indicador e a classificação metodológica no ICEH ainda exigem registro explícito. Não confundir recapitalização com custo fiscal total, suporte de liquidez ou perda de produto.
+
+**Estado desta subauditoria:** 8/8 valores conferidos contra as tabelas primárias; unidade confirmada nos quatro valores A2; divergência/indeterminação temporal identificada nos quatro registros de recapitalização; revisão metodológica independente ainda pendente. Nenhum dado do catálogo foi alterado.
