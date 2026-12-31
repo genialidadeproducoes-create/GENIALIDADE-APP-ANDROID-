@@ -1,6 +1,33 @@
 # Reconciliação do painel de pendências — 31/12/2026
 
 ## Objetivo e limite
+## Identidade do projeto — princípio permanente
+
+O **GENIALIDADE ICEH é e sempre foi um único projeto integrado**. A Calculadora das Consequências e Causalidade, o Índice de Consequências Econômicas Humanas (ICEH) e o Painel Integrado não são três projetos, produtos, repositórios ou linhas independentes. São módulos funcionais e metodológicos interdependentes do mesmo sistema.
+
+A separação utilizada neste documento em tópicos, módulos, PRs ou critérios de validação é exclusivamente uma forma de organizar o trabalho e tornar cada alteração verificável. Ela não muda a identidade, a arquitetura conceitual nem a unidade do projeto. Nenhuma frente deve ser considerada concluída isoladamente se a integração necessária com as demais ainda não estiver demonstrada.
+
+### Contrato de integração do projeto
+
+- **Calculadora das Consequências e Causalidade:** organiza acontecimentos, registros causais, evidências, comparações, consequências e controles contra dupla contagem. Uma variação aritmética não constitui, sozinha, atribuição causal.
+- **Índice ICEH:** consome entradas elegíveis e rastreáveis conforme a Versão-Mestre, as definições operacionais, os pesos e os portões de validação aprovados. Não recebe automaticamente toda diferença ou lançamento da Calculadora como pontuação.
+- **Painel Integrado:** apresenta os dados, relações, análises, resultados autorizados e pendências do mesmo projeto. O estado exibido deve refletir a evidência de integração real, sem transformar PR aberta, teste isolado ou dado ausente em conclusão.
+- **Camada comum:** identidade de eventos/casos, fontes, evidências, períodos, unidades, proveniência, histórico, validação e trilha de auditoria devem manter vínculos consistentes entre os módulos.
+
+### Critério de conclusão integrada
+
+O projeto somente poderá ser declarado concluído quando, em conjunto:
+
+1. os módulos estiverem implementados e conectados no fluxo real do sistema;
+2. os contratos de dados e referências entre acontecimentos, causas, consequências, evidências e componentes ICEH forem consistentes;
+3. a Calculadora demonstrar comparações reproduzíveis e controles de dupla contagem sem alegar causalidade indevida;
+4. o ICEH demonstrar aderência à Versão-Mestre, aos pesos e às regras metodológicas aprovadas, sem preencher lacunas por inferência;
+5. o Painel apresentar o estado real e permitir acompanhar o fluxo integrado de ponta a ponta;
+6. os testes automatizados e de integração cobrirem os fluxos completos, e as validações humanas/metodológicas necessárias estiverem registradas;
+7. a documentação, a versão de staging e a versão publicada forem reconciliadas, com autorização explícita para qualquer promoção à produção.
+
+Até que todos esses critérios sejam comprovados, o estado correto é **projeto integrado em desenvolvimento**, ainda que módulos específicos tenham entregas ou testes aprovados.
+
 
 Este documento propõe uma camada de reconciliação entre o quadro histórico de seis frentes exibido em Meu painel e as evidências técnicas produzidas depois da data-base de 20/12/2026.
 
