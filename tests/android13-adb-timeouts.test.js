@@ -11,7 +11,7 @@ const workflow = fs.readFileSync(path.join(root, ".github/workflows/build-androi
 
 test("workflow Android cancela builds obsoletos apenas no mesmo evento e branch", () => {
   assert.ok(workflow.includes("concurrency:"));
-  assert.ok(workflow.includes("group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}"));
+  assert.ok(workflow.includes("group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}"));
   assert.ok(workflow.includes("cancel-in-progress: true"));
 });
 
