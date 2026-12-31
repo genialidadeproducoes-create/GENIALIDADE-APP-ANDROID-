@@ -43,6 +43,10 @@ Este documento propõe uma camada de reconciliação entre o quadro histórico d
 
 [PR #79](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/79) permanece aberta e Draft. As execuções de push e pull_request verificadas passaram no commit 1636a165c781ae4e67d3bec49a1cec59a704ee03. Enquanto a PR não for integrada à branch-base, isso não comprova que PRs destinadas à base recebam o gatilho corrigido.
 
+### PR #82 — testes de ciclo de vida do Service Worker
+
+[PR #82](https://github.com/genialidadeproducoes-create/GENIALIDADE-APP-ANDROID-/pull/82) permanece aberta e Draft. No commit `da71d3adc495671ae81e6b29edb63fe7882327aa`, as execuções de CI de `push` (run 1259) e `pull_request` (run 1260) concluíram com sucesso. O conjunto reportado totaliza 416 testes aprovados, incluindo os testes de ciclo de vida do Service Worker. Isso valida os testes executados nesse commit; não comprova instalação, persistência/offline em aparelho físico, nem autoriza deploy. A PR também contém alteração própria no filtro de branches do workflow, sobreposta ao escopo da PR #79; antes de qualquer integração, as duas alterações do workflow precisam ser consolidadas para evitar manutenção divergente. Nenhuma PR foi mesclada nesta reconciliação.
+
 ## Defeito de apresentação identificado no painel
 
 O bloco projectClosure em index.html está explicitamente datado de 20/12/2026 e corretamente se descreve como retrato histórico. Entretanto, as seis linhas são o resumo de frentes prioritárias, não um registro exaustivo nem um estado reconciliado com os trabalhos posteriores.
