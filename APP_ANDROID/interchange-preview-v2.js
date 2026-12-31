@@ -180,3 +180,5 @@ function validateInterchangePreviewV2(input) {
   };
 }
 if (typeof module !== "undefined" && module.exports) module.exports = {validateInterchangePreviewV2,PRIMARY_KEYS,TABLE_NAMES};
+
+if (typeof globalThis !== "undefined") globalThis.GenialidadeInterchangePreviewV2 = {validateInterchangePreviewV2,PRIMARY_KEYS,TABLE_NAMES};

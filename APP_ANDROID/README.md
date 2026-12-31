@@ -23,3 +23,8 @@ Os módulos estão no repositório do aplicativo como camada isolada e testável
 - `python scripts/validate_iceh_interchange_preview_schema.py`: valida JSON Schema Draft 2020-12, fixture positiva e controles negativos.
 
 Nenhum workbook original é modificado por esses testes.
+
+
+## Auditoria ICEH no aplicativo
+
+A aba principal **Mais** agora oferece a janela secundária **Auditoria ICEH · prévia somente leitura**. Ela exige o workbook original, JSON de extração, relatório e complemento Reconciliacao; verifica hashes, as nove tabelas e referências auxiliares, tudo em memória local. Não grava, não importa, não envia arquivos pela rede e não libera cálculos ou resultados.
