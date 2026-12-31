@@ -300,7 +300,6 @@ async function main() {
     const beforeRestart = await online.evaluate(persistenceExpression(marker));
     if (!beforeRestart.eventPresent || !beforeRestart.evidencePresent) throw new Error('Dados ausentes antes do reinício: ' + JSON.stringify(beforeRestart));
     record('leitura-local-antes-reinicio', 'APROVADO', beforeRestart);
-    const android13OnlineScreen = await captureScreen('android13-online-screen');
   } finally { try { online.ws.close(); } catch {} }
 
   saveCheckpoint('preparando-reabertura-apos-force-stop');
