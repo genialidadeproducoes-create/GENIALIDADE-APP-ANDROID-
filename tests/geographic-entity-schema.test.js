@@ -73,6 +73,6 @@ test("registro de fontes mundiais fica em rascunho e não afirma importação", 
 
 test("regras de fonte mantêm unidade estatística, agregado e status político separados", () => {
   assert.ok(sourceRegistry.rules.some(rule => /não prova afiliação política ou soberania/i.test(rule)));
-  assert.ok(sourceRegistry.rules.some(rule => /agregados regionais/i.test(rule)));
+  assert.ok(sourceRegistry.rules.some(rule => /agregados do Banco Mundial/i.test(rule)));
   assert.ok(sourceRegistry.rules.some(rule => /não unir registros/i.test(rule)));
 });
