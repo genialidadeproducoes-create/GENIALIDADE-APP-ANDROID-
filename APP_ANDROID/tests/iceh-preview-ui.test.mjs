@@ -210,8 +210,8 @@ test("preview UI has no persistent storage or network API calls",async()=>{
 });
 
 test("loads validators before UI and caches the preview modules",async()=>{
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  const sw=await readFile(new URL("../sw.js",import.meta.url),"utf8");
+  const html=await readFile(new URL("../../index.html",import.meta.url),"utf8");
+  const sw=await readFile(new URL("../../sw.js",import.meta.url),"utf8");
   const validatorAt=html.indexOf('src="./APP_ANDROID/interchange-preview-v2.js"');
   const adapterAt=html.indexOf('src="./APP_ANDROID/import-adapter-v2.js"');
   const uiAt=html.indexOf('src="./APP_ANDROID/iceh-preview-ui.js"');
@@ -225,7 +225,7 @@ test("loads validators before UI and caches the preview modules",async()=>{
 
 test("uses textContent and clearly keeps the supplemental table outside the import contract",async()=>{
   const source=await readFile(new URL("../iceh-preview-ui.js",import.meta.url),"utf8");
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../../index.html",import.meta.url),"utf8");
   assert.match(source,/node\.textContent=String\(text\)/);
   assert.doesNotMatch(source,/innerHTML/);
   assert.match(source,/não possui assinatura digital/);
