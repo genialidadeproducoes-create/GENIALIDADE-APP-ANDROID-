@@ -1,5 +1,7 @@
 "use strict";
 
+const pathModule = require("node:path");
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -226,4 +228,35 @@ test("M49 não é usado como classificação de desenvolvimento e as fontes tem�
   }
   assert.ok(registry.rules.some(rule => rule.includes("M49 não deve ser usado para classificar nível de desenvolvimento")));
   assert.ok(registry.rules.some(rule => rule.includes("Não consolidar fontes M49, Banco Mundial, PNUD e UNESCO")));
+});
+
+
+test("registro geográfico mantém proveniência mínima, IDs únicos e estado de importação explícito", () => {
+  const registryPath = pathModule.resolve(__dirname, "../data/geographic-source-registry.json");
+  const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+  assert.equal(registry.registry_id, "iceh-geographic-source-registry");
+  assert.equal(registry.status, "proposed_not_validated");
+  assert.equal(registry.data_imported, false);
+  assert.ok(Array.isArray(registry.sources) && registry.sources.length > 0);
+  assert.ok(Array.isArray(registry.rules) && registry.rules.length > 0);
+
+  const seen = new Set();
+  for (const source of registry.sources) {
+    assert.ok(source && typeof source === "object" && !Array.isArray(source));
+    assert.equal(typeof source.source_id, "string");
+    assert.ok(source.source_id.trim().length > 0);
+    assert.ok(!seen.has(source.source_id), "source_id duplicado: " + source.source_id);
+    seen.add(source.source_id);
+    assert.equal(typeof source.institution, "string");
+    assert.ok(source.institution.trim().length > 0);
+    assert.equal(typeof source.dataset, "string");
+    assert.ok(source.dataset.trim().length > 0);
+    assert.match(source.url, /^https:\/\//);
+    assert.ok(Array.isArray(source.authority_scope) && source.authority_scope.length > 0);
+    assert.ok(Array.isArray(source.not_authoritative_for) && source.not_authoritative_for.length > 0);
+    assert.equal(typeof source.interpretation_note, "string");
+    assert.ok(source.interpretation_note.trim().length > 0);
+    assert.match(source.accessed_on, /^\\d{4}-\\d{2}-\\d{2}$/);
+    assert.equal(source.data_imported, false, source.source_id + " não pode ser marcado como importado sem dados reconciliados");
+  }
 });
