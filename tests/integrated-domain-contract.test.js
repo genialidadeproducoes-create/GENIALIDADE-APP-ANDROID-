@@ -290,3 +290,42 @@ test("contrato integrado: duplicidade no catálogo sem cadastro local permanece 
   assert.deepEqual(audit.duplicateEventIds, ["catalog-duplicate"]);
   assert.equal(audit.issues[0].reason, "EVENTO_AMBIGUO");
 });
+
+
+test("contrato integrado: cadastro de pesos R1–R5 e F1–F6 coincide com a Versão-Mestre sem deriva", () => {
+  const Core = require("../project-integrated-core.js");
+  const integrity = ICEH.getSpecification();
+  const expectedIds = ["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"];
+  assert.deepEqual(Core.COMPONENTS.map(item => item.id), expectedIds);
+  assert.deepEqual(integrity.components.map(item => item.id), expectedIds);
+
+  for (let index = 0; index < expectedIds.length; index += 1) {
+    const core = Core.COMPONENTS[index];
+    const masterItem = integrity.components[index];
+    assert.equal(core.block, index < 5 ? "R" : "F");
+    assert.equal(core.overallWeight, index < 5 ? 0.1 : 1 / 12);
+    assert.equal(core.withinBlockWeight, index < 5 ? 0.2 : 1 / 6);
+    assert.equal(masterItem.numerator, 1);
+    assert.equal(masterItem.denominator, index < 5 ? 10 : 12);
+  }
+
+  const exactR = integrity.components.slice(0, 5).reduce((sum, item) => sum + item.numerator / item.denominator, 0);
+  const exactF = integrity.components.slice(5).reduce((sum, item) => sum + item.numerator / item.denominator, 0);
+  assert.equal(exactR, 0.5);
+  assert.equal(exactF, 0.5);
+  assert.equal(exactR + exactF, 1);
+});
+
+test("contrato integrado: tabela-mestre mantém onze componentes visíveis e nenhum agregado prematuro", () => {
+  const Core = require("../project-integrated-core.js");
+  const workspace = Core.emptyWorkspace();
+  const table = Core.buildIcehMasterResultsTable(workspace, {}, { mode: "synthetic_test", fixtureId: "empty-contract" });
+
+  assert.equal(table.componentCountExpected, 11);
+  assert.equal(table.rows.length, 11);
+  assert.equal(table.calculationStatus, "blocked");
+  assert.deepEqual(table.aggregate, { R: null, F: null, ICEH: null });
+  assert.ok(table.rows.every(row => row.includedInScore === false));
+  assert.ok(table.rows.every(row => row.weightedContribution === null));
+  assert.ok(table.rows.every(row => row.status === "missing"));
+});
