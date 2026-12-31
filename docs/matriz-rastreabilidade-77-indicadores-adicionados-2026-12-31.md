@@ -209,3 +209,23 @@ O rodapé da figura informa que o patrimônio financeiro líquido é expresso em
 O relatório destaca que as perdas de patrimônio financeiro foram heterogêneas entre países e que a informação sobre ativos não financeiros é mais limitada e menos comparável. Não inferir causalidade exclusiva da crise a partir da sequência temporal.
 
 **Estado desta subauditoria:** valores 21/21 conferidos; anos 21/21 conferidos; nenhuma divergência identificada. Validação independente final permanece pendente. Nenhum dado do catálogo foi alterado.
+
+
+## 8. Auditoria de fonte — OCDE, Figura 3.6 (16 registros)
+
+**Fonte primária conferida:** OECD (2013), *How’s Life? 2013: Measuring Well-being*, Capítulo 3, Figura 3.6, página impressa 79, DOI https://doi.org/10.1787/9789264201392-en. Os 16 registros ICEH correspondem ao Painel B, “Heavy financial burden of total housing costs”, para Irlanda, Espanha, Grécia e Itália, nos anos de 2007 a 2010.
+
+### Resultado da comparação
+
+- Registros ICEH desta figura: **16**.
+- Valores comparados com os pontos do Painel B: **16/16 coincidem** com a extração textual da fonte.
+- Anos: quatro observações anuais por país, 2007–2010, presentes nos 16 registros.
+- Unidade: percentual da população; classificação como estimativa/leitura aproximada está adequada.
+
+### Semântica e não equivalência
+
+O Painel B mede a proporção da população que declara que os custos totais de habitação representam um forte encargo. Não é a mesma variável do Painel A, que mede sobrecarga de custos habitacionais líquidos de subsídios em relação à renda disponível equivalente. Os dois painéis não devem ser somados, fundidos ou tratados como séries equivalentes.
+
+Esses valores são respostas de percepção/autorrelato aproximadas do gráfico. Não são taxas de inadimplência, despejo, custo fiscal ou valor monetário do gasto habitacional. A evolução temporal não prova causalidade exclusiva da crise.
+
+**Estado desta subauditoria:** valores 16/16 conferidos; anos 16/16 conferidos; nenhuma divergência identificada. Validação independente final permanece pendente. Nenhum dado do catálogo foi alterado.
