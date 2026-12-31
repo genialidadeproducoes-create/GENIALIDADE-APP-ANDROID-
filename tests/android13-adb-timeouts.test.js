@@ -10,11 +10,11 @@ const script = fs.readFileSync(path.join(root, "scripts/android13-emulator-smoke
 const workflow = fs.readFileSync(path.join(root, ".github/workflows/build-android.yml"), "utf8");
 
 test("Android 13 runner uses Google APIs image and records its WebView provider", () => {
-  assert.match(workflow, /target:\\s*google_apis\\s*$/m);
-  assert.doesNotMatch(workflow, /target:\\s*default\\s*$/m);
-  assert.match(script, /adb_exec "capture_webview_provider" 30 shell dumpsys webviewupdate/);
-  assert.match(workflow, /reports\\/android-webview-provider\\.txt/);
-  assert.match(workflow, /reports\\/android-emulator-build\\.txt/);
+  assert.ok(workflow.includes("target: google_apis"));
+  assert.ok(!workflow.includes("target: default"));
+  assert.ok(script.includes('adb_exec "capture_webview_provider" 30 shell dumpsys webviewupdate'));
+  assert.ok(workflow.includes("reports/android-webview-provider.txt"));
+  assert.ok(workflow.includes("reports/android-emulator-build.txt"));
 });
 
 test("Android 13 smoke test uses bounded per-operation ADB timeouts and startup gates", () => {
