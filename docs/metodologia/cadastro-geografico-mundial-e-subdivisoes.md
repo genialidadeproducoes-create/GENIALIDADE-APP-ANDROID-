@@ -94,6 +94,22 @@ Fontes candidatas por domínio:
 
 Cada fonte terá autoridade apenas para o campo que efetivamente documenta. Divergências serão preservadas como afirmações de fontes diferentes, não resolvidas por inferência automática. Registrar data de consulta, versão, URL, hash e método de reconciliação.
 
+### 7.1 SALB — unidades administrativas e limites subnacionais
+
+O programa **Second Administrative Level Boundaries (SALB)** da ONU deve ser mantido como fonte geoespacial distinta de M49 e ISO. O portal SALB reúne, quando publicados, nomes e estruturas de unidades administrativas, dados geoespaciais dos níveis subnacionais 1 e 2 e tabelas históricas de alterações. Na convenção SALB, o nível 0 é nacional; os níveis 1 e 2 ficam abaixo do nível nacional.
+
+A metodologia informa que os dados são fornecidos por autoridades nacionais de informação geoespacial, processados/padronizados pelo programa e disponibilizados após validação pela autoridade nacional competente. A cobertura e a disponibilidade de geometrias e tabelas históricas variam por país; o cadastro não deve presumir disponibilidade uniforme nem criar unidades ausentes.
+
+**Separação de autoridade:**
+- M49: organização estatística de países/áreas e agregados; não define fronteiras administrativas subnacionais.
+- ISO 3166: códigos de identificação; não determina soberania ou status político.
+- SALB: nomes, estrutura e dados geoespaciais administrativos subnacionais, conforme a cobertura publicada; não decide soberania, reconhecimento político nem delimitação jurídica final de disputas.
+- Autoridades nacionais: fonte primária para níveis administrativos não cobertos pelo SALB, alterações recentes e detalhes locais, sujeita a registro de vigência e proveniência.
+
+A inexistência de um dado no portal SALB significa apenas que ele não foi localizado naquela fonte/edição. Não prova inexistência da unidade administrativa nem autoriza completar a hierarquia por inferência. Cada download futuro deverá preservar o país, nível SALB, autoridade nacional contribuinte, versão/vigência, licença/termos, URL, data de acesso e hash do arquivo bruto antes de qualquer associação ao cadastro canônico.
+
+**Referências oficiais:** [portal de dados SALB](https://salb.un.org/en/data), [objetivos e escopo do programa](https://www.un.org/geospatial/en/salb) e [metodologia SALB](https://www.un.org/geospatial/en/salb/methodology). Nenhum dado SALB foi importado por esta especificação.
+
 ## 8. Testes e controles obrigatórios
 
 1. Unicidade de `entity_id` e de identificadores externos dentro do respectivo esquema e período.
