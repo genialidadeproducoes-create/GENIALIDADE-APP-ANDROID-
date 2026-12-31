@@ -6,6 +6,7 @@ on:
       - fix/iceh-install-flow-match-prata-2026-12-31
     paths:
       - "index.html"
+      - "app.js"
       - "style.css"
       - "package.json"
       - "manifest.webmanifest"
@@ -22,7 +23,6 @@ on:
       - "package.json"
       - "manifest.webmanifest"
       - "sw.js"
-      - "pwa-install.js"
       - "scripts/prepare-iceh-brand-assets.js"
       - "tests/**"
       - ".github/workflows/pwa-install-validation.yml"
