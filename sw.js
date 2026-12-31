@@ -1,6 +1,6 @@
-const CACHE="genialidade-app-shell-v53";
+const CACHE="genialidade-app-shell-v54";
 const CACHE_PREFIX="genialidade-app-shell-";
-const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./dimension-status.js","./consequence-calculator.js","./causal-record.js","./impact-cost-integrity.js","./iceh-integrity.js","./event-reference.js","./diagnostics.js","./project-integration.js","./catalogo.js","./APP_ANDROID/interchange-preview-v2.js","./APP_ANDROID/import-adapter-v2.js","./APP_ANDROID/iceh-preview-ui.js","./manifest.webmanifest","./pwa-install.js","./icon.svg","./icon-192.svg","./icon-512.webp"];
+const FILES=["./","./index.html","./style.css","./app.js","./backup-validation.js","./backup-format.js","./storage-safety.js","./currency-reference.js","./dimension-status.js","./consequence-calculator.js","./causal-record.js","./impact-cost-integrity.js","./iceh-integrity.js","./event-reference.js","./diagnostics.js","./project-integration.js","./catalogo.js","./APP_ANDROID/interchange-preview-v2.js","./APP_ANDROID/import-adapter-v2.js","./APP_ANDROID/iceh-preview-ui.js","./manifest.webmanifest","./icon.svg","./icon-192.svg","./icon-512.webp"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(FILES);
