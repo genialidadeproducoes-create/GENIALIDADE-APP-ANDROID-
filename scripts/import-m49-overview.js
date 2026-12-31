@@ -32,45 +32,76 @@ function normalizeHeader(value) {
 }
 
 function parseCsv(text, delimiter) {
+  if (typeof text !== "string") throw new TypeError("CSV deve ser texto.");
+  if (typeof delimiter !== "string" || delimiter.length !== 1 || /["\r\n]/.test(delimiter)) {
+    throw new TypeError("Delimitador CSV inválido.");
+  }
+
   const rows = [];
   let row = [];
   let field = "";
   let quoted = false;
+  let quoteClosed = false;
+
+  const pushRecord = () => {
+    row.push(field);
+    if (row.some(value => value.trim() !== "")) rows.push(row);
+    row = [];
+    field = "";
+    quoteClosed = false;
+  };
 
   for (let index = 0; index < text.length; index += 1) {
     const char = text[index];
     const next = text[index + 1];
 
     if (quoted) {
-      if (char === '"' && next === '"') {
-        field += '"';
-        index += 1;
-      } else if (char === '"') {
-        quoted = false;
+      if (char === '"') {
+        if (next === '"') {
+          field += '"';
+          index += 1;
+        } else {
+          quoted = false;
+          quoteClosed = true;
+        }
       } else {
         field += char;
       }
       continue;
     }
 
-    if (char === '"' && field.length === 0) {
-      quoted = true;
-    } else if (char === delimiter) {
+    if (quoteClosed) {
+      if (char === delimiter) {
+        row.push(field);
+        field = "";
+        quoteClosed = false;
+      } else if (char === "\n" || char === "\r") {
+        if (char === "\r" && next === "\n") index += 1;
+        pushRecord();
+      } else {
+        throw new Error("CSV possui caractere após aspas de fechamento na posição " + (index + 1) + ".");
+      }
+      continue;
+    }
+
+    if (char === delimiter) {
       row.push(field);
       field = "";
     } else if (char === "\n" || char === "\r") {
       if (char === "\r" && next === "\n") index += 1;
-      row.push(field);
-      if (row.some(value => value.trim() !== "")) rows.push(row);
-      row = [];
-      field = "";
+      pushRecord();
+    } else if (char === '"') {
+      if (field.length !== 0) {
+        throw new Error("CSV possui aspas em campo não delimitado na posição " + (index + 1) + ".");
+      }
+      quoted = true;
     } else {
       field += char;
     }
   }
 
   if (quoted) throw new Error("CSV termina dentro de um campo entre aspas.");
-  if (field.length > 0 || row.length > 0) {
+  if (field.length > 0 || row.length > 0 || quoteClosed) {
     row.push(field);
     if (row.some(value => value.trim() !== "")) rows.push(row);
   }
@@ -78,19 +109,32 @@ function parseCsv(text, delimiter) {
 }
 
 function detectCsv(text) {
-  const candidates = [",", ";", "\t"].map(delimiter => {
-    const rows = parseCsv(text, delimiter);
-    const headers = new Set((rows[0] || []).map(normalizeHeader));
-    const matched = REQUIRED_HEADERS.filter(header => headers.has(normalizeHeader(header))).length;
-    return { delimiter, rows, matched };
-  }).sort((a, b) => b.matched - a.matched || b.rows[0]?.length - a.rows[0]?.length);
+  const delimiters = [",", ";", "\t"];
+  const candidates = delimiters.map(delimiter => {
+    try {
+      const rows = parseCsv(text, delimiter);
+      const headers = new Set((rows[0] || []).map(normalizeHeader));
+      const matched = REQUIRED_HEADERS.filter(header => headers.has(normalizeHeader(header))).length;
+      return { delimiter, rows, matched, error: null };
+    } catch (error) {
+      return { delimiter, rows: [], matched: -1, error };
+    }
+  }).sort((a, b) => b.matched - a.matched || (b.rows[0]?.length || 0) - (a.rows[0]?.length || 0));
 
-  if (!candidates.length || candidates[0].matched !== REQUIRED_HEADERS.length) {
-    const present = new Set((candidates[0]?.rows[0] || []).map(normalizeHeader));
+  const validCandidates = candidates.filter(candidate => candidate.error === null);
+  if (!validCandidates.length) {
+    throw new Error("CSV inválido em todos os delimitadores avaliados: " +
+      candidates.map(candidate => candidate.delimiter === "\t" ? "TAB" : candidate.delimiter)
+        .map((label, index) => label + ": " + candidates[index].error.message).join("; "));
+  }
+
+  const selected = validCandidates[0];
+  if (selected.matched !== REQUIRED_HEADERS.length) {
+    const present = new Set((selected.rows[0] || []).map(normalizeHeader));
     const missing = REQUIRED_HEADERS.filter(header => !present.has(normalizeHeader(header)));
     throw new Error("Cabeçalho M49 incompleto. Campos ausentes: " + missing.join(", "));
   }
-  return candidates[0];
+  return selected;
 }
 
 function isIsoDate(value) {
