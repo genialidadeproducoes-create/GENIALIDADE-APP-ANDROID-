@@ -76,3 +76,23 @@ test("schema do framework impede aprovação parcial e aceita registro completo 
   incompleteApproval.decision_state.method_version = "1.0";
   assert.equal(validateFramework(incompleteApproval), true);
 });
+
+test("schema exige metadados completos e estados válidos em cada módulo", () => {
+  const missing = clone(registry);
+  delete missing.modules[0].methodology_status;
+  assert.equal(validateRegistry(missing), false);
+
+  const invalidStatus = clone(registry);
+  invalidStatus.modules[0].implementation_status = "concluido";
+  assert.equal(validateRegistry(invalidStatus), false);
+
+  const extraField = clone(registry);
+  extraField.modules[0].unreviewed_weight = 0.5;
+  assert.equal(validateRegistry(extraField), false);
+});
+
+test("schema exige rótulo e significado em cada estado do ciclo de vida", () => {
+  const missing = clone(registry);
+  delete missing.state_model[0].meaning;
+  assert.equal(validateRegistry(missing), false);
+});
