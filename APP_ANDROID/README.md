@@ -14,7 +14,7 @@ A ausência de cache em `Calculadora_ICEH!G5:G15` permanece visível e bloqueia 
 
 ## Limite de integração
 
-Os módulos estão no repositório do aplicativo como camada isolada e testável. Ainda não estão conectados ao armazenamento, ao fluxo de importação, à tela ativa ou à navegação de produção. A conexão exige revisão e ensaio ponta a ponta com cópias controladas dos workbooks. Não ocorre por abrir uma prévia.
+Os módulos de pré-visualização permanecem isolados e testáveis, mas a tela de auditoria já está integrada à navegação do único aplicativo, acessível em **Mais → Auditoria ICEH**. Essa integração é apenas de apresentação e validação: não conecta o resultado ao armazenamento ativo, ao fluxo de importação persistente nem ao cálculo ou à publicação de pontuações. A integração de dados exige revisão e ensaio ponta a ponta com cópias controladas dos workbooks. Abrir a prévia não importa, salva ou altera registros.
 
 ## Testes
 
@@ -28,3 +28,8 @@ Nenhum workbook original é modificado por esses testes.
 ## Auditoria ICEH no aplicativo
 
 A aba principal **Mais** agora oferece a janela secundária **Auditoria ICEH · prévia somente leitura**. Ela exige o workbook original, JSON de extração, relatório e complemento Reconciliacao; verifica hashes, as nove tabelas e referências auxiliares, tudo em memória local. Não grava, não importa, não envia arquivos pela rede e não libera cálculos ou resultados.
+
+
+## Identidade do aplicativo único
+
+Não existe divisão operacional entre dispositivos ou instalações. Todos os módulos pertencem ao mesmo aplicativo **GENIALIDADE ICEH**. A auditoria XLSX é uma tela secundária de inspeção, não um aplicativo separado. A identidade e o `applicationId` oficial permanecem os definidos na preparação da instalação única.
