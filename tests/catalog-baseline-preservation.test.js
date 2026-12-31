@@ -153,6 +153,73 @@ test("reconcilia os 23 valores e períodos da Figura 3.4 da OCDE", () => {
   }
 });
 
+test("reconcilia as 42 leituras aproximadas das Figuras 3.5, 3.6 e 3.14 da OCDE", () => {
+  const event = events.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 precisa existir");
+  const expected = [
+    // Figura 3.5 — patrimônio financeiro e habitacional, 2007=100.
+    ["Estados Unidos", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", 73, "índice (2007=100)", "2008", "3.5"],
+    ["Estados Unidos", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", 80, "índice (2007=100)", "2009", "3.5"],
+    ["Estados Unidos", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", 88, "índice (2007=100)", "2010", "3.5"],
+    ["Estados Unidos", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", 87.5, "índice (2007=100)", "2011", "3.5"],
+    ["Estados Unidos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 97, "índice (2007=100)", "2008", "3.5"],
+    ["Estados Unidos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 94.5, "índice (2007=100)", "2009", "3.5"],
+    ["Estados Unidos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 94, "índice (2007=100)", "2010", "3.5"],
+    ["Estados Unidos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 94.5, "índice (2007=100)", "2011", "3.5"],
+    ["Reino Unido", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 89, "índice (2007=100)", "2008", "3.5"],
+    ["Reino Unido", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 91, "índice (2007=100)", "2009", "3.5"],
+    ["Reino Unido", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 94, "índice (2007=100)", "2010", "3.5"],
+    ["Reino Unido", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 92.5, "índice (2007=100)", "2011", "3.5"],
+    ["Países Baixos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 107, "índice (2007=100)", "2008", "3.5"],
+    ["Países Baixos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 111, "índice (2007=100)", "2009", "3.5"],
+    ["Países Baixos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 114, "índice (2007=100)", "2010", "3.5"],
+    ["Países Baixos", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 109.5, "índice (2007=100)", "2011", "3.5"],
+    ["Japão", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", 96, "índice (2007=100)", "2008", "3.5"],
+    ["Japão", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", 101, "índice (2007=100)", "2009", "3.5"],
+    ["Japão", "Recuperação do patrimônio financeiro líquido das famílias — índice anual (2007=100)", 104, "índice (2007=100)", "2010", "3.5"],
+    ["Japão", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 104, "índice (2007=100)", "2008", "3.5"],
+    ["Japão", "Recuperação do patrimônio habitacional das famílias — índice anual (2007=100)", 101.5, "índice (2007=100)", "2009", "3.5"],
+
+    // Figura 3.6 — população que considera os custos de habitação um forte encargo.
+    ["Irlanda", "Habitação — percentual da população que considera os custos um forte encargo", 20.5, "% da população", "2007", "3.6"],
+    ["Irlanda", "Habitação — percentual da população que considera os custos um forte encargo", 23.5, "% da população", "2008", "3.6"],
+    ["Irlanda", "Habitação — percentual da população que considera os custos um forte encargo", 28.5, "% da população", "2009", "3.6"],
+    ["Irlanda", "Habitação — percentual da população que considera os custos um forte encargo", 31, "% da população", "2010", "3.6"],
+    ["Espanha", "Habitação — percentual da população que considera os custos um forte encargo", 49, "% da população", "2007", "3.6"],
+    ["Espanha", "Habitação — percentual da população que considera os custos um forte encargo", 51.5, "% da população", "2008", "3.6"],
+    ["Espanha", "Habitação — percentual da população que considera os custos um forte encargo", 52, "% da população", "2009", "3.6"],
+    ["Espanha", "Habitação — percentual da população que considera os custos um forte encargo", 50.5, "% da população", "2010", "3.6"],
+    ["Grécia", "Habitação — percentual da população que considera os custos um forte encargo", 28.5, "% da população", "2007", "3.6"],
+    ["Grécia", "Habitação — percentual da população que considera os custos um forte encargo", 30.5, "% da população", "2008", "3.6"],
+    ["Grécia", "Habitação — percentual da população que considera os custos um forte encargo", 30, "% da população", "2009", "3.6"],
+    ["Grécia", "Habitação — percentual da população que considera os custos um forte encargo", 32, "% da população", "2010", "3.6"],
+    ["Itália", "Habitação — percentual da população que considera os custos um forte encargo", 56, "% da população", "2007", "3.6"],
+    ["Itália", "Habitação — percentual da população que considera os custos um forte encargo", 58.5, "% da população", "2008", "3.6"],
+    ["Itália", "Habitação — percentual da população que considera os custos um forte encargo", 55.5, "% da população", "2009", "3.6"],
+    ["Itália", "Habitação — percentual da população que considera os custos um forte encargo", 54, "% da população", "2010", "3.6"],
+
+    // Figura 3.14 — saúde autorreferida, índice 2007=100.
+    ["França", "Índice de população que declara saúde ruim (2007=100)", 110, "índice", "2007–2011", "3.14"],
+    ["Irlanda", "Índice de população que declara saúde ruim (2007=100)", 120, "índice", "2007–2011", "3.14"],
+    ["Grécia", "Índice de população que declara saúde ruim (2007=100)", 110, "índice", "2007–2011", "3.14"],
+    ["Itália", "Índice de população que declara saúde ruim (2007=100)", 108, "índice", "2007–2011", "3.14"],
+    ["Portugal", "Índice de população que declara saúde ruim (2007=100)", 95, "índice", "2007–2011", "3.14"]
+  ];
+
+  assert.equal(expected.length, 42);
+  for (const [country, name, value, unit, period, figure] of expected) {
+    const record = event.countryData[country];
+    assert.ok(record, "ficha da Figura " + figure + " ausente: " + country);
+    const matches = (record.indicators || []).filter(item => item.name === name && item.period === period);
+    assert.equal(matches.length, 1, "série/ano duplicado ou ausente: " + country + " / " + figure + " / " + period);
+    const indicator = matches[0];
+    assert.equal(indicator.value, value, "leitura aproximada divergente: " + country + " / " + figure + " / " + period);
+    assert.equal(indicator.unit, unit);
+    assert.equal(indicator.classification, "estimativa");
+    assert.match(indicator.source, new RegExp("OCDE.*Figure " + figure.replace(".", "\\.") ));
+  }
+});
+
 test("mantém chaves event_id + entity_name únicas no catálogo atual", () => {
   const keys = currentPairs.map(pairKey);
   assert.equal(new Set(keys).size, keys.length, "fichas duplicadas no catálogo atual");
