@@ -1,0 +1,1382 @@
+{
+  "schema_version": 1,
+  "dataset": "country_event_fiche_indicators_baseline",
+  "reference_date": "2026-12-20",
+  "reference_commit": "99b6786217bdb687da60e3a07eae06d2d7ca62c4",
+  "reference_catalog_blob_sha": "235b2f1766fdc2b3d9a8b4d5e751e60c7a8ecee9",
+  "baseline_fiche_count": 90,
+  "baseline_indicator_object_count": 423,
+  "canonicalization": "JSON com chaves de objetos ordenadas; arrays preservam ordem; tipos preservados.",
+  "hash_algorithm": "SHA-256 UTF-8",
+  "policy": "Cada indicador original deve permanecer idêntico ou aparecer como revisão explícita pendente. Revisão pendente não constitui aprovação.",
+  "records": [
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Estados Unidos",
+      "original_indicator_count": 16,
+      "non_indicator_fields_sha256": "6907e3d96c0d95fee11e50b1c03ddd93935b367d0defc43dbb413880e4e0a065",
+      "original_indicator_hashes": [
+        "d212cbf869e0f77eb5eba59b9937128803c6b186b4928c19c60c1d3270b63778",
+        "8525fe9a844bb0710acbadd377ddbf0f86b7ec3a977f8ccebb6e0c8c2a4ee328",
+        "4b6c1294d991074c053d546c6932aac8ee17e0eecec06f08734a94d8e59a4680",
+        "a8c81d5ba43d2f7a7fe7c28d760087627f0f9858eeb92184f12c60d3a02bc59a",
+        "75b432488f1ced615a6a72631026e5a111770302e585e55982c274ff1560d147",
+        "8c570737a58c74c5615820e4e5b359bd4ae0818a70a50b7a8ee57f45899e6b15",
+        "77db63e3e6f581d558d84f1b0c29a7daabfa95df5c394a0de4525eb2a81d06c5",
+        "7f8fd043f2c64935e6f130c4dba21e5c7b2159164f422201949037a7a9830f3e",
+        "0a2b218b6e366385f4922b6e1e08d14d6125e4763d7c54786c0ae18b220360a9",
+        "c8b4cfcab97c14eddf4f15ab628f77e4f8a7eee69bcbea064b358a6b926b68cd",
+        "831e6460adc9e274574e881d2c41bbc9f6d2f3e2bdbca6949b41d8829919930d",
+        "b6757770cd0a545aa3a8f5cf71252d575316ad637694e5138095cbd7bc326dc5",
+        "2df588d871cafa6d3ba840e781aebbd60f563bb3003e9aa7a5c229b18908a292",
+        "d3a6a3455469aa297edfa1997549c170d4619e552ade3b096ff12da4a4341702",
+        "0686abb107199fd7025ab0a54fe9d13616dc1170ae55cc149e1f48555e812b19",
+        "76d9380dbeace58d0ff7f813f4346e41961edcf0ae8232466d04cf7d98f32fd7"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Argentina",
+      "original_indicator_count": 4,
+      "non_indicator_fields_sha256": "be35485aba62c3205b22b0662e11944e9cb5a3f66e0fca1b0b33a274558a0a90",
+      "original_indicator_hashes": [
+        "0aac77bc965f54168c77defdd7ecf919badec579d33409e0f7db040c2d4a9744",
+        "eac0d6433544f72ce2423959f66e911cc967890e0f75770234932f590d77b37f",
+        "fa7b023e9cd2ad641061b89ff379304541d727c87ca7d5811924d655020e6b70",
+        "e9b2391c7bc0c1d2d24d131fa98614b2474d938f5d9efef280aeab9f30f2f0a7"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Brasil",
+      "original_indicator_count": 4,
+      "non_indicator_fields_sha256": "be35485aba62c3205b22b0662e11944e9cb5a3f66e0fca1b0b33a274558a0a90",
+      "original_indicator_hashes": [
+        "f205a30d7d0369a1d8de5838461713f1e1478e16d248d786884ba33b71cbff76",
+        "c880d8d0520d9065e171b642a5f40847cdacb1796424cfa0781a69648503e2bc",
+        "54ef65376dfdf2d7cbc0f2f85f79ed7dfcfa1ea5de0d1b402cc3075c3289ccf8",
+        "cf7cfd375858cc4facbdd166218825c08876aa61b7829a12ea68871081e9d5d8"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Alemanha",
+      "original_indicator_count": 16,
+      "non_indicator_fields_sha256": "91757f3cc2462e716aa7a8eb2297b2f813337e983020f504fb1b07d39061812e",
+      "original_indicator_hashes": [
+        "fecfdf1f69d5cf184744e917d48093ce827c2152a67b77d1e449179139588051",
+        "38a2664f5e62c17ebc8a4d94535d44760515693420f412d7e398b94d845f5260",
+        "3c52d644244134b7815218c488c6b274fc897e55fb47c202f8367e35ea6c4ae6",
+        "8811ae2e51f08fba6209a1ae9149bc139b12dda04b8f2767cda4290f95138b42",
+        "fa64638fcb896daf9f00843825766be35f01289d32fda2ed40fd3994a33eaedb",
+        "968e813aa8f49cf3317c17f36f102a05d561726b67715897f8d094d04796e384",
+        "2fab62a7832397611bbda7261f137acd959ed6b9e1b1df9ae95646cdc3468d42",
+        "87ed5f86723f0384a96016ea17893ec40c608365da0ad1915ddb6cb10b4054fe",
+        "bf1af8177eeca94159cc4494fc4600f55d82ce8f4fe4370de0c6f0f47e28bcc1",
+        "b879f296b98891c13134207cb56140d207a0821d6d70a89f91ef519a64a268db",
+        "4fb92435c4cbcb8f2f6262975be2be033b27dba4d75b658a1d556ef7ffd6e44c",
+        "8ffc0843b792b1f6f7107250f3bf36d1bca630ef7ad3e23e35b153fce0d8b347",
+        "5aab7426f49afe437fac26a7ef65da6902f25342f11cdc742ebc11a216134379",
+        "dfe588b9130ab086277b19902c9016e990b054c617f6d9e6de4c89e703933011",
+        "bc9aa5d30ae6499662003a40d98cdbee97e4d95d43678258092ae8fdbfe6257f",
+        "44211f3057e32e1d0a2f60f6b5fb79f43e255aa8978928aa72eccd0c87c711e3"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Reino Unido",
+      "original_indicator_count": 14,
+      "non_indicator_fields_sha256": "26dbd9dd8cd9b5414a05137e002f4bdec55a81354641398e23cb59d56be1df4d",
+      "original_indicator_hashes": [
+        "55037b3dc2569afbde63bf269780bbd32d439f38bb140553bf8eb322c2300ca6",
+        "ed219d5852cfb88499bf2da92c16ddfb4dfaadb13279240a6faa547476640ee8",
+        "c6044aeb72b7c1d1ea1815d6b07dcaeedc53d028e5398cf82c342461e39d5661",
+        "5ffd7546c289482e1a45c23b6f73ed6b8b3c8517efa7b772da6a5a4e87e427a2",
+        "7d3530923fdbd5527081d31ada1e069a51c99b1ee5cfac9e02df559fc8bb61a8",
+        "e032cac117c21cfa7de9760c079d97733efeeffa6a0bb85e07a89f51036d3769",
+        "a065e17f8023c1e6ed0c13350f93571b06c37fcec61a8a76f650651760262326",
+        "9c5700e56cbb19247f5ad6d7deb25832509fe37b60b95a930acbb21008d82d8f",
+        "e93f158b0050d3116fc2cd87e460c1a5f5d2978dac5d9c9aec5d67e79a232989",
+        "3685d32344c5ac2134d34aa2f95046eac301f9d2c44edcb86cca6f886b6b27a0",
+        "92b41bcc80710e39215aa6dbcb756973928b98309f3573317fb88fa9fffc54f1",
+        "ce7ba300c6cdc98e877bed9d8ab66869f146a75b4ec0c8f4a7b0af33c130283d",
+        "31e1bb9948ac418158e6d608ccbcf60c740a8b368d84c2109cef048e9fcc3d0c",
+        "511a8b6b532581f2f038294e33031ea9fa1e8b3db022709ddb0b9a26814c7e86"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "França",
+      "original_indicator_count": 18,
+      "non_indicator_fields_sha256": "4dab0472ae85de99bf94e5e5dee85ff04f6e1b02c2d76e1d6fe56c0268cf55b2",
+      "original_indicator_hashes": [
+        "6809da2ae0b160c58d962f44d6c92f751efb227753adc80be568c91c25a869d1",
+        "2f1773045afa4707a56c7b6e8e52e86a2d8f4bd7f5c491a31c2679410ba35c4e",
+        "10caf9cc47cc6668707ba84a70a500966d908a00b2b8a1e0e3b28f514d838bb1",
+        "71f908533793187c12d8271c025c9a11de9af3cc8aac16b87cc7a17e6409bbb8",
+        "de67afa5d869dfbde67a03d5071bbc25fef20d776b3d965919fce5eea9c154e7",
+        "e2b64c62688f7a193c307e4d61dae2bd968c0adf78de6b8f3afbdea2c3464dca",
+        "cf04fb5e5c2c4f047d4d8eb064dadc71f79a0b1891380500cf1498d3e225e322",
+        "9e3d53e3baee64a42295299224acc0cf04c8076eeca962b96329a3a3f400a9e2",
+        "b014ac7eaae356490666e7af0e392017a300f962825b4cc314a645ce278af031",
+        "d280975f79863405d7d2421da3653ccac49f0042af0174d6202e11fc47e1c4d1",
+        "98e5426abb1c5063e4e70f0be524a048f14be771f60a218f64596b52b4a045f3",
+        "1d9471926b687851169645b3e1da54a950318808bf3b8601f2a450a8aa46f126",
+        "3680cf50d85e10ddbb674a964b6bc3694e39d3315e5a4c84b58e74b13ad5f590",
+        "93610e06b8884c22e9965c732caf54f2871eddb3d670106b19d5f1ca1bbf3ba5",
+        "f6da857334dbfdbda647d7cc9fc422cc6ffefeabfcc9ebeff785696e3e1101f1",
+        "a3c502c4ddcfda1c811aa5b661fc94b7830b6af01deb2b94e0cf99554b2efc7b",
+        "763f011496e8e1c60c954024527e17e06a176f4205e940ce5efa3131f3707d4d",
+        "04611910b27e45f34968f09c67006b50ae7a9a991195d74b446d883eafb6d7ce"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Canadá",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "134ec6f400ea37d8b0c874c5728e50f1b9870716f98b58f4275baa8a834ef038",
+      "original_indicator_hashes": [
+        "a56d2a628170653bf7b77e450a8279c8a0060adee14f447ddf86ff5c022b1f85",
+        "13532888c8432c65f04f3b6f22720078fe3712c8afd4a9dcef6cf28dddaaee69",
+        "8aa200c696fc321d67dfe34e500db527248780bfe47a4a1417a5998049d44250",
+        "0bc2ae1911e279a34ea531f491822d6f73764aa36a3614eba137abcfdbd3e823",
+        "2631ad3a7acb02ab90b2ce399b3fcd8092939b7909c9e7b33d1233bc30402a8c",
+        "e58d2ac66e1c9366052c0487275fdd257ceb64b0c203a475566fb41ae12607e3"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Itália",
+      "original_indicator_count": 10,
+      "non_indicator_fields_sha256": "1cea4cda080b1690f3f18f9482d761a45ded896797bc7fc72f3cc1eedcd2bfef",
+      "original_indicator_hashes": [
+        "a2d3a070968123636b04c861f649c5deecdc6daf3524c265d2b924321d1ae183",
+        "6afb83f58de4cd0a5eef68c7f0a8a80ef20269a751476ae72999237fb0568687",
+        "54be3a16ab01bce3579a0d934c5623cd5f228612f94e26d4c30288f6766340ce",
+        "d9afc5ccb236c9c410313ba078fe555c81eec3656b740858fab0357d11700bf0",
+        "91d5b5a5578733130025c5cc21d27f036e7d12d23716f1f05859cea77ad9f5ae",
+        "d512db1b3245349e19cb47ed484308a459e92c216fdcde0eb76ca037a4aba40e",
+        "f9729c4fc10cd4ab6c3266063c6ac40d2b15cc2b533f6f685911a7f2c6df5b00",
+        "57fddcfebb31a0cc79109a290eb645eb44feefb76a98ec4da579fc34c384d96a",
+        "890a6c59afc3e186d9ea4fc8cb66615c28723de6f60de91dad0add8c4c8579c0",
+        "cf65faa77d79a77cbb93581f32fa5af7774e7ca33978f03605f43911c162bd63"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Japão",
+      "original_indicator_count": 14,
+      "non_indicator_fields_sha256": "96e06559633e35ef994ecf812959c6a5405de9a359e186e082a227b416a8ee2f",
+      "original_indicator_hashes": [
+        "e796b0a0d41c4ea28cdf39a1c0db0acebf0c2c76b704b97312b51b5f1af5535a",
+        "973bad64fe8a96cac8acf1876e132c5ece10f5fbdbddb386a3177250ebd6ce20",
+        "3c0bc8dfdbab1ac581c4b764474b4ac73a8e4788e0ac69e491d15baab7707a8f",
+        "fbbf6cb9722febba31d6f4436ce45603c5e9557694e4430f5da7beb9f092e7d8",
+        "a98137c7e6abc999e80674279f2fab41fa2e9c126b3f6bc2d05ddb7ab56b28e6",
+        "e03798965a8d096c6e1514661c70a1692b0094f81ee234ca6abcf4e7f5c48cc7",
+        "019a835b63ddc135182b2acdc7aabb0ab1415b5655d73dff8e6f3c0e2dc90c8a",
+        "7eebe6e9c41de93f8f5174421502084543393e7993c155673ccf5b205a50f2a3",
+        "529898c9aa62d4ebdc6330560c18f3e5d8525435f80624eed58289b146c5836c",
+        "65e7120a2d35251e2ba9a9311699f2806f08075bfacca6620e1f3e8f738fe983",
+        "53908f599f5adc83f70f2d28578d63ba90258535f4d13a0dea41cdb49d2aaf7d",
+        "0f4f4b0eb9f8dd49b945425be6c25407fd229f1791a44a6a48445209ff429a2f",
+        "f03c4ff11e6f8ecf3bb8475b7bc2d3434d3af4f12e37c5a9658e63fc2d952b7e",
+        "f6ad0bd58b1b57efeef1f47e49c1a539ac41d22a4d6ecfdf25f8de62c8a1ea3e"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Espanha",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "543450b5b62ce77f44ce47d7ff18f22d2820cc3fe9a33e48777f3e3fafe843fc",
+      "original_indicator_hashes": [
+        "28ba7426c000d56165de1defd6d66780228cb6670dbb4f047c16461904a82015",
+        "a6fd87032c61028210222aa7a6fab62b52b22a8ad987860f7ea0fa3a0ff973e4",
+        "c286e75a4484be5a216b7d1bf4edb17cc85f7c0d7caaddf5e418ede8854c5c4b",
+        "b7409f276d9f07fe2a7e29d21af2e778a94968e80fbe7d04303e110910df5233",
+        "22817c43d94694636c0a4c4f80d809a35e2cdaa45f4a893bb3a43c3962e33f59"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Países Baixos",
+      "original_indicator_count": 2,
+      "non_indicator_fields_sha256": "225156fe4122b69203e9b4f14ea0576a76d441f515a7ba9cbfb05dc2d3f445a8",
+      "original_indicator_hashes": [
+        "9162f2e1f2bf6b77f3e836f1a01c0cb26952dff95820720e36c74682c6f803ab",
+        "c2bfed75502d1760199261d9055e7e680367268e1a4a9f818d5c645e9b5c60fb"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Suíça",
+      "original_indicator_count": 4,
+      "non_indicator_fields_sha256": "04d90af020067d6c112e7a2bbc9119bfe326b99fa5e81ea0e54f423e6f042a04",
+      "original_indicator_hashes": [
+        "623738340693aae6664e7372416d2fc240d1015d6b26e24849515d00d439dc71",
+        "88a089793654dc259b505c67127c5f14895e2f6a4081b82c9ac51a72d0d0c78c",
+        "1d5f610e7c1e5eed14d66aeb203b255be2b7c3dd99c32edfbec28dccd560fbea",
+        "3e653cc3ae0d6e14ce0e48d703182ca710f0e296f0392a6e830af1db40d0634a"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Suécia",
+      "original_indicator_count": 2,
+      "non_indicator_fields_sha256": "96e06559633e35ef994ecf812959c6a5405de9a359e186e082a227b416a8ee2f",
+      "original_indicator_hashes": [
+        "69de7627e60b2016e199141172e1cf59376b70dfdc80efff302d31d82ed0bd19",
+        "8ab680480fa77419b735f0c3cb9225409509fe808e4e26079558590eef4d69c2"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Austrália",
+      "original_indicator_count": 10,
+      "non_indicator_fields_sha256": "0fdf45b4f588b8586e686532bb40ac779095e7e605f1f98452ca5857b2c47445",
+      "original_indicator_hashes": [
+        "9e5030da2d19351320015ac3a6806e60aefb8879618bd864fae928aa9116708f",
+        "547f0cb990fdccbac79f2ec5642163b00f5e43bf33f77c87726bff89e9da55e7",
+        "ca12152b08c79b16aaae7c4758c74ab1b7531a8f5fceb1b1e6435330447b9021",
+        "815935da3818a4a21b13db20113e12dc125d1c895d62f23fe5e2ec5657ce4373",
+        "c06154cdd40ef5e86ead2ebd1bacedeebbf1bcd3b2f8967e4879f3dc3cfbe5b9",
+        "a6c2b8821f01f909f60ace238034a0fdf282bfb098af8321bffd4f2407f2b39a",
+        "2af5f7b135ea605ba4c64060b6312a139276e73a5978ec48c7933ef237670843",
+        "f9f2ce4e4fa108b97610d9b0ee7163fcb177d8dd9051824b944bb3672b8848e8",
+        "24b61137b0e2fcbff2d760c8d5da7f6c0015a2997268b1767d4af43417678ae9",
+        "6a0a8089f950cd557a94932f7431208c33df601839e6585124bb68e43e164e51"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Dinamarca",
+      "original_indicator_count": 2,
+      "non_indicator_fields_sha256": "317d2dd357d95ef85baea0445a1b278ddc0a0d834d658c04150e6152312b604d",
+      "original_indicator_hashes": [
+        "9f320823a995bfcd619c25aca63e080f862a7f702add7e696704212463161ec8",
+        "7d81c1be0689cf3a69c6a7cd822b40f7512af42480a5aa790cd05b36dbf504a7"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Noruega",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "db1c84e8e4402fb055e57cb6ec244ae7c5e53cfda55e84ce476bc7a5dcbdedf6",
+      "original_indicator_hashes": [
+        "7babad612fcd0ce7beeff3146683a22431db58d2823f5e01a56c0432f2984f01",
+        "81050e7d1c1202be7c0a6af7083accfbe779e75afe588deddfc9bf569657eaac",
+        "93b19a7c28e4c6de285052ece64cb7427523b15b781bbbd174ec4b49f1296fd6",
+        "cd3d8dd0f02bb1b39653afffcef15eafbfb04f67058f117f0ac8e6fb127012b8",
+        "3a794eb83b8a5bfc47ae3d5109a4e36eb45779c67fa3fef00fbeb5beaf069c63",
+        "37d76f8da990a561e3d512071d026e58039534552bfddbe92258e8a2e30c4288"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Finlândia",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "dfdf5569c154c0cc8ef6d8442d8b0b5a29a77d0ed7cd833163958fa20855f5c9",
+      "original_indicator_hashes": [
+        "c08b0f9c4369232efb685541cab33d7a4e08cb2be7802d58e4a6cce7a360070d",
+        "60a39150d59733e19ac4fc6041fc4597c4a7abe9a20c4d026cafac7e28608599",
+        "a06815b0458597c9b0b630ef428103aee41391b5737b00b26ad636278c59445d",
+        "8d0edd8c26f8531be5b21f67c4a8d757a9ad673e2b8e3be39af586f1640ecf7b",
+        "5eaf83ab25df02430995a4664c42a97fa7fe18fa9827c2bd3a6c7c3b45cbefe6",
+        "4d6567f6135fa16886f4432d66852a5c0f55974acf2d034fff5380cfb04c183f"
+      ]
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Portugal",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "7c564b6b85de6f17288e5e60c713c20a224d235384b929c68bec69940507d397",
+      "original_indicator_hashes": [
+        "b25dba67b834fde8b7e93f234c5e9aba8135662cfb151a3e7d993ce7a26ef499",
+        "761fe316444ae3e97bfc6a1c8b7c24ceb0fdcccfd2c166d2b9df0662ee09751f",
+        "0b1e9f3fc0a89a9b2c882c40bfe2402ef935d23965a38866f33153789bbcdaf5",
+        "6a223d70b6328e75ecd31b48141e06b08ede613d0cb6dc6b42bbd1b25351a1c5",
+        "09e952cfae07a01d9104158c6ec9a4341f1f49e15daf65c453e5337f10c1f8f9",
+        "9b7e0cd5646542f69f408209794069acc46b3d0b42dde88e10b96a4f1684652c"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Letônia",
+      "original_indicator_count": 4,
+      "non_indicator_fields_sha256": "e472c24f4e9d443bfaf15c6034adf49acbe9c6bb7369334e8e3b8ccdfabd5273",
+      "original_indicator_hashes": [
+        "7f27b352767e65b9d9dbb59e999aa3f27c49080e7ef467a30942c92410d47265",
+        "25db3f5f8e5bd8ce836d9abb0295d976987fb8b014c31c0e48badc3c16c88f28",
+        "fdaa8d8e87bec1612ca5370c378e40d3190742da1dda0e738d25aafe50ca1186",
+        "5e11cd93efc991adee938ed37a0669d7fbf4f02d1ac7983363586f196da48035"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Austrália",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "50aa08fec5a9c3a734912755a6cc9aebcbb407647886b240c09775d58fdb26fe",
+        "73ce4f89ce82f444977ebc544e9bbd3a46a8e4bf36d3608683ea05280c55f60f",
+        "6cf66246a155cff32764e1f01590d0cce6b153202b1054a8fd9ac4f22769a7e2",
+        "07ddad8df6b22627c024ced3eecfa5a4a33775969341db5c643c74b7368baf42",
+        "7a70ac08085c2b9ce287d48179e070cbdc7dabfaa44fb9c70de3cbba194eeab1"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Nova Zelândia",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "ecc2920e70d10b764e7cea6232f1029a016344bd7db36fe7b6c92d63182e98ec",
+        "7c6c750b6f8f273bef1db51edd47621b21f74579cdc490d250f312507574432f",
+        "d54b4fc17e445490b22c70000650c9420960f7574ca5dfb6fc9d8131eb701df2",
+        "3709732736aa6c7b1b9d56b340096975024f0db298aff7eb63af5267fe0db3fe",
+        "7a81c947f852ba82e550d181b2e07cd01b44b63251403831aeb554fdd0efbd2f"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Coreia do Sul",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "42d50576996037b5c4076a36a34ac9763b229ec5d39cc45628ade5ea669526e5",
+        "b1a1b74d92bbd2ccb569a83fcde4c1ca87541d68e51e7ca3407f7ee648716a17",
+        "17b1f1611f8b19be65498afab120e51bfb779fa3e342467e344f685b0c4000c4",
+        "a24aa366d69f197d6ece7881a73cb7f3de3b29ab7ba9c7f0ae68c4032365ac6c",
+        "c0d9b009c75ae62517cb16e6f55590efcd7f9b51deb93cebfa523cd4dde9ac49",
+        "cba8aea347540d81a6d39df00d7bad663eab775cd674c5b67c78c47a0f2f9e9c"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "China",
+      "original_indicator_count": 4,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "3d296c13f11689c6380c379028398d86f6a7ba9c5fbdbbfdc4fcb3fb46ec1d92",
+        "6ee8149c19e2fe2427563739152fcbf5caf0642e64cb8d5ce565cea57f33ddde",
+        "26a8bf7f5dd55ca5ac8108523650831c8d60c7c3640d1db44298a9e916f52aa1",
+        "a731ea51c86d44f3a9beaa19cab779a951234a2f166404d7bf0dcde06d272573"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Índia",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "07de50a4b2c0ef3dcc78cf0c954c88aab35ee3a3fa933d3fc9e320377e09198f",
+        "b1d1a7b42a5ebcb65716870c981874d355e6544a5f896f8d6158d43c65f232cc",
+        "eb9f00126b03dd159222874e8508780e8a607c193e435ddf11ac7b4b0f81e28c",
+        "95ab7863b8f6a594067bb6f1c9287e6191414322a03f61fabbebb699c17a2cba",
+        "141adad4a1be22e6490f6a89fb4c3a13db78d439da2c804a7202add58681ad8b"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Indonésia",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "b477c8b668f865333370b85aeb0322878576280dac51107ce4d03aaed9f07605",
+        "eee22cc4be5021b3e75dfb7c0c6c4fae7b37e4c2a3b684e4799fac93fa7d2645",
+        "949702dd1911c1d64c6a17b30032ca02da5ce30c07088799f85fd85cf0e8b1a4",
+        "e6722834dbaab8c416079f19a3196bc8ae1f4bb1dd45c7919ae57509c908e80d",
+        "d6ea5dbd2b1c5fae901049a0ce56e00bb7c79834f1d0cd0cf4d3efcf1e57f13a"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Rússia",
+      "original_indicator_count": 7,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "3733b41c747087cef4d11d7f5ec86a41f1f586ce71ae4f5e8634632466e6e102",
+        "1fa5b57cb4da00889265463f0ebc9494b78cfc3ce6366d291d386ccaa8ee0269",
+        "5e019fd68822c66bdba10d7a479bafb434049fabf51b8f7dfbdcfe9e517875d5",
+        "14fd3d384df7c41c1e62eee15f176d8cb01db485b1f3c4893b79cc7785e0d293",
+        "38721951a326a16161646a070b76f6f85b6a295e2e59e529fe10569735977c4c",
+        "09f44cecee3be6dc5eb75e7f2e4ae569918671b31a3992a2a5a5b817c3de99d6",
+        "e72be0371d5b783f84709c11f7d5481c9914b43f70678117caadd7a9ab6d3e99"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "México",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "89567f5d7ef58b2c25ecc5cf10c9e5a9e2575f3c5451df6e5347ac26af3c694e",
+        "a4a3be67e34791f1a73c6194b369caea67027aa54082a47892e1a5f56899d586",
+        "c87415fe1a10fc14e7f27b3226ae3213e1eb8dfa044d7bba73d496bce1e7dd22",
+        "6c7ced2d194e002c424e8c49c7a6c96efbb1a30da8da8a3aa2c2f48a72c36040",
+        "e202e62aeae805d111628e09de91b99efbde05f25eb78f14f4a835b1fbdf54be"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "África do Sul",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "d2a11a17315fcba224842bfc36437584063e077486bf33124c1bdd367b1f8793",
+        "11c8df4c83dd74d09e413ffa1b8fb312856b6fc6f61b9c76aa60979ea3926579",
+        "cfb322d3ef43bfe5a4dc706962b409e813fed1e4477b0ac85a60ef727701d712",
+        "a1868ad09f34070550af4762632a7cbb6b2704124fab1f58078858dccde87010",
+        "a3bb36e9c6491a0bdd669de3877d7bf66e6cb96f7bf7a5d3fe1a7b40f1ac1b3f"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Estados Unidos",
+      "original_indicator_count": 12,
+      "non_indicator_fields_sha256": "5eaaf78f85272b08bf5a73bc4d362f51a95278542133b9da59a76e5c04a7ffb9",
+      "original_indicator_hashes": [
+        "bf84d592e7438824942a912ebd9bb3cc68fce3f0caeb27dc894cec169e566963",
+        "e9782fee67343cc9b2d08db38c65b68697ce41adf7a920ed5aa7e33c63f1e9c3",
+        "301ac110b9a329d12b4dc2fc53eb45aeea4f98022f6ea96e87b19b458f893cc7",
+        "ed92f27c6dc757042ea192c868c8f5aac1261a4d6145c59534a8e44e0307adcb",
+        "257e55dd36d4a580e48dac0c5e95959a90a4ac99f4de05e8080b8eb72fe05010",
+        "871ba7ef420019b58d811256b43b086c30701e5e12b36fa7e5a2f8c5a2049939",
+        "cd3377c48108a7df12230e79cd017fce766a60cf7a7073980063abaea47aca4f",
+        "12a1d0e9e738a1f183d9b1927085639d033f258913d7b658db8a975428533cc7",
+        "d9ce2e16b3a9c319442f835b6a471371e575c70d3fb4c458ab459f5400d55a39",
+        "01ebbaee64d0d0e248bda22d6dc37240ed5e6a6c9feb35f1fdee307f027969f8",
+        "cb5fa8c9d45feb79346174b78205980ed3e130cd5eefa7cd8557fdd5b82d5912",
+        "c7c7dc08e318b54b5e2092619840204d9d78894b61a2660b2a66a7d809226623"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Alemanha",
+      "original_indicator_count": 7,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "6006411e7a24fa5d0673c08a1f7e2b0add36d07ba86dabc900e77dc7c54c6c0e",
+        "6ffb204edf728b315adac5cbc5e1ba7e6af194be6ffc5bd319941415b389df53",
+        "390a99e461cf298d02155a21cb56b899a00ee79cfc59dbc994551bfbf0c80360",
+        "9161f632f11ed00c130e4894aaf29e0e1b5937f38e259ded6432cd46e685ede7",
+        "532982279b231bc0573940b93445ff8c73871d292dc39ebe1820b4e847e209c7",
+        "6777dcb59ff39463ea5a37739a3b072f5606fabf0f1d39d248e5c3087e32fda8",
+        "2f2ad39f2a5c9d7f1e38d09a29c5e568d57475b9a7613cd5b94b9d697ceed34c"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "França",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "2e1865ab817d9ef9b59f4e41832249d8752c6673a6ee301359a17b26e4cb2b71",
+        "e0943f80319df91b80ca514804dd13bd14a039fec8f5c8bda82a8a2058af87a4",
+        "4a19826f47f8c49f3bdf0741df934ff48b8138c230beb790eb7b88b4480136de",
+        "2590676997b4cd52473d84142defa6f45fd093397a2fe9aa00b0d2d16a62e973",
+        "73739a63347a3bc2b27a6252575d5c4860b36b85b16c000a0f363cec37370c8a",
+        "aa09e6a8856a2b95828a65a6e1ceb349bb1a52a85d73ea4bbcffa64b14a773e7"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Reino Unido",
+      "original_indicator_count": 10,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "cdb05c0c6b4eafb361a07ebb27cbf098dab34c01e2e598fb1726a6fdbbee79ef",
+        "6ffb204edf728b315adac5cbc5e1ba7e6af194be6ffc5bd319941415b389df53",
+        "d54b4fc17e445490b22c70000650c9420960f7574ca5dfb6fc9d8131eb701df2",
+        "2e86935cc9f2f2d7933f2f346e90062e68f8e438b7d306096cc9bae07cba9600",
+        "33847a6b91bb38b29d0e62a7fd23097b05616d85f687d381585c78bdc9b8ab56",
+        "1004128c934dd599cd767ac8297f857b54f4a381f8b6d11e90a4e7d9ebdf4111",
+        "adbd4b5d106da104e3f8dba0ca7a6a251ae91255b8e4dd6b7e5ac4e83ff9c91f",
+        "fb733b0993e1707920e57a28a3055c8029ba10d44a45ce5308437d1b59304c28",
+        "b92fdf565c90328926f54bf715629d26e01855198fdbdddc9ab925188f77218e",
+        "341c1776e4b8e0c94cca3a46d7ce89ec536c004f1c68ffbe4f73406e131976f8"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Islândia",
+      "original_indicator_count": 9,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "9c91decc6456e394dbcc41efe6e98ca6ce25affb57ed8cc8ca967d1879b040f3",
+        "7edd4d5ecae18f0f5ab7847bb4a8acc14132fc43c04fb1113cf748dde9561f22",
+        "962ca6cbcea381d8d3890210b2968a26c10d7a9d7b335350aacc3a11e78d6050",
+        "67b0fb1ed9944a98bf0a48d1251ae107bf76c192fa5b30bd955989da260bbff8",
+        "985c0b898a9eeb0f4e6d2aa804ea01a0a991a9df0de4c92e6c567268a5b7f676",
+        "5bb981ce39c10662e1a7269a10da8bb15557de4a4c75b19bbd4feffed1f6deff",
+        "4d75aa128dedbfa5aab1cb11e296ea41221a90487da6c4083b44ffa330d1a590",
+        "aca2b166a09e8fd99bf8cbea1f373c2c7a4c41257ce1b8191269767b9a1516b2",
+        "30c04faa65aae8bdfe1f31093c835b29cc781b761f1b70fec2d5f4ef3d5c29f0"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Irlanda",
+      "original_indicator_count": 10,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "e358ad97128e2f6eeb83df58b7301669b7fda3332194bb2ad11e35481a3968c7",
+        "30b80e9fcd74d5f26d6db22f3cc2630c63389b299000d80a091b3001c224b32c",
+        "9e40b7784359ad5a664df8c09d03b3e16897d9fd3261ff006479f6ccd4ec3669",
+        "37b9f37f5eefa2c1e4071cdcc853d2f091ed8cc30aadc27fd13f662629f9baad",
+        "fd5e83fe356188b073d21569188a85da806578f87cb006db631bdd3d0e7885c8",
+        "175cead938333d87695f034488884df5461c169d407626e3238a9e324612660b",
+        "5bb981ce39c10662e1a7269a10da8bb15557de4a4c75b19bbd4feffed1f6deff",
+        "0df1b246a2dd42318a4ccbd04fe8d3e44b0a4039265e70866c1f242d541d5043",
+        "e2f221760380aab3f71331b8f7818ef89fc53d118e94439157e4b475c8f90fd9",
+        "50a972a314f51664395bf58bda60d0bbb1e29814aaa115aacd6b158911c1e212"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Espanha",
+      "original_indicator_count": 9,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "d4a26223babe934ff48082aa6dad7ee3cbb4a49a7038cdd24b93ebf4e317af02",
+        "3a8bf539ae3f65da2150da78f7d016885320a8613529984e582180ed0f0b1a89",
+        "086bf0f3a9747f6f98cf27b51e02b562e8a0b1f4222f93515fa80e71dcc3b399",
+        "2f9175a14af3e1c2af4bea11f568ee67208172cbcada9824153604144861eba8",
+        "9d230bfe5bff28d0199ec9fe814900054fe4f29b407596d6fa8041f7d97eaccf",
+        "94b46bbff5b5c20b363edb3bd1896176f75322b809a4b806ee754276ef7a38e0",
+        "be67cb887d1f52939f5f1421e990c55375de010c2c892d8d9464045e9286c81f",
+        "e63e718b1885b2fbf07e1f191306ed31e745d99144c89e778403fbfc5cda1ec9",
+        "7b0c65dfe987f05c27170025b340e85e352486adb3c5710243c8ec62e575d7ee"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Grécia",
+      "original_indicator_count": 10,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "beeb6706e881982de25f3f3bc5602d5901f662d475b839e9ea240874a91d1869",
+        "21447854290e69d582a216026fedb2300a415e1c8fbbb053fc09ce1bc7fc75e3",
+        "6cf66246a155cff32764e1f01590d0cce6b153202b1054a8fd9ac4f22769a7e2",
+        "a7031cd25aeec183cdb5f188c4d2e2885e5c4c73b9ab79cf03edef61900a059d",
+        "2bd7700880abdef8e08597dc9727b4263c93a65f61e4b4b9ab78bc62b0924539",
+        "8da80349061b51b5533d6e5ebb5c87cd37230d237d3a6b4203ebbc73e1d0b033",
+        "114b9b045163acaa95aff68f58e0ebe16490d080cee6f9c3e5341f47467573a6",
+        "4137adec1f8afa164946bfa5cfcaa61056ba7876ae95be509df7c1b176afd7d8",
+        "3fb5eb8cdbaf68e81c998906ae472d5a7475c7bcaa6c49ebef738d5b6a97f3cc",
+        "c139f378a883fa2434525d39d1776729eb1244e61eba6c16a4461a02f7aaa442"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Itália",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "07552285b3f6233238895fa27f97b586742e26852844232daf31877335c3fc7f",
+        "5a3348f4b7d51257a11acb64554669cd0b7f65104e93826f204c249e76015992",
+        "509ddee4eb63b60b95ad3acf65dcb517a4c2b7dac7a83993311b8b46f9fe230c",
+        "26da2bf3ef29a796a144e82ded127490497c537e3265cd5d4d33e3c8840c9652",
+        "64b09a8b997fd7360f0871f921bcf25647e0bf284520652d5ab1718d1821f548",
+        "892aafa878e91abb1a3ec3e598e0dffed0693dfe1cb51d98ec1821c18ae7a345"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Portugal",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "e22eeb30254bb365be61f21880bfece0f7f9bcfc27665dc840f3a2784b937cc6",
+        "f8cccedbaf1835bf6da8e8b20d784e0153ddc7c16117dffcf07e8c30fea55533",
+        "b98e5437d5d7663ad3285140d21440495ac164350168bd38d7a68e279f6b5cb4",
+        "7d764d19b0ebc4d7e9971d30ec98671cfc7f03b43530eff1016c4c1373d36adf",
+        "7dd297d1f0f9449873073a901df892e2009346e6f4731d38096d076efc4f7d46",
+        "4f08828532f044e75fe643c4c6c88e1fd58cfc2f6509008c5d8ec9b8ae85a15f"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Países Baixos",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "966c1d7ec363bda03ce1e798ae11187ede11928219622e37c0929ee1b5b8a670",
+        "28a5e67ac68c465c04beb867092e72c6c41bf02bac8d217a6bfd906b137faaa3",
+        "17b1f1611f8b19be65498afab120e51bfb779fa3e342467e344f685b0c4000c4",
+        "ae1b7a735067db2224101ecd7d03785d535d83a7927fab1cdc7143f472010dd8",
+        "532866dcbbfc0e6be8339ef6bf1c6d6dc33f0f36ea1115bd4b31426ecbbcdd40",
+        "32e9229c371b1bab7ce20a628dcef81cbed92ec1d820d307245e3561d8809717"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Bélgica",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "3e0e45ca0b67c6b79fe02254ae91e49a227029d86ab15ff177ef5190523a35ae",
+        "3f70e5ab0af68b18c20e168cef7e17148e947c216ce0934159aff7e8dadc259d",
+        "89e9ab92da9095bf01db721404175b5123205e266c3963de5fd8d3073b8bc4f2",
+        "f9c9c3e95967ec02227ccb93419504f4a84c18bc8654f5f279cb64ed9b042cc1",
+        "2c84c5870f8b58dc306c84a3ee74a17a3a0c60ddb448c8cfd2eaf712daaa1824",
+        "e5a4eb650f5ea27cfd7cb1820f8ab9c97bdb21dd87de22fa6a954d84b6a35be9"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Áustria",
+      "original_indicator_count": 10,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "d4a26223babe934ff48082aa6dad7ee3cbb4a49a7038cdd24b93ebf4e317af02",
+        "e5e6a1b336c8517af4d620ea110fd605b55a24c145da81d763ee608a65626ded",
+        "17b1f1611f8b19be65498afab120e51bfb779fa3e342467e344f685b0c4000c4",
+        "c65036d2c2ccc1f541b5d4c073fe424aab95acdda602fc50ae2a35183a1ea9d0",
+        "ec1fd8893f18dda08be353abde253351c205cba331c5b48818590ac51e35a20b",
+        "c62da3de2cd8496ceccf93a539d068a86aedf3c2de48ba49236812c48c7ebb49",
+        "3f3e5bdde6efb204de461e668836c6e0277d6e89bab4734f0480eab9878cf9ca",
+        "b744eb2d985bef2c94c296a9213973fc0d9377df6f0e9f8ddcfafb77ef67f9ca",
+        "0cc7780e89e7db25d3c70de9bf5e02a93b54f3eaeadbec7adccf43969f5def24",
+        "df5be3ee5fdf311fd756d07ed14ace0a98ba0c981a16e1406064d3821fa066c0"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Suíça",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "0aff4b6ce3ae59e831ec92ed5dbf1c41dc34d90fa8dcd8af08d36890ffd5a886",
+        "d9044987d968aa4611ac938be3376fce5aaffbf8a558b1dd2d7cb001c3a43d96",
+        "89e9ab92da9095bf01db721404175b5123205e266c3963de5fd8d3073b8bc4f2",
+        "d00979c57f6197affab17225893619009d86cda48045b223bb7fc149fd472201",
+        "b06f30197caf74fc6112bb2dac38e917e6719cf0c27f7ed160d1c11cd1795610",
+        "4d4163db4f617c9d263d4ee2f56442e0900a611b872735bfe496f8f455c96e82"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Noruega",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "0aff4b6ce3ae59e831ec92ed5dbf1c41dc34d90fa8dcd8af08d36890ffd5a886",
+        "f86dc224aa36bef5224dab16b85bdb02c0361cb33a96a36c38abf3d00ac4d98d",
+        "965dc49979ff4de281d83b1c173826f3702618139f523d2166adb4fe739fee0e",
+        "8c4658e76c24b47fc7a4c9eb1e6755038d3c32c941251bd9a7643b7997d2197b",
+        "ccfc472a47dba637536f6055a19b01e1ba9e5a07f6f66d71080aa5ccfeee42e7"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Suécia",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "1ab51091d7d539b3b85d254e8d3ae6ed2e7b34c77032ad9e3b722f099e244606",
+        "922ed5599d924bd31d8ad13a4063215945b77f67dcecbb4023dec4e7a05f6083",
+        "3e603b3ac21d16996a58248b78948c90602ba47f71ec746887957b37d6574dc6",
+        "9633fe1a1750028d5cc65918c78f2386783f2be969626b8e457608a5eece2b5a",
+        "1409070428c5e10a39310a6e37d907c8ebf456873ec2af12e732e5b02517f744",
+        "d1f5e84ffd19471f7ca7bf2f6722c576caf02c7e5761fbc88865341010cc5b8b"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Dinamarca",
+      "original_indicator_count": 10,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "6bca88f73628623b6bc71426b03c633dd8321afebd5e45d5f04cd78b9c2e71ef",
+        "50d66a9c98985978994965005d6eade1a2f39ee5218911780c338ae5ae9ff1df",
+        "3e603b3ac21d16996a58248b78948c90602ba47f71ec746887957b37d6574dc6",
+        "dbe14e18f737d6a5f5100f5efd5db7680399b93327d310a309382e1b31bc5ba7",
+        "fffc07cfbaeda2665fed381ae34c0fa38c630c51edbd4866d0577625c8e1cb9e",
+        "7532a0fc97ec58109d7f83b2986c29a83ec0939c5350f547f6f08515d6bacd78",
+        "bd0abcb77efc1b6392087f055dc952c3f1a230029ca3ae658adefb72338e78a0",
+        "2309df0979448d22c344fbaed0c99efad54e372d213c1a3e5a587fe37803264e",
+        "656f12930526213b274b658b2c57cc41fb6220e5264a49084e258d357167c57e",
+        "0d91ca154495fe61f396dc6cc50ea7129ee99150accc6f32ea9c0b2e6fce4bf0"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Finlândia",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "2fbcaf05e7d22aa30a455d8719c4679239be0a1d45e144c81deb05891dc03ecf",
+        "e787b3161592364a8a3886b4e7109c532862c0cdb38e53f75e5847a8c1d4031f",
+        "b98e5437d5d7663ad3285140d21440495ac164350168bd38d7a68e279f6b5cb4",
+        "338e0e0bb0df4e492e0c8b0caab9bfbd4a9355a8624d1c45f6b742880aae69ab",
+        "5b44be77f862a57bbd8da828d6e317e9a7940a3008727662fad9c6c547c47d6f"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Turquia",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "972109cf87b65db20056bc46d9d1e6acbdba19e4095385c5ab00ba039e61cebd",
+        "fbb070fc5babca97593d23ca55f738b307275982a141d15ce2cf42a7337adac9",
+        "40bf27cdc84853aa5f8480a2d737b3a64cb7dcb706dd7300a153c337b67a62ac",
+        "2cdf6d00376cbca6afe4612ac09ab92ef125912e6cda4994c563f04a06bc5022",
+        "1a7db72a09d91d41918961cda92e5e5809260d6fa892e8103d0342aa4917e7ee"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Japão",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "cd54e90296a47e8a94a92a0f4da2c06bfc14cc2a5af1df6fd381384323b3eea8",
+        "f72c3b0ec556dd2820189f690fea48977245ce4b697799c002c016b8d9410b02",
+        "6cf66246a155cff32764e1f01590d0cce6b153202b1054a8fd9ac4f22769a7e2",
+        "8e6752dcfc9a8fbbea7c72ab629b27b288f55961632a0712178abbfadacbf02d",
+        "606c96197a4999df923775490dd58ca2b91e94f023397143625670043d1455b8",
+        "f9478f2e030ee4b5bed20a74e53509354408387aca797f4a1cfa467f14070f10"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Canadá",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "a2e29edf25f9a6522f6dcc14bec65408c8ae8d1650369b026d76632b0e09bbe3",
+        "e787b3161592364a8a3886b4e7109c532862c0cdb38e53f75e5847a8c1d4031f",
+        "3e603b3ac21d16996a58248b78948c90602ba47f71ec746887957b37d6574dc6",
+        "08ded6da1caebbc5970f2bdd841ae460c7879adb42ea90ee4f682591861695a8",
+        "1adea597a46902ee1541d8ba41df79c64f897ecfe752fb5523e5ac6c96ece209",
+        "ad8678aab0558de471e854661816c674fbad483ea40e0f89191e6f31acdfd946"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Brasil",
+      "original_indicator_count": 6,
+      "non_indicator_fields_sha256": "9e5697c130cdc6dcf8cb6b222f4064558f9ad902f25e06bbde0e83fd62bcd0a1",
+      "original_indicator_hashes": [
+        "fddb41687fc1be3064c485cf24cf58aab61b3955d46d5cc670d8a6bc35f5a0d7",
+        "e0e394be9a38f00e1b8fd1a14b56be1d0aa26c298e77ce874854ed851984d994",
+        "26a8bf7f5dd55ca5ac8108523650831c8d60c7c3640d1db44298a9e916f52aa1",
+        "32fb707e331e9ab4005287781ed3f1477821f0322cbde6233f5f4ee4173b806b",
+        "60c949aeafc03c84a9f09ee49eb17f9f241e2e718dcbcc20196c47886f57d715",
+        "8d49bb960c98825ac219027d0572e5c80ee028f6aaac41ab66700cbc3a87afbc"
+      ]
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Hungria",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "735741b07ad2f90ace986f57ac95cf6f547a3bf2b2a9c78ab6044a3c96dcaa84",
+      "original_indicator_hashes": [
+        "5ee4ba44113f667c6d2cdace55f9d4c55a6ee99c9f4258872218aeb5877360a1",
+        "b80726ddd6c3b00d8201ecb7cc39607a6cd8b9f2d5da4e42da61e1a01d2e852f",
+        "723bcc7216819bbceb985886347d23ce357e708f7ca79517599d1e8945bd51e9",
+        "47b19b2243ab3c6d614a2eac8efa5a7a06d7a21db287ca1c69201d59573084b5",
+        "68f1623528dcf87dc8da0a321d17b36e23398fc21bc109be20af944d0d94b5b4"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Indonésia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "90e049d37565df1a3ade518cda643b3dfac81bb99d4b711e620b8094e741d8c4"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Sri Lanka",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "39fd313e719527f7cdbfd3b355a28f8bd89476bcb669aa6b1a19cada59246110"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Índia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "43101da299d8f1093ea4f5db4d4141529fdf958245a27d1767d5aed7a2c8e08a"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Tailândia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "15caa6125579a0505a3ada0e4e115628a40a40b40a385d4ad80298faffc8f0d6"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Somália",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "f3ff745160e75587dc285ed2b083749a75d2a3c54bc76cd1a361a5b6d2178e27"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Maldivas",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "83fa5c7701bf6e75c6487b138a12ea04b60ff137648aca1ec7ecb43dc51f1863"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Malásia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "c588ba87382550a8044d8b4527f5d643a5edbe7e7f9a86c64de3886e19671249"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Myanmar",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "adf3213a53071156c7373f9bd95e0dd4e7936a1998418f57933a259088fa62ce"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Tanzânia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "740ab2c9cecf70ae3a9a1ff5f6fd4e9d1e615895503d6ecf97350980eed245ab"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Iêmen",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "71a9b6e3b3ed612c651b9ce3a2bf8ee169ccd3140e0abaae8a20cb7e98eac8b2"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Seicheles",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "71a9b6e3b3ed612c651b9ce3a2bf8ee169ccd3140e0abaae8a20cb7e98eac8b2"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Bangladesh",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "71a9b6e3b3ed612c651b9ce3a2bf8ee169ccd3140e0abaae8a20cb7e98eac8b2"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "África do Sul",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "71a9b6e3b3ed612c651b9ce3a2bf8ee169ccd3140e0abaae8a20cb7e98eac8b2"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Quênia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "4841faba468948e146b708e8e4ad1940e302573f8706fae7da1691e8898c6d03"
+      ]
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Madagáscar",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "6ca276ed463b443dd7dda9dfdb9a720a88dfc772edb4d8c9ca8cf18c75c39c79",
+      "original_indicator_hashes": [
+        "4841faba468948e146b708e8e4ad1940e302573f8706fae7da1691e8898c6d03"
+      ]
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Arábia Saudita",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "46fe4e3c5f4f5928129720063b3739f1580285cf0cdb746377261bfe6904ef1b",
+      "original_indicator_hashes": [
+        "1976f81ad35bbc9a9eb8253c52781c47af005c882924614d8ba1a35c979db8be"
+      ]
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Iraque",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "46fe4e3c5f4f5928129720063b3739f1580285cf0cdb746377261bfe6904ef1b",
+      "original_indicator_hashes": [
+        "1976f81ad35bbc9a9eb8253c52781c47af005c882924614d8ba1a35c979db8be"
+      ]
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Irã",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "40c21e50ec7f2f3d06fad6f48d248f7b9331edbd1d93a61860c0f15a5b2e1b79",
+      "original_indicator_hashes": [
+        "13aa3ecdd24cb628bb95c4677d000fb22f6a99d5b3f645e5a49016b789e12450"
+      ]
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Estados Unidos",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "ee242ea91402d288f8484b6be8919e6433c50b702d53c600048593e26c6b7a35",
+      "original_indicator_hashes": [
+        "eabeae48304be1987d9c14ea7f0f26b772113ab45394ebc060572d80060fd2c8"
+      ]
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Japão",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "ee242ea91402d288f8484b6be8919e6433c50b702d53c600048593e26c6b7a35",
+      "original_indicator_hashes": [
+        "285a67dbe7d35b2d0a37c7d06d1e98bd85cbf6702061858af9f2cd527cf10f2d"
+      ]
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Kuwait",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "46fe4e3c5f4f5928129720063b3739f1580285cf0cdb746377261bfe6904ef1b",
+      "original_indicator_hashes": [
+        "98e58bff3492935fc51649e496923ec0ed32226352cfb432e06dc13407239eed"
+      ]
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Tailândia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "f13eb05063bf12e2ce7f98a1770b5cca0b9e2b56455bced84e338a29fcd2b21b",
+      "original_indicator_hashes": [
+        "688307af83adaa53e415cdf9e3d10f9c978c9f5960c255c9161a4464e68d70f9"
+      ]
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Indonésia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "f13eb05063bf12e2ce7f98a1770b5cca0b9e2b56455bced84e338a29fcd2b21b",
+      "original_indicator_hashes": [
+        "55e0c9d2be86881d08c983c0dcc17dbfb0f89d56dfce048cb46207b87d5aa4d3"
+      ]
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Coreia do Sul",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "f13eb05063bf12e2ce7f98a1770b5cca0b9e2b56455bced84e338a29fcd2b21b",
+      "original_indicator_hashes": [
+        "1b0b3774c28f6400e7d5397dd83f9e2e6c36c9610abba87ef68ff87951018040"
+      ]
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Malásia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "f13eb05063bf12e2ce7f98a1770b5cca0b9e2b56455bced84e338a29fcd2b21b",
+      "original_indicator_hashes": [
+        "6aa4ad4c06a1aeaa6fc5d84d530018ed0f9cb0b27d5f79b0c25f955c610d9423"
+      ]
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Filipinas",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "f13eb05063bf12e2ce7f98a1770b5cca0b9e2b56455bced84e338a29fcd2b21b",
+      "original_indicator_hashes": [
+        "58f836768902d0c591c77f6ae2c0e3dfe63e1499190001047b5749bb6a410c10"
+      ]
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Hong Kong",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "f13eb05063bf12e2ce7f98a1770b5cca0b9e2b56455bced84e338a29fcd2b21b",
+      "original_indicator_hashes": [
+        "817e3b9ec5036d083847a1e1ede4fd4e002f991b1c1f2f14cd878ea79b79768e"
+      ]
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Singapura",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "f13eb05063bf12e2ce7f98a1770b5cca0b9e2b56455bced84e338a29fcd2b21b",
+      "original_indicator_hashes": [
+        "f3ee89190190d1f4cfbc828da54712695d62bf3e60c12f84e1000d8be7fc3b10"
+      ]
+    },
+    {
+      "event_id": "japao-2011",
+      "entity_name": "Japão",
+      "original_indicator_count": 15,
+      "non_indicator_fields_sha256": "a7f7fd4489d3cdbae89a592300ba046bc979c46800dc99bb49231a66c342415d",
+      "original_indicator_hashes": [
+        "58bdc8df6a24db3716f2144e4c070a8ba35832d3dd706c99297532dbf06559c4",
+        "e1f6d207517aa4d9cf8d69c49e4b97bb99ebd8e41b031ee1dde5836957396ee0",
+        "3bdae9266eb5cb5f9ea6e29f46e93776d4ce28a08b07c574d8c9755e51742944",
+        "c42343ddf01d6381fc065a7f856ae987a252c91a368932bb1766033d0f5d9a11",
+        "823ecf933fc3c24a60346de149716cdfff9e8d4ef7e5497b3c3374c8e816c8c9",
+        "431b0ac1722cc32ebf1a7a3ae81ab8db598b6c438a057bbbd4d558b225bfdcd8",
+        "d41146885f118bb1cb846d53010d428d025caf1b219fb6887cf3a76f5458635d",
+        "6a6ec1b1d7f3f8b3dd09748d553dde0d413c95607c2257bb7137f3d91711c967",
+        "fae6656f0d468be6981abaa94b958227b1d1a081023d0e796a8a345a70404971",
+        "164c84db58d2b2795cfceea1d80ab089d07b462660a1ebdb26fe6b78b811d270",
+        "fc74bd3a2cfc04276ba1b22729997ebe06e9fcd70675e326bdb04951898f3f73",
+        "36a36a718ebed351d1d25c828bb2be6e25b02cbc23bb7d716ccd81bc6901f7d0",
+        "358fd3e59cf702ab59be9ce37b63187a241bcc1ed161a41a6a1062b52e75f6b3",
+        "c10cbfba1440f94e4bd5580f626db5a742802559d0b856a02356e08506348cc8",
+        "bacc21529f788c3ce4bd9684680ea9a75f5e99c9e31ff9b1bd2485dcd8a63b1e"
+      ]
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "China",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "230d934f6239027b704ca3508b5ef2bae3dd72eba2d865b345ec33b3fad882c1",
+      "original_indicator_hashes": [
+        "36c85568bdd1678b4a904b17ae8986e96cdf81cac54e5c9f6b6972f79c63ee0b"
+      ]
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Itália",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "230d934f6239027b704ca3508b5ef2bae3dd72eba2d865b345ec33b3fad882c1",
+      "original_indicator_hashes": [
+        "0bb37cb958b75bef47583183aecac7bba34db6ee9a2f128a952fc3c4071d6346"
+      ]
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Estados Unidos",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "230d934f6239027b704ca3508b5ef2bae3dd72eba2d865b345ec33b3fad882c1",
+      "original_indicator_hashes": [
+        "c088188b0ff4b082c11acf9b6d0b4a1163602b3538ac28048ac4bfcca5660111"
+      ]
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Brasil",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "230d934f6239027b704ca3508b5ef2bae3dd72eba2d865b345ec33b3fad882c1",
+      "original_indicator_hashes": [
+        "c32ad930e027c4af1b01c4a3d910b8a72050fb619ff8c55fb90f2d87d604adb6"
+      ]
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Índia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "230d934f6239027b704ca3508b5ef2bae3dd72eba2d865b345ec33b3fad882c1",
+      "original_indicator_hashes": [
+        "16a471231c3252065d491baff6b89ba6d0103c900d724dc66498899e0ff46bbe"
+      ]
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Reino Unido",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "230d934f6239027b704ca3508b5ef2bae3dd72eba2d865b345ec33b3fad882c1",
+      "original_indicator_hashes": [
+        "65a4f054f695d06dbd3044c12eabc6d7fab7d0eb88b255efcd082200d7cfa625"
+      ]
+    },
+    {
+      "event_id": "ucrania-2022",
+      "entity_name": "Ucrânia",
+      "original_indicator_count": 2,
+      "non_indicator_fields_sha256": "3c155ea31de80e12c58b14874cbca4d74d5274703dc5efb6f281b6d6277dde83",
+      "original_indicator_hashes": [
+        "43f4a800f97536340b6c89af39fb591d3da9bcc9370e0a6b1fd89afe688bc265",
+        "58a00b1ac64bd96e89c3548955d9a2b8a79073272b38a40ccc3367dbb074b25c"
+      ]
+    },
+    {
+      "event_id": "ucrania-2022",
+      "entity_name": "Rússia",
+      "original_indicator_count": 1,
+      "non_indicator_fields_sha256": "2b32a9454c46cd6fccbda357f9fb6d218c50e10a7d222d473813c09f174dc692",
+      "original_indicator_hashes": [
+        "d1e386cc308cff6df6726f517b086ce52c01a1b346479fbedea6680b1566b59c"
+      ]
+    },
+    {
+      "event_id": "turquia-siria-2023",
+      "entity_name": "Turquia",
+      "original_indicator_count": 5,
+      "non_indicator_fields_sha256": "adad5e737ae4e2030f3b3ed3e6c7c0b25252295620555e8d650e2a104182a184",
+      "original_indicator_hashes": [
+        "2efd516a8bdef6a6c6ffaf292e7a3b4b2ef123c068186fce48eb873a0baf4f69",
+        "c4b0d0d8cd26eb351eee94b4d21aafdc17784f2952a4a2ddabf12f610a887bf0",
+        "abcdb4b70a89de3833cf51bd6c8c8dfa791b9be2f673cada8df74d075c8d4f9b",
+        "df3e2c86883f2b4dca7fb09e6cee96b34172590af5732276ee9f86d7e33e9d8f",
+        "a594c76a7a00d1b20dd4527086926848fbdad78c5ef6bcee64c9900923795e48"
+      ]
+    },
+    {
+      "event_id": "turquia-siria-2023",
+      "entity_name": "Síria",
+      "original_indicator_count": 3,
+      "non_indicator_fields_sha256": "fbd53f88a1cfca6a57011abb1bc59864774446168cc8f2ae78440ec741264ddf",
+      "original_indicator_hashes": [
+        "0693fdb9dd780f6570ccc90e17be34b748765e32b7a7c13ffecff9d51289be37",
+        "915a5379d5d3525cea3a60338bb58b54f1af97791bf27760bc0426514e4b6672",
+        "c85e094bc13a265b1d0f2dace8adf849a29456640671595cd3ada2fa4ef2ba88"
+      ]
+    }
+  ],
+  "revisions": [
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Rússia",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2008\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "e72be0371d5b783f84709c11f7d5481c9914b43f70678117caadd7a9ab6d3e99",
+      "current_sha256": "a7e10946a7cb6ccb6631fd60105b0393592017a8282e9ec1062edc081d720036",
+      "changed_fields": [
+        "limitations"
+      ],
+      "original_classification": "derivado",
+      "current_classification": "derivado",
+      "original_value": 2.3,
+      "current_value": 2.3,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2008",
+      "current_period": "2008",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Estados Unidos",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2007–2011\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "c7c7dc08e318b54b5e2092619840204d9d78894b61a2660b2a66a7d809226623",
+      "current_sha256": "cd371e2666e135b04a3b320b77096cd2ed052500e8252fbb363124c61dba4751",
+      "changed_fields": [
+        "classification",
+        "limitations"
+      ],
+      "original_classification": "observado",
+      "current_classification": "derivado",
+      "original_value": 3.6,
+      "current_value": 3.6,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2007–2011",
+      "current_period": "2007–2011",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Reino Unido",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2007–2011\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "341c1776e4b8e0c94cca3a46d7ce89ec536c004f1c68ffbe4f73406e131976f8",
+      "current_sha256": "b1709d5877c24c3d2b238d710aa8d1556717802572695050aa6d9912f81d1fbe",
+      "changed_fields": [
+        "classification",
+        "limitations"
+      ],
+      "original_classification": "observado",
+      "current_classification": "derivado",
+      "original_value": 5,
+      "current_value": 5,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2007–2011",
+      "current_period": "2007–2011",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Islândia",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2008–2012\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "30c04faa65aae8bdfe1f31093c835b29cc781b761f1b70fec2d5f4ef3d5c29f0",
+      "current_sha256": "da962ed59d21e5484348326ba473748d0752b94218c58e339b6156496973a8ed",
+      "changed_fields": [
+        "classification",
+        "limitations"
+      ],
+      "original_classification": "observado",
+      "current_classification": "derivado",
+      "original_value": 24.3,
+      "current_value": 24.3,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2008–2012",
+      "current_period": "2008–2012",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Irlanda",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2008–2012\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "50a972a314f51664395bf58bda60d0bbb1e29814aaa115aacd6b158911c1e212",
+      "current_sha256": "e6ce5863ec4bbaf571fe277106641ad983e8902be4615c1432ac7b7368f841ea",
+      "changed_fields": [
+        "classification",
+        "limitations"
+      ],
+      "original_classification": "observado",
+      "current_classification": "derivado",
+      "original_value": 37.13,
+      "current_value": 37.13,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2008–2012",
+      "current_period": "2008–2012",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Grécia",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2008–2012\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "c139f378a883fa2434525d39d1776729eb1244e61eba6c16a4461a02f7aaa442",
+      "current_sha256": "a86d94e7ec275b1cedeb06d7b69ee26b4b1462a5a033eb7aeea526d8e784f8eb",
+      "changed_fields": [
+        "classification",
+        "limitations"
+      ],
+      "original_classification": "observado",
+      "current_classification": "derivado",
+      "original_value": 25.4,
+      "current_value": 25.4,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2008–2012",
+      "current_period": "2008–2012",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Bélgica",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2008\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "e5a4eb650f5ea27cfd7cb1820f8ab9c97bdb21dd87de22fa6a954d84b6a35be9",
+      "current_sha256": "87eaa655e900c18d06696cff00113ade784e5b3ec8dba8a4bdf67a6695cfdacf",
+      "changed_fields": [
+        "limitations"
+      ],
+      "original_classification": "derivado",
+      "current_classification": "derivado",
+      "original_value": 5.8,
+      "current_value": 5.8,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2008",
+      "current_period": "2008",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Áustria",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2008–2012\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "df5be3ee5fdf311fd756d07ed14ace0a98ba0c981a16e1406064d3821fa066c0",
+      "current_sha256": "375ee09dc7c559d3219f55de1f16e4786e22b8c8c063617854471298a73981b8",
+      "changed_fields": [
+        "classification",
+        "limitations"
+      ],
+      "original_classification": "observado",
+      "current_classification": "derivado",
+      "original_value": 3.96,
+      "current_value": 3.96,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2008–2012",
+      "current_period": "2008–2012",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Dinamarca",
+      "indicator_name": "Montante de recapitalização dos bancos",
+      "identity_signature": "montante de recapitalização dos bancos\u001f% do pib\u001f2008–2009\u001ffmi — laeven e valencia, systemic banking crises database: 1970–2025, imf working paper 2026/094, tabela a2; publicado em 15/05/2026\u001fhttps://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026094-source-pdf.pdf",
+      "original_sha256": "0d91ca154495fe61f396dc6cc50ea7129ee99150accc6f32ea9c0b2e6fce4bf0",
+      "current_sha256": "6617b5772a66b51844f7ed74a49d3c99af3a2faa5ce1c5278ea8e968fd262b84",
+      "changed_fields": [
+        "classification",
+        "limitations"
+      ],
+      "original_classification": "observado",
+      "current_classification": "derivado",
+      "original_value": 2.8,
+      "current_value": 2.8,
+      "original_unit": "% do PIB",
+      "current_unit": "% do PIB",
+      "original_period": "2008–2009",
+      "current_period": "2008–2009",
+      "original_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "current_source": "FMI — Laeven e Valencia, Systemic Banking Crises Database: 1970–2025, IMF Working Paper 2026/094, Tabela A2; publicado em 15/05/2026",
+      "status": "PENDING_REVIEW",
+      "approval_reference": null,
+      "review_note": "Revisão de metadados pendente. Confirmar classificação e limitações perante a fonte original e registrar aprovação controlada; não alterar valor, unidade, período ou fonte sem novo registro de revisão."
+    }
+  ]
+}

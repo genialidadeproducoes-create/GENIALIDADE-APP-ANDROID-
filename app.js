@@ -96,6 +96,33 @@ function selectedIcehIntegrationContext(){
  const event=(db.events||[]).find(row=>row.id===eventId);
  return {selected:true,eventId,catalogId:event?.catalogId||null,country,period};
 }
+let deferredPanelsQueued=false;
+function scheduleDeferredPanels(){
+ if(deferredPanelsQueued)return;
+ deferredPanelsQueued=true;
+ const queueWhenReady=()=>{
+  const run=()=>{
+   deferredPanelsQueued=false;
+   const started=ICEH_STARTUP_CLOCK();
+   try{
+    const diagnosticResult=window.AppDiagnostics?.runReadOnlyChecks({root:window,document});
+    if(diagnosticResult?.status==="DEGRADED")window.AppDiagnostics.recordSelfCheckFailure(diagnosticResult);
+    initIcehIntegrity();
+    renderDashboard();
+    icehStartupLog("deferred-panels",started,{diagnostics:diagnosticResult?.status||"unavailable"});
+   }catch(error){
+    reportRuntimeFailure(error,"painéis integrados");
+    const diagnosticStatus=document.querySelector("#diagnosticsStatus");
+    if(diagnosticStatus)diagnosticStatus.textContent="A verificação local falhou; o estado permanece inconclusivo. Nenhuma correção automática foi tentada.";
+    console.error("[ICEH_DEFERRED_PANELS]",JSON.stringify({stage:"deferred-panels-exception",message:String(error&&error.message||error),sinceStartMs:Math.round((ICEH_STARTUP_CLOCK()-ICEH_STARTUP_T0)*10)/10}));
+   }
+  };
+  if(typeof window.requestIdleCallback==="function")window.requestIdleCallback(run,{timeout:3000});
+  else window.setTimeout(run,250);
+ };
+ if(document.readyState==="complete")queueWhenReady();
+ else window.addEventListener("load",queueWhenReady,{once:true});
+}
 function render(){
  const put=(sel,val)=>{const el=document.querySelector(sel);if(el)el.textContent=val};
  put("#nEventos",db.events.length);put("#nEvidencias",db.evidences.length);put("#nFontes",db.evidences.filter(x=>x.kind!=="Registro / evidência").length);put("#nCausas",db.causes.length);
@@ -148,8 +175,7 @@ function render(){
  if(causalRecords){causalRecords.innerHTML=db.causes.slice().reverse().map(x=>{const check=window.CausalRecordIntegrity?.assess(x)||{missing:[]};const href=safeHref(x.sourceUrl);const relatedEvent=findEvent(x.eventId);const attributionLabels={IDENTIFICADO:"Pessoa/agente individual identificado",GRUPO_INSTITUICAO:"Grupo ou instituição identificados",MULTIPLOS_AGENTES:"Múltiplos agentes — vínculos individuais pendentes",NAO_IDENTIFICADO:"Não identificado nas evidências disponíveis",EM_APURACAO:"Em apuração",NAO_APLICAVEL:"Não aplicável a agente neste registro"};const attributionLabel=attributionLabels[x.agentIdentificationStatus]||"Estado da identificação não registrado";const agentName=x.agent||"Não individualizado";const attributionState=check.attributionReady?"Identificação individual pronta para revisão de evidência":check.agentEntityReady?"Grupo/instituição documentado; pessoa física não individualizada":check.pendingAgentAssociations?"Vínculos individuais pendentes":check.agentIdentificationStatus==="NAO_APLICAVEL"?"Não aplicável":"Não estabelecida";return '<article class="record"><b>'+esc(x.action||"Ação não descrita")+'</b><p><b>Acontecimento relacionado:</b> '+esc(relatedEvent?.title||relatedEvent?.name||"Registro de evento não localizado")+'</p><p><b>Identificação do agente:</b> '+esc(attributionLabel)+' · <b>Agente:</b> '+esc(agentName)+(x.agentRole?' · <b>Papel:</b> '+esc(x.agentRole):"")+' · <b>Mecanismo:</b> '+esc(x.mechanism||"Não informado")+'</p>'+(x.agentIdentificationNote?'<p><b>Observação de identificação:</b> '+esc(x.agentIdentificationNote)+'</p>':"")+'<p><b>Estado dos campos:</b> '+(check.readyForReview?"Completo para revisão":"Pendente — "+esc(check.missing.join(", ")))+'</p><p><b>Atribuição individual:</b> '+attributionState+'</p><p><b>Contrafactual:</b> '+esc(x.counterfactual||"Pendente")+'</p><p><b>Fatores concorrentes:</b> '+esc(x.competingFactors||"Pendente")+'</p><p><b>Método de atribuição:</b> '+esc(x.attributionMethod||"Pendente")+'</p><p><b>Fonte:</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir evidência</a>':"URL não validada")+' · '+esc(x.period||"Período não informado")+'</p><p><b>Limitações:</b> '+esc(x.limitations||"Não informadas")+'</p><p class="muted">'+esc(check.note||"")+'</p><button type="button" data-delete="cause" data-id="'+esc(x.id)+'">Excluir registro</button></article>';}).join("")||'<p class="muted">Nenhuma relação causal estruturada foi registrada.</p>';}
  if(causalStatus)causalStatus.textContent=db.causes.length+" registro(s) causal(is) salvo(s). Completude não significa validação causal.";
 
- initIcehIntegrity();
- renderDashboard();
+ scheduleDeferredPanels();
 }
 function renderProjectIntegration(){
  const panel=document.querySelector("#projectIntegration");
@@ -288,14 +314,20 @@ function initCalculator(){
 }
 function card(title,desc,status,type,key){return '<article class="record"><h3>'+esc(title)+'</h3><p>'+esc(desc||"Sem descrição adicional")+'</p><span class="tag">'+esc(status||"Sem classificação")+'</span><br><button class="delete" data-delete="'+type+'" data-id="'+esc(key)+'">Excluir registro</button></article>'}
 function preferredScrollBehavior(){return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth";}
-function activateView(viewId){
+let currentPrimaryViewId=document.querySelector('nav button[data-tab][aria-current="page"]')?.dataset.tab||"catalogo";
+function activateView(viewId,sourceViewId=null){
  const target=document.getElementById(viewId);
  if(!target||!target.classList.contains("view"))return;
+ const isPrimaryView=Boolean(document.querySelector('nav button[data-tab="'+viewId+'"]'));
+ if(isPrimaryView)currentPrimaryViewId=viewId;
+ else if(sourceViewId&&document.querySelector('nav button[data-tab="'+sourceViewId+'"]'))currentPrimaryViewId=sourceViewId;
  document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view===target));
  document.querySelectorAll("nav button[data-tab]").forEach(button=>{
-  const isCurrent=button.dataset.tab===viewId;
-  button.classList.toggle("active",isCurrent);
-  if(isCurrent)button.setAttribute("aria-current","page");
+  const isCurrentPage=button.dataset.tab===viewId;
+  const isCurrentLocation=!isPrimaryView&&button.dataset.tab===currentPrimaryViewId;
+  button.classList.toggle("active",isCurrentPage||isCurrentLocation);
+  if(isCurrentPage)button.setAttribute("aria-current","page");
+  else if(isCurrentLocation)button.setAttribute("aria-current","location");
   else button.removeAttribute("aria-current");
  });
  const heading=target.querySelector("h1");
@@ -306,7 +338,12 @@ function activateView(viewId){
  window.scrollTo({top:0,behavior:preferredScrollBehavior()});
 }
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.tab)));
-document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open-view]");if(trigger)activateView(trigger.dataset.openView);});
+document.addEventListener("click",e=>{
+ const trigger=e.target.closest("[data-open-view]");
+ if(!trigger)return;
+ const sourceView=trigger.closest(".view");
+ activateView(trigger.dataset.openView,sourceView?.id||null);
+});
 document.querySelector("#eventForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.events.push({...x,status:x.status||"Em investigação",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
 document.querySelector("#evidenceForm").addEventListener("submit",e=>{e.preventDefault();if(!canMutate())return;const form=e.currentTarget,x=formData(form);db.evidences.push({...x,kind:x.kind||"Registro / evidência",id:id(),createdAt:new Date().toISOString()});if(save())form.reset()});
  const impactForm=document.querySelector("#impactRecordForm");
@@ -609,9 +646,6 @@ try{
  startupStepStartedAt = ICEH_STARTUP_CLOCK();
  initTemporalIndex();
  icehStartupLog("init-temporal-index", startupStepStartedAt);
- startupStepStartedAt = ICEH_STARTUP_CLOCK();
- initIcehIntegrity();
- icehStartupLog("init-iceh-integrity", startupStepStartedAt);
  const status=document.querySelector("#appStatus");
  if(status)status.textContent=loadIssue
   ?(loadIssueRaw!==null
@@ -622,12 +656,4 @@ try{
 }catch(error){
  reportRuntimeFailure(error,"inicialização");
  console.error("[ICEH_STARTUP]", JSON.stringify({stage:"startup-exception",message:String(error&&error.message||error),sinceStartMs:Math.round((ICEH_STARTUP_CLOCK()-ICEH_STARTUP_T0)*10)/10}));
-}
-try{
- const diagnosticResult=window.AppDiagnostics?.runReadOnlyChecks({root:window,document});
- if(diagnosticResult?.status==="DEGRADED")window.AppDiagnostics.recordSelfCheckFailure(diagnosticResult);
- renderDiagnosticsPanel();
-}catch(_){
- const diagnosticStatus=document.querySelector("#diagnosticsStatus");
- if(diagnosticStatus)diagnosticStatus.textContent="A verificação local falhou; o estado permanece inconclusivo. Nenhuma correção automática foi tentada.";
 }

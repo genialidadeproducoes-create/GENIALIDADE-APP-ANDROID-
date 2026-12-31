@@ -2,16 +2,32 @@ name: Auditar cobertura nacional do catálogo
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/explicit-agent-attribution-state-v2]
+    branches:
+      - fix/explicit-agent-attribution-state-v2
+      - feat/genialidade-iceh-single-install-2026-12-29
   push:
     paths:
       - 'catalogo.js'
+      - 'schemas/geographic-entity.schema.json'
+      - 'schemas/territorial-event.schema.json'
+      - 'schemas/development-observation.schema.json'
+      - 'data/geographic-source-registry.json'
+      - 'data/development-dimensions.json'
+      - 'docs/metodologia/cadastro-geografico-mundial-e-subdivisoes.md'
+      - 'scripts/validate-geographic-hierarchy.js'
+      - 'scripts/validate-territorial-events.js'
+      - 'tests/development-observation.test.js'
+      - 'tests/geographic-hierarchy.test.js'
+      - 'tests/geographic-entity-schema.test.js'
+      - 'tests/territorial-events.test.js'
       - 'currency-audit.js'
       - 'dimension-status.js'
       - 'iceh-integrity.js'
       - 'tests/dimension-status.test.js'
       - 'tests/iceh-integrity.test.js'
       - 'scripts/audit-catalog.js'
+      - 'scripts/import-m49-overview.js'
+      - 'tests/m49-overview-import.test.js'
       - 'package.json'
       - '.github/workflows/audit-catalog.yml'
 permissions:

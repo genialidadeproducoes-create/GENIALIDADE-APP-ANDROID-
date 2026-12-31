@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genialidade:iceh-interchange-preview:0.2.0",
+  "title": "GENIALIDADE ICEH Interchange Preview 0.2.0",
+  "description": "Draft-only loss-preserving envelope for all nine XLSX tables. Preview only; not an import authorization or attribution decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "contractVersion",
+    "mode",
+    "sources",
+    "tables"
+  ],
+  "properties": {
+    "contract": {
+      "const": "genialidade.iceh.interchange"
+    },
+    "contractVersion": {
+      "const": "0.2.0-draft"
+    },
+    "mode": {
+      "const": "preview-only"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "tables": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Acontecimentos",
+        "Agentes",
+        "Fontes",
+        "Evidencias",
+        "Indicadores",
+        "Cadeia_Causal",
+        "Aplicacao_C1_C8_2008",
+        "ICEH_Triagem_2008",
+        "Vinculos_Evidencia_Agentes"
+      ],
+      "properties": {
+        "Acontecimentos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "Agentes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "Fontes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "Evidencias": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "Indicadores": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "Cadeia_Causal": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "Aplicacao_C1_C8_2008": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "ICEH_Triagem_2008": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "Vinculos_Evidencia_Agentes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evagRecord"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "recordId"
+      ],
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "recordId": {
+          "$ref": "#/$defs/nonEmpty"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "schema",
+        "extractorVersion",
+        "filename",
+        "sha256",
+        "rawExtraction"
+      ],
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "schema": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "extractorVersion": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "filename": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "rawExtraction": {
+          "type": "object"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceVersion",
+        "fieldName",
+        "rawValue",
+        "provenance"
+      ],
+      "properties": {
+        "sourceVersion": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "fieldName": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "rawValue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/cellProvenance"
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceRef": {
+          "$ref": "#/$defs/ref"
+        },
+        "eventRef": {
+          "$ref": "#/$defs/ref"
+        },
+        "evidenceRef": {
+          "$ref": "#/$defs/ref"
+        },
+        "agentRef": {
+          "$ref": "#/$defs/ref"
+        },
+        "indicatorRef": {
+          "$ref": "#/$defs/ref"
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "recordId",
+        "rawRecord",
+        "provenance"
+      ],
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "recordId": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "rawRecord": {
+          "type": "object"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "references": {
+          "$ref": "#/$defs/references"
+        },
+        "agentCandidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        }
+      }
+    },
+    "cellProvenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "sheet",
+        "cell",
+        "row",
+        "column",
+        "data_type"
+      ],
+      "properties": {
+        "sheet": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "cell": {
+          "type": "string",
+          "pattern": "^[A-Z]{1,3}[1-9][0-9]*$"
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 5
+        },
+        "column": {
+          "type": "string",
+          "pattern": "^[A-Z]{1,3}$"
+        },
+        "data_type": {
+          "$ref": "#/$defs/nonEmpty"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fields"
+      ],
+      "properties": {
+        "fields": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/cellProvenance"
+          }
+        },
+        "extractorRecord": {
+          "type": "object"
+        }
+      }
+    },
+    "evagRawRecord": {
+      "type": "object",
+      "required": [
+        "vinculo_id",
+        "evidencia_id",
+        "agente_id",
+        "papel_no_fato",
+        "fundamento_documental",
+        "limite_de_atribuicao",
+        "status"
+      ],
+      "properties": {
+        "vinculo_id": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "evidencia_id": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "agente_id": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "papel_no_fato": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fundamento_documental": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limite_de_atribuicao": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "evagReferences": {
+      "type": "object",
+      "required": [
+        "evidenceRef",
+        "agentRef"
+      ],
+      "properties": {
+        "evidenceRef": {
+          "$ref": "#/$defs/ref"
+        },
+        "agentRef": {
+          "$ref": "#/$defs/ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "evagRecord": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        },
+        {
+          "type": "object",
+          "required": [
+            "references"
+          ],
+          "properties": {
+            "rawRecord": {
+              "$ref": "#/$defs/evagRawRecord"
+            },
+            "references": {
+              "$ref": "#/$defs/evagReferences"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

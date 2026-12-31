@@ -1,7 +1,7 @@
 name: Testes de integridade do aplicativo
 on:
   push:
-    branches: [main]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30]
     paths:
       - "*.js"
       - "index.html"
@@ -12,6 +12,8 @@ on:
       - "sw.js"
       - "capacitor.config.json"
       - "workers/**"
+      - "data/**"
+      - "schemas/**"
       - "scripts/**"
       - "tests/**"
       - "docs/**"
@@ -28,6 +30,9 @@ on:
       - "sw.js"
       - "capacitor.config.json"
       - "workers/**"
+      - "data/**"
+      - "schemas/**"
+      - "docs/**"
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/**"

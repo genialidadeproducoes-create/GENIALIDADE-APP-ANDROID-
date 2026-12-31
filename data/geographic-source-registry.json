@@ -1,0 +1,120 @@
+{
+  "registry_id": "iceh-geographic-source-registry",
+  "version": "0.1.0-draft",
+  "status": "proposed_not_validated",
+  "accessed_on": "2026-12-31",
+  "data_imported": false,
+  "sources": [
+    {
+      "source_id": "SRC-UNSD-M49",
+      "institution": "United Nations Statistics Division",
+      "dataset": "Standard Country or Area Codes for Statistical Use (M49)",
+      "url": "https://unstats.un.org/unsd/methodology/M49",
+      "authority_scope": [
+        "nomes de países ou áreas usados para fins estatísticos",
+        "códigos numéricos M49",
+        "referência cruzada ISO-alpha3 quando publicada",
+        "composição das regiões e sub-regiões geográficas estatísticas"
+      ],
+      "not_authoritative_for": [
+        "soberania",
+        "reconhecimento político",
+        "titularidade de território"
+      ],
+      "interpretation_note": "A atribuição e o agrupamento M49 são para conveniência estatística e não implicam afiliação política de países ou territórios.",
+      "accessed_on": "2026-12-30",
+      "data_imported": false
+    },
+    {
+      "source_id": "SRC-ISO-3166-1",
+      "institution": "International Organization for Standardization",
+      "dataset": "ISO 3166-1 — country codes and current Online Browsing Platform records",
+      "url": "https://www.iso.org/iso-3166-country-codes.html",
+      "authority_scope": [
+        "nomes e códigos ISO 3166-1 alpha-2",
+        "códigos ISO 3166-1 alpha-3",
+        "códigos numéricos ISO 3166-1",
+        "histórico de alterações mantido pela ISO 3166 Maintenance Agency"
+      ],
+      "not_authoritative_for": [
+        "soberania",
+        "participação na ONU",
+        "resolução de disputas territoriais"
+      ],
+      "interpretation_note": "Usar como padrão de codificação e crosswalk; a existência de um código não deve ser convertida em conclusão jurídica ou política.",
+      "accessed_on": "2026-12-30",
+      "data_imported": false
+    },
+    {
+      "source_id": "SRC-WB-COUNTRY-API",
+      "institution": "World Bank",
+      "dataset": "World Bank Country API Queries — Indicators API V2",
+      "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries",
+      "authority_scope": [
+        "unidades econômicas e metadados usados pelo Banco Mundial",
+        "códigos ISO alpha-2 e alpha-3 quando disponíveis",
+        "região, nível de renda e tipo de financiamento",
+        "capital e coordenadas quando disponíveis"
+      ],
+      "not_authoritative_for": [
+        "lista jurídica de Estados soberanos",
+        "reconhecimento político",
+        "inventário universal de territórios"
+      ],
+      "interpretation_note": "A API pode listar países, economias e unidades estatísticas; manter cada unidade identificada conforme os metadados da própria fonte.",
+      "accessed_on": "2026-12-30",
+      "data_imported": false
+    },
+    {
+      "source_id": "SRC-WB-AGGREGATES",
+      "institution": "World Bank",
+      "dataset": "World Bank Aggregate API Queries",
+      "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898614-aggregate-api-queries",
+      "authority_scope": [
+        "códigos de agregados por região",
+        "grupos de renda",
+        "grupos de financiamento"
+      ],
+      "not_authoritative_for": [
+        "soberania",
+        "classificação de um agregado como país"
+      ],
+      "interpretation_note": "Agregados regionais e grupos devem permanecer em classe separada de Estados, países/áreas e economias individuais.",
+      "accessed_on": "2026-12-30",
+      "data_imported": false
+    },
+    {
+      "source_id": "SRC-UN-SALB",
+      "institution": "United Nations Secretariat — Geospatial Information Section and Statistics Division",
+      "dataset": "Second Administrative Level Boundaries (SALB) — administrative units, names, geospatial data and historical tables",
+      "url": "https://salb.un.org/en/data",
+      "methodology_url": "https://www.un.org/geospatial/en/salb/methodology",
+      "authority_scope": [
+        "estrutura e nomes de unidades administrativas subnacionais até o segundo nível abaixo do nível nacional, quando publicados",
+        "dados geoespaciais de unidades administrativas dos níveis subnacionais 1 e 2, na escala de referência do programa, quando disponíveis",
+        "tabelas históricas de alterações de unidades administrativas e nomes, quando disponíveis",
+        "metadados e contatos das autoridades nacionais de informação geoespacial"
+      ],
+      "not_authoritative_for": [
+        "soberania ou estatuto jurídico internacional de países, territórios, cidades ou áreas",
+        "reconhecimento político internacional",
+        "decisão jurídica final sobre delimitação de fronteiras ou disputas territoriais",
+        "estrutura administrativa acima do segundo nível subnacional ou cobertura de entidades não publicadas pelo programa",
+        "delimitação jurídica final de fronteiras ou resolução de disputas territoriais"
+      ],
+      "interpretation_note": "O SALB compila informações fornecidas pelas autoridades nacionais de informação geoespacial, padroniza os dados e os disponibiliza após validação pela autoridade nacional competente. Na convenção SALB, nível 0 é o nível nacional e os níveis 1 e 2 são subnacionais. Disponibilidade, cobertura e histórico variam por país. A ausência de um registro no portal não prova inexistência da unidade. O aviso oficial do programa não expressa posição sobre status jurídico nem delimitação de fronteiras.",
+      "accessed_on": "2026-12-31",
+      "data_imported": false
+    }
+  ],
+  "rules": [
+    "Não importar uma lista final nem anunciar contagem mundial até reconciliar universo, classes, códigos, vigências e fontes.",
+    "Não unir registros de M49, ISO e Banco Mundial apenas por semelhança de nome.",
+    "M49 descreve unidades e agrupamentos estatísticos; não prova afiliação política ou soberania.",
+    "Códigos ISO são identificadores normalizados; não substituem análise de status político ou administrativo.",
+    "Unidades e agregados do Banco Mundial devem manter a classe e os metadados publicados pela própria fonte.",
+    "Cada registro importado deve guardar source_ref, URL, data de acesso, versão ou hash quando disponível e limitações.",
+    "Nenhuma fonte isolada é autoridade para todos os campos de uma entidade geográfica.",
+    "Ausência em uma fonte significa ausência naquela fonte/edição, não inexistência da entidade."
+  ]
+}

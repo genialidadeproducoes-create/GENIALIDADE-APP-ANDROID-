@@ -1,0 +1,45 @@
+name: ICEH interchange preview contracts
+on:
+  push:
+    branches: [docs/iceh-reconciled-90-fichas-2026-12-30]
+    paths:
+      - "APP_ANDROID/**"
+      - "schemas/iceh-interchange-preview-0.2.0.schema.json"
+      - "scripts/validate_iceh_interchange_preview_schema.py"
+      - "requirements-iceh-interchange.txt"
+      - "package.json"
+      - ".github/workflows/iceh-interchange-preview.yml"
+  pull_request:
+    branches: [main, feat/genialidade-iceh-single-install-2026-12-29]
+    paths:
+      - "APP_ANDROID/**"
+      - "schemas/iceh-interchange-preview-0.2.0.schema.json"
+      - "scripts/validate_iceh_interchange_preview_schema.py"
+      - "requirements-iceh-interchange.txt"
+      - "package.json"
+      - ".github/workflows/iceh-interchange-preview.yml"
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Preparar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar validador de JSON Schema fixado
+        run: python -m pip install -r requirements-iceh-interchange.txt
+      - name: Verificar sintaxe e contratos do aplicativo
+        run: npm run check:syntax
+      - name: Executar testes de contrato das nove tabelas
+        run: node --test APP_ANDROID/tests/*.test.mjs
+      - name: Validar JSON Schema Draft 2020-12
+        run: python scripts/validate_iceh_interchange_preview_schema.py

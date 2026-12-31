@@ -1,0 +1,120 @@
+{
+  "catalog_id": "iceh-development-dimensions",
+  "version": "0.1.0-draft",
+  "status": "proposed_not_validated",
+  "language": "pt-BR",
+  "calculation_scope": "contextual_registry_only",
+  "dimensions": [
+    {
+      "code": "economy_prosperity",
+      "name": "Economia e prosperidade",
+      "indicator_concepts": [
+        "renda nacional per capita",
+        "produtividade do trabalho",
+        "emprego e desemprego",
+        "estrutura produtiva",
+        "acesso à infraestrutura"
+      ],
+      "notes": "Não usar PIB isoladamente como classificação total de desenvolvimento."
+    },
+    {
+      "code": "poverty_inequality",
+      "name": "Pobreza, privação e desigualdade",
+      "indicator_concepts": [
+        "pobreza monetária",
+        "pobreza extrema",
+        "pobreza multidimensional",
+        "desigualdade de renda",
+        "insegurança alimentar",
+        "acesso à água e saneamento"
+      ],
+      "notes": "Preservar linha de pobreza, paridade de poder de compra, população de referência e metodologia da fonte."
+    },
+    {
+      "code": "education_learning",
+      "name": "Educação, aprendizagem e capital humano",
+      "indicator_concepts": [
+        "alfabetização",
+        "anos médios de escolaridade",
+        "matrícula e conclusão por nível",
+        "abandono escolar",
+        "resultados de aprendizagem em leitura",
+        "resultados de aprendizagem em matemática",
+        "resultados de aprendizagem em ciências",
+        "educação técnica e superior"
+      ],
+      "notes": "Não tratar participação em avaliação internacional como cobertura universal; registrar idade, série, amostra e edição."
+    },
+    {
+      "code": "knowledge_science_technology",
+      "name": "Conhecimento, ciência, tecnologia e inovação",
+      "indicator_concepts": [
+        "despesa em pesquisa e desenvolvimento",
+        "pesquisadores por habitante",
+        "publicações científicas",
+        "patentes",
+        "formação técnica e científica",
+        "conectividade e uso de tecnologias digitais"
+      ],
+      "notes": "Publicações e patentes medem dimensões específicas; não são medidas diretas de inteligência da população."
+    },
+    {
+      "code": "health_wellbeing",
+      "name": "Saúde e bem-estar",
+      "indicator_concepts": [
+        "expectativa de vida",
+        "mortalidade materna",
+        "mortalidade infantil",
+        "cobertura de serviços essenciais",
+        "vacinação",
+        "nutrição"
+      ],
+      "notes": "Registrar definições epidemiológicas, denominadores e quebras metodológicas."
+    },
+    {
+      "code": "equality_opportunity",
+      "name": "Igualdade e oportunidades",
+      "indicator_concepts": [
+        "desigualdade de gênero",
+        "disparidades territoriais",
+        "mobilidade social",
+        "cobertura de proteção social",
+        "acesso equitativo a serviços"
+      ],
+      "notes": "Desagregar apenas quando a fonte e a proteção de privacidade permitirem."
+    },
+    {
+      "code": "environment_sustainability",
+      "name": "Meio ambiente e sustentabilidade",
+      "indicator_concepts": [
+        "qualidade do ar",
+        "qualidade da água",
+        "emissões",
+        "energia limpa",
+        "biodiversidade",
+        "desmatamento",
+        "exposição a riscos ambientais"
+      ],
+      "notes": "Registrar território, unidade física, período e método de medição."
+    },
+    {
+      "code": "institutions_social_conditions",
+      "name": "Instituições e condições sociais",
+      "indicator_concepts": [
+        "capacidade estatística",
+        "acesso à justiça",
+        "segurança",
+        "qualidade de serviços públicos",
+        "participação e proteção de direitos"
+      ],
+      "notes": "Indicadores institucionais dependem de conceitos e fontes distintos; não fundir escalas sem validação."
+    }
+  ],
+  "rules": [
+    "Os conceitos são candidatos para inventário, não séries já importadas ou validadas.",
+    "Cada observação deve cumprir schemas/development-observation.schema.json.",
+    "Ausência nunca é zero; não preencher nem interpolar lacunas silenciosamente.",
+    "Não construir nota composta sem metodologia independente, pesos aprovados, sensibilidade e validação.",
+    "Este catálogo não altera fórmula, pesos, parâmetros, componentes U1–U11, planilhas ou scores ICEH."
+  ]
+}

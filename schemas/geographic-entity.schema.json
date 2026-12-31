@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GENIALIDADE ICEH — Entidade geográfica",
+  "description": "Registro de entidade geográfica com proveniência. Não determina soberania nem reconhecimento político.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id",
+    "canonical_name",
+    "entity_class",
+    "identifiers",
+    "status_claims",
+    "review_status",
+    "source",
+    "limitations",
+    "canonical_language",
+    "valid_from",
+    "valid_to"
+  ],
+  "properties": {
+    "entity_id": {
+      "type": "string",
+      "pattern": "^GEO-[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[1-8][0-9A-Fa-f]{3}-[89ABab][0-9A-Fa-f]{3}-[0-9A-Fa-f]{12}$"
+    },
+    "canonical_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "language",
+          "name_type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2
+          },
+          "name_type": {
+            "enum": [
+              "official",
+              "endonym",
+              "exonym",
+              "transliteration",
+              "historical",
+              "alternate"
+            ]
+          }
+        }
+      }
+    },
+    "entity_class": {
+      "enum": [
+        "sovereign_state",
+        "un_member_state",
+        "un_observer_state",
+        "territory_dependency",
+        "autonomous_area",
+        "disputed_area",
+        "partially_recognized_state",
+        "statistical_economy",
+        "regional_aggregate",
+        "administrative_subdivision",
+        "historical_entity"
+      ]
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scheme",
+          "code",
+          "issuer",
+          "source_ref"
+        ],
+        "properties": {
+          "scheme": {
+            "enum": [
+              "ISO-3166-1",
+              "ISO-3166-2",
+              "UN-M49",
+              "SOURCE-CODE",
+              "INTERNAL"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "parent_entity_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^GEO-[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[1-8][0-9A-Fa-f]{3}-[89ABab][0-9A-Fa-f]{3}-[0-9A-Fa-f]{12}$"
+    },
+    "administrative_level": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "status_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "source_ref"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      }
+    },
+    "review_status": {
+      "enum": [
+        "inventoried",
+        "source_pending",
+        "reconciled",
+        "under_review",
+        "validated",
+        "rejected"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "institution",
+        "dataset",
+        "url",
+        "accessed_on"
+      ],
+      "properties": {
+        "institution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#]|$)"
+        },
+        "accessed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "canonical_language": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Tag de idioma da forma BCP 47, por exemplo pt-BR ou en."
+    },
+    "valid_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Data inicial de validade da entidade segundo a fonte."
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Data final de validade; null representa vigência sem data final conhecida."
+    },
+    "geometry_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "dataset",
+        "version",
+        "source_ref",
+        "license",
+        "coordinate_reference_system",
+        "accessed_on"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "pattern": "^https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#]|$)"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_reference_system": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accessed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    }
+  }
+}

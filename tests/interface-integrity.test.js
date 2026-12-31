@@ -60,9 +60,11 @@ test("todos os scripts locais referenciados no HTML são incluídos no build web
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const build = packageJson.scripts && packageJson.scripts["build:web"];
   assert.equal(typeof build, "string", "build:web deve estar definido");
-  const copyCommand = build.match(/\bcp\s+(.+?)\s+www\//);
-  assert.ok(copyCommand, "build:web deve copiar explicitamente os arquivos para www/");
-  const copied = new Set(copyCommand[1].trim().split(/\s+/).map(value => value.replace(/^\.\//, "")));
+  const copyCommands = [...build.matchAll(/\bcp\s+(.+?)\s+www(?:\/[A-Za-z0-9_-]+)?\/?\s+&&/g)];
+  assert.ok(copyCommands.length > 0, "build:web deve copiar explicitamente os arquivos para www/");
+  const copied = new Set(copyCommands.flatMap(command =>
+    command[1].trim().split(/\s+/).map(value => value.replace(/^\.\//, ""))
+  ));
   for (const script of scripts) {
     assert.ok(copied.has(script), "script referenciado, mas ausente do pacote web: " + script);
     assert.ok(fs.existsSync(path.join(root, script)), "arquivo de script inexistente: " + script);
@@ -77,6 +79,54 @@ test("módulos de integridade são carregados antes do aplicativo principal", ()
     assert.ok(scripts.indexOf(dependency) >= 0, "módulo obrigatório ausente: " + dependency);
     assert.ok(scripts.indexOf(dependency) < appIndex, dependency + " deve ser carregado antes de app.js");
   }
+});
+
+test("o GENIALIDADE ICEH mantém cinco abas e a auditoria como janela secundária do mesmo app", () => {
+  const tabs = [...html.matchAll(/<button\b([^>]*?)data-tab=["']([^"']+)["']([^>]*)>([\s\S]*?)<\/button>/g)];
+  const actual = tabs.map(match => [
+    match[2],
+    match[4].replace(/<[^>]+>/g, "").trim()
+  ]);
+  assert.deepEqual(actual, [
+    ["inicio", "Início"],
+    ["catalogo", "Consultar"],
+    ["calculadora", "Análise"],
+    ["painel", "Meu painel"],
+    ["mais", "Mais"]
+  ]);
+  const more = html.match(/<section\b[^>]*id=["']mais["'][\s\S]*?<\/section>/);
+  assert.ok(more, "a aba Mais deve existir");
+  assert.match(more[0], /data-open-view=["']auditoria-iceh["']/);
+  assert.match(more[0], /Auditoria ICEH · prévia somente leitura/);
+  assert.ok(sectionIds.has("auditoria-iceh"), "a auditoria deve ser uma tela secundária interna");
+  assert.doesNotMatch(actual.map(row => row[0]).join(","), /auditoria-iceh/);
+  assert.match(html, /<script\b[^>]*src=["']\.\/APP_ANDROID\/iceh-preview-ui\.js["']/);
+  const auditUi = fs.readFileSync(path.join(root, "APP_ANDROID/iceh-preview-ui.js"), "utf8");
+  assert.match(auditUi, /integrated read-only audit window/i);
+  assert.doesNotMatch(auditUi, /Celular\s*[12]/i);
+});
+
+test("o quadro de pendências identifica a data-base histórica e não promete status em tempo real", () => {
+  const closure = html.match(/<section\b[^>]*id=["']projectClosure["'][\s\S]*?<\/section>/);
+  assert.ok(closure, "o quadro resumido de pendências deve existir");
+  assert.match(closure[0], /Data-base:\s*<strong>20\/12\/2026<\/strong>/);
+  assert.match(closure[0], /retrato histórico/);
+  assert.match(closure[0], /não um status em tempo real/);
+  assert.match(closure[0], /não devem ser tratadas isoladamente como situação atual/);
+});
+
+test("Mais apresenta snapshot da cobertura sem confundir fichas com países nem pendência com zero", () => {
+  const more = html.match(/<section\b[^>]*id=["']mais["'][\s\S]*?<\/section>/);
+  assert.ok(more, "aba Mais deve existir");
+  assert.match(more[0], /Auditoria resumida da cobertura do catálogo/);
+  assert.match(more[0], /snapshot de 31\/12\/2026/);
+  assert.match(more[0], /21 acontecimentos e 106 fichas país–acontecimento/);
+  assert.match(more[0], /não significa 106 países únicos/);
+  assert.match(more[0], /92 \/ 106/);
+  assert.match(more[0], /14 \/ 106/);
+  assert.match(more[0], /455 ainda pendentes de avaliação/);
+  assert.match(more[0], /Uma dimensão pendente não é zero/);
+  assert.match(more[0], /pontuação ICEH/);
 });
 
 test("identificadores HTML estáticos são únicos", () => {
@@ -116,7 +166,7 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
   assert.ok(html.includes("ICEH = 0,5R + 0,5F"));
   assert.ok(html.includes("ICEH — cálculo pendente até reconciliação das regras dos componentes"));
   assert.ok(html.includes("PEND-001 · Autoridade da Versão-Mestre ICEH 1.0"));
-  assert.ok(html.includes("PEND-001 está concluída"));
+  assert.ok(html.includes("PEND-001 consta como concluída no registro de 20/12/2026"));
   assert.ok(appSource.includes("initIcehIntegrity()"));
   assert.ok(appSource.includes("ICEHIntegrity.getTrustedMasterReference()"));
   assert.ok(appSource.includes("ICEHIntegrity.evaluate({master,components:icehComponentsForSelectedContext()}"));
@@ -166,7 +216,7 @@ test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las 
   for (const id of ["PEND-001","PEND-002","PEND-003","PEND-004","PEND-005","PEND-006"]) {
     assert.ok(html.includes(id), "pendência ausente do roteiro do Painel: " + id);
   }
-  assert.ok(html.includes("PEND-001 está concluída"));
+  assert.ok(html.includes("PEND-001 consta como concluída no registro de 20/12/2026"));
   assert.match(html, /Uma ficha, relatório, auditoria, teste ou compilação pode estar concluído como entregável individual sem encerrar o projeto integrado/);
   assert.match(html, /controle completo de pendências/);
   assert.match(html, /Nenhuma pendência será encerrada por estimativa sem fonte/);
@@ -269,14 +319,14 @@ test("o cadastro dos 11 componentes ICEH preserva candidatos pendentes e aliment
 });
 test("o módulo de integração está disponível no cache offline atualizado",()=>{
   const serviceWorker=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-  assert.match(serviceWorker,/genialidade-app-shell-v50/);
+  assert.match(serviceWorker,/genialidade-app-shell-v51/);
   assert.match(serviceWorker,/"\.\/project-integration\.js"/);
   assert.match(serviceWorker,/"\.\/icon-512\.webp"/);
 });
 
 test("o novo módulo de referências de eventos é incluído no cache offline e invalida a versão anterior", () => {
   const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.match(serviceWorker, /genialidade-app-shell-v50/);
+  assert.match(serviceWorker, /genialidade-app-shell-v51/);
   assert.match(serviceWorker, /"\.\/event-reference\.js"/);
 });
 
@@ -300,7 +350,7 @@ test("todos os scripts carregados pelo HTML fazem parte do cache offline", () =>
   for (const script of scripts) {
     assert.ok(cached.has(script), "script carregado pela interface e ausente do cache offline: " + script);
   }
-  assert.match(serviceWorker, /genialidade-app-shell-v50/);
+  assert.match(serviceWorker, /genialidade-app-shell-v51/);
 });
 
 test("o Painel integrado mostra evidências vinculadas e candidaturas rejeitadas do ICEH",()=>{

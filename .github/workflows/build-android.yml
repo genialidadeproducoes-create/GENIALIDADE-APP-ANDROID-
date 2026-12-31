@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [fix/explicit-agent-attribution-state-v2, feat/read-only-diagnostics-first-layer-v3, feat/iceh-candidate-registry-v2, feat/iceh-candidate-evidence-integration-v1, feat/genialidade-iceh-single-install-2026-12-29]
   push:
-    branches: [main]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30]
     paths:
       - 'index.html'
       - 'style.css'
@@ -33,6 +33,10 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - '.github/workflows/build-android.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
@@ -241,6 +245,7 @@ jobs:
       - name: Testar instalação, telas, armazenamento e offline em Android 13 (API 33)
         id: emulator
         if: success()
+        timeout-minutes: 20
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
           ANDROID_TEST_PACKAGE: "br.com.genialidadeproducoes.projetointegrado.instalacaoteste20261229"
@@ -249,13 +254,15 @@ jobs:
           api-level: 33
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data -memory 4096
           disable-animations: true
-          # Diagnóstico AOSP sem Google Play Services: isola ANRs/FontsProvider do AVD.
-          # Não altera o APK nem a configuração de produção; depois repetir em google_apis.
+          # Chromium recomenda uma imagem Google APIs para desenvolver/testar WebView.
+          # A imagem AOSP anterior trazia WebView 101.0.4951.61; o renderer terminou em SIGTRAP
+          # e derrubou o processo do app. Mantemos imagem userdebug; não usar Play Store image.
+          # Referência: https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/docs/device-setup.md
           cores: 4
           emulator-boot-timeout: 900
-          target: default
+          target: google_apis
           script: |
             bash "$GITHUB_WORKSPACE/scripts/android13-emulator-smoke.sh"
       - name: Registrar estado do emulador mesmo em falha
@@ -283,6 +290,8 @@ jobs:
             reports/android-badging.txt
             reports/android-resolved-activity.txt
             reports/android-emulator-install.txt
+            reports/android-emulator-build.txt
+            reports/android-webview-provider.txt
             reports/android-emulator-devices.txt
             reports/android-adb-readiness.txt
             reports/android-emulator-state.txt
@@ -296,6 +305,7 @@ jobs:
             reports/android-logcat.txt
             reports/android-logcat-launch-failure.txt
             reports/android13-app-screen.png
+            reports/android-adb-operations.tsv
             reports/android-offline-launch.txt
             reports/android-offline-process.txt
             reports/android-offline-activity-state.txt
