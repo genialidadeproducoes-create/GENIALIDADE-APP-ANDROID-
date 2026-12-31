@@ -367,7 +367,8 @@
                 "type": "null"
               },
               "approved_by": {
-                "maxItems": 0
+                "maxItems": 0,
+                "type": "array"
               },
               "approved_on": {
                 "type": "null"
