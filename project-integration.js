@@ -82,13 +82,28 @@
   return {components,matchedCount:Object.keys(components).length,
    missing:[...expected].filter(id=>!components[id]),rejected};
  }
- function auditEventReferences(events,impacts,causes){
-  const counts=new Map();
-  for(const event of list(events)){
-   if(typeof event?.id!=="string"||!event.id.trim())continue;
-   counts.set(event.id,(counts.get(event.id)||0)+1);
-  }
-  const duplicateEventIds=[...counts].filter(([,count])=>count>1).map(([id])=>id);
+ function auditEventReferences(events,impacts,causes,catalogEvents){
+  const countIds=records=>{
+   const counts=new Map();
+   for(const event of list(records)){
+    if(typeof event?.id!=="string"||!event.id.trim())continue;
+    counts.set(event.id,(counts.get(event.id)||0)+1);
+   }
+   return counts;
+  };
+  const localCounts=countIds(events);
+  const catalogCounts=countIds(catalogEvents);
+  // A resolução segue EventReference.findEvent: primeiro o cadastro local,
+  // depois o catálogo. IDs repetidos na fonte efetivamente consultada são ambíguos.
+  const duplicateEventIds=[
+   ...[...localCounts].filter(([,count])=>count>1).map(([id])=>id),
+   ...[...catalogCounts].filter(([id,count])=>count>1&&!localCounts.has(id)).map(([id])=>id)
+  ];
+  const resolve=id=>{
+   if(localCounts.has(id))return localCounts.get(id)===1?"VALIDO":"AMBIGUO";
+   if(catalogCounts.has(id))return catalogCounts.get(id)===1?"VALIDO":"AMBIGUO";
+   return "INEXISTENTE";
+  };
   const inspect=(records,kind,required)=>{
    const issues=[];
    for(let index=0;index<list(records).length;index++){
@@ -97,14 +112,16 @@
      if(required)issues.push({kind,index,reason:"EVENT_ID_AUSENTE"});
      continue;
     }
-    if(!counts.has(id))issues.push({kind,index,eventId:id,reason:"EVENTO_INEXISTENTE"});
-    else if(counts.get(id)>1)issues.push({kind,index,eventId:id,reason:"EVENTO_AMBIGUO"});
+    const resolution=resolve(id);
+    if(resolution==="INEXISTENTE")issues.push({kind,index,eventId:id,reason:"EVENTO_INEXISTENTE"});
+    else if(resolution==="AMBIGUO")issues.push({kind,index,eventId:id,reason:"EVENTO_AMBIGUO"});
    }
    return issues;
   };
   const issues=[...inspect(impacts,"IMPACTO",true),...inspect(causes,"CAUSALIDADE",false)];
   return {status:issues.length||duplicateEventIds.length?"PENDENTE_REFERENCIAS_EVENTO":"REFERENCIAS_EVENTO_CONSISTENTES",
-   eventCount:list(events).length,duplicateEventIds,checkedImpactCount:list(impacts).length,
+   eventCount:list(events).length,catalogEventCount:list(catalogEvents).length,duplicateEventIds,
+   checkedImpactCount:list(impacts).length,
    checkedCauseCount:list(causes).filter(item=>typeof item?.eventId==="string"&&item.eventId.trim()).length,issues};
  }
  function build(input,services){
@@ -168,7 +185,7 @@
   const impactOverlaps=list(impactIntegrity.analyzeOverlap(impacts));
 
   const causes=list(data.causes);
-  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes);
+  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
