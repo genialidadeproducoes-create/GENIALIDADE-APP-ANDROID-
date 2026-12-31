@@ -95,6 +95,11 @@ test("falha de screenshot é registrada como diagnóstico indisponível sem subs
   assert.match(smoke, /status: 'unavailable'/);
   assert.match(smoke, /Screenshot is diagnostic evidence, not a functional acceptance gate/);
   assert.match(smoke, /!pids\.length \|\| !socketName \|\| !cacheRootWritable/);
+  assert.match(smoke, /const android13PreProbeScreen = await captureScreen/);
+  assert.match(smoke, /screenshot: android13PreProbeScreen/);
+  assert.match(smoke, /await captureScreen\('android13-online-screen'\)/);
+  assert.match(smoke, /await captureScreen\('android13-relaunch-screen'\)/);
+  assert.match(smoke, /await captureScreen\('android13-offline-screen'\)/);
   for (const stage of ["online","apos-reinicio","offline"]) {
     assert.match(smoke, new RegExp("captura-tela-" + stage));
   }
