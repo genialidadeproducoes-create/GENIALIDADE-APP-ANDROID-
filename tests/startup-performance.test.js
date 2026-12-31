@@ -31,7 +31,8 @@ test("painéis adiados aguardam o carregamento e o período ocioso do WebView", 
 });
 
 test("a partida inicial não repete a auditoria ICEH nem os diagnósticos síncronos", () => {
-  const start = app.indexOf("try{\n  let startupStepStartedAt");
+  const startupMarker = app.indexOf("let startupStepStartedAt = ICEH_STARTUP_CLOCK()");
+  const start = app.lastIndexOf("\ntry{\n", startupMarker);
   const end = app.indexOf("}catch(error){", start);
   assert.ok(start >= 0 && end > start);
   const startup = app.slice(start, end);
