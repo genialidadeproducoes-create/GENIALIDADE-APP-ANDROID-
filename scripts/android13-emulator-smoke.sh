@@ -133,6 +133,9 @@ adb_exec "write_boot_animation" 15 shell getprop init.svc.bootanim >> "$REPORT_D
 adb_exec "google_play_services_pid" 15 shell pidof com.google.android.gms >> "$REPORT_DIR/android-boot-completed.txt" 2>&1 || true
 adb_exec "read_android_release" 20 shell getprop ro.build.version.release > "$REPORT_DIR/android-emulator-install.txt" 2>&1
 adb_exec "read_android_api_level" 20 shell getprop ro.build.version.sdk >> "$REPORT_DIR/android-emulator-install.txt" 2>&1
+adb_exec "capture_emulator_fingerprint" 20 shell getprop ro.build.fingerprint > "$REPORT_DIR/android-emulator-build.txt" 2>&1
+adb_exec "capture_webview_provider" 30 shell dumpsys webviewupdate > "$REPORT_DIR/android-webview-provider.txt" 2>&1
+cat "$REPORT_DIR/android-webview-provider.txt" >> "$REPORT_DIR/android-emulator-install.txt"
 
 adb_exec "install_test_apk" 120 install -r "$APK" > "$REPORT_DIR/android-adb-install.txt" 2>&1
 cat "$REPORT_DIR/android-adb-install.txt" >> "$REPORT_DIR/android-emulator-install.txt"

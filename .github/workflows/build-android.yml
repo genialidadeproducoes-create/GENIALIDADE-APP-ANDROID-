@@ -252,11 +252,13 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot -wipe-data
           disable-animations: true
-          # Diagnóstico AOSP sem Google Play Services: isola ANRs/FontsProvider do AVD.
-          # Não altera o APK nem a configuração de produção; depois repetir em google_apis.
+          # Chromium recomenda uma imagem Google APIs para desenvolver/testar WebView.
+          # A imagem AOSP anterior trazia WebView 101.0.4951.61; o renderer terminou em SIGTRAP
+          # e derrubou o processo do app. Mantemos imagem userdebug; não usar Play Store image.
+          # Referência: https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/docs/device-setup.md
           cores: 4
           emulator-boot-timeout: 900
-          target: default
+          target: google_apis
           script: |
             bash "$GITHUB_WORKSPACE/scripts/android13-emulator-smoke.sh"
       - name: Registrar estado do emulador mesmo em falha
@@ -284,6 +286,8 @@ jobs:
             reports/android-badging.txt
             reports/android-resolved-activity.txt
             reports/android-emulator-install.txt
+            reports/android-emulator-build.txt
+            reports/android-webview-provider.txt
             reports/android-emulator-devices.txt
             reports/android-adb-readiness.txt
             reports/android-emulator-state.txt
