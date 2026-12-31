@@ -152,7 +152,7 @@ test("a interface mantém o ICEH bloqueado até reconciliar as regras individuai
   assert.ok(html.includes("ICEH = 0,5R + 0,5F"));
   assert.ok(html.includes("ICEH — cálculo pendente até reconciliação das regras dos componentes"));
   assert.ok(html.includes("PEND-001 · Autoridade da Versão-Mestre ICEH 1.0"));
-  assert.ok(html.includes("PEND-001 está concluída"));
+  assert.ok(html.includes("PEND-001 consta como concluída no registro de 20/12/2026"));
   assert.ok(appSource.includes("initIcehIntegrity()"));
   assert.ok(appSource.includes("ICEHIntegrity.getTrustedMasterReference()"));
   assert.ok(appSource.includes("ICEHIntegrity.evaluate({master,components:icehComponentsForSelectedContext()}"));
@@ -202,7 +202,7 @@ test("o Painel apresenta as seis pendências reais de conclusão sem tratá-las 
   for (const id of ["PEND-001","PEND-002","PEND-003","PEND-004","PEND-005","PEND-006"]) {
     assert.ok(html.includes(id), "pendência ausente do roteiro do Painel: " + id);
   }
-  assert.ok(html.includes("PEND-001 está concluída"));
+  assert.ok(html.includes("PEND-001 consta como concluída no registro de 20/12/2026"));
   assert.match(html, /Uma ficha, relatório, auditoria, teste ou compilação pode estar concluído como entregável individual sem encerrar o projeto integrado/);
   assert.match(html, /controle completo de pendências/);
   assert.match(html, /Nenhuma pendência será encerrada por estimativa sem fonte/);
