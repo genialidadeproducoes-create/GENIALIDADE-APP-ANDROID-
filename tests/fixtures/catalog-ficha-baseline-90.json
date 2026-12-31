@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "dataset": "country_event_fiche_baseline",
+  "reference_commit": "99b6786217bdb687da60e3a07eae06d2d7ca62c4",
+  "reference_blob_sha": "235b2f1766fdc2b3d9a8b4d5e751e60c7a8ecee9",
+  "reference_date": "2026-12-20",
+  "ficha_count": 90,
+  "pairs": [
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Estados Unidos"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Argentina"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Brasil"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Alemanha"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Reino Unido"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "França"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Canadá"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Itália"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Japão"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Espanha"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Países Baixos"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Suíça"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Suécia"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Austrália"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Dinamarca"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Noruega"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Finlândia"
+    },
+    {
+      "event_id": "crise-1929",
+      "entity_name": "Portugal"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Letônia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Austrália"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Nova Zelândia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Coreia do Sul"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "China"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Índia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Indonésia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Rússia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "México"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "África do Sul"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Estados Unidos"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Alemanha"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "França"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Reino Unido"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Islândia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Irlanda"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Espanha"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Grécia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Itália"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Portugal"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Países Baixos"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Bélgica"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Áustria"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Suíça"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Noruega"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Suécia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Dinamarca"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Finlândia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Turquia"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Japão"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Canadá"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Brasil"
+    },
+    {
+      "event_id": "crise-2008",
+      "entity_name": "Hungria"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Indonésia"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Sri Lanka"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Índia"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Tailândia"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Somália"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Maldivas"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Malásia"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Myanmar"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Tanzânia"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Iêmen"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Seicheles"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Bangladesh"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "África do Sul"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Quênia"
+    },
+    {
+      "event_id": "tsunami-2004",
+      "entity_name": "Madagáscar"
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Arábia Saudita"
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Iraque"
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Irã"
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Estados Unidos"
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Japão"
+    },
+    {
+      "event_id": "crise-petroleo-1973",
+      "entity_name": "Kuwait"
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Tailândia"
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Indonésia"
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Coreia do Sul"
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Malásia"
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Filipinas"
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Hong Kong"
+    },
+    {
+      "event_id": "crise-asiatica-1997",
+      "entity_name": "Singapura"
+    },
+    {
+      "event_id": "japao-2011",
+      "entity_name": "Japão"
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "China"
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Itália"
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Estados Unidos"
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Brasil"
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Índia"
+    },
+    {
+      "event_id": "covid-19",
+      "entity_name": "Reino Unido"
+    },
+    {
+      "event_id": "ucrania-2022",
+      "entity_name": "Ucrânia"
+    },
+    {
+      "event_id": "ucrania-2022",
+      "entity_name": "Rússia"
+    },
+    {
+      "event_id": "turquia-siria-2023",
+      "entity_name": "Turquia"
+    },
+    {
+      "event_id": "turquia-siria-2023",
+      "entity_name": "Síria"
+    }
+  ],
+  "note": "Immutable regression baseline of event_id + entity_name pairs from catalogo.js. Names are preserved verbatim; no political or statistical status is inferred."
+}
