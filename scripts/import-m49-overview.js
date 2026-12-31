@@ -193,6 +193,17 @@ function parseM49Csv(csvText) {
 
     if (!record.country_or_area) errors.push("linha " + rowNumber + ": Country or Area vazio.");
     if (!/^\d{3}$/.test(record.m49_code)) errors.push("linha " + rowNumber + ": M49 Code deve conter exatamente três dígitos.");
+    const aggregateCodes = [
+      ["Global", record.global_code],
+      ["Region", record.region_code],
+      ["Sub-region", record.sub_region_code],
+      ["Intermediate Region", record.intermediate_region_code]
+    ];
+    for (const [label, code] of aggregateCodes) {
+      if (code && record.m49_code === code) {
+        errors.push("linha " + rowNumber + ": M49 Code coincide com o código de agrupamento " + label + "; linha não reconhecida como país ou área.");
+      }
+    }
     if (!/^\d{3}$/.test(record.global_code)) errors.push("linha " + rowNumber + ": Global Code inválido.");
     for (const [label, code, name] of [
       ["Region", record.region_code, record.region_name],
