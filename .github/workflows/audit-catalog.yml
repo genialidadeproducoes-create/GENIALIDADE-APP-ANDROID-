@@ -26,6 +26,8 @@ on:
       - 'tests/dimension-status.test.js'
       - 'tests/iceh-integrity.test.js'
       - 'scripts/audit-catalog.js'
+      - 'scripts/import-m49-overview.js'
+      - 'tests/m49-overview-import.test.js'
       - 'package.json'
       - '.github/workflows/audit-catalog.yml'
 permissions:
