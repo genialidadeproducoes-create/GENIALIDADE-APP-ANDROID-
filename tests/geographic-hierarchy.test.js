@@ -16,6 +16,9 @@ function geoId(label) {
 function entity(label, parentLabel = null, overrides = {}) {
   return {
     entity_id: geoId(label),
+    canonical_language: "pt-BR",
+    valid_from: null,
+    valid_to: null,
     parent_entity_id: parentLabel === null ? null : geoId(parentLabel),
     identifiers: [],
     status_claims: [],
