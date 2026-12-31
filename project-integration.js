@@ -32,7 +32,7 @@
   }
   const evidenceGroups=new Map();
   for(const evidence of list(evidences)){
-   if(!evidence||typeof evidence.id!=="string")continue;
+   if(!evidence||typeof evidence.id!=="string"||!evidence.id.trim())continue;
    if(!evidenceGroups.has(evidence.id))evidenceGroups.set(evidence.id,[]);
    evidenceGroups.get(evidence.id).push(evidence);
   }
@@ -42,6 +42,9 @@
   for(const study of scopedStudies)for(const indicator of list(study?.indicatorData)){
    const component=String(indicator?.icehComponent||indicator?.componentId||"").trim();
    if(!expected.has(component))continue;
+   if(typeof indicator.evidenceId!=="string"||!indicator.evidenceId.trim()){
+    rejected.push({component,reason:"ID_EVIDENCIA_AUSENTE"});continue;
+   }
    if(ambiguousEvidenceIds.has(indicator.evidenceId)){
     rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO"});continue;
    }
