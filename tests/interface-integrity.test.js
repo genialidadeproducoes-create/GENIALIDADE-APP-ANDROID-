@@ -60,9 +60,11 @@ test("todos os scripts locais referenciados no HTML são incluídos no build web
   const scripts = captures(/<script\b[^>]*\bsrc=["']\.\/([^"']+)["']/g, html);
   const build = packageJson.scripts && packageJson.scripts["build:web"];
   assert.equal(typeof build, "string", "build:web deve estar definido");
-  const copyCommand = build.match(/\bcp\s+(.+?)\s+www\//);
-  assert.ok(copyCommand, "build:web deve copiar explicitamente os arquivos para www/");
-  const copied = new Set(copyCommand[1].trim().split(/\s+/).map(value => value.replace(/^\.\//, "")));
+  const copyCommands = [...build.matchAll(/\bcp\s+(.+?)\s+www(?:\/[A-Za-z0-9_-]+)?\/?\s+&&/g)];
+  assert.ok(copyCommands.length > 0, "build:web deve copiar explicitamente os arquivos para www/");
+  const copied = new Set(copyCommands.flatMap(command =>
+    command[1].trim().split(/\s+/).map(value => value.replace(/^\.\//, ""))
+  ));
   for (const script of scripts) {
     assert.ok(copied.has(script), "script referenciado, mas ausente do pacote web: " + script);
     assert.ok(fs.existsSync(path.join(root, script)), "arquivo de script inexistente: " + script);
