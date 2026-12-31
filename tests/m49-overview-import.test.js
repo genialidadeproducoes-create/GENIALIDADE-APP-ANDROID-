@@ -135,3 +135,21 @@ test("datas ISO são verificadas pelo calendário, não só pelo formato", () =>
   assert.equal(isIsoDate("2026-13-01"), false);
   assert.equal(isIsoDate("0000-01-01"), false);
 });
+
+
+test("marcadores M49 em branco permanecem desconhecidos, nunca são convertidos em falso", () => {
+  const csv = fixtureRows();
+  const parsed = parseM49Csv(csv);
+  const algeria = parsed.records.find(record => record.country_or_area === "Algeria");
+  const brazil = parsed.records.find(record => record.country_or_area === "Brazil");
+  assert.equal(algeria.least_developed_country, null);
+  assert.equal(algeria.land_locked_developing_country, null);
+  assert.equal(algeria.small_island_developing_state, null);
+  assert.equal(brazil.least_developed_country, null);
+  assert.equal(brazil.land_locked_developing_country, null);
+  assert.equal(brazil.small_island_developing_state, true);
+  const document = buildStagingDocument(Buffer.from(csv, "utf8"), csv, "2026-12-31");
+  assert.equal(document.summary.ldc_count, 0);
+  assert.equal(document.summary.lldc_count, 0);
+  assert.equal(document.summary.sids_count, 1);
+});
