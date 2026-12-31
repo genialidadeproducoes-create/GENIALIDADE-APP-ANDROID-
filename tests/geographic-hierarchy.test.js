@@ -203,3 +203,27 @@ test("exige fonte e identificador externo sem duplicidade e vigência da própri
   });
   assert.ok(validateGeographicHierarchy([missingSource], []).some(item => item.code === "MISSING_IDENTIFIER_SOURCE"));
 });
+
+
+test("M49 não é usado como classificação de desenvolvimento e as fontes temáticas permanecem separadas", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/geographic-source-registry.json"), "utf8"));
+  const m49 = registry.sources.find(source => source.source_id === "SRC-UNSD-M49");
+  const worldBank = registry.sources.find(source => source.source_id === "SRC-WB-INCOME-GROUPS");
+  const undp = registry.sources.find(source => source.source_id === "SRC-UNDP-HDR-HDI");
+  const unesco = registry.sources.find(source => source.source_id === "SRC-UNESCO-UIS");
+
+  assert.ok(m49.not_authoritative_for.includes("classificação geral de desenvolvimento socioeconômico"));
+  assert.match(m49.interpretation_note, /não define estágio de desenvolvimento/);
+  assert.ok(worldBank.authority_scope.some(item => item.includes("low, lower-middle, upper-middle e high income")));
+  assert.ok(worldBank.not_authoritative_for.includes("classificação universal de desenvolvimento humano ou social"));
+  assert.ok(undp.authority_scope.some(item => item.includes("Índice de Desenvolvimento Humano")));
+  assert.ok(undp.not_authoritative_for.includes("descrição completa de todas as dimensões do desenvolvimento"));
+  assert.ok(unesco.authority_scope.some(item => item.includes("educação, ciência, cultura e demografia")));
+  assert.ok(unesco.not_authoritative_for.includes("classificação geral de desenvolvimento socioeconômico de países"));
+
+  for (const source of [m49, worldBank, undp, unesco]) {
+    assert.equal(source.data_imported, false, source.source_id + " não pode ser marcado como importado sem evidência");
+  }
+  assert.ok(registry.rules.some(rule => rule.includes("M49 não deve ser usado para classificar nível de desenvolvimento")));
+  assert.ok(registry.rules.some(rule => rule.includes("Não consolidar fontes M49, Banco Mundial, PNUD e UNESCO")));
+});
