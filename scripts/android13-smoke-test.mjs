@@ -110,7 +110,10 @@ const screenExpression = [
   '    visited.push(button.dataset.tab);',
   '  }',
   '  const required = ["inicio","catalogo","calculadora","painel","mais"];',
-  '  return { navCount: nav.length, visited, missing, missingRequired: required.filter(id => !document.getElementById(id)), activeView: document.querySelector(".view.active")?.id || null, viewCount: document.querySelectorAll(".view").length };',
+  '  const expectedNav = [["inicio","Início"],["catalogo","Consultar"],["calculadora","Análise"],["painel","Meu painel"],["mais","Mais"]];',
+  '  const actualNav = nav.map(button => [button.dataset.tab, button.textContent.trim()]);',
+  '  const navExact = nav.length === expectedNav.length && expectedNav.every((item, index) => actualNav[index]?.[0] === item[0] && actualNav[index]?.[1] === item[1]);',
+  '  return { navCount: nav.length, navExact, navTabs: actualNav, visited, missing, missingRequired: required.filter(id => !document.getElementById(id)), activeView: document.querySelector(".view.active")?.id || null, viewCount: document.querySelectorAll(".view").length };',
   '})()'
 ].join('\n');
 
@@ -164,7 +167,11 @@ function persistenceExpression(marker) {
     '  const data = JSON.parse(localStorage.getItem(' + JSON.stringify(STORAGE_KEY) + ') || "null");',
     '  const event = data?.events?.find(item => item.title === ' + JSON.stringify(marker) + ');',
     '  const evidence = data?.evidences?.find(item => item.title === ' + JSON.stringify(marker + ' — evidência') + ');',
-    '  return { eventPresent: Boolean(event), evidencePresent: Boolean(evidence), eventCount: data?.events?.length ?? null, evidenceCount: data?.evidences?.length ?? null, appStatus: document.querySelector("#appStatus")?.textContent || "", title: document.title, navCount: document.querySelectorAll("nav button[data-tab]").length, viewCount: document.querySelectorAll(".view").length, navigatorOnline: navigator.onLine };',
+    '  const nav = [...document.querySelectorAll("nav button[data-tab]")];',
+    '  const expectedNav = [["inicio","Início"],["catalogo","Consultar"],["calculadora","Análise"],["painel","Meu painel"],["mais","Mais"]];',
+    '  const actualNav = nav.map(button => [button.dataset.tab, button.textContent.trim()]);',
+    '  const navExact = nav.length === expectedNav.length && expectedNav.every((item, index) => actualNav[index]?.[0] === item[0] && actualNav[index]?.[1] === item[1]);',
+    '  return { eventPresent: Boolean(event), evidencePresent: Boolean(evidence), eventCount: data?.events?.length ?? null, evidenceCount: data?.evidences?.length ?? null, appStatus: document.querySelector("#appStatus")?.textContent || "", title: document.title, navCount: nav.length, navExact, navTabs: actualNav, viewCount: document.querySelectorAll(".view").length, navigatorOnline: navigator.onLine };',
     '})()'
   ].join('\n');
 }
@@ -180,7 +187,7 @@ async function main() {
   try {
     await collectStartupDiagnostics(online, 'online');
     const screens = await online.evaluate(screenExpression);
-    if (screens.missing.length || screens.missingRequired.length || screens.navCount < 5) throw new Error('Falha na navegação/telas: ' + JSON.stringify(screens));
+    if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Falha na navegação/telas: ' + JSON.stringify(screens));
     record('navegacao-telas-online', 'APROVADO', screens);
     const written = await online.evaluate(writeStorageExpression(marker));
     record('persistencia-gravacao-online', 'APROVADO', written);
@@ -218,7 +225,7 @@ async function main() {
     const persisted = await offline.evaluate(persistenceExpression(marker));
     if (!persisted.eventPresent || !persisted.evidencePresent) throw new Error('Registros ausentes na abertura sem rede: ' + JSON.stringify(persisted));
     if (persisted.navigatorOnline !== false) throw new Error('WebView continua reportando estado online na etapa offline: ' + JSON.stringify(persisted));
-    if (persisted.navCount < 5 || persisted.viewCount < 8) throw new Error('Interface incompleta sem rede: ' + JSON.stringify(persisted));
+    if (!persisted.navExact || persisted.viewCount < 8) throw new Error('Interface incompleta sem rede: ' + JSON.stringify(persisted));
     const screens = await offline.evaluate(screenExpression);
     if (screens.missing.length || screens.missingRequired.length) throw new Error('Navegação sem rede falhou: ' + JSON.stringify(screens));
     record('abertura-offline-e-dados-preservados', 'APROVADO', persisted);
