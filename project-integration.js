@@ -206,7 +206,7 @@
    status:issues.length?"PENDENTE_METADADOS_DOCUMENTAIS":"METADADOS_DOCUMENTAIS_COMPLETOS",
    recordCount:list(evidences).length,completeCount,
    incompleteCount:list(evidences).length-completeCount,
-   validUrlCount,issues
+   pendingCount:issues.length,validUrlCount,issues
   };
  }
  function build(input,services){
