@@ -115,6 +115,20 @@ test("o quadro de pendências identifica a data-base histórica e não promete s
   assert.match(closure[0], /não devem ser tratadas isoladamente como situação atual/);
 });
 
+test("Mais apresenta snapshot da cobertura sem confundir fichas com países nem pendência com zero", () => {
+  const more = html.match(/<section\b[^>]*id=["']mais["'][\s\S]*?<\/section>/);
+  assert.ok(more, "aba Mais deve existir");
+  assert.match(more[0], /Auditoria resumida da cobertura do catálogo/);
+  assert.match(more[0], /snapshot de 31\/12\/2026/);
+  assert.match(more[0], /21 acontecimentos e 106 fichas país–acontecimento/);
+  assert.match(more[0], /não significa 106 países únicos/);
+  assert.match(more[0], /92 \/ 106/);
+  assert.match(more[0], /14 \/ 106/);
+  assert.match(more[0], /455 ainda pendentes de avaliação/);
+  assert.match(more[0], /Uma dimensão pendente não é zero/);
+  assert.match(more[0], /pontuação ICEH/);
+});
+
 test("identificadores HTML estáticos são únicos", () => {
   const ids = captures(/\bid=["']([^"']+)["']/g, html);
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
