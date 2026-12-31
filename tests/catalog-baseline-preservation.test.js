@@ -92,6 +92,51 @@ test("preserva o conteúdo dos 423 indicadores originais ou registra cada revis�
   assert.equal(usedRevisions.size, contentBaseline.revisions.length, "manifesto contém revisões sem correspondência real");
 });
 
+test("reconcilia os 23 valores e períodos da Figura 3.4 da OCDE", () => {
+  const event = events.find(item => item.id === "crise-2008");
+  assert.ok(event, "evento crise-2008 precisa existir");
+  const indicatorName = "Variação da pobreza de renda ancorada no padrão de 2005";
+  const expected = {
+    "Austrália": { value: 0.2, period: "2008–2010" },
+    "Nova Zelândia": { value: 0.8, period: "2008–2010" },
+    "Coreia do Sul": { value: -0.4, period: "2007–2010" },
+    "México": { value: 2.1, period: "2008–2010" },
+    "Estados Unidos": { value: 0.3, period: "2008–2010" },
+    "Alemanha": { value: -1.1, period: "2008–2010" },
+    "França": { value: 0.4, period: "2008–2010" },
+    "Reino Unido": { value: -0.6, period: "2007–2010" },
+    "Islândia": { value: 1.9, period: "2007–2010 (2010 provisório)" },
+    "Irlanda": { value: 3.7, period: "2007–2010 (2010 provisório)" },
+    "Espanha": { value: 5.1, period: "2007–2010 (2010 provisório)" },
+    "Grécia": { value: 5.1, period: "2007–2010 (2010 provisório)" },
+    "Itália": { value: 2.1, period: "2008–2010 (2010 provisório)" },
+    "Portugal": { value: -1.7, period: "2007–2010 (2010 provisório)" },
+    "Países Baixos": { value: 0.6, period: "2007–2010" },
+    "Bélgica": { value: -0.7, period: "2007–2010 (2010 provisório)" },
+    "Áustria": { value: -0.2, period: "2007–2010 (2010 provisório)" },
+    "Noruega": { value: 0.3, period: "2008–2010" },
+    "Suécia": { value: -0.1, period: "2008–2010" },
+    "Dinamarca": { value: -0.5, period: "2007–2010" },
+    "Finlândia": { value: -0.1, period: "2008–2010 (2010 provisório)" },
+    "Japão": { value: 0.8, period: "2006–2009" },
+    "Canadá": { value: -0.2, period: "2007–2010" }
+  };
+
+  assert.equal(Object.keys(expected).length, 23);
+  for (const [country, expectedValue] of Object.entries(expected)) {
+    const record = event.countryData[country];
+    assert.ok(record, "ficha da Figura 3.4 ausente: " + country);
+    const matches = (record.indicators || []).filter(item => item.name === indicatorName);
+    assert.equal(matches.length, 1, "deve haver um valor para " + country);
+    const indicator = matches[0];
+    assert.equal(indicator.value, expectedValue.value, "leitura aproximada da barra divergente: " + country);
+    assert.equal(indicator.unit, "p.p.");
+    assert.equal(indicator.period, expectedValue.period, "janela temporal/nota de provisório divergente: " + country);
+    assert.equal(indicator.classification, "estimativa");
+    assert.match(indicator.source, /OCDE.*Figure 3\.4/);
+  }
+});
+
 test("mantém chaves event_id + entity_name únicas no catálogo atual", () => {
   const keys = currentPairs.map(pairKey);
   assert.equal(new Set(keys).size, keys.length, "fichas duplicadas no catálogo atual");
