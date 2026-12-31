@@ -150,8 +150,30 @@ test("distingue lista de fontes vazia de referência não fornecida", () => {
 test("schema geográfico exige UUID canônico e data ISO no acesso à fonte", () => {
   const schemaPath = path.resolve(__dirname, "../schemas/geographic-entity.schema.json");
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
-  const strictId = "^GEO-[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+  const strictId = "^GEO-[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[1-8][0-9A-Fa-f]{3}-[89ABab][0-9A-Fa-f]{3}-[0-9A-Fa-f]{12}$";
   assert.equal(schema.properties.entity_id.pattern, strictId);
   assert.equal(schema.properties.parent_entity_id.pattern, strictId);
   assert.equal(schema.properties.source.properties.accessed_on.format, "date");
+});
+
+test("exige fonte e identificador externo sem duplicidade e vigência da própria entidade", () => {
+  const record = entity("provenance", null, {
+    canonical_language: "pt-BR",
+    valid_from: "2020-05-01",
+    valid_to: "2020-04-30",
+    identifiers: [
+      { scheme: "UN-M49", code: "076", issuer: "UNSD", source_ref: "SRC-001" },
+      { scheme: "UN-M49", code: "076", issuer: "UNSD", source_ref: "SRC-001" }
+    ]
+  });
+  const diagnostics = validateGeographicHierarchy([record], ["SRC-001"]);
+  assert.ok(diagnostics.some(item => item.code === "INVERTED_VALIDITY_RANGE" && item.record_kind === "entity"));
+  assert.ok(diagnostics.some(item => item.code === "DUPLICATE_EXTERNAL_IDENTIFIER"));
+  const missingSource = entity("missing-identifier-source", null, {
+    canonical_language: "pt-BR",
+    valid_from: null,
+    valid_to: null,
+    identifiers: [{ scheme: "ISO-3166-1", code: "BR", issuer: "ISO" }]
+  });
+  assert.ok(validateGeographicHierarchy([missingSource], []).some(item => item.code === "MISSING_IDENTIFIER_SOURCE"));
 });
