@@ -210,3 +210,31 @@ test("contrato integrado: linha de base zero gera variação absoluta, mas perce
   assert.equal(change.absoluteChange, 12);
   assert.equal(change.percentChange, null);
 });
+
+test("contrato integrado: impactos sem evento, órfãos ou com evento duplicado ficam pendentes", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const events = [{ id: "event-1" }, { id: "event-duplicate" }, { id: "event-duplicate" }];
+  const impacts = [
+    { eventId: "event-1" },
+    { eventId: "event-missing" },
+    { eventId: "event-duplicate" },
+    {}
+  ];
+  const audit = ProjectIntegration.auditEventReferences(events, impacts, []);
+  assert.equal(audit.status, "PENDENTE_REFERENCIAS_EVENTO");
+  assert.deepEqual(audit.duplicateEventIds, ["event-duplicate"]);
+  assert.deepEqual(audit.issues.map(item => item.reason), [
+    "EVENTO_INEXISTENTE", "EVENTO_AMBIGUO", "EVENT_ID_AUSENTE"
+  ]);
+});
+
+test("contrato integrado: referência válida de evento permanece consistente", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEventReferences(
+    [{ id: "event-2008" }],
+    [{ eventId: "event-2008" }],
+    [{ eventId: "event-2008" }]
+  );
+  assert.equal(audit.status, "REFERENCIAS_EVENTO_CONSISTENTES");
+  assert.equal(audit.issues.length, 0);
+});
