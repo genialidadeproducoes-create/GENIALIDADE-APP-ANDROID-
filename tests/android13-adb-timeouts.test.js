@@ -85,3 +85,39 @@ test("a etapa offline exige que o WebView confirme navigator.onLine false antes 
   assert.ok(smoke.includes("'svc', 'wifi', 'disable'"));
   assert.ok(smoke.includes("'svc', 'data', 'disable'"));
 });
+
+
+test("falha de screenshot é registrada como diagnóstico indisponível sem substituir os gates funcionais", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts/android13-smoke-test.mjs"), "utf8");
+  assert.match(smoke, /async function captureScreen\(name\)/);
+  assert.match(smoke, /attempt <= 2/);
+  assert.match(smoke, /timeout: 15000/);
+  assert.match(smoke, /status: 'unavailable'/);
+  assert.match(smoke, /Screenshot is diagnostic evidence, not a functional acceptance gate/);
+  assert.match(smoke, /!pids\.length \|\| !socketName \|\| !cacheRootWritable/);
+  assert.match(smoke, /const android13PreProbeScreen = await captureScreen/);
+  assert.match(smoke, /screenshot: android13PreProbeScreen/);
+  assert.match(smoke, /await captureScreen\('android13-online-screen'\)/);
+  assert.match(smoke, /await captureScreen\('android13-relaunch-screen'\)/);
+  assert.match(smoke, /await captureScreen\('android13-offline-screen'\)/);
+  for (const stage of ["online","apos-reinicio","offline"]) {
+    assert.match(smoke, new RegExp("captura-tela-" + stage));
+  }
+});
+
+test("capturas opcionais são registradas depois da captura e usam identificadores declarados", () => {
+  const smoke = fs.readFileSync(path.join(root, "scripts/android13-smoke-test.mjs"), "utf8");
+  const cases = [
+    ["android13OnlineScreen", "android13-online-screen", "captura-tela-online"],
+    ["android13RelaunchScreen", "android13-relaunch-screen", "captura-tela-apos-reinicio"],
+    ["android13OfflineScreen", "android13-offline-screen", "captura-tela-offline"]
+  ];
+  for (const [variable, file, stage] of cases) {
+    const capture = smoke.indexOf("const " + variable + " = await captureScreen('" + file + "')");
+    const record = smoke.indexOf("record('" + stage + "'");
+    assert.ok(capture >= 0, variable + " deve ser declarado");
+    assert.ok(record > capture, stage + " só pode ser registrado depois da captura");
+    assert.ok(smoke.includes("record('" + stage + "', " + variable + ".status === 'captured' ? 'COLETADO' : 'INDISPONIVEL', " + variable + ")"),
+      stage + " deve usar o mesmo identificador declarado");
+  }
+});
