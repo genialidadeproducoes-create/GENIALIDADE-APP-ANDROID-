@@ -88,3 +88,25 @@ A Tabela A2 confirma os valores de recapitalização bancária que foram introdu
 A Tabela A1 também confirma para a Coreia (crise iniciada em 1997) a perda de produto acumulada em relação à tendência (57,6), o custo fiscal direto (31,2% do PIB), o pico de suporte de liquidez (27,4) e o pico de NPLs (17,7%). A ficha mantém cada dimensão e unidade separadas, sem somá-las em um valor único.
 
 **Limite:** a conferência documental confirma a correspondência dos valores e das tabelas de origem. Ela não aprova a classificação das nove revisões históricas, não prova causalidade exclusiva e não libera pontuação ICEH. O FMI identifica o documento como *Working Paper*, pesquisa em andamento, e ressalva que as opiniões são dos autores, não necessariamente do FMI, de sua Diretoria ou Administração.
+
+### FMI — crise financeira asiática de 1997
+
+A comparação com a Tabela A2 do WP/26/94 confirmou os quatro registros de recapitalização bancária: Tailândia **18,80% do PIB**, Indonésia **37,30%**, Coreia do Sul **19,31%** e Malásia **16,40%**. A unidade e o período associado ao episódio foram preservados no catálogo. A Tabela A2 é um quadro de instrumentos de política e não deve ser confundida com o custo fiscal direto da Tabela A1.
+
+Para a Coreia do Sul, a Tabela A1 confirma:
+- perda acumulada do produto em relação à tendência: **57,6% do PIB tendencial acumulado em quatro anos**, na janela 1997–2000 associada ao episódio bancário 1997–1998;
+- custo fiscal direto de reestruturação: **31,2% do PIB**;
+- pico de suporte de liquidez: **27,4% dos depósitos e passivos com não residentes**;
+- pico de NPLs: **17,7% do total de empréstimos**.
+
+Teste de regressão adicionado: oito entradas verificam valor, unidade, período, país e referência explícita à Tabela A1 ou A2. A separação entre os dois quadros é requisito de interpretação, para evitar dupla contagem entre custo fiscal e instrumentos de recapitalização.
+
+### Federal Reserve History — Pânico de 1893
+
+A página *Banking Panics of the Gilded Age* registra estimativas atribuídas a Andrew Jalil e Charles Hoffman: queda de **15,3%** na produção industrial entre 1892 e 1894, e desemprego na faixa de **17% a 19%**. O catálogo mantém os dois limites como indicadores separados, e a variação industrial não é rotulada como queda do PIB nem como perda monetária.
+
+### Cambridge University Press — Bolha do Mar do Sul
+
+O resumo editorial do capítulo 2 de Stuart Banner, *The South Sea Bubble and English Law, 1720–1722*, descreve uma elevação de oito vezes no valor das ações durante a primeira metade de 1720. O catálogo registra isso como múltiplo reportado, sem converter para preço nominal, riqueza criada ou perda agregada. O teste de regressão verifica o valor, a unidade e a janela histórica.
+
+**Limite comum:** estas verificações confirmam correspondência documental com as fontes citadas, não causalidade exclusiva, cobertura completa do episódio ou aprovação final de métricas e pontuações ICEH.
