@@ -49,10 +49,24 @@
       "type": "array",
       "minItems": 5,
       "maxItems": 5,
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
+      "prefixItems": [
+        {
+          "const": "Início"
+        },
+        {
+          "const": "Consultar"
+        },
+        {
+          "const": "Análise"
+        },
+        {
+          "const": "Meu painel"
+        },
+        {
+          "const": "Mais"
+        }
+      ],
+      "items": false
     },
     "development_dimensions_ref": {
       "const": "data/development-dimensions.json"
@@ -96,11 +110,33 @@
             "type": "string"
           }
         }
-      }
+      },
+      "maxItems": 7,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "structured",
+              "implemented",
+              "tested",
+              "method_approved",
+              "data_partial",
+              "calculated",
+              "validated"
+            ]
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "minContains": 7,
+      "maxContains": 7
     },
     "modules": {
       "type": "array",
-      "minItems": 10,
+      "minItems": 14,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -186,7 +222,36 @@
             "minLength": 10
           }
         }
-      }
+      },
+      "maxItems": 14,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "calculator-consequences-causality",
+              "iceh-index",
+              "integrated-panel",
+              "world-development-catalog",
+              "poverty-inequality-index",
+              "education-learning-index",
+              "health-wellbeing-index",
+              "housing-habitability-index",
+              "calamity-resilience-index",
+              "intellectual-development-index",
+              "environment-sustainability-index",
+              "institutions-social-conditions-index",
+              "opportunity-window",
+              "virtual-windows"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "minContains": 14,
+      "maxContains": 14
     },
     "rules": {
       "type": "array",
