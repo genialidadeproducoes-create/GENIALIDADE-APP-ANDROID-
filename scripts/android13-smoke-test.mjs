@@ -207,7 +207,7 @@ async function main() {
     const persisted = await relaunched.evaluate(persistenceExpression(marker));
     if (!persisted.eventPresent || !persisted.evidencePresent) throw new Error('Dados não sobreviveram ao reinício: ' + JSON.stringify(persisted));
     const screens = await relaunched.evaluate(screenExpression);
-    if (screens.missing.length || screens.missingRequired.length) throw new Error('Telas falharam após reinício: ' + JSON.stringify(screens));
+    if (screens.missing.length || screens.missingRequired.length || !screens.navExact) throw new Error('Telas/abas falharam após reinício: ' + JSON.stringify(screens));
     record('persistencia-apos-reinicio', 'APROVADO', persisted);
     record('navegacao-apos-reinicio', 'APROVADO', screens);
     captureScreen('android13-relaunch-screen');
