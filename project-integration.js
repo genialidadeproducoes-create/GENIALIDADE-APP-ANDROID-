@@ -124,6 +124,57 @@
    checkedImpactCount:list(impacts).length,
    checkedCauseCount:list(causes).filter(item=>typeof item?.eventId==="string"&&item.eventId.trim()).length,issues};
  }
+
+ function auditEvidenceReferences(countryStudies,evidences,icehCandidates){
+  const counts=new Map();
+  for(const evidence of list(evidences)){
+   if(typeof evidence?.id!=="string"||!evidence.id.trim())continue;
+   counts.set(evidence.id,(counts.get(evidence.id)||0)+1);
+  }
+  const duplicateEvidenceIds=[...counts].filter(([,count])=>count>1).map(([id])=>id);
+  const referencedIds=new Set(),issues=[];
+  let checkedReferenceCount=0;
+  const inspect=(record,kind,index,required)=>{
+   const evidenceId=record?.evidenceId;
+   if(typeof evidenceId!=="string"||!evidenceId.trim()){
+    if(required)issues.push({kind,index,reason:"EVIDENCE_ID_AUSENTE"});
+    return;
+   }
+   checkedReferenceCount++;
+   referencedIds.add(evidenceId);
+   const count=counts.get(evidenceId)||0;
+   if(count===0){issues.push({kind,index,evidenceId,reason:"EVIDENCIA_INEXISTENTE"});return;}
+   if(count>1){issues.push({kind,index,evidenceId,reason:"EVIDENCIA_AMBIGUA"});return;}
+   const evidence=list(evidences).find(item=>item?.id===evidenceId);
+   if(record?.eventId&&evidence?.eventId&&record.eventId!==evidence.eventId){
+    issues.push({kind,index,evidenceId,reason:"EVENTO_DA_EVIDENCIA_DIVERGENTE"});
+   }
+   if(record?.catalogId&&evidence?.catalogId&&record.catalogId!==evidence.catalogId){
+    issues.push({kind,index,evidenceId,reason:"CATALOGO_DA_EVIDENCIA_DIVERGENTE"});
+   }
+  };
+  for(let studyIndex=0;studyIndex<list(countryStudies).length;studyIndex++){
+   const study=list(countryStudies)[studyIndex];
+   for(let indicatorIndex=0;indicatorIndex<list(study?.indicatorData).length;indicatorIndex++){
+    const indicator=list(study.indicatorData)[indicatorIndex];
+    const isIcehComponent=Boolean(String(indicator?.icehComponent||indicator?.componentId||"").trim());
+    if(isIcehComponent||typeof indicator?.evidenceId==="string"){
+     inspect({...indicator,eventId:indicator?.eventId||study?.eventId,catalogId:indicator?.catalogId||study?.catalogId},
+      "INDICADOR_FICHA_NACIONAL",indicatorIndex,isIcehComponent);
+    }
+   }
+  }
+  for(let index=0;index<list(icehCandidates).length;index++){
+   inspect(list(icehCandidates)[index],"CANDIDATURA_ICEH",index,true);
+  }
+  const uniqueEvidenceIds=[...counts].filter(([,count])=>count===1).map(([id])=>id);
+  const unreferencedEvidenceCount=uniqueEvidenceIds.filter(id=>!referencedIds.has(id)).length;
+  return {
+   status:issues.length||duplicateEvidenceIds.length?"PENDENTE_REFERENCIAS_EVIDENCIA":"REFERENCIAS_EVIDENCIA_CONSISTENTES",
+   evidenceCount:list(evidences).length,uniqueEvidenceCount:uniqueEvidenceIds.length,
+   duplicateEvidenceIds,checkedReferenceCount,unreferencedEvidenceCount,issues
+  };
+ }
  function build(input,services){
   const data=isObject(input)?input:{};
   const deps=isObject(services)?services:{};
@@ -185,7 +236,7 @@
   const impactOverlaps=list(impactIntegrity.analyzeOverlap(impacts));
 
   const causes=list(data.causes);
-  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);
+  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);\n  const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,data.icehCandidates);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
@@ -244,7 +295,7 @@
 
   return {
    status:"INTEGRACAO_COM_PENDENCIAS",
-   eventReferences:eventReferenceAudit,
+   eventReferences:eventReferenceAudit,\n   evidenceReferences:evidenceReferenceAudit,
    calculator:{
     status:comparisons.length===0?"SEM_LINHA_BASE_EXPLICITA":pendingComparisons===0?"COMPARACOES_CALCULADAS":"COMPARACOES_PARCIAIS",
     catalogCountryCount,
@@ -297,6 +348,6 @@
    ]
   };
  }
- root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences};
+ root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences,auditEvidenceReferences};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
 })(typeof window!=="undefined"?window:globalThis);
