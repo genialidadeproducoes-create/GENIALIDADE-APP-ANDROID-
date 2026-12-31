@@ -148,7 +148,7 @@ function isIsoDate(value) {
 
 function parseFlag(value, label, rowNumber, errors) {
   const normalized = String(value || "").trim().toLowerCase();
-  if (normalized === "") return false;
+  if (normalized === "") return null;
   if (normalized === "x") return true;
   errors.push("linha " + rowNumber + ": marcador " + label + " inválido: " + value);
   return null;
