@@ -293,7 +293,8 @@ test("contrato integrado: duplicidade no catálogo sem cadastro local permanece 
 
 
 test("contrato integrado: cadastro de pesos R1–R5 e F1–F6 coincide com a Versão-Mestre sem deriva", () => {
-  const Core = require("../project-integrated-core.js");
+  require("../project-integrated-core.js");
+  const Core = globalThis.ProjectIntegratedCore;
   const integrity = ICEH.getSpecification();
   const expectedIds = ["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"];
   assert.deepEqual(Core.COMPONENTS.map(item => item.id), expectedIds);
@@ -317,7 +318,8 @@ test("contrato integrado: cadastro de pesos R1–R5 e F1–F6 coincide com a Ver
 });
 
 test("contrato integrado: tabela-mestre mantém onze componentes visíveis e nenhum agregado prematuro", () => {
-  const Core = require("../project-integrated-core.js");
+  require("../project-integrated-core.js");
+  const Core = globalThis.ProjectIntegratedCore;
   const workspace = Core.emptyWorkspace();
   const table = Core.buildIcehMasterResultsTable(workspace, {}, { mode: "synthetic_test", fixtureId: "empty-contract" });
 
