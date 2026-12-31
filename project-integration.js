@@ -82,6 +82,31 @@
   return {components,matchedCount:Object.keys(components).length,
    missing:[...expected].filter(id=>!components[id]),rejected};
  }
+ function auditEventReferences(events,impacts,causes){
+  const counts=new Map();
+  for(const event of list(events)){
+   if(typeof event?.id!=="string"||!event.id.trim())continue;
+   counts.set(event.id,(counts.get(event.id)||0)+1);
+  }
+  const duplicateEventIds=[...counts].filter(([,count])=>count>1).map(([id])=>id);
+  const inspect=(records,kind,required)=>{
+   const issues=[];
+   for(let index=0;index<list(records).length;index++){
+    const id=records[index]?.eventId;
+    if(typeof id!=="string"||!id.trim()){
+     if(required)issues.push({kind,index,reason:"EVENT_ID_AUSENTE"});
+     continue;
+    }
+    if(!counts.has(id))issues.push({kind,index,eventId:id,reason:"EVENTO_INEXISTENTE"});
+    else if(counts.get(id)>1)issues.push({kind,index,eventId:id,reason:"EVENTO_AMBIGUO"});
+   }
+   return issues;
+  };
+  const issues=[...inspect(impacts,"IMPACTO",true),...inspect(causes,"CAUSALIDADE",false)];
+  return {status:issues.length||duplicateEventIds.length?"PENDENTE_REFERENCIAS_EVENTO":"REFERENCIAS_EVENTO_CONSISTENTES",
+   eventCount:list(events).length,duplicateEventIds,checkedImpactCount:list(impacts).length,
+   checkedCauseCount:list(causes).filter(item=>typeof item?.eventId==="string"&&item.eventId.trim()).length,issues};
+ }
  function build(input,services){
   const data=isObject(input)?input:{};
   const deps=isObject(services)?services:{};
@@ -143,6 +168,7 @@
   const impactOverlaps=list(impactIntegrity.analyzeOverlap(impacts));
 
   const causes=list(data.causes);
+  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
@@ -201,6 +227,7 @@
 
   return {
    status:"INTEGRACAO_COM_PENDENCIAS",
+   eventReferences:eventReferenceAudit,
    calculator:{
     status:comparisons.length===0?"SEM_LINHA_BASE_EXPLICITA":pendingComparisons===0?"COMPARACOES_CALCULADAS":"COMPARACOES_PARCIAIS",
     catalogCountryCount,
@@ -253,6 +280,6 @@
    ]
   };
  }
- root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl};
+ root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
 })(typeof window!=="undefined"?window:globalThis);
