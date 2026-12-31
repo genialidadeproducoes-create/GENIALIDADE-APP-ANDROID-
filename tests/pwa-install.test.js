@@ -19,7 +19,9 @@ test("manifest segue o padrão de instalação do PRATA e mantém a identidade I
  assert.equal(manifest.start_url,"./");
  assert.equal(manifest.scope,"./");
  assert.equal(manifest.display,"standalone");
- assert.ok(manifest.icons.some(icon=>icon.src==="./icon.svg"&&icon.sizes==="any"));
+ assert.ok(manifest.icons.some(icon=>icon.src==="./icon-192.svg"&&icon.sizes==="192x192"&&icon.type==="image/svg+xml"));
+ assert.ok(manifest.icons.some(icon=>icon.src==="./icon-512.webp"&&icon.sizes==="512x512"&&icon.type==="image/webp"));
+ assert.ok(!manifest.icons.some(icon=>icon.src==="./icon.svg"));
 });
 
 test("botão inicia oculto e só aparece quando o navegador oferece beforeinstallprompt",()=>{
