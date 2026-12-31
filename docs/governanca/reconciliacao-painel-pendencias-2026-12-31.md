@@ -128,3 +128,14 @@ Os estados acima descrevem o fluxo de trabalho; não são pontuações e não de
 - Nenhuma alteração de catálogo, pesos, fórmula, planilha original, scores ou produção é autorizada por este documento.
 
 **Estado deste documento:** proposta documental para revisão; não implementada no painel e não constitui encerramento de pendências.
+
+### PR #83 — contrato integrado e rastreabilidade SRC/EVD
+
+- HEAD consultado: `83e66ec7db507e8d591317fc31e6f9d4437d36ef`.
+- Estado: aberta, Draft, não mesclada; GitHub informou mergeabilidade `true`.
+- Escopo: contrato de ponta a ponta da Calculadora, causalidade, integridade de custos, componentes ICEH e Painel; auditorias de referências de eventos/evidências e qualidade documental.
+- Correção adicional: registros documentais sem ID próprio são explicitamente pendentes; IDs vazios ou ausentes não podem sustentar a extração de componentes ICEH. Nenhum ID é criado automaticamente.
+- CI do HEAD: push #1317 e pull_request #1318 passaram; 347 testes principais + 82 testes adicionais = 429 aprovados, zero falhas; sintaxe aprovada.
+- Preview Cloudflare Pages: https://0362a8ba.genialidade-producoes-app.pages.dev, build e deploy de preview concluídos.
+- A proposta SRC/EVD permanece apenas documental/staging: não divide nem migra os registros operacionais. Nenhuma fórmula, peso, score, ficha histórica, planilha original ou produção foi alterada.
+- **Leitura para o painel:** avanço técnico integrado, ainda não mesclado e sem aprovação metodológica final. Testes e preview não substituem revisão humana, validação de dados ou autorização de produção.
