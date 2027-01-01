@@ -51,3 +51,36 @@ test("painel SRC/EVD apresenta códigos, campos e referências distintas por ind
   assert.match(app, /item.extractable===false/);
   assert.match(app, /não são inferidos nem redistribuídos/);
 });
+
+
+test("painel executa a agregação R/F com dados mistos sem contar liberados ou inferir componentes", () => {
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const start = app.indexOf(" const sourceEvidencePendingIndicators=");
+  const end = app.indexOf("\\n const sourceEvidenceRefLabel", start);
+  assert.ok(start >= 0 && end > start, "bloco real de agregação do painel deve existir");
+  const productionAggregation = app.slice(start, end);
+  const calculate = new Function("sourceEvidence", "esc", productionAggregation +
+    "\\n return { pending: sourceEvidencePendingIndicators, counts: sourceEvidenceComponentCounts, unclassified: sourceEvidenceUnclassifiedCount };");
+  const result = calculate({
+    perFiche: [
+      { fichaId: "FICHA-A", indicators: [
+        { indicatorId: "A-F1", component: "F1", extractable: false },
+        { indicatorId: "A-R2", component: "R2", extractable: false },
+        { indicatorId: "A-UNK", extractable: false },
+        { indicatorId: "A-OK", component: "F1", extractable: true },
+        { indicatorId: "A-NOFLAG", component: "F3" }
+      ] },
+      { fichaId: "FICHA-B", indicators: [
+        { indicatorId: "B-F1", component: "F1", extractable: false },
+        { indicatorId: "B-OTHER", component: "R7", extractable: false }
+      ] }
+    ]
+  }, String);
+  assert.equal(result.pending.length, 5);
+  assert.equal(result.counts.F1, 2);
+  assert.equal(result.counts.R2, 1);
+  assert.equal(result.counts.F3, 0);
+  assert.equal(result.unclassified, 2);
+  assert.deepEqual(result.pending.map(item => item.fichaId),
+    ["FICHA-A", "FICHA-A", "FICHA-A", "FICHA-B", "FICHA-B"]);
+});
