@@ -522,6 +522,7 @@
     const item={studyIndex,indicatorIndex,fichaId,origin,indicatorId,
      component:firstText(indicator,["icehComponent","componentId"]),country:fiche.country,
      period:firstText(indicator,["period"])||fiche.period,evidenceRef:use.evidenceRef,sourceRef:use.sourceRef,
+     declaredSourceRef:indicator?.sourceRef??null,
      extractable:use.ok,status:use.ok?"RECONCILIADO":"PENDENTE",issues:use.issues};
     if(use.evidenceRef)track(evidenceUses,typedReferenceKey(use.evidenceRef),{
      fichaId,origin,indicatorId,country:item.country,period:item.period,component:item.component
@@ -544,7 +545,7 @@
    fiche.issueCodes=[...new Set(fiche.indicators.flatMap(item=>item.issues.map(issue=>issue.code)))].sort();
    fiche.pendingIndicators=fiche.indicators.filter(item=>!item.extractable).map(item=>({
     indicatorId:item.indicatorId,component:item.component,period:item.period,
-    evidenceRef:item.evidenceRef,sourceRef:item.sourceRef,
+    evidenceRef:item.evidenceRef,sourceRef:item.sourceRef,declaredSourceRef:item.declaredSourceRef,
     issueCodes:[...new Set(item.issues.map(issue=>issue.code))].sort(),
     fields:[...new Set(item.issues.map(issue=>issue.field).filter(Boolean))].sort()
    }));
