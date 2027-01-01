@@ -119,6 +119,23 @@ test("SRC/EVD: uma mesma evidência referenciada em fichas diferentes é listada
  assert.equal(audit.perFiche.length,2);
 });
 
+test("SRC/EVD: referências compartilhadas distinguem fichas de populações diferentes com o mesmo ID",()=>{
+ const rows=[
+  {...study("FICHA-BR-2022"),origin:"FICHA_OPERACIONAL"},
+  {...study("FICHA-BR-2022"),origin:"CATALOGO_ATUAL"}
+ ];
+ const audit=Project.auditSourceEvidenceReconciliation(rows,[],registry());
+ assert.equal(audit.summary.duplicateFicheIdentityCount,0);
+ assert.equal(audit.sharedEvidenceReferences.length,1);
+ assert.equal(audit.sharedEvidenceReferences[0].fichaCount,2);
+ assert.deepEqual(audit.sharedEvidenceReferences[0].fichas,[
+  {origin:"FICHA_OPERACIONAL",fichaId:"FICHA-BR-2022"},
+  {origin:"CATALOGO_ATUAL",fichaId:"FICHA-BR-2022"}
+ ]);
+ assert.equal(audit.sharedSourceReferences.length,1);
+ assert.equal(audit.sharedSourceReferences[0].fichaCount,2);
+});
+
 test("SRC/EVD: IDs de ficha repetidos na mesma população são reportados como colisão",()=>{
  const rows=[study("FICHA-BR-2022"),study("FICHA-BR-2022")];
  const audit=Project.auditSourceEvidenceReconciliation(rows,[],registry());
