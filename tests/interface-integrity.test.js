@@ -120,8 +120,9 @@ test("Mais apresenta snapshot da cobertura sem confundir fichas com países nem 
   assert.ok(more, "aba Mais deve existir");
   assert.match(more[0], /Auditoria resumida da cobertura do catálogo/);
   assert.match(more[0], /snapshot de 31\/12\/2026/);
-  assert.match(more[0], /21 acontecimentos e 106 fichas país–acontecimento/);
-  assert.match(more[0], /não significa 106 países únicos/);
+  assert.match(more[0], /21 acontecimentos e 106 fichas entidade geográfica–acontecimento/);
+  assert.match(more[0], /não significa 106 entidades únicas/);
+  assert.match(more[0], /não significa 106 entidades únicas/);
   assert.match(more[0], /92 \/ 106/);
   assert.match(more[0], /14 \/ 106/);
   assert.match(more[0], /455 ainda pendentes de avaliação/);
@@ -382,4 +383,145 @@ test("o catálogo histórico apresenta resultados em lotes sem limitar os filtro
   assert.match(appSource,/visibleLimit\+=PAGE_SIZE/);
   assert.match(appSource,/visibleLimit=PAGE_SIZE/);
   assert.match(appSource,/EVENT_CATALOG\.filter/);
+});
+
+test("os resultados da consulta são anunciados e distinguem classificação declarada de URL cadastrada", () => {
+  const result = html.match(/<div id="calcResults"[^>]*>/);
+  const causes = html.match(/<div id="causeCatalogResults"[^>]*>/);
+  assert.ok(result, "a região de resultados da consulta deve existir");
+  assert.ok(causes, "a região de causas e consequências deve existir");
+  assert.match(result[0], /aria-live="polite"/);
+  assert.match(causes[0], /aria-live="polite"/);
+  assert.match(appSource, /Classificação declarada:/);
+  assert.match(appSource, /URL de referência cadastrada/);
+  assert.match(appSource, /URL de referência não cadastrada/);
+  assert.match(appSource, /a presença de URL não valida o conteúdo nem libera score ICEH/);
+  assert.match(appSource, /Indicadores registrados/);
+});
+
+test("o Painel apresenta os HEADs e as execuções de CI atuais das PRs 83 e 84", () => {
+  const status = html.match(/<p class="notice" id="repositoryVerificationStatus">[\s\S]*?<\/p>/);
+  assert.ok(status, "o status verificado do repositório deve existir");
+  assert.match(status[0], /consulta de 01\/01\/2027/);
+  assert.match(status[0], /86e4338/);
+  assert.match(status[0], /#1456/);
+  assert.match(status[0], /#1457/);
+  assert.match(status[0], /89d6fe2/);
+  assert.match(status[0], /#1444/);
+  assert.match(status[0], /#1445/);
+  assert.match(status[0], /2e0b0b9/);
+  assert.match(status[0], /#1449/);
+  assert.match(status[0], /#1450/);
+  assert.match(status[0], /#85/);
+  assert.match(status[0], /197c4a9/);
+  assert.match(status[0], /#1505/);
+  assert.match(status[0], /#1506/);
+  assert.match(status[0], /402 testes principais e 82 testes adicionais/);
+  assert.match(status[0], /proxy_estimate/);
+  assert.match(status[0], /não comprovam reconciliação documental das 90 fichas/);
+  assert.match(status[0], /Nenhum merge ou deploy de produção foi realizado/);
+  assert.doesNotMatch(status[0], /ab27c7b|#1321|#1322/);
+});
+
+test("o workflow de integridade cobre a branch desta melhoria e sua base de integração", () => {
+  const workflow = fs.readFileSync(path.join(root, ".github", "workflows", "test-integrity.yml"), "utf8");
+  assert.match(workflow, /push:[\s\S]*?branches:\s*\[[^\]]*feat\/iceh-results-tabs-a11y-and-status-2026-12-31/);
+  assert.match(workflow, /pull_request:[\s\S]*?branches:\s*\[[^\]]*test\/integrated-project-end-to-end-contract-2026-12-31/);
+});
+
+test("a ficha por país ou entidade considera tanto a lista do evento quanto as chaves com dados nacionais", () => {
+  assert.match(appSource, /function studyEntityNames\(event\)/);
+  assert.match(appSource, /\[\.\.\.\(event\.countries\|\|\[\]\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]/);
+  assert.match(appSource, /studyEntityNames\(x\)\.map\(c=>/);
+  assert.match(appSource, /ENTIDADES LISTADAS/);
+});
+
+test("a ficha nacional apresenta indicadores como registros de catálogo, com classificação e referência sem atestar validação", () => {
+  assert.match(appSource, /Indicadores cadastrados no catálogo; cronologia da entidade não consolidada/);
+  assert.match(appSource, /Classificação declarada:/);
+  assert.match(appSource, /Referência cadastrada:/);
+  assert.match(appSource, /não informado/);
+  assert.match(appSource, /não equivale à validação documental nem libera score ICEH/);
+});
+
+test("o Painel identifica as investigações como entidades geográficas, não apenas países", () => {
+  assert.match(appSource, /ENTIDADES GEOGRÁFICAS INVESTIGADAS/);
+  assert.match(appSource, /Fichas de entidades geográficas com indicadores associados/);
+  assert.match(html, /Investigações por acontecimento e entidade geográfica/);
+});
+
+test("o filtro geográfico do catálogo usa o cadastro unificado de entidades e respeita fichas nacionais", () => {
+  assert.match(appSource, /allCountries=\[\.\.\.new Set\(WORLD_ENTITY_REGISTRY\.map\(entity=>entity\.name\)\)\]/);
+  assert.match(appSource, /!countryValue\|\|studyEntityNames\(x\)\.includes\(countryValue\)/);
+});
+
+test("o painel calcula cobertura por entidades das listas e de todas as fichas nacionais", () => {
+  const dashboardStart = appSource.indexOf("const catalog=window.EVENT_CATALOG||[];");
+  const dashboardEnd = appSource.indexOf("const catalogIndicators", dashboardStart);
+  const dashboardCoverage = appSource.slice(dashboardStart, dashboardEnd);
+  assert.match(dashboardCoverage, /catalogCountries=catalog\.flatMap\(event=>/);
+  assert.match(dashboardCoverage, /event\.countries\|\|\[\]/);
+  assert.match(dashboardCoverage, /filter\(country=>window\.isCatalogCountryLabel\(country\)\)/);
+  assert.match(dashboardCoverage, /Object\.keys\(event\.countryData\|\|\{\}\)/);
+});
+
+test("o filtro geográfico usa todo o cadastro de entidades derivado dos dados do catálogo", () => {
+  assert.match(appSource, /allCountries=\[\.\.\.new Set\(WORLD_ENTITY_REGISTRY\.map\(entity=>entity\.name\)\)\]/);
+});
+
+test("a cobertura do Painel preserva todas as chaves de fichas nacionais, inclusive classificações pendentes", () => {
+  assert.match(appSource, /\[\.\.\.\(event\.countries\|\|\[\]\)\.filter\(country=>window\.isCatalogCountryLabel\(country\)\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]/);
+});
+
+test("o dossiê separa entidades listadas de fichas nacionais e inclui chaves de countryData na seção geográfica", () => {
+  assert.match(appSource, /Países, territórios e entidades com registros no catálogo/);
+  assert.match(appSource, /bullets\(studyEntityNames\(x\)\)/);
+  assert.match(appSource, /ENTIDADES LISTADAS/);
+});
+
+test("o snapshot de cobertura não rotula todas as fichas como países", () => {
+  const more = html.match(/<section\b[^>]*id=["']mais["'][\s\S]*?<\/section>/);
+  assert.ok(more);
+  assert.match(more[0], /106 fichas entidade geográfica–acontecimento/);
+  assert.match(more[0], /não significa 106 entidades únicas/);
+});
+
+test("a consulta e a investigação usam rótulos inclusivos para países, territórios e entidades geográficas", () => {
+  assert.match(html, /Qual país, território ou entidade você quer consultar/);
+  assert.match(html, /País, território ou entidade geográfica/);
+  assert.match(appSource, /Entidades geográficas já consultadas/);
+  assert.match(appSource, /Selecione um país, território ou entidade geográfica envolvida/);
+  assert.match(appSource, /Período da entidade:/);
+});
+
+test("o resultado principal e a ficha de investigação mantêm terminologia específica para entidades geográficas", () => {
+  assert.match(appSource, /Período da entidade:/);
+  assert.match(appSource, /Entidade geográfica:/);
+  assert.match(appSource, /Nenhuma investigação geográfica salva/);
+  assert.match(appSource, /Investigação por entidade geográfica/);
+  assert.match(appSource, /Impactos a verificar nesta entidade/);
+  assert.match(appSource, /Indicadores da entidade cadastrados no catálogo/);
+  assert.match(appSource, /Duração, contração e recuperação específicas da entidade exigem séries próprias/);
+  assert.match(appSource, /INVESTIGAÇÕES POR ENTIDADE GEOGRÁFICA/);
+});
+
+test("a ficha detalhada trata valor e unidade ausentes sem exibir null, undefined ou zero presumido", () => {
+  assert.match(appSource, /function originalIndicatorValueHtml\(indicator,formatValue\)/);
+  assert.match(appSource, /originalIndicatorValueHtml\(i,fmt\)/);
+  assert.match(appSource, /Valor original registrado:/);
+});
+
+test("o rótulo do valor original permanece correto para números, texto, zero e valores ausentes", () => {
+  const vm = require("node:vm");
+  const helperMatch = appSource.match(/function originalIndicatorValueHtml\(indicator,formatValue\)\{[\s\S]*?\n\}/);
+  assert.ok(helperMatch, "a função de apresentação do valor original deve existir");
+  const renderValue = vm.runInNewContext(helperMatch[0] + "; originalIndicatorValueHtml", { esc: value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[char])) });
+  const format = value => "FMT(" + value + ")";
+  assert.equal(renderValue({ value: 12.5, unit: "USD" }, format), '<p><b>Valor original registrado:</b> FMT(12.5) USD</p>');
+  assert.equal(renderValue({ value: "texto", unit: "unidade" }, format), '<p><b>Valor original registrado:</b> texto unidade</p>');
+  assert.equal(renderValue({ value: 0, unit: "" }, format), '<p><b>Valor original registrado:</b> FMT(0)</p>');
+  assert.equal(renderValue({ value: null, unit: "kg" }, format), '<p><b>Valor original registrado:</b> não informado kg</p>');
+  assert.equal(renderValue({ value: undefined }, format), '<p><b>Valor original registrado:</b> não informado</p>');
+  assert.equal(renderValue({ value: "" }, format), '<p><b>Valor original registrado:</b> não informado</p>');
+  assert.equal(renderValue({ value: "<script>" }, format), '<p><b>Valor original registrado:</b> &lt;script&gt;</p>');
 });
