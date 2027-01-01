@@ -331,6 +331,18 @@ test("SRC/EVD: metadados bibliográficos e documentais ausentes são reportados 
  assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
 
+test("SRC/EVD: datas de revisão inválidas também bloqueiam registros órfãos no inventário geral",()=>{
+ const invalidDates=["31/12/2026","2026-02-30","2026-13-01","2026-1-01","2026-12-31T00:00:00Z"];
+ for(const invalidDate of invalidDates){
+  const pending=sourceRecord({rawRecord:{reconciliation_date:invalidDate}});
+  const audit=Project.auditSourceEvidenceReconciliation([],[],registry({sources:[pending],evidences:[]}));
+  assert.ok(audit.registryMetadataIssues.some(issue=>
+   issue.recordId==="SRC-001"&&issue.field==="reconciliation_date"&&issue.code==="REVIEW_DATE_INVALID"),invalidDate);
+  assert.equal(audit.summary.unclassifiedRegistryRecordCount,1,invalidDate);
+  assert.equal(audit.summary.eligibleIndicatorCount,0,invalidDate);
+ }
+});
+
 test("SRC/EVD: ficha com acontecimento identificado exige evento_id explícito na evidência",()=>{
  const missingEventEvidence=evidenceRecord({rawRecord:{evento_id:""}});
  const fiche=study("FICHA-EVENTO");
