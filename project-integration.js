@@ -287,7 +287,7 @@
   const group=(rows)=> {
    const map=new Map();
    rows.forEach(record=>{
-    const key=typedReferenceKey(record);
+    const key=typedReferenceKey({sourceId:record?.sourceId,recordId:record?.recordId});
     if(!key)return;
     if(!map.has(key))map.set(key,[]);
     map.get(key).push(record);
