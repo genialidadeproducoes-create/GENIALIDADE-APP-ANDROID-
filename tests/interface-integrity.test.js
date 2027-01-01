@@ -437,7 +437,7 @@ test("a ficha por país ou entidade considera tanto a lista do evento quanto as 
 });
 
 test("a ficha nacional apresenta indicadores como registros de catálogo, com classificação e referência sem atestar validação", () => {
-  assert.match(appSource, /Indicadores nacionais cadastrados no catálogo; cronologia nacional não consolidada/);
+  assert.match(appSource, /Indicadores cadastrados no catálogo; cronologia da entidade não consolidada/);
   assert.match(appSource, /Classificação declarada:/);
   assert.match(appSource, /Referência cadastrada:/);
   assert.match(appSource, /não informado/);
