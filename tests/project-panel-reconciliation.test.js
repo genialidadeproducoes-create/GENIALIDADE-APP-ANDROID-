@@ -31,3 +31,13 @@ test("painel não declara concluídas as pendências que continuam abertas", () 
   assert.match(updateBlock, /causalidade não validada/);
   assert.match(updateBlock, /Pendente de reconciliação documental/);
 });
+
+test("painel SRC/EVD apresenta códigos, campos e referências distintas por indicador", () => {
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(app, /Pendências detalhadas por ficha e indicador/);
+  assert.match(app, /campos:/);
+  assert.match(app, /evidência:/);
+  assert.match(app, /fonte vinculada:/);
+  assert.match(app, /fonte declarada:/);
+  assert.match(app, /sourceEvidenceRefLabel/);
+});
