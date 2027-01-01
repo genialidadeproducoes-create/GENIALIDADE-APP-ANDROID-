@@ -124,7 +124,8 @@ test("custos sobrepostos são sinalizados, sem soma, e continuam sem validação
  assert.equal(Object.hasOwn(result.impacts,"total"),false);
 });
 test("causalidade distingue completude para revisão de validação causal",()=>{
- const result=build({causes:[{
+ const result=build({events:[{id:"event-2008"}],causes:[{
+  eventId:"event-2008",
   agentIdentificationStatus:"NAO_IDENTIFICADO",
   agentIdentificationNote:"A fonte não individualiza o agente.",
   action:"Ação documentada",
@@ -701,5 +702,16 @@ test("build integrado audita referências de icehComponents além das candidatur
  assert.deepEqual(result.evidenceReferences.issues.map(item=>item.reason),[
   "EVIDENCIA_INEXISTENTE","EVIDENCE_ID_AUSENTE"
  ]);
+ assert.equal(result.iceh.score,null);
+});
+
+test("auditoria integrada bloqueia registro causal sem evento identificável",()=>{
+ const result=build({
+  events:[{id:"event-2008"}],
+  causes:[{action:"Ação sem vínculo explícito",mechanism:"Mecanismo",evidence:"Registro",sourceUrl:"https://example.org/cause",period:"2008",limitations:"Vínculo pendente"}]
+ },services);
+ assert.equal(result.eventReferences.status,"PENDENTE_REFERENCIAS_EVENTO");
+ assert.ok(result.eventReferences.issues.some(issue=>issue.kind==="CAUSALIDADE"&&issue.reason==="EVENT_ID_AUSENTE"));
+ assert.equal(result.causality.validated,false);
  assert.equal(result.iceh.score,null);
 });
