@@ -84,6 +84,10 @@ test("SRC/EVD: registros legados mistos permanecem sem classificação e bloquei
  assert.equal(audit.summary.legacyUnclassifiedCount,1);
  assert.equal(audit.perFiche[0].fichaId,"FICHA-BR-2022");
  assert.equal(audit.perIndicator[0].issues[0].code,"LEGACY_EVIDENCE_ID_ONLY");
+ assert.deepEqual(audit.perFiche[0].issueCodes,["LEGACY_EVIDENCE_ID_ONLY"]);
+ assert.equal(audit.perFiche[0].pendingIndicators.length,1);
+ assert.equal(audit.perFiche[0].pendingIndicators[0].indicatorId,"SERIE-F1");
+ assert.deepEqual(audit.perFiche[0].pendingIndicators[0].issueCodes,["LEGACY_EVIDENCE_ID_ONLY"]);
  const extracted=Project.collectIcehComponents([oldStudy],oldEvidence,{components:[{id:"F1"}]},context(),{tables:{Fontes:[],Evidencias:[]}});
  assert.equal(extracted.matchedCount,0);
  assert.equal(extracted.missing[0],"F1");
