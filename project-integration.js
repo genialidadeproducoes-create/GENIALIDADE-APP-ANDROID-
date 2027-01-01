@@ -512,18 +512,26 @@
   const causes=list(data.causes);
   const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);
   const candidateComponentRecords=Object.entries(isObject(data.icehComponents)?data.icehComponents:{}).map(([component,record])=>isObject(record)?{...record,component}:record);
+  const srcEvdRegistry=isObject(data.srcEvdRegistry)?data.srcEvdRegistry:{tables:{Fontes:[],Evidencias:[]}};
+  const srcEvdIndex=indexSourceEvidenceRegistry(srcEvdRegistry);
+  const sourceEvidenceReconciliation=auditSourceEvidenceReconciliation(data.countryStudies,data.evidences,srcEvdRegistry,srcEvdIndex);
   const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,[...list(data.icehCandidates),...candidateComponentRecords]);
   const evidenceMetadataAudit=auditEvidenceMetadata(data.evidences);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
   const master=data.master||icehIntegrity.getTrustedMasterReference();
-  const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification(),data.icehContext);
+  const extracted=collectIcehComponents(data.countryStudies,data.evidences,icehIntegrity.getSpecification(),data.icehContext,srcEvdRegistry,srcEvdIndex);
   const components={...extracted.components};
   const integrationConflicts=[];
   const candidateComponents=isObject(data.icehComponents)?data.icehComponents:{};
   const comparableFields=["value","evidenceId","unit","period","sourceUrl","method","normalizationReference"];
   for(const [componentId,candidate] of Object.entries(candidateComponents)){
+   const candidateUse=sourceEvidenceUse(candidate,{period:candidate?.period,eventId:candidate?.eventId,catalogId:candidate?.catalogId},srcEvdIndex);
+   if(!candidateUse.ok){
+    integrationConflicts.push({component:componentId,reason:"CANDIDATO_SRC_EVD_NAO_RECONCILIADO",fields:candidateUse.issues.map(issue=>issue.code)});
+    continue;
+   }
    const historical=components[componentId];
    if(isObject(historical)&&isObject(candidate)){
     const conflictingFields=comparableFields.filter(field=>{
@@ -538,14 +546,8 @@
    }
    components[componentId]=candidate;
   }
-  const evidenceIdCounts=new Map();
-  for(const evidence of list(data.evidences)){
-   if(typeof evidence?.id!=="string"||!evidence.id.trim())continue;
-   evidenceIdCounts.set(evidence.id,(evidenceIdCounts.get(evidence.id)||0)+1);
-  }
   const linkedEvidenceComponentCount=Object.values(components).filter(item=>
-   isObject(item)&&typeof item.evidenceId==="string"&&item.evidenceId.trim()&&
-   item.evidence===item.evidenceId&&evidenceIdCounts.get(item.evidenceId)===1
+   isObject(item)&&sourceEvidenceUse(item,{period:item.period,eventId:item.eventId,catalogId:item.catalogId},srcEvdIndex).ok
   ).length;
   const icehResult=icehIntegrity.evaluate({master,components});
   const expectedIcehBlockedStatus="PENDENTE_REGRAS_COMPONENTE";
@@ -575,6 +577,7 @@
    eventReferences:eventReferenceAudit,
    evidenceReferences:evidenceReferenceAudit,
    evidenceMetadata:evidenceMetadataAudit,
+   sourceEvidenceReconciliation,
    calculator:{
     status:comparisons.length===0?"SEM_LINHA_BASE_EXPLICITA":pendingComparisons===0?"COMPARACOES_CALCULADAS":"COMPARACOES_PARCIAIS",
     catalogCountryCount,
@@ -624,10 +627,11 @@
     "Grupos de possível sobreposição são sinalizados e não são somados.",
     "Nenhum indicador é associado a R1–R5 ou F1–F6 sem regra metodológica e evidência aprovadas.",
     "O ICEH permanece sem score enquanto houver regra de componente, dado ou validação pendente.",
-    "A auditoria documental verifica campos operacionais e referências estruturais; não autentica documentos, não avalia a qualidade da fonte e não classifica conteúdo metodológico."
+    "A auditoria documental verifica campos operacionais e referências estruturais; não autentica documentos, não avalia a qualidade da fonte e não classifica conteúdo metodológico.",
+    "A extração ICEH exige referência tipada reconciliada de Evidencias para Fontes bibliográficas; registros legados mistos ou sem revisão permanecem fora da extração."
    ]
   };
  }
- root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences,auditEvidenceReferences,auditEvidenceMetadata};
+ root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences,auditEvidenceReferences,auditEvidenceMetadata,auditSourceEvidenceReconciliation,indexSourceEvidenceRegistry,sourceEvidenceUse};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
 })(typeof window!=="undefined"?window:globalThis);
