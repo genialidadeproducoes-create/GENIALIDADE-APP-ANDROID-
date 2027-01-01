@@ -179,6 +179,8 @@ A auditoria de qualidade também percorre todas as linhas das tabelas Fontes e E
 
 Essas pendências não convertem o registro em evidência elegível. A linha permanece preservada no staging e só poderá mudar de estado após a revisão documental correspondente.
 
+Para registros EVD, a ausência de associação explícita a um acontecimento também aparece no inventário global como `EVENT_REFERENCE_UNCLASSIFIED`, mesmo que ainda não exista indicador consumidor. Isso sinaliza uma decisão de classificação pendente; não presume que toda evidência precise pertencer a um único evento nem preenche a referência automaticamente.
+
 
 ### 9.10 Inventário estrutural da candidata v14.1 — leitura de 31/12/2026
 
