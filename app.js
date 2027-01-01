@@ -255,7 +255,7 @@ function renderDashboard(){
   const rows=audited.filter(x=>x.missing.length).map(({e,missing})=>'<article class="record"><b>'+esc(e.title||"Fonte sem título")+'</b><p>Campos ainda não informados: '+esc(missing.join(", "))+'</p></article>').join("");
   const withIndicators=studies.filter(x=>(x.indicatorData||[]).length>0).length;
   const catalog=window.EVENT_CATALOG||[];
-  const catalogCountries=catalog.flatMap(event=>(event.countries||[]).filter(country=>window.isCatalogCountryLabel(country)).map(country=>({country,indicators:event.countryData?.[country]?.indicators||[],dimensionAssessments:event.countryData?.[country]?.dimensionAssessments||{}})));
+  const catalogCountries=catalog.flatMap(event=>[...new Set([...(event.countries||[]),...Object.keys(event.countryData||{})])].filter(country=>window.isCatalogCountryLabel(country)).map(country=>({country,indicators:event.countryData?.[country]?.indicators||[],dimensionAssessments:event.countryData?.[country]?.dimensionAssessments||{}})));
   const coveredCountries=catalogCountries.filter(item=>item.indicators.length).length;
   const catalogIndicators=catalogCountries.flatMap(item=>item.indicators);
   const unclassifiedIndicators=catalogIndicators.filter(item=>!String(item.classification||"").trim()).length;
@@ -495,7 +495,7 @@ function initCatalog(){
  if(!list||!window.EVENT_CATALOG)return;
  const PAGE_SIZE=30;
  let visibleLimit=PAGE_SIZE;
- const catalogHistoricalLabels=EVENT_CATALOG.flatMap(x=>(x.countries||[]).filter(window.isCatalogCountryLabel));
+ const catalogHistoricalLabels=EVENT_CATALOG.flatMap(x=>[...(x.countries||[]),...Object.keys(x.countryData||{})].filter(window.isCatalogCountryLabel));
  const allCountries=[...new Set([...WORLD_COUNTRIES,...catalogHistoricalLabels])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
  country.innerHTML='<option value="">Todos os países e regiões</option>'+allCountries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
  const categories=[...new Set(EVENT_CATALOG.map(x=>x.category))].sort();
@@ -512,7 +512,7 @@ function initCatalog(){
  function draw(){
   const q=search.value.trim().toLocaleLowerCase("pt-BR"),catValue=category.value,countryValue=country.value,periodValue=period.value;
   const range=periodValue?periodValue.split(":").map(Number):null;
-  const rows=EVENT_CATALOG.filter(x=>(!catValue||x.category===catValue)&&(!countryValue||(x.countries||[]).includes(countryValue))&&(!range||((x.endYear||x.year)>=range[0]&&(x.startYear||x.year)<=range[1]))&&(!q||[x.title,x.region,x.category,x.summary,...(x.countries||[])].join(" ").toLocaleLowerCase("pt-BR").includes(q))).sort((a,b)=>(b.startYear||b.year)-(a.startYear||a.year));
+  const rows=EVENT_CATALOG.filter(x=>(!catValue||x.category===catValue)&&(!countryValue||studyEntityNames(x).includes(countryValue))&&(!range||((x.endYear||x.year)>=range[0]&&(x.startYear||x.year)<=range[1]))&&(!q||[x.title,x.region,x.category,x.summary,...(x.countries||[])].join(" ").toLocaleLowerCase("pt-BR").includes(q))).sort((a,b)=>(b.startYear||b.year)-(a.startYear||a.year));
   const visibleRows=rows.slice(0,visibleLimit);
   count.textContent="Exibindo "+visibleRows.length+" de "+rows.length+" acontecimento(s) · "+EVENT_CATALOG.length+" fichas no catálogo";
   list.innerHTML=visibleRows.map(x=>'<article class="record catalog-card" role="button" tabindex="0" data-catalog="'+esc(x.id)+'"><div class="catalog-card-top"><small>'+esc(x.period)+'</small><span class="tag">'+esc(x.category)+'</span></div><h3>'+esc(x.title)+'</h3><p class="country-line">'+esc((x.countries||[x.region]).join(" · "))+'</p><p>'+esc(x.summary)+'</p><div class="catalog-card-bottom"><span>'+((x.sources||[]).length)+' fontes de referência</span><b>Abrir dossiê <span aria-hidden="true">→</span></b></div></article>').join("")||'<p class="muted">Nenhum acontecimento encontrado com esses filtros.</p>';
