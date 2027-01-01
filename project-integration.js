@@ -135,7 +135,7 @@
    }
    return issues;
   };
-  const issues=[...inspect(impacts,"IMPACTO",true),...inspect(causes,"CAUSALIDADE",false)];
+  const issues=[...inspect(impacts,"IMPACTO",true),...inspect(causes,"CAUSALIDADE",true)];
   return {status:issues.length||duplicateEventIds.length?"PENDENTE_REFERENCIAS_EVENTO":"REFERENCIAS_EVENTO_CONSISTENTES",
    eventCount:list(events).length,catalogEventCount:list(catalogEvents).length,duplicateEventIds,
    checkedImpactCount:list(impacts).length,
