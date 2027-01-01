@@ -51,7 +51,10 @@
      continue;
     }
    }
-   const use=sourceEvidenceUse(indicator,study,registryIndex);
+   const reconciliationStudy=isObject(study)&&!Object.prototype.hasOwnProperty.call(study,"eventId")&&firstText(context,["eventId"])
+    ?{...study,eventId:firstText(context,["eventId"])}
+    :study;
+   const use=sourceEvidenceUse(indicator,reconciliationStudy,registryIndex);
    if(!use.ok){
     rejected.push({component,reason:"SRC_EVD_RECONCILIATION_BLOCKED",fichaId,indicatorId,
      fields:use.issues.map(issue=>issue.code)});
