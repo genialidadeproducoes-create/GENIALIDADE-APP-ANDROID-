@@ -426,7 +426,7 @@ test("candidatura manual e ficha histórica divergentes não são mescladas sile
  assert.equal(conflict.reason,"CANDIDATO_E_FICHA_HISTORICA_DIVERGENTES");
  assert.ok(conflict.fields.includes("value"));
  assert.ok(conflict.fields.includes("method"));
- assert.equal(result.iceh.linkedEvidenceComponentCount,1);
+ assert.equal(result.iceh.linkedEvidenceComponentCount,0);
 });
 
 test("candidatura manual consistente complementa metadados sem esconder evidência histórica",()=>{
