@@ -22,7 +22,7 @@ test("painel preserva a visão histórica e apresenta reconciliação posterior 
   assert.match(updateBlock, /HEAD atual <code>86e4338<\/code>/);
   assert.match(updateBlock, /CI push #1456 e pull_request #1457 concluídos com sucesso/);
   assert.match(updateBlock, /HEAD <code>89d6fe2<\/code>/);
-  assert.match(updateBlock, /CI push #1444 e pull_request #1445 concluídos com sucesso/);
+  assert.match(updateBlock, /HEAD <code>89d6fe2<\/code> também havia passado nos testes #1444 e #1445/);
   assert.match(updateBlock, /PR.*#84.*permanece aberta, Draft e não mesclada/);
   assert.match(updateBlock, /HEAD <code>2e0b0b9<\/code>/);
   assert.match(updateBlock, /CI push #1449 e pull_request #1450 concluídos com sucesso/);
