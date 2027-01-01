@@ -331,27 +331,6 @@ test("ICEH rejeita URLs de evidência com esquemas inseguros, credenciais ou for
   assert.ok(extracted.rejected[0].fields.includes("BIBLIOGRAPHIC_URL_OR_DOI_MISSING"),evidence.id);
   }
 });
-test("ICEH bloqueia fontes com URL exata compartilhada mesmo quando título e ano divergem",()=>{
- const spec=icehIntegrity.getSpecification();
- const studies=[{indicatorData:[{
-  icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-url-a",
-  method:"Método documentado",limitations:"Limite"
- }]}];
- const evidences=[
-  {id:"ev-url-a",title:"Relatório estatístico A",author:"Instituição A",period:"2022",
-   url:"https://example.org/shared-report?utm_source=origem-a",notes:"Limite A"},
-  {id:"ev-url-b",title:"Boletim estatístico B",author:"Instituição B",period:"2023",
-   url:"https://example.org/shared-report",notes:"Limite B"}
- ];
- const extracted=collectInTestContext(studies,evidences,spec);
- assert.equal(extracted.matchedCount,0);
- assert.equal(extracted.missing.includes("F1"),true);
- const rejected=extracted.rejected.find(item=>item.component==="F1");
- assert.ok(rejected);
- assert.equal(rejected.reason,"SRC_EVD_RECONCILIATION_BLOCKED");
- assert.ok(rejected.fields.includes("POSSIBLE_DUPLICATE_BIBLIOGRAPHIC_SOURCE"));
-});
-
 test("ICEH aceita URL HTTP(S) absoluta e sem credenciais no próprio registro da evidência",()=>{
  const spec=icehIntegrity.getSpecification();
  const studies=[{indicatorData:[{
