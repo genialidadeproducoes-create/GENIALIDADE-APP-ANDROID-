@@ -402,9 +402,16 @@
   }
   const indicatorPeriod=firstText(indicator,["period","periodLabel"])||firstText(study,["periodLabel","period"]);
   if(!indicatorPeriod)issues.push({code:"INDICATOR_PERIOD_MISSING",field:"period"});
-  if(study?.eventId&&evidenceRaw.evento_id&&study.eventId!==evidenceRaw.evento_id)issues.push({code:"EVIDENCE_EVENT_MISMATCH",field:"evento_id"});
-  if(study?.catalogId&&evidenceRaw.catalog_id&&study.catalogId!==evidenceRaw.catalog_id)issues.push({code:"EVIDENCE_CATALOG_MISMATCH",field:"catalog_id"});
-  if(indicator?.eventId&&evidenceRaw.evento_id&&indicator.eventId!==evidenceRaw.evento_id)issues.push({code:"INDICATOR_EVENT_MISMATCH",field:"evento_id"});
+  const expectedEventId=firstText(study,["eventId"])||firstText(indicator,["eventId"]);
+  const evidenceEventId=firstText(evidenceRaw,["evento_id","eventId"]);
+  if(expectedEventId&&!evidenceEventId)issues.push({code:"EVENTO_DA_EVIDENCIA_AUSENTE",field:"evento_id"});
+  if(study?.eventId&&evidenceEventId&&study.eventId!==evidenceEventId)issues.push({code:"EVIDENCE_EVENT_MISMATCH",field:"evento_id"});
+  if(indicator?.eventId&&evidenceEventId&&indicator.eventId!==evidenceEventId)issues.push({code:"INDICATOR_EVENT_MISMATCH",field:"evento_id"});
+  const expectedCatalogId=firstText(study,["catalogId"])||firstText(indicator,["catalogId"]);
+  const evidenceCatalogId=firstText(evidenceRaw,["catalog_id","catalogId"]);
+  if(expectedCatalogId&&!evidenceCatalogId)issues.push({code:"CATALOGO_DA_EVIDENCIA_AUSENTE",field:"catalog_id"});
+  if(study?.catalogId&&evidenceCatalogId&&study.catalogId!==evidenceCatalogId)issues.push({code:"EVIDENCE_CATALOG_MISMATCH",field:"catalog_id"});
+  if(indicator?.catalogId&&evidenceCatalogId&&indicator.catalogId!==evidenceCatalogId)issues.push({code:"INDICATOR_CATALOG_MISMATCH",field:"catalog_id"});
   return {ok:issues.length===0,issues,evidenceRef,sourceRef,evidenceRecord,sourceRecord,evidenceRaw,sourceRaw};
  }
  function auditSourceEvidenceReconciliation(countryStudies,legacyEvidences,registry){
@@ -521,7 +528,7 @@
   const possibleDuplicateEvidences=[...registryIndex.evidenceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
   const eligibleCount=perIndicator.filter(item=>item.extractable).length;
   const blockedCount=perIndicator.length-eligibleCount;
-  const catalogFicheCount=perFiche.filter(item=>item.origin==="CATALOGO_90_FICHAS").length;
+  const catalogFicheCount=perFiche.filter(item=>item.origin==="CATALOGO_ATUAL").length;
   const operationalFicheCount=perFiche.length-catalogFicheCount;
   return {
    status:blockedCount||registryIndex.duplicateSourceKeys.size||registryIndex.duplicateEvidenceKeys.size||
@@ -622,7 +629,7 @@
     }:indicator);
     catalogFiches.push({
      fichaId:"CATALOGO:"+(firstText(event,["id"])||"EVENTO_SEM_ID")+":"+country,
-     origin:"CATALOGO_90_FICHAS",eventId:event.id||null,catalogId:event.id||null,
+     origin:"CATALOGO_ATUAL",eventId:event.id||null,catalogId:event.id||null,
      country,periodLabel:firstText(countryRecord,["periodLabel","period"]),indicatorData
     });
    }
