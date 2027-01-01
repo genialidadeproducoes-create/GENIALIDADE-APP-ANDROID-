@@ -281,7 +281,7 @@ test("SRC/EVD: metadados bibliográficos e documentais ausentes são reportados 
  assert.ok(issues.includes("BIBLIOGRAPHIC_URL_OR_DOI_MISSING"));
  assert.ok(issues.includes("DOCUMENT_TITLE_MISSING"));
  assert.ok(issues.includes("DOCUMENT_LOCATOR_MISSING"));
- assert.equal(audit.summary.registryMetadataIssueCount,6);
+ assert.equal(audit.summary.registryMetadataIssueCount,7);
  assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
 
