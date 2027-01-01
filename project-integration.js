@@ -37,10 +37,23 @@
    const indicator=list(study.indicatorData)[indicatorIndex];
    const component=String(indicator?.icehComponent||indicator?.componentId||"").trim();
    if(!expected.has(component))continue;
+   const fichaId=firstText(study,["fichaId","id","recordId"])||"FICHA_SEM_ID_"+(studyIndex+1);
+   const indicatorId=firstText(indicator,["indicatorId","code","id","name","label"])||"INDICADOR_SEM_ID_"+(indicatorIndex+1);
+   const legacyEvidenceId=firstText(indicator,["evidenceId"])||firstText(indicator?.evidenceRef,["recordId"]);
+   if(!legacyEvidenceId){
+    rejected.push({component,reason:"ID_EVIDENCIA_AUSENTE",fichaId,indicatorId,fields:["evidenceRef","evidenceId"]});
+    continue;
+   }
+   if(indicator?.evidenceId){
+    const legacyMatches=list(evidences).filter(record=>record?.id===indicator.evidenceId);
+    if(legacyMatches.length>1){
+     rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO",fichaId,indicatorId,fields:["evidenceId"]});
+     continue;
+    }
+   }
    const use=sourceEvidenceUse(indicator,study,registryIndex);
    if(!use.ok){
-    rejected.push({component,reason:"SRC_EVD_RECONCILIATION_BLOCKED",fichaId:firstText(study,["fichaId","id","recordId"])||"FICHA_SEM_ID_"+(studyIndex+1),
-     indicatorId:firstText(indicator,["indicatorId","code","id","name","label"])||"INDICADOR_SEM_ID_"+(indicatorIndex+1),
+    rejected.push({component,reason:"SRC_EVD_RECONCILIATION_BLOCKED",fichaId,indicatorId,
      fields:use.issues.map(issue=>issue.code)});
     continue;
    }
