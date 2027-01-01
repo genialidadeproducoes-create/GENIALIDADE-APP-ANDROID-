@@ -247,6 +247,9 @@ test("SRC/EVD: referência bibliográfica declarada no indicador deve coincidir 
  );
  assert.equal(audit.perIndicator[0].extractable,false);
  assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="INDICATOR_SOURCE_REFERENCE_MISMATCH"));
+ assert.deepEqual(audit.perIndicator[0].declaredSourceRef,otherRef);
+ assert.deepEqual(audit.perFiche[0].pendingIndicators[0].declaredSourceRef,otherRef);
+ assert.deepEqual(audit.perFiche[0].pendingIndicators[0].sourceRef,sourceRef);
 });
 
 test("SRC/EVD: candidatura manual sem referências reconciliadas não contorna o gate integrado",()=>{
