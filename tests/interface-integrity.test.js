@@ -480,3 +480,11 @@ test("o snapshot de cobertura não rotula todas as fichas como países", () => {
   assert.match(more[0], /106 fichas entidade geográfica–acontecimento/);
   assert.match(more[0], /não significa 106 entidades únicas/);
 });
+
+test("a consulta e a investigação usam rótulos inclusivos para países, territórios e entidades geográficas", () => {
+  assert.match(html, /Qual país, território ou entidade você quer consultar/);
+  assert.match(html, /País, território ou entidade geográfica/);
+  assert.match(appSource, /Entidades geográficas já consultadas/);
+  assert.match(appSource, /Selecione um país, território ou entidade geográfica envolvida/);
+  assert.match(appSource, /Período da entidade:/);
+});
