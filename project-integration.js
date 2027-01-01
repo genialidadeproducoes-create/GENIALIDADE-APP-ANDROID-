@@ -309,14 +309,23 @@
    .normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
   return "url:"+url+(title||publication?"|"+title+"|"+publication:"");
  }
- function evidenceFingerprint(record){
+ function evidenceDocumentFingerprint(record){
   const raw=record?.rawRecord||{};
   const sourceKey=typedReferenceKey(record?.references?.sourceRef);
-  const title=firstText(raw,["document_title","titulo_documento","title","titulo"]).normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
+  const title=firstText(raw,["document_title","titulo_documento","title","titulo"])
+   .normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("pt-BR");
+  const period=firstText(raw,["period","periodo","publication_year","ano_publicacao","date","data"])
+   .normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
+  if(!sourceKey||!title)return "";
+  return JSON.stringify([sourceKey,title,period]);
+ }
+ function evidenceFingerprint(record){
+  const documentKey=evidenceDocumentFingerprint(record);
+  const raw=record?.rawRecord||{};
   const locator=raw.locator??raw.localizador??raw.document_locator??"";
   const normalizedLocator=stableValue(locator);
-  if(!sourceKey||!title||!normalizedLocator||normalizedLocator==="null"||normalizedLocator==="{}"||normalizedLocator==="\"\"")return "";
-  return JSON.stringify([sourceKey,title,normalizedLocator]);
+  if(!documentKey||!normalizedLocator||normalizedLocator==="null"||normalizedLocator==="{}"||normalizedLocator==="\"\"")return "";
+  return JSON.stringify([documentKey,normalizedLocator]);
  }
  function indexSourceEvidenceRegistry(registry){
   const tables=isObject(registry?.tables)?registry.tables:{};
@@ -344,9 +353,10 @@
   };
   const sourceFingerprints=groupFingerprint(sources,sourceFingerprint);
   const evidenceFingerprints=groupFingerprint(evidences,evidenceFingerprint);
+  const evidenceDocumentFingerprints=groupFingerprint(evidences,evidenceDocumentFingerprint);
   const duplicateSourceFingerprintKeys=new Set([...sourceFingerprints].filter(([,rows])=>rows.length>1).map(([key])=>key));
   const duplicateEvidenceFingerprintKeys=new Set([...evidenceFingerprints].filter(([,rows])=>rows.length>1).map(([key])=>key));
-  return {sources,evidences,sourceByRef,evidenceByRef,sourceFingerprints,evidenceFingerprints,
+  return {sources,evidences,sourceByRef,evidenceByRef,sourceFingerprints,evidenceFingerprints,evidenceDocumentFingerprints,
    duplicateSourceFingerprintKeys,duplicateEvidenceFingerprintKeys,
    duplicateSourceKeys:new Set([...sourceByRef].filter(([,rows])=>rows.length>1).map(([key])=>key)),
    duplicateEvidenceKeys:new Set([...evidenceByRef].filter(([,rows])=>rows.length>1).map(([key])=>key))};
@@ -637,6 +647,12 @@
   const sharedLegacyEvidenceReferences=shared(legacyEvidenceUses),sharedLegacySourceUrls=shared(legacySourceUrlUses);
   const possibleDuplicateSources=[...registryIndex.sourceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
   const possibleDuplicateEvidences=[...registryIndex.evidenceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
+  const sameDocumentDifferentLocatorCandidates=[...registryIndex.evidenceDocumentFingerprints].filter(([,rows])=>{
+   if(rows.length<2)return false;
+   const locators=new Set(rows.map(row=>stableValue(row.rawRecord?.locator??row.rawRecord?.localizador??row.rawRecord?.document_locator??"")));
+   return locators.size>1;
+  }).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId,
+   locator:row.rawRecord?.locator??row.rawRecord?.localizador??row.rawRecord?.document_locator??null}))}));
   const eligibleCount=perIndicator.filter(item=>item.extractable).length;
   const blockedCount=perIndicator.length-eligibleCount;
   const catalogFicheCount=perFiche.filter(item=>item.origin==="CATALOGO_ATUAL").length;
@@ -655,13 +671,14 @@
     duplicateEvidenceIdentityCount:registryIndex.duplicateEvidenceKeys.size,
     possibleDuplicateSourceCount:possibleDuplicateSources.length,
     possibleDuplicateEvidenceCount:possibleDuplicateEvidences.length,
+    sameDocumentDifferentLocatorCandidateCount:sameDocumentDifferentLocatorCandidates.length,
     sharedEvidenceReferenceCount:sharedEvidenceReferences.length,
     sharedSourceReferenceCount:sharedSourceReferences.length,
     sharedLegacyEvidenceIdCount:sharedLegacyEvidenceReferences.length,
     sharedLegacySourceUrlCount:sharedLegacySourceUrls.length},
    perFiche,perIndicator,sharedEvidenceReferences,sharedSourceReferences,
    sharedLegacyEvidenceReferences,sharedLegacySourceUrls,
-   possibleDuplicateSources,possibleDuplicateEvidences,unclassifiedLegacyRecords,
+   possibleDuplicateSources,possibleDuplicateEvidences,sameDocumentDifferentLocatorCandidates,unclassifiedLegacyRecords,
    unclassifiedRegistryRecords,registryStructureIssues,registryMetadataIssues
   };
  }
