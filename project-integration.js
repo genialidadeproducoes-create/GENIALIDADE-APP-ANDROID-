@@ -346,11 +346,19 @@
    duplicateSourceKeys:new Set([...sourceByRef].filter(([,rows])=>rows.length>1).map(([key])=>key)),
    duplicateEvidenceKeys:new Set([...evidenceByRef].filter(([,rows])=>rows.length>1).map(([key])=>key))};
  }
+ function isValidReviewDate(value){
+  if(typeof value!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
+  const [year,month,day]=value.split("-").map(Number);
+  const date=new Date(Date.UTC(year,month-1,day));
+  return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;
+ }
  function reviewMetadataIssues(record,kind){
   const raw=record?.rawRecord||{},issues=[];
   if(raw.reconciliation_status!=="RECONCILED")issues.push({code:kind+"_NOT_RECONCILED",field:"reconciliation_status"});
   if(!firstText(raw,["reconciliation_reviewer"]))issues.push({code:kind+"_REVIEWER_MISSING",field:"reconciliation_reviewer"});
-  if(!firstText(raw,["reconciliation_date"]))issues.push({code:kind+"_REVIEW_DATE_MISSING",field:"reconciliation_date"});
+  const reviewDate=firstText(raw,["reconciliation_date"]);
+  if(!reviewDate)issues.push({code:kind+"_REVIEW_DATE_MISSING",field:"reconciliation_date"});
+  else if(!isValidReviewDate(reviewDate))issues.push({code:kind+"_REVIEW_DATE_INVALID",field:"reconciliation_date"});
   if(!firstText(raw,["reconciliation_reference"]))issues.push({code:kind+"_REVIEW_REFERENCE_MISSING",field:"reconciliation_reference"});
   if(!isObject(record?.provenance)||Object.keys(record.provenance).length===0)issues.push({code:kind+"_PROVENANCE_MISSING",field:"provenance"});
   return issues;
