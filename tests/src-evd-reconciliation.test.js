@@ -119,6 +119,27 @@ test("SRC/EVD: uma mesma evidência referenciada em fichas diferentes é listada
  assert.equal(audit.perFiche.length,2);
 });
 
+test("SRC/EVD: IDs de ficha repetidos na mesma população são reportados como colisão",()=>{
+ const rows=[study("FICHA-BR-2022"),study("FICHA-BR-2022")];
+ const audit=Project.auditSourceEvidenceReconciliation(rows,[],registry());
+ assert.equal(audit.summary.duplicateFicheIdentityCount,1);
+ assert.equal(audit.duplicateFicheIdentities.length,1);
+ assert.equal(audit.duplicateFicheIdentities[0].origin,"FICHA_OPERACIONAL");
+ assert.equal(audit.duplicateFicheIdentities[0].fichaId,"FICHA-BR-2022");
+ assert.equal(audit.duplicateFicheIdentities[0].occurrences.length,2);
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
+
+test("SRC/EVD: mesmo ID em populações distintas não é colisão de identidade",()=>{
+ const rows=[
+  {...study("FICHA-BR-2022"),origin:"FICHA_OPERACIONAL"},
+  {...study("FICHA-BR-2022"),origin:"CATALOGO_ATUAL"}
+ ];
+ const audit=Project.auditSourceEvidenceReconciliation(rows,[],registry());
+ assert.equal(audit.summary.duplicateFicheIdentityCount,0);
+ assert.deepEqual(audit.duplicateFicheIdentities,[]);
+});
+
 test("SRC/EVD: IDs compostos documentais duplicados bloqueiam a referência ambígua",()=>{
  const duplicate=evidenceRecord();
  const audit=Project.auditSourceEvidenceReconciliation(
