@@ -140,3 +140,32 @@ Os registros operacionais anteriores em **evidences[]** continuam identificados 
 A extração de R1–R5 e F1–F6 só aceita indicador cujo vínculo completo evidência → fonte bibliográfica esteja reconciliado e sem ambiguidades ou possíveis duplicidades exatas. Candidaturas manuais passam pelo mesmo gate. Registro legado, referência ausente, referência composta não resolvida, ID duplicado, classificação genérica, revisão ausente, proveniência ausente, localizador documental ausente ou fonte bibliográfica incompleta resultam em pendência e não entram nos componentes extraídos.
 
 Esse gate não altera fórmula, peso, normalização, score ou regra metodológica. Apenas impede que entradas documentais ainda não reconciliadas cheguem à etapa de avaliação ICEH.
+
+### 9.6 Escopo do relatório e referências legadas
+
+O relatório integrado inclui duas populações, sem as fundir:
+- fichas do catálogo histórico (CATALOGO_90_FICHAS), lidas de catalog[].countryData;
+- fichas operacionais registradas em countryStudies.
+
+A leitura do catálogo é somente diagnóstica. Ela não cria uma ficha operacional, não converte automaticamente source, url ou evidenceId em referências tipadas e não altera o catálogo. Indicadores históricos sem evidenceRef tipada são reportados como pendentes.
+
+Para ajudar a localizar relações que já existiam antes da estrutura tipada, o relatório também detecta evidenceId legado repetido e URL de fonte legada exatamente igual entre fichas. Essas ocorrências são apresentadas como referências compartilhadas não reconciliadas; não provam identidade documental, não substituem a chave composta e não autorizam fusão.
+
+### 9.7 Persistência e preservação
+
+O formato de backup local preserva srcEvdRegistry.tables.Fontes e srcEvdRegistry.tables.Evidencias. A validação do backup verifica somente o contêiner e a presença estrutural das duas tabelas. Os registros internos são mantidos sem coerção, preenchimento ou reclassificação automática, inclusive quando faltam identidade composta, proveniência, classificação, localizador ou dados de revisão.
+
+A auditoria separa:
+- registro ainda não revisado ou com tipo genérico;
+- problema estrutural (por exemplo, identidade composta, rawRecord ou proveniência ausentes);
+- referência compartilhada entre fichas;
+- identidade composta duplicada;
+- possível duplicidade bibliográfica ou documental por coincidência exata.
+
+Essa separação evita que uma lacuna de cadastro seja confundida com uma duplicidade confirmada. Todos os sinais permanecem visíveis para conferência humana.
+
+### 9.8 Estado atual e limite de conclusão
+
+A implementação, o gate, o relatório e os testes automatizados não significam que os registros reais já foram individualmente reconciliados. A conclusão material da curadoria depende de examinar a documentação original de cada registro, confirmar a natureza bibliográfica/documental, conferir fonte e localizador, preencher proveniência e registrar quem revisou, quando e com qual referência.
+
+Enquanto essa revisão não estiver documentada, o estado correto é pendente e o registro não alimenta a extração ICEH. Não se substitui a revisão por inferência de título, URL, autor, país, período ou proximidade entre linhas.
