@@ -281,6 +281,22 @@
   }
   return "";
  }
+ function fieldWithValue(record,fields){
+  const raw=isObject(record?.rawRecord)?record.rawRecord:{};
+  return fields.find(field=>{
+   const value=raw[field];
+   return typeof value==="string"?Boolean(value.trim()):value!==null&&value!==undefined;
+  })||"";
+ }
+ function hasFieldProvenance(record,field){
+  const fields=record?.provenance?.fields;
+  const entry=isObject(fields)?fields[field]:null;
+  return isObject(entry)&&Boolean(firstText(entry,["sheet"]))&&Boolean(firstText(entry,["cell"]));
+ }
+ function addFieldProvenanceIssue(issues,record,kind,fields){
+  const field=fieldWithValue(record,fields);
+  if(field&&!hasFieldProvenance(record,field))issues.push({code:kind+"_FIELD_PROVENANCE_MISSING",field});
+ }
  function sourceFingerprint(record){
   const raw=record?.rawRecord||{};
   const doi=validDoi(raw.doi||raw.DOI||raw.identificador_doi);
@@ -370,6 +386,10 @@
   if(!documentType||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(documentType))issues.push({code:"DOCUMENT_TYPE_UNCLASSIFIED",field:"document_type"});
   if(!locatorComplete)issues.push({code:"DOCUMENT_LOCATOR_MISSING",field:"locator"});
   const sourceRef=evidenceRecord.references?.sourceRef;
+  const evidenceSourceId=firstText(evidenceRaw,["fonte_id"]);
+  if(!evidenceSourceId)issues.push({code:"EVIDENCE_SOURCE_RAW_ID_MISSING",field:"fonte_id"});
+  else if(typedReference(sourceRef)&&evidenceSourceId!==sourceRef.recordId)
+   issues.push({code:"EVIDENCE_SOURCE_REFERENCE_MISMATCH",field:"fonte_id"});
   if(!typedReference(sourceRef))issues.push({code:"BIBLIOGRAPHIC_SOURCE_REF_MISSING",field:"references.sourceRef"});
   let sourceRecord=null,sourceRaw={};
   if(typedReference(sourceRef)){
@@ -415,6 +435,33 @@
   if(expectedCatalogId&&!evidenceCatalogId)issues.push({code:"CATALOGO_DA_EVIDENCIA_AUSENTE",field:"catalog_id"});
   if(study?.catalogId&&evidenceCatalogId&&study.catalogId!==evidenceCatalogId)issues.push({code:"EVIDENCE_CATALOG_MISMATCH",field:"catalog_id"});
   if(indicator?.catalogId&&evidenceCatalogId&&indicator.catalogId!==evidenceCatalogId)issues.push({code:"INDICATOR_CATALOG_MISMATCH",field:"catalog_id"});
+
+  // Proveniência precisa apontar para a célula de cada campo efetivamente usado.
+  for(const fields of [
+   ["evidencia_id"],
+   ["document_title","titulo_documento","title","titulo"],
+   ["document_type","tipo_documental","kind","tipo"],
+   ["locator","localizador","document_locator"],
+   ["fonte_id"]
+  ])addFieldProvenanceIssue(issues,evidenceRecord,"EVIDENCE",fields);
+  if(expectedEventId||evidenceEventId)addFieldProvenanceIssue(issues,evidenceRecord,"EVIDENCE",["evento_id","eventId"]);
+  if(expectedCatalogId||evidenceCatalogId)addFieldProvenanceIssue(issues,evidenceRecord,"EVIDENCE",["catalog_id","catalogId"]);
+  if(firstText(evidenceRaw,["event_scope_status","eventScopeStatus"]))
+   addFieldProvenanceIssue(issues,evidenceRecord,"EVIDENCE",["event_scope_status","eventScopeStatus"]);
+  if(firstText(evidenceRaw,["event_scope_reason","eventScopeReason"]))
+   addFieldProvenanceIssue(issues,evidenceRecord,"EVIDENCE",["event_scope_reason","eventScopeReason"]);
+
+  for(const fields of [
+   ["fonte_id"],
+   ["title","titulo","name","nome"],
+   ["institution","instituicao","author","autor","publisher","editor"],
+   ["publication_year","ano_publicacao","published_at","period","periodo","date","data"],
+   ["source_type","tipo_fonte","kind","tipo"]
+  ])addFieldProvenanceIssue(issues,sourceRecord,"SOURCE",fields);
+  const sourceLocationField=["url","source_url","link"].find(field=>normalizedUrl(sourceRaw[field]))||
+   ["doi","DOI","identificador_doi"].find(field=>validDoi(sourceRaw[field]));
+  if(sourceLocationField&&!hasFieldProvenance(sourceRecord,sourceLocationField))
+   issues.push({code:"SOURCE_FIELD_PROVENANCE_MISSING",field:sourceLocationField});
   return {ok:issues.length===0,issues,evidenceRef,sourceRef,evidenceRecord,sourceRecord,evidenceRaw,sourceRaw};
  }
  function auditSourceEvidenceReconciliation(countryStudies,legacyEvidences,registry){
@@ -491,6 +538,44 @@
     if(!typed)registryStructureIssues.push({table,index,recordId,code:"COMPOSITE_RECORD_IDENTITY_MISSING"});
     if(!isObject(record?.rawRecord))registryStructureIssues.push({table,index,recordId,code:"RAW_RECORD_MISSING"});
     if(!isObject(record?.provenance)||Object.keys(record.provenance).length===0)registryStructureIssues.push({table,index,recordId,code:"PROVENANCE_MISSING"});
+    if(!isObject(record?.provenance?.fields)||Object.keys(record.provenance.fields).length===0)
+     registryStructureIssues.push({table,index,recordId,code:"PROVENANCE_FIELDS_MISSING"});
+    const primaryKey=table==="Fontes"?"fonte_id":"evidencia_id";
+    const rawPrimaryKey=firstText(raw,[primaryKey]);
+    if(!rawPrimaryKey||recordId!==rawPrimaryKey)
+     registryStructureIssues.push({table,index,recordId,field:primaryKey,code:"PRIMARY_KEY_MISMATCH"});
+    const requiredProvenanceGroups=table==="Fontes"?[
+     ["fonte_id"],["title","titulo","name","nome"],
+     ["institution","instituicao","author","autor","publisher","editor"],
+     ["publication_year","ano_publicacao","published_at","period","periodo","date","data"],
+     ["source_type","tipo_fonte","kind","tipo"]
+    ]:[
+     ["evidencia_id"],["document_title","titulo_documento","title","titulo"],
+     ["document_type","tipo_documental","kind","tipo"],
+     ["locator","localizador","document_locator"],["fonte_id"],
+     ["evento_id","eventId"],["catalog_id","catalogId"],
+     ["event_scope_status","eventScopeStatus"],["event_scope_reason","eventScopeReason"]
+    ];
+    for(const fields of requiredProvenanceGroups){
+     const field=fieldWithValue(record,fields);
+     if(field&&!hasFieldProvenance(record,field))
+      registryStructureIssues.push({table,index,recordId,field,code:"FIELD_PROVENANCE_MISSING"});
+    }
+    if(table==="Evidencias"){
+     const rawSourceId=firstText(raw,["fonte_id"]);
+     const sourceRef=record?.references?.sourceRef;
+     if(!rawSourceId)registryStructureIssues.push({table,index,recordId,field:"fonte_id",code:"EVIDENCE_SOURCE_RAW_ID_MISSING"});
+     if(!typedReference(sourceRef))
+      registryStructureIssues.push({table,index,recordId,field:"references.sourceRef",code:"EVIDENCE_SOURCE_REFERENCE_MISSING"});
+     else{
+      if(rawSourceId&&sourceRef.recordId!==rawSourceId)
+       registryStructureIssues.push({table,index,recordId,field:"fonte_id",code:"EVIDENCE_SOURCE_REFERENCE_MISMATCH"});
+      const sourceMatches=registryIndex.sourceByRef.get(typedReferenceKey(sourceRef))||[];
+      if(sourceMatches.length!==1)
+       registryStructureIssues.push({table,index,recordId,field:"references.sourceRef",
+        code:sourceMatches.length?"EVIDENCE_SOURCE_REFERENCE_AMBIGUOUS":"EVIDENCE_SOURCE_REFERENCE_UNRESOLVED"});
+     }
+    }
     if(!reviewComplete){
      for(const [field,value] of [
       ["reconciliation_status",raw.reconciliation_status],
