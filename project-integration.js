@@ -709,6 +709,24 @@
   }).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId,
    period:firstText(row.rawRecord||{},["period","periodo","publication_year","ano_publicacao","date","data"])||null,
    locator:row.rawRecord?.locator??row.rawRecord?.localizador??row.rawRecord?.document_locator??null}))}));
+  // Mesmo recordId em pacotes diferentes não é colisão: sourceId integra a identidade.
+  // O inventário destaca a coincidência para conferência humana de importação.
+  const sameRecordIdAcrossPackages=(records)=>{
+   const groups=new Map();
+   for(const record of records){
+    const recordId=firstText(record,["recordId"]),sourceId=firstText(record,["sourceId"]);
+    if(!recordId||!sourceId)continue;
+    if(!groups.has(recordId))groups.set(recordId,new Map());
+    const packages=groups.get(recordId);
+    if(!packages.has(sourceId))packages.set(sourceId,[]);
+    packages.get(sourceId).push(record);
+   }
+   return [...groups].filter(([,packages])=>packages.size>1).map(([recordId,packages])=>({
+    recordId,sourcePackages:[...packages].map(([sourceId,rows])=>({sourceId,occurrenceCount:rows.length}))
+   }));
+  };
+  const sameSourceRecordIdAcrossPackages=sameRecordIdAcrossPackages(registryIndex.sources);
+  const sameEvidenceRecordIdAcrossPackages=sameRecordIdAcrossPackages(registryIndex.evidences);
   const eligibleCount=perIndicator.filter(item=>item.extractable).length;
   const blockedCount=perIndicator.length-eligibleCount;
   const catalogFicheCount=perFiche.filter(item=>item.origin==="CATALOGO_ATUAL").length;
@@ -736,9 +754,12 @@
     sharedLegacyEvidenceIdCount:sharedLegacyEvidenceReferences.length,
     sharedLegacySourceUrlCount:sharedLegacySourceUrls.length,
     unlinkedSourceRecordCount:unlinkedSourceRecords.length,
-    unlinkedEvidenceRecordCount:unlinkedEvidenceRecords.length},
+    unlinkedEvidenceRecordCount:unlinkedEvidenceRecords.length,
+    sameSourceRecordIdAcrossPackagesCount:sameSourceRecordIdAcrossPackages.length,
+    sameEvidenceRecordIdAcrossPackagesCount:sameEvidenceRecordIdAcrossPackages.length},
    perFiche,perIndicator,duplicateFicheIdentities,sharedEvidenceReferences,sharedSourceReferences,
    sharedLegacyEvidenceReferences,sharedLegacySourceUrls,unlinkedSourceRecords,unlinkedEvidenceRecords,
+   sameSourceRecordIdAcrossPackages,sameEvidenceRecordIdAcrossPackages,
    possibleDuplicateSources,possibleDuplicateEvidences,sameDocumentDifferentLocatorCandidates,sameTitleDifferentPeriodCandidates,unclassifiedLegacyRecords,
    unclassifiedRegistryRecords,registryStructureIssues,registryMetadataIssues
   };
