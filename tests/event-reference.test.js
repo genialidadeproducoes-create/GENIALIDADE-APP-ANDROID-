@@ -57,3 +57,22 @@ test("one unique local record keeps priority over duplicate catalog IDs",()=>{
   id:"crise-2008",title:"Revisão local única",origin:"Meus acontecimentos"
  });
 });
+
+test("findEvent rejeita IDs duplicados no catálogo em vez de escolher o primeiro",()=>{
+ const duplicated=[...catalog,{id:"crise-2008",title:"Registro conflitante"}];
+ assert.equal(findEvent("crise-2008",[],duplicated),null);
+});
+
+test("findEvent rejeita IDs duplicados nos registros locais em vez de escolher o primeiro",()=>{
+ const duplicated=[
+  {id:"evento-duplicado",title:"Registro A"},
+  {id:"evento-duplicado",title:"Registro B"}
+ ];
+ assert.equal(findEvent("evento-duplicado",duplicated,catalog),null);
+});
+
+test("findEvent mantém a prioridade local única mesmo quando o catálogo tem IDs duplicados",()=>{
+ const localOverride={id:"crise-2008",title:"Registro local único"};
+ const duplicated=[...catalog,{id:"crise-2008",title:"Registro do catálogo conflitante"}];
+ assert.equal(findEvent("crise-2008",[localOverride],duplicated),localOverride);
+});
