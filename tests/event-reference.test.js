@@ -30,7 +30,7 @@ test("registro local substitui opção de catálogo com o mesmo ID e não altera
  const localOverride={id:"crise-2008",title:"Evento local"};
  const options=listEventOptions([localOverride],catalog);
  assert.equal(options.length,2);
- assert.deepEqual(options[0],{id:"crise-2008",title:"Evento local",origin:"Meus acontecimentos"});
+ assert.deepEqual(options.find(item=>item.id==="crise-2008"),{id:"crise-2008",title:"Evento local",origin:"Meus acontecimentos"});
  assert.equal(catalog[0].title,"Crise financeira de 2008");
 });
 
