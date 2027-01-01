@@ -460,3 +460,16 @@ test("o filtro geográfico usa todo o cadastro de entidades derivado dos dados d
 test("a cobertura do Painel preserva todas as chaves de fichas nacionais, inclusive classificações pendentes", () => {
   assert.match(appSource, /\[\.\.\.\(event\.countries\|\|\[\]\)\.filter\(country=>window\.isCatalogCountryLabel\(country\)\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]/);
 });
+
+test("o dossiê separa entidades listadas de fichas nacionais e inclui chaves de countryData na seção geográfica", () => {
+  assert.match(appSource, /Países, territórios e entidades com registros no catálogo/);
+  assert.match(appSource, /bullets\(studyEntityNames\(x\)\)/);
+  assert.match(appSource, /ENTIDADES LISTADAS/);
+});
+
+test("o snapshot de cobertura não rotula todas as fichas como países", () => {
+  const more = html.match(/<section\b[^>]*id=["']mais["'][\s\S]*?<\/section>/);
+  assert.ok(more);
+  assert.match(more[0], /106 fichas entidade geográfica–acontecimento/);
+  assert.match(more[0], /não significa 106 entidades únicas/);
+});
