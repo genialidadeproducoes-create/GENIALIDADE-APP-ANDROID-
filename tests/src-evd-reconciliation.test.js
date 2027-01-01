@@ -47,7 +47,7 @@ function registry({sources,evidences}={}){
 }
 function study(id,indicatorOverrides={}){
  return {
-  id,country:"Brasil",periodLabel:"2022",
+  id,catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",
   indicatorData:[{
    indicatorId:"SERIE-F1",icehComponent:"F1",value:10,unit:"índice",period:"2022",
    evidenceRef:{...evidenceRef},method:"Método de cálculo documentado",
