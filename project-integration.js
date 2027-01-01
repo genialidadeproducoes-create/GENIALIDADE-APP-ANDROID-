@@ -677,6 +677,21 @@
   };
   inspectRegistryRows("Fontes","FONTE_BIBLIOGRAFICA",["source_type","tipo_fonte","kind","tipo"]);
   inspectRegistryRows("Evidencias","EVIDENCIA_DOCUMENTAL",["document_type","tipo_documental","kind","tipo"]);
+  // Inventário informativo: registros válidos do catálogo podem ainda não estar em uso.
+  // Ausência de uso não é, por si só, erro documental nem bloqueio de extração.
+  const referencedSourceKeys=new Set(registryIndex.evidences.map(record=>record?.references?.sourceRef)
+   .filter(typedReference).map(typedReferenceKey));
+  const referencedEvidenceKeys=new Set([...evidenceUses.keys()]);
+  const unlinkedSourceRecords=registryIndex.sources.filter(record=>{
+   const key=typedReferenceKey({sourceId:record?.sourceId,recordId:record?.recordId});
+   return key&&!referencedSourceKeys.has(key);
+  }).map(record=>({sourceId:record.sourceId,recordId:record.recordId,
+   status:"CATALOG_SOURCE_NOT_USED",reason:"Fonte bibliográfica cadastrada sem evidência documental vinculada; requer classificação de uso, não fusão automática."}));
+  const unlinkedEvidenceRecords=registryIndex.evidences.filter(record=>{
+   const key=typedReferenceKey({sourceId:record?.sourceId,recordId:record?.recordId});
+   return key&&!referencedEvidenceKeys.has(key);
+  }).map(record=>({sourceId:record.sourceId,recordId:record.recordId,
+   status:"DOCUMENT_EVIDENCE_NOT_USED",reason:"Evidência documental cadastrada sem vínculo com indicador nesta população auditada; pode ser válida e não bloqueia outros indicadores."}));
   const sharedEvidenceReferences=shared(evidenceUses),sharedSourceReferences=shared(sourceUses);
   const sharedLegacyEvidenceReferences=shared(legacyEvidenceUses),sharedLegacySourceUrls=shared(legacySourceUrlUses);
   const possibleDuplicateSources=[...registryIndex.sourceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
@@ -719,9 +734,11 @@
     sharedEvidenceReferenceCount:sharedEvidenceReferences.length,
     sharedSourceReferenceCount:sharedSourceReferences.length,
     sharedLegacyEvidenceIdCount:sharedLegacyEvidenceReferences.length,
-    sharedLegacySourceUrlCount:sharedLegacySourceUrls.length},
+    sharedLegacySourceUrlCount:sharedLegacySourceUrls.length,
+    unlinkedSourceRecordCount:unlinkedSourceRecords.length,
+    unlinkedEvidenceRecordCount:unlinkedEvidenceRecords.length},
    perFiche,perIndicator,duplicateFicheIdentities,sharedEvidenceReferences,sharedSourceReferences,
-   sharedLegacyEvidenceReferences,sharedLegacySourceUrls,
+   sharedLegacyEvidenceReferences,sharedLegacySourceUrls,unlinkedSourceRecords,unlinkedEvidenceRecords,
    possibleDuplicateSources,possibleDuplicateEvidences,sameDocumentDifferentLocatorCandidates,sameTitleDifferentPeriodCandidates,unclassifiedLegacyRecords,
    unclassifiedRegistryRecords,registryStructureIssues,registryMetadataIssues
   };
