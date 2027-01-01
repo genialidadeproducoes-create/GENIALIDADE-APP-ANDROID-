@@ -12,9 +12,10 @@
  function hasExplicitBaseline(indicator){
   return isObject(indicator)&&Object.prototype.hasOwnProperty.call(indicator,"baselineValue")&&indicator.baselineValue!==null&&indicator.baselineValue!==undefined&&indicator.baselineValue!=="";
  }
- function collectIcehComponents(countryStudies,evidences,specification,context){
+ function collectIcehComponents(countryStudies,evidences,specification,context,srcEvdRegistry,srcEvdIndex){
   const expected=new Set(list(specification?.components).map(item=>item.id));
-  let scopedStudies=list(countryStudies);
+  const entries=list(countryStudies).map((study,index)=>({study,index}));
+  let scopedStudies=entries;
   if(!isObject(context)||context.selected!==true){
    scopedStudies=[];
   }else{
@@ -23,40 +24,39 @@
    if(!context.eventId||!selectedCountry||!selectedPeriod){
     scopedStudies=[];
    }else{
-    scopedStudies=scopedStudies.filter(study=>{
+    scopedStudies=scopedStudies.filter(({study})=>{
      const hasEventId=isObject(study)&&Object.prototype.hasOwnProperty.call(study,"eventId");
      const sameEvent=hasEventId?study.eventId===context.eventId:(Boolean(context.catalogId)&&study?.catalogId===context.catalogId);
      return sameEvent&&norm(study?.country)===selectedCountry&&norm(study?.periodLabel||study?.period)===selectedPeriod;
     });
    }
   }
-  const evidenceGroups=new Map();
-  for(const evidence of list(evidences)){
-   if(!evidence||typeof evidence.id!=="string"||!evidence.id.trim())continue;
-   if(!evidenceGroups.has(evidence.id))evidenceGroups.set(evidence.id,[]);
-   evidenceGroups.get(evidence.id).push(evidence);
-  }
-  const evidenceById=new Map([...evidenceGroups].filter(([,items])=>items.length===1).map(([id,items])=>[id,items[0]]));
-  const ambiguousEvidenceIds=new Set([...evidenceGroups].filter(([,items])=>items.length>1).map(([id])=>id));
+  const registryIndex=srcEvdIndex||indexSourceEvidenceRegistry(srcEvdRegistry);
   const candidates=new Map(),rejected=[];
-  for(const study of scopedStudies)for(const indicator of list(study?.indicatorData)){
+  for(const {study, index:studyIndex} of scopedStudies)for(let indicatorIndex=0;indicatorIndex<list(study?.indicatorData).length;indicatorIndex++){
+   const indicator=list(study.indicatorData)[indicatorIndex];
    const component=String(indicator?.icehComponent||indicator?.componentId||"").trim();
    if(!expected.has(component))continue;
-   if(typeof indicator.evidenceId!=="string"||!indicator.evidenceId.trim()){
-    rejected.push({component,reason:"ID_EVIDENCIA_AUSENTE"});continue;
+   const use=sourceEvidenceUse(indicator,study,registryIndex);
+   if(!use.ok){
+    rejected.push({component,reason:"SRC_EVD_RECONCILIATION_BLOCKED",fichaId:firstText(study,["fichaId","id","recordId"])||"FICHA_SEM_ID_"+(studyIndex+1),
+     indicatorId:firstText(indicator,["indicatorId","code","id","name","label"])||"INDICADOR_SEM_ID_"+(indicatorIndex+1),
+     fields:use.issues.map(issue=>issue.code)});
+    continue;
    }
-   if(ambiguousEvidenceIds.has(indicator.evidenceId)){
-    rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO"});continue;
-   }
-   const evidence=evidenceById.get(indicator.evidenceId);
+   const evidence=use.evidenceRaw,sourceRecord=use.sourceRaw;
+   const evidenceId=use.evidenceRef.recordId;
+   const sourceUrl=normalizedUrl(sourceRecord.url||sourceRecord.source_url||sourceRecord.link)||
+    (validDoi(sourceRecord.doi||sourceRecord.DOI||sourceRecord.identificador_doi)?"https://doi.org/"+validDoi(sourceRecord.doi||sourceRecord.DOI||sourceRecord.identificador_doi):"");
    const entry={value:indicator.value,normalized:indicator.normalized===true,
-    validation:indicator.validation==="Validado"?"Validado":"Pendente",evidence:indicator.evidenceId||"",
-    evidenceId:indicator.evidenceId||"",
-    evidenceLocator:indicator.evidenceLocator||evidence?.locator||indicator.locator||"",
+    validation:indicator.validation==="Validado"?"Validado":"Pendente",evidence:evidenceId,evidenceId,
+    evidenceRef:use.evidenceRef,sourceRef:use.sourceRef,
+    evidenceLocator:indicator.evidenceLocator||evidence.locator||evidence.localizador||evidence.document_locator||"",
     normalizationReference:indicator.normalizationReference||"",unit:indicator.unit||"",
-    period:indicator.period||study.periodLabel||"",source:evidence?.author||evidence?.title||indicator.source||"",
-    sourceUrl:isHttpUrl(evidence?.url)?evidence.url:"",method:indicator.method||"",
-    classification:indicator.classification||"",limitations:indicator.limitations||evidence?.notes||"",
+    period:indicator.period||study.periodLabel||study.period||"",source:firstText(sourceRecord,["institution","instituicao","author","autor","publisher","editor","title","titulo"]),
+    sourceTitle:firstText(sourceRecord,["title","titulo","name","nome"]),
+    sourceUrl,method:indicator.method||"",classification:indicator.classification||"",
+    limitations:indicator.limitations||evidence.limitations||evidence.notes||"",
     ruleDefinition:indicator.ruleDefinition||"",universe:indicator.universe||"",
     indicatorId:indicator.indicatorId||"",vintage:indicator.vintage||"",frequency:indicator.frequency||"",
     direction:indicator.direction||"",transformation:indicator.transformation||"",
@@ -68,19 +68,17 @@
     reproductionReference:indicator.reproductionReference||"",testReference:indicator.testReference||"",
     responsibleApprover:indicator.responsibleApprover||"",approvalDate:indicator.approvalDate||"",
     approvalVersion:indicator.approvalVersion||"",approvalReference:indicator.approvalReference||""};
-   if(evidence?.url&&!entry.sourceUrl){
-    rejected.push({component,reason:"URL_DA_EVIDENCIA_INVALIDA"});continue;
-   }
-   if(!evidence||!entry.evidence||!entry.sourceUrl||!entry.method||!entry.limitations){
-    rejected.push({component,reason:"EVIDENCIA_VINCULADA_O_METADADOS_INCOMPLETOS"});continue;
+   if(!entry.sourceUrl||!entry.method||!entry.limitations){
+    rejected.push({component,reason:"METADADOS_DO_INDICADOR_INCOMPLETOS",fields:[!entry.sourceUrl?"sourceUrl":"",!entry.method?"method":"",!entry.limitations?"limitations":""].filter(Boolean)});
+    continue;
    }
    if(!candidates.has(component))candidates.set(component,[]);
    candidates.get(component).push(entry);
   }
   const components={};
-  for(const [id,entries] of candidates){
-   if(entries.length===1)components[id]=entries[0];
-   else rejected.push({component:id,reason:"MULTIPLAS_CANDIDATURAS_EXIGEM_REVISAO",candidateCount:entries.length});
+  for(const [id,componentEntries] of candidates){
+   if(componentEntries.length===1)components[id]=componentEntries[0];
+   else rejected.push({component:id,reason:"MULTIPLAS_CANDIDATURAS_EXIGEM_REVISAO",candidateCount:componentEntries.length});
   }
   return {components,matchedCount:Object.keys(components).length,
    missing:[...expected].filter(id=>!components[id]),rejected};
@@ -230,6 +228,227 @@
    pendingCount:issues.length,validUrlCount,issues
   };
  }
+
+ function typedReference(value){
+  return isObject(value)&&Object.keys(value).length===2&&
+   typeof value.sourceId==="string"&&value.sourceId.trim()&&
+   typeof value.recordId==="string"&&value.recordId.trim();
+ }
+ function typedReferenceKey(value){
+  return typedReference(value)?JSON.stringify([value.sourceId,value.recordId]):"";
+ }
+ function stableValue(value){
+  if(value===null||typeof value!=="object")return JSON.stringify(value);
+  if(Array.isArray(value))return "["+value.map(stableValue).join(",")+"]";
+  return "{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+stableValue(value[key])).join(",")+"}";
+ }
+ function validDoi(value){
+  if(typeof value!=="string")return "";
+  const doi=value.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,"").replace(/^doi:\s*/i,"").toLowerCase();
+  return /^10\.\d{4,9}\/\S+$/.test(doi)?doi:"";
+ }
+ function normalizedUrl(value){
+  if(!isHttpUrl(value))return "";
+  try{
+   const url=new URL(value);
+   url.hash="";
+   for(const key of [...url.searchParams.keys()])if(/^utm_/i.test(key)||["fbclid","gclid"].includes(key.toLowerCase()))url.searchParams.delete(key);
+   if(url.pathname.length>1)url.pathname=url.pathname.replace(/\/+$/,"");
+   return url.href;
+  }catch{return "";}
+ }
+ function firstText(record,fields){
+  for(const field of fields){
+   const value=record?.[field];
+   if(typeof value==="string"&&value.trim())return value.trim();
+   if(typeof value==="number"&&Number.isFinite(value))return String(value);
+  }
+  return "";
+ }
+ function sourceFingerprint(record){
+  const raw=record?.rawRecord||{};
+  const doi=validDoi(raw.doi||raw.DOI||raw.identificador_doi);
+  if(doi)return "doi:"+doi;
+  const url=normalizedUrl(raw.url||raw.source_url||raw.link);
+  return url?"url:"+url:"";
+ }
+ function evidenceFingerprint(record){
+  const raw=record?.rawRecord||{};
+  const sourceKey=typedReferenceKey(record?.references?.sourceRef);
+  const title=firstText(raw,["document_title","titulo_documento","title","titulo"]).normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
+  const locator=raw.locator??raw.localizador??raw.document_locator??"";
+  const normalizedLocator=stableValue(locator);
+  if(!sourceKey||!title||!normalizedLocator||normalizedLocator==="null"||normalizedLocator==="{}"||normalizedLocator==="\"\"")return "";
+  return JSON.stringify([sourceKey,title,normalizedLocator]);
+ }
+ function indexSourceEvidenceRegistry(registry){
+  const tables=isObject(registry?.tables)?registry.tables:{};
+  const sources=list(tables.Fontes),evidences=list(tables.Evidencias);
+  const group=(rows)=> {
+   const map=new Map();
+   rows.forEach(record=>{
+    const key=typedReferenceKey(record);
+    if(!key)return;
+    if(!map.has(key))map.set(key,[]);
+    map.get(key).push(record);
+   });
+   return map;
+  };
+  const sourceByRef=group(sources),evidenceByRef=group(evidences);
+  const groupFingerprint=(rows,fingerprint)=>{
+   const map=new Map();
+   rows.forEach(record=>{
+    const value=fingerprint(record);
+    if(!value)return;
+    if(!map.has(value))map.set(value,[]);
+    map.get(value).push(record);
+   });
+   return map;
+  };
+  const sourceFingerprints=groupFingerprint(sources,sourceFingerprint);
+  const evidenceFingerprints=groupFingerprint(evidences,evidenceFingerprint);
+  const duplicateSourceFingerprintKeys=new Set([...sourceFingerprints].filter(([,rows])=>rows.length>1).map(([key])=>key));
+  const duplicateEvidenceFingerprintKeys=new Set([...evidenceFingerprints].filter(([,rows])=>rows.length>1).map(([key])=>key));
+  return {sources,evidences,sourceByRef,evidenceByRef,sourceFingerprints,evidenceFingerprints,
+   duplicateSourceFingerprintKeys,duplicateEvidenceFingerprintKeys,
+   duplicateSourceKeys:new Set([...sourceByRef].filter(([,rows])=>rows.length>1).map(([key])=>key)),
+   duplicateEvidenceKeys:new Set([...evidenceByRef].filter(([,rows])=>rows.length>1).map(([key])=>key))};
+ }
+ function reviewMetadataIssues(record,kind){
+  const raw=record?.rawRecord||{},issues=[];
+  if(raw.reconciliation_status!=="RECONCILED")issues.push({code:kind+"_NOT_RECONCILED",field:"reconciliation_status"});
+  if(!firstText(raw,["reconciliation_reviewer"]))issues.push({code:kind+"_REVIEWER_MISSING",field:"reconciliation_reviewer"});
+  if(!firstText(raw,["reconciliation_date"]))issues.push({code:kind+"_REVIEW_DATE_MISSING",field:"reconciliation_date"});
+  if(!firstText(raw,["reconciliation_reference"]))issues.push({code:kind+"_REVIEW_REFERENCE_MISSING",field:"reconciliation_reference"});
+  if(!isObject(record?.provenance)||Object.keys(record.provenance).length===0)issues.push({code:kind+"_PROVENANCE_MISSING",field:"provenance"});
+  return issues;
+ }
+ function sourceEvidenceUse(indicator,study,registryIndex){
+  const issues=[];
+  const evidenceRef=indicator?.evidenceRef;
+  if(!typedReference(evidenceRef)){
+   issues.push({code:typeof indicator?.evidenceId==="string"&&indicator.evidenceId.trim()?"LEGACY_EVIDENCE_ID_ONLY":"EVIDENCE_REF_MISSING",field:"evidenceRef"});
+   return {ok:false,issues,evidenceRef:null,sourceRef:null,evidenceRecord:null,sourceRecord:null};
+  }
+  const evidenceKey=typedReferenceKey(evidenceRef);
+  if(registryIndex.duplicateEvidenceKeys.has(evidenceKey)){
+   issues.push({code:"DUPLICATE_EVIDENCE_REFERENCE",field:"evidenceRef"});
+   return {ok:false,issues,evidenceRef,sourceRef:null,evidenceRecord:null,sourceRecord:null};
+  }
+  const evidenceMatches=registryIndex.evidenceByRef.get(evidenceKey)||[];
+  if(evidenceMatches.length!==1){
+   issues.push({code:evidenceMatches.length?"AMBIGUOUS_EVIDENCE_REFERENCE":"EVIDENCE_REFERENCE_NOT_FOUND",field:"evidenceRef"});
+   return {ok:false,issues,evidenceRef,sourceRef:null,evidenceRecord:null,sourceRecord:null};
+  }
+  const evidenceRecord=evidenceMatches[0],evidenceRaw=evidenceRecord.rawRecord||{};
+  if(evidenceRecord.recordId!==evidenceRaw.evidencia_id)issues.push({code:"EVIDENCE_PRIMARY_KEY_MISMATCH",field:"evidencia_id"});
+  if(indicator?.evidenceId&&indicator.evidenceId!==evidenceRef.recordId)issues.push({code:"LEGACY_EVIDENCE_ID_MISMATCH",field:"evidenceId"});
+  issues.push(...reviewMetadataIssues(evidenceRecord,"EVIDENCE"));
+  const documentTitle=firstText(evidenceRaw,["document_title","titulo_documento","title","titulo"]);
+  const documentType=firstText(evidenceRaw,["document_type","tipo_documental","kind","tipo"]);
+  const locator=evidenceRaw.locator??evidenceRaw.localizador??evidenceRaw.document_locator;
+  const locatorFields=["page","page_number","table","tabela","row","linha","sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
+  const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
+   isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
+  if(!documentTitle)issues.push({code:"DOCUMENT_TITLE_MISSING",field:"document_title"});
+  if(!documentType||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(documentType))issues.push({code:"DOCUMENT_TYPE_UNCLASSIFIED",field:"document_type"});
+  if(!locatorComplete)issues.push({code:"DOCUMENT_LOCATOR_MISSING",field:"locator"});
+  const sourceRef=evidenceRecord.references?.sourceRef;
+  if(!typedReference(sourceRef))issues.push({code:"BIBLIOGRAPHIC_SOURCE_REF_MISSING",field:"references.sourceRef"});
+  let sourceRecord=null,sourceRaw={};
+  if(typedReference(sourceRef)){
+   const sourceKey=typedReferenceKey(sourceRef);
+   if(registryIndex.duplicateSourceKeys.has(sourceKey))issues.push({code:"DUPLICATE_SOURCE_REFERENCE",field:"sourceRef"});
+   const matches=registryIndex.sourceByRef.get(sourceKey)||[];
+   if(matches.length!==1)issues.push({code:matches.length?"AMBIGUOUS_SOURCE_REFERENCE":"SOURCE_REFERENCE_NOT_FOUND",field:"sourceRef"});
+   else sourceRecord=matches[0];
+  }
+  if(sourceRecord){
+   sourceRaw=sourceRecord.rawRecord||{};
+   if(sourceRecord.recordId!==sourceRaw.fonte_id)issues.push({code:"SOURCE_PRIMARY_KEY_MISMATCH",field:"fonte_id"});
+   issues.push(...reviewMetadataIssues(sourceRecord,"SOURCE"));
+   const title=firstText(sourceRaw,["title","titulo","name","nome"]);
+   const institution=firstText(sourceRaw,["institution","instituicao","author","autor","publisher","editor"]);
+   const period=firstText(sourceRaw,["publication_year","ano_publicacao","published_at","period","periodo","date","data"]);
+   const sourceType=firstText(sourceRaw,["source_type","tipo_fonte","kind","tipo"]);
+   const sourceUrl=sourceRaw.url||sourceRaw.source_url||sourceRaw.link;
+   const doi=validDoi(sourceRaw.doi||sourceRaw.DOI||sourceRaw.identificador_doi);
+   if(!title)issues.push({code:"BIBLIOGRAPHIC_TITLE_MISSING",field:"title"});
+   if(!institution)issues.push({code:"BIBLIOGRAPHIC_AUTHOR_OR_INSTITUTION_MISSING",field:"institution"});
+   if(!period)issues.push({code:"BIBLIOGRAPHIC_PUBLICATION_PERIOD_MISSING",field:"publication_year"});
+   if(!sourceType||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(sourceType))issues.push({code:"BIBLIOGRAPHIC_SOURCE_TYPE_UNCLASSIFIED",field:"source_type"});
+   if(!normalizedUrl(sourceUrl)&&!doi)issues.push({code:"BIBLIOGRAPHIC_URL_OR_DOI_MISSING",field:"url"});
+   if(doi||normalizedUrl(sourceUrl)){
+    const fingerprint=sourceFingerprint(sourceRecord);
+    if(fingerprint&&registryIndex.duplicateSourceFingerprintKeys.has(fingerprint))issues.push({code:"POSSIBLE_DUPLICATE_BIBLIOGRAPHIC_SOURCE",field:"url/doi"});
+   }
+  }
+  if(registryIndex.duplicateEvidenceFingerprintKeys.has(evidenceFingerprint(evidenceRecord)))issues.push({code:"POSSIBLE_DUPLICATE_DOCUMENTARY_EVIDENCE",field:"document_title/locator"});
+  if(typedReference(indicator?.sourceRef)&&typedReference(sourceRef)&&typedReferenceKey(indicator.sourceRef)!==typedReferenceKey(sourceRef)){
+   issues.push({code:"INDICATOR_SOURCE_REFERENCE_MISMATCH",field:"sourceRef"});
+  }
+  const indicatorPeriod=firstText(indicator,["period","periodLabel"])||firstText(study,["periodLabel","period"]);
+  if(!indicatorPeriod)issues.push({code:"INDICATOR_PERIOD_MISSING",field:"period"});
+  if(study?.eventId&&evidenceRaw.evento_id&&study.eventId!==evidenceRaw.evento_id)issues.push({code:"EVIDENCE_EVENT_MISMATCH",field:"evento_id"});
+  if(study?.catalogId&&evidenceRaw.catalog_id&&study.catalogId!==evidenceRaw.catalog_id)issues.push({code:"EVIDENCE_CATALOG_MISMATCH",field:"catalog_id"});
+  if(indicator?.eventId&&evidenceRaw.evento_id&&indicator.eventId!==evidenceRaw.evento_id)issues.push({code:"INDICATOR_EVENT_MISMATCH",field:"evento_id"});
+  return {ok:issues.length===0,issues,evidenceRef,sourceRef,evidenceRecord,sourceRecord,evidenceRaw,sourceRaw};
+ }
+ function auditSourceEvidenceReconciliation(countryStudies,legacyEvidences,registry){
+  const registryIndex=indexSourceEvidenceRegistry(registry);
+  const perFiche=[],perIndicator=[],evidenceUses=new Map(),sourceUses=new Map(),unclassifiedLegacyRecords=[];
+  const track=(map,key,use)=>{
+   if(!key)return;
+   if(!map.has(key))map.set(key,[]);
+   map.get(key).push(use);
+  };
+  for(let studyIndex=0;studyIndex<list(countryStudies).length;studyIndex++){
+   const study=list(countryStudies)[studyIndex];
+   const fichaId=firstText(study,["fichaId","id","recordId"])||"FICHA_SEM_ID_"+(studyIndex+1);
+   const fiche={studyIndex,fichaId,country:firstText(study,["country","pais"]),period:firstText(study,["periodLabel","period"]),indicatorCount:0,blockedIndicatorCount:0,issueCount:0,status:"SEM_INDICADORES",indicators:[]};
+   for(let indicatorIndex=0;indicatorIndex<list(study?.indicatorData).length;indicatorIndex++){
+    const indicator=list(study.indicatorData)[indicatorIndex];
+    const indicatorId=firstText(indicator,["indicatorId","code","id","name","label","componentId","icehComponent"])||"INDICADOR_SEM_ID_"+(indicatorIndex+1);
+    const use=sourceEvidenceUse(indicator,study,registryIndex);
+    const item={studyIndex,indicatorIndex,fichaId,indicatorId,component:firstText(indicator,["icehComponent","componentId"]),country:fiche.country,period:firstText(indicator,["period"])||fiche.period,
+     evidenceRef:use.evidenceRef,sourceRef:use.sourceRef,extractable:use.ok,status:use.ok?"RECONCILIADO":"PENDENTE",issues:use.issues};
+    if(use.evidenceRef)track(evidenceUses,typedReferenceKey(use.evidenceRef),{fichaId,indicatorId,country:item.country,period:item.period,component:item.component});
+    if(use.sourceRef)track(sourceUses,typedReferenceKey(use.sourceRef),{fichaId,indicatorId,country:item.country,period:item.period,component:item.component});
+    fiche.indicatorCount++;
+    if(!use.ok){fiche.blockedIndicatorCount++;fiche.issueCount+=use.issues.length;}
+    fiche.indicators.push(item);
+    perIndicator.push(item);
+   }
+   fiche.status=fiche.indicatorCount===0?"SEM_INDICADORES":fiche.blockedIndicatorCount?"PENDENTE_RECONCILIACAO_SRC_EVD":"RECONCILIADA";
+   perFiche.push(fiche);
+  }
+  const shared=(map)=>[...map].filter(([,uses])=>new Set(uses.map(use=>use.fichaId)).size>1).map(([reference,uses])=>({
+   reference,recordId:(()=>{try{return JSON.parse(reference)[1];}catch{return "";}})(),
+   useCount:uses.length,fichaCount:new Set(uses.map(use=>use.fichaId)).size,uses
+  }));
+  for(let index=0;index<list(legacyEvidences).length;index++){
+   const record=list(legacyEvidences)[index];
+   unclassifiedLegacyRecords.push({index,evidenceId:firstText(record,["id"]),title:firstText(record,["title"]),status:"LEGACY_UNCLASSIFIED",
+    reason:"Registro operacional legado; não há separação comprovada entre fonte bibliográfica e evidência documental."});
+  }
+  const sharedEvidenceReferences=shared(evidenceUses),sharedSourceReferences=shared(sourceUses);
+  const possibleDuplicateSources=[...registryIndex.sourceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
+  const possibleDuplicateEvidences=[...registryIndex.evidenceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
+  const eligibleCount=perIndicator.filter(item=>item.extractable).length;
+  const blockedCount=perIndicator.length-eligibleCount;
+  return {
+   status:blockedCount||possibleDuplicateSources.length||possibleDuplicateEvidences.length?"PENDENTE_RECONCILIACAO_SRC_EVD":"SRC_EVD_RECONCILIADO",
+   summary:{fichaCount:perFiche.length,indicatorCount:perIndicator.length,eligibleIndicatorCount:eligibleCount,blockedIndicatorCount:blockedCount,
+    legacyUnclassifiedCount:unclassifiedLegacyRecords.length,sourceRecordCount:registryIndex.sources.length,
+    documentaryEvidenceCount:registryIndex.evidences.length,duplicateSourceIdentityCount:registryIndex.duplicateSourceKeys.size,
+    duplicateEvidenceIdentityCount:registryIndex.duplicateEvidenceKeys.size,possibleDuplicateSourceCount:possibleDuplicateSources.length,
+    possibleDuplicateEvidenceCount:possibleDuplicateEvidences.length,sharedEvidenceReferenceCount:sharedEvidenceReferences.length,
+    sharedSourceReferenceCount:sharedSourceReferences.length},
+   perFiche,perIndicator,sharedEvidenceReferences,sharedSourceReferences,
+   possibleDuplicateSources,possibleDuplicateEvidences,unclassifiedLegacyRecords
+  };
+ }
+
  function build(input,services){
   const data=isObject(input)?input:{};
   const deps=isObject(services)?services:{};
