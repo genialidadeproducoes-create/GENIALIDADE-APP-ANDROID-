@@ -122,7 +122,7 @@ test("Mais apresenta snapshot da cobertura sem confundir fichas com países nem 
   assert.match(more[0], /snapshot de 31\/12\/2026/);
   assert.match(more[0], /21 acontecimentos e 106 fichas entidade geográfica–acontecimento/);
   assert.match(more[0], /não significa 106 entidades únicas/);
-  assert.match(more[0], /não significa 106 países únicos/);
+  assert.match(more[0], /não significa 106 entidades únicas/);
   assert.match(more[0], /92 \/ 106/);
   assert.match(more[0], /14 \/ 106/);
   assert.match(more[0], /455 ainda pendentes de avaliação/);
