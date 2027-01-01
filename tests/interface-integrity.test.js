@@ -452,3 +452,11 @@ test("o filtro geográfico do catálogo inclui entidades presentes apenas em cou
 test("o painel calcula cobertura por entidades presentes nas fichas nacionais, sem depender só de countries", () => {
   assert.match(appSource, /catalogCountries=catalog\.flatMap\(event=>\[\.\.\.new Set\(\[\.\.\.\(event\.countries\|\|\[\]\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]\)\]/);
 });
+
+test("o filtro geográfico usa todo o cadastro de entidades derivado dos dados do catálogo", () => {
+  assert.match(appSource, /allCountries=\[\.\.\.new Set\(WORLD_ENTITY_REGISTRY\.map\(entity=>entity\.name\)\)\]/);
+});
+
+test("a cobertura do Painel preserva todas as chaves de fichas nacionais, inclusive classificações pendentes", () => {
+  assert.match(appSource, /\[\.\.\.\(event\.countries\|\|\[\]\)\.filter\(country=>window\.isCatalogCountryLabel\(country\)\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]/);
+});
