@@ -471,14 +471,19 @@
     const typed=typedReference({sourceId:record?.sourceId,recordId:record?.recordId});
     const type=firstText(raw,typeFields);
     const generic=!type||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(type);
+    const reviewComplete=raw.reconciliation_status==="RECONCILED"&&
+     Boolean(firstText(raw,["reconciliation_reviewer"]))&&
+     Boolean(firstText(raw,["reconciliation_date"]))&&
+     Boolean(firstText(raw,["reconciliation_reference"]));
     if(!typed)registryStructureIssues.push({table,index,recordId,code:"COMPOSITE_RECORD_IDENTITY_MISSING"});
     if(!isObject(record?.rawRecord))registryStructureIssues.push({table,index,recordId,code:"RAW_RECORD_MISSING"});
     if(!isObject(record?.provenance)||Object.keys(record.provenance).length===0)registryStructureIssues.push({table,index,recordId,code:"PROVENANCE_MISSING"});
-    if(record?.rawRecord?.reconciliation_status!=="RECONCILED"||generic){
+    if(!reviewComplete||generic){
+     const reason=raw.reconciliation_status!=="RECONCILED"?"Revisão SRC/EVD não concluída":
+      generic?"Tipo bibliográfico/documental ausente ou genérico":"Metadados de revisão incompletos";
      unclassifiedRegistryRecords.push({table,kind,index,sourceId:firstText(record,["sourceId"]),
       recordId,status:firstText(raw,["reconciliation_status"])||"UNCLASSIFIED",
-      type:type||"SEM_TIPO_DOCUMENTAL",
-      reason:record?.rawRecord?.reconciliation_status!=="RECONCILED"?"Revisão SRC/EVD não concluída":"Tipo bibliográfico/documental ausente ou genérico"});
+      type:type||"SEM_TIPO_DOCUMENTAL",reason});
     }
    });
   };
@@ -493,7 +498,8 @@
   const catalogFicheCount=perFiche.filter(item=>item.origin==="CATALOGO_90_FICHAS").length;
   const operationalFicheCount=perFiche.length-catalogFicheCount;
   return {
-   status:blockedCount||possibleDuplicateSources.length||possibleDuplicateEvidences.length||
+   status:blockedCount||registryIndex.duplicateSourceKeys.size||registryIndex.duplicateEvidenceKeys.size||
+    possibleDuplicateSources.length||possibleDuplicateEvidences.length||
     unclassifiedLegacyRecords.length||unclassifiedRegistryRecords.length||registryStructureIssues.length
     ?"PENDENTE_RECONCILIACAO_SRC_EVD":"SRC_EVD_RECONCILIADO",
    summary:{fichaCount:perFiche.length,catalogFicheCount,operationalFicheCount,
