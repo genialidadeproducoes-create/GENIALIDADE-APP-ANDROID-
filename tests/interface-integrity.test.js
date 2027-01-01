@@ -504,3 +504,9 @@ test("o resultado principal e a ficha de investigação mantêm terminologia esp
   assert.match(appSource, /Duração, contração e recuperação específicas da entidade exigem séries próprias/);
   assert.match(appSource, /INVESTIGAÇÕES POR ENTIDADE GEOGRÁFICA/);
 });
+
+test("a ficha detalhada trata valor e unidade ausentes sem exibir null, undefined ou zero presumido", () => {
+  assert.match(appSource, /i\.value===null\|\|i\.value===undefined\|\|i\.value===""\?"não informado"/);
+  assert.match(appSource, /\(i\.unit\?" "\+esc\(i\.unit\):""\)/);
+  assert.match(appSource, /Valor original registrado:/);
+});
