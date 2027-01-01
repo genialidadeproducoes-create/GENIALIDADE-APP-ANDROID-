@@ -451,8 +451,12 @@
    }
   }
   if(registryIndex.duplicateEvidenceFingerprintKeys.has(evidenceFingerprint(evidenceRecord)))issues.push({code:"POSSIBLE_DUPLICATE_DOCUMENTARY_EVIDENCE",field:"document_title/locator"});
-  if(typedReference(indicator?.sourceRef)&&typedReference(sourceRef)&&typedReferenceKey(indicator.sourceRef)!==typedReferenceKey(sourceRef)){
-   issues.push({code:"INDICATOR_SOURCE_REFERENCE_MISMATCH",field:"sourceRef"});
+  if(indicator?.sourceRef!==undefined&&indicator.sourceRef!==null){
+   if(!typedReference(indicator.sourceRef)){
+    issues.push({code:"INDICATOR_SOURCE_REFERENCE_INVALID",field:"sourceRef"});
+   }else if(typedReference(sourceRef)&&typedReferenceKey(indicator.sourceRef)!==typedReferenceKey(sourceRef)){
+    issues.push({code:"INDICATOR_SOURCE_REFERENCE_MISMATCH",field:"sourceRef"});
+   }
   }
   const indicatorPeriod=firstText(indicator,["period","periodLabel"])||firstText(study,["periodLabel","period"]);
   if(!indicatorPeriod)issues.push({code:"INDICATOR_PERIOD_MISSING",field:"period"});
