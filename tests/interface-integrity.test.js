@@ -413,3 +413,9 @@ test("o Painel apresenta os HEADs e as execuções de CI atuais das PRs 83 e 84"
   assert.match(status[0], /Nenhum merge ou deploy de produção foi realizado/);
   assert.doesNotMatch(status[0], /ab27c7b|#1321|#1322/);
 });
+
+test("o workflow de integridade cobre a branch desta melhoria e sua base de integração", () => {
+  const workflow = fs.readFileSync(path.join(root, ".github", "workflows", "test-integrity.yml"), "utf8");
+  assert.match(workflow, /push:[\s\S]*?branches:\s*\[[^\]]*feat\/iceh-results-tabs-a11y-and-status-2026-12-31/);
+  assert.match(workflow, /pull_request:[\s\S]*?branches:\s*\[[^\]]*test\/integrated-project-end-to-end-contract-2026-12-31/);
+});
