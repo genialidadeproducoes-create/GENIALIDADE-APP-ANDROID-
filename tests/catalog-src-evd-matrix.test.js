@@ -79,3 +79,22 @@ test("fichas sem indicador permanecem pendentes de série e bloqueadas",()=>{
   assert.equal(row[index.extraction_gate],"BLOCKED_NO_INDICATOR_SERIES");
  }
 });
+
+test("baseline histórico de 90 pares permanece separado das 106 fichas do catálogo atual",()=>{
+ const baselinePath=path.join(__dirname,"fixtures/catalog-ficha-baseline-90.json");
+ const baseline=JSON.parse(fs.readFileSync(baselinePath,"utf8"));
+ const {rows,index}=loadMatrix();
+ const currentKeys=new Set(rows.map(row=>row[index.ficha_key]));
+ const currentWithIndicators=new Set(rows.filter(row=>row[index.row_type]==="INDICADOR").map(row=>row[index.ficha_key]));
+ const currentWithoutSeries=new Set(rows.filter(row=>row[index.row_type]==="FICHA_SEM_INDICADOR").map(row=>row[index.ficha_key]));
+ const baselineKeys=baseline.pairs.map(pair=>pair.event_id+"|"+pair.entity_name);
+ assert.equal(baseline.ficha_count,90);
+ assert.equal(baselineKeys.length,90);
+ assert.equal(new Set(baselineKeys).size,90);
+ assert.equal(currentKeys.size,106);
+ assert.equal(currentWithIndicators.size,92);
+ assert.equal(currentWithoutSeries.size,14);
+ assert.ok([...currentKeys].every(key=>key.startsWith("CATALOGO_ATUAL|")));
+ assert.equal([...currentKeys].some(key=>baselineKeys.includes(key)),false,
+  "chaves CATALOGO_ATUAL não devem ser comparadas como se fossem IDs do baseline histórico");
+});
