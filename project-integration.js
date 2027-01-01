@@ -258,6 +258,33 @@
   if(Array.isArray(value))return "["+value.map(stableValue).join(",")+"]";
   return "{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+stableValue(value[key])).join(",")+"}";
  }
+function normalizedLocatorValue(value){
+  if(typeof value==="string")return value.normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase("pt-BR");
+  if(Array.isArray(value))return value.map(normalizedLocatorValue);
+  if(isObject(value)){
+   const normalized={};
+   for(const key of Object.keys(value).sort()){
+    const item=value[key];
+    if(item===null||item===undefined||(typeof item==="string"&&!item.trim()))continue;
+    normalized[key]=normalizedLocatorValue(item);
+   }
+   return normalized;
+  }
+  return value;
+ }
+function locatorComponentConflicts(locator){
+  if(!isObject(locator)||Array.isArray(locator))return [];
+  const groups=[
+   ["page","page_number"],["table","tabela"],["row","linha"],
+   ["sheet","folha"],["section","secao"],["paragraph","paragrafo"],
+   ["figure","figura"]
+  ];
+  return groups.filter(fields=>{
+   const values=fields.filter(field=>locator[field]!==null&&locator[field]!==undefined&&locator[field]!=="")
+    .map(field=>stableValue(normalizedLocatorValue(locator[field])));
+   return new Set(values).size>1;
+  });
+ }
  function validDoi(value){
   if(typeof value!=="string")return "";
   const doi=value.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,"").replace(/^doi:\s*/i,"").toLowerCase();
@@ -419,12 +446,14 @@
   const locator=evidenceRaw.locator??evidenceRaw.localizador??evidenceRaw.document_locator;
   const locatorAliases=["locator","localizador","document_locator"]
    .filter(field=>evidenceRaw[field]!==null&&evidenceRaw[field]!==undefined&&evidenceRaw[field]!=="")
-   .map(field=>({field,value:stableValue(typeof evidenceRaw[field]==="string"
-    ?evidenceRaw[field].normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase("pt-BR")
-    :evidenceRaw[field])}));
+   .map(field=>({field,value:stableValue(normalizedLocatorValue(evidenceRaw[field]))}));
   if(new Set(locatorAliases.map(item=>item.value)).size>1)
    issues.push({code:"DOCUMENT_LOCATOR_ALIAS_CONFLICT",field:"locator",
     aliases:locatorAliases.map(item=>item.field)});
+  const componentConflicts=locatorComponentConflicts(locator);
+  if(componentConflicts.length)
+   issues.push({code:"DOCUMENT_LOCATOR_COMPONENT_CONFLICT",field:"locator",
+    components:componentConflicts});
   const locatorFields=["page","page_number","table","tabela","row","linha","sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
   const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
    isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
