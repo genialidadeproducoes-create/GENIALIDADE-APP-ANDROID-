@@ -513,7 +513,13 @@
      const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
       isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
      if(!locatorComplete)addRegistryMetadataIssue(table,index,recordId,"locator","DOCUMENT_LOCATOR_MISSING");
-     if(!firstText(raw,["evento_id","eventId"]))addRegistryMetadataIssue(table,index,recordId,"evento_id","EVENT_REFERENCE_UNCLASSIFIED");
+     const eventId=firstText(raw,["evento_id","eventId"]);
+     const eventScopeStatus=firstText(raw,["event_scope_status","eventScopeStatus"]).toUpperCase();
+     const eventScopeReason=firstText(raw,["event_scope_reason","eventScopeReason"]);
+     const reviewedNonEventScopes=new Set(["GENERAL_METHODOLOGY","REGIONAL_CONTEXT","MULTI_EVENT_CONTEXT"]);
+     const explicitNonEventScope=!eventId&&reviewedNonEventScopes.has(eventScopeStatus)&&Boolean(eventScopeReason)&&reviewComplete;
+     if(!eventId&&!explicitNonEventScope)addRegistryMetadataIssue(table,index,recordId,"evento_id","EVENT_REFERENCE_UNCLASSIFIED");
+     if(eventId&&reviewedNonEventScopes.has(eventScopeStatus))addRegistryMetadataIssue(table,index,recordId,"event_scope_status","EVENT_SCOPE_CONFLICT");
     }
     if(!reviewComplete||generic){
      const reason=raw.reconciliation_status!=="RECONCILED"?"Revisão SRC/EVD não concluída":
