@@ -402,7 +402,7 @@ test("os resultados da consulta são anunciados e distinguem classificação dec
 test("o Painel apresenta os HEADs e as execuções de CI atuais das PRs 83 e 84", () => {
   const status = html.match(/<p class="notice" id="repositoryVerificationStatus">[\s\S]*?<\/p>/);
   assert.ok(status, "o status verificado do repositório deve existir");
-  assert.match(status[0], /consulta de 31\/12\/2026/);
+  assert.match(status[0], /consulta de 01\/01\/2027/);
   assert.match(status[0], /86e4338/);
   assert.match(status[0], /#1456/);
   assert.match(status[0], /#1457/);
