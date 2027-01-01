@@ -81,7 +81,7 @@ test("SRC/EVD: registros legados mistos permanecem sem classificação e bloquei
 
 test("SRC/EVD: fonte bibliográfica e evidência documental reconciliadas liberam somente o indicador vinculado",()=>{
  const audit=Project.auditSourceEvidenceReconciliation([study("FICHA-BR-2022")],[],registry());
- assert.equal(audit.status,"SRC_EVD_RECONCILIADO",JSON.stringify({summary:audit.summary,perIndicator:audit.perIndicator,duplicates:audit.possibleDuplicateSources}));
+ assert.equal(audit.status,"SRC_EVD_RECONCILIADO");
  assert.equal(audit.summary.eligibleIndicatorCount,1);
  assert.equal(audit.summary.blockedIndicatorCount,0);
  assert.equal(audit.perFiche[0].status,"RECONCILIADA");
