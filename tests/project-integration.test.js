@@ -26,20 +26,36 @@ function testSrcEvdRegistry(evidences){
      reconciliation_status:"RECONCILED",reconciliation_reviewer:"Revisor sintético de teste",
      reconciliation_date:"2026-12-31",reconciliation_reference:"TEST-SRC-EVD"
     },
-    provenance:{fixture:"somente teste automatizado"}
+    provenance:{fields:{
+     fonte_id:{sheet:"Fontes",cell:"A"+(sourceRows.length+1)},
+     title:{sheet:"Fontes",cell:"B"+(sourceRows.length+1)},
+     institution:{sheet:"Fontes",cell:"C"+(sourceRows.length+1)},
+     publication_year:{sheet:"Fontes",cell:"D"+(sourceRows.length+1)},
+     source_type:{sheet:"Fontes",cell:"E"+(sourceRows.length+1)},
+     url:{sheet:"Fontes",cell:"F"+(sourceRows.length+1)}
+    }}
    });
   }
   evidenceRows.push({
    sourceId,recordId:evidenceRef.recordId,
    rawRecord:{
-    evidencia_id:evidenceRef.recordId,document_title:item.title||("Documento "+id),
+    evidencia_id:evidenceRef.recordId,fonte_id:sourceRef.recordId,
+    document_title:item.title||("Documento "+id),
     document_type:"Tabela estatística",locator:{record:id},period:item.period||"2022",
     evento_id:item.eventId||"event-1",catalog_id:item.catalogId||"catalog-1",
     notes:item.notes||"Limitação de teste",
     reconciliation_status:"RECONCILED",reconciliation_reviewer:"Revisor sintético de teste",
     reconciliation_date:"2026-12-31",reconciliation_reference:"TEST-SRC-EVD"
    },
-   provenance:{fixture:"somente teste automatizado"},references:{sourceRef}
+   provenance:{fields:{
+    evidencia_id:{sheet:"Evidencias",cell:"A"+(evidenceRows.length+1)},
+    fonte_id:{sheet:"Evidencias",cell:"B"+(evidenceRows.length+1)},
+    document_title:{sheet:"Evidencias",cell:"C"+(evidenceRows.length+1)},
+    document_type:{sheet:"Evidencias",cell:"D"+(evidenceRows.length+1)},
+    locator:{sheet:"Evidencias",cell:"E"+(evidenceRows.length+1)},
+    evento_id:{sheet:"Evidencias",cell:"F"+(evidenceRows.length+1)},
+    catalog_id:{sheet:"Evidencias",cell:"G"+(evidenceRows.length+1)}
+   }},references:{sourceRef}
   });
  }
  return {tables:{Fontes:sourceRows,Evidencias:evidenceRows}};
