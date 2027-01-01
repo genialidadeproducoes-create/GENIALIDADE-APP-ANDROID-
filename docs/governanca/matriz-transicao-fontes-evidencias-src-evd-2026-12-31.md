@@ -144,12 +144,14 @@ Esse gate não altera fórmula, peso, normalização, score ou regra metodológi
 ### 9.6 Escopo do relatório e referências legadas
 
 O relatório integrado inclui duas populações, sem as fundir:
-- fichas do catálogo histórico (CATALOGO_90_FICHAS), lidas de catalog[].countryData;
-- fichas operacionais registradas em countryStudies.
+- todas as fichas atualmente presentes em `catalog[].countryData`, identificadas no relatório como `CATALOGO_ATUAL`;
+- fichas operacionais registradas em `countryStudies`.
 
-A leitura do catálogo é somente diagnóstica. Ela não cria uma ficha operacional, não converte automaticamente source, url ou evidenceId em referências tipadas e não altera o catálogo. Indicadores históricos sem evidenceRef tipada são reportados como pendentes.
+A etiqueta `CATALOGO_90_FICHAS` não deve ser usada para descrever todo o catálogo atual. O arquivo `tests/fixtures/catalog-ficha-baseline-90.json` é um comparador histórico específico de 90 pares país–acontecimento, extraído do snapshot de 20/12/2026; ele não define a quantidade total de fichas existentes hoje. A auditoria estrutural registrada em 31/12/2026 às 06:22 UTC contabilizou 106 fichas país–acontecimento no catálogo vigente, número que deve ser atualizado pela próxima execução da auditoria, não presumido como constante. A preservação do conjunto histórico de 90 pares e a cobertura do catálogo vigente são verificações distintas.
 
-Para ajudar a localizar relações que já existiam antes da estrutura tipada, o relatório também detecta evidenceId legado repetido e URL de fonte legada exatamente igual entre fichas. Essas ocorrências são apresentadas como referências compartilhadas não reconciliadas; não provam identidade documental, não substituem a chave composta e não autorizam fusão.
+A leitura do catálogo é somente diagnóstica. Ela não cria uma ficha operacional, não converte automaticamente `source`, `url` ou `evidenceId` em referências tipadas e não altera o catálogo. Indicadores do catálogo sem `evidenceRef` tipada são reportados como pendentes.
+
+Para ajudar a localizar relações que já existiam antes da estrutura tipada, o relatório também detecta `evidenceId` legado repetido e URL de fonte legada exatamente igual entre fichas. Essas ocorrências são apresentadas como referências compartilhadas não reconciliadas; não provam identidade documental, não substituem a chave composta e não autorizam fusão.
 
 ### 9.7 Persistência e preservação
 
