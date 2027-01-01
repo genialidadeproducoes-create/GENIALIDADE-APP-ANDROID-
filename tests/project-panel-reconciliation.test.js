@@ -40,4 +40,9 @@ test("painel SRC/EVD apresenta códigos, campos e referências distintas por ind
   assert.match(app, /fonte vinculada:/);
   assert.match(app, /fonte declarada:/);
   assert.match(app, /sourceEvidenceRefLabel/);
+  assert.match(app, /componente: .*não classificado/);
+  assert.match(app, /período: .*não informado/);
+  assert.match(app, /fonte declarada: não informada/);
+  assert.match(app, /fonte vinculada: não informada/);
+  assert.match(app, /evidência: não informada/);
 });
