@@ -297,14 +297,17 @@
   const field=fieldWithValue(record,fields);
   if(field&&!hasFieldProvenance(record,field))issues.push({code:kind+"_FIELD_PROVENANCE_MISSING",field});
  }
- function sourceFingerprints(record){
+ function sourceFingerprint(record){
   const raw=record?.rawRecord||{};
-  const fingerprints=[];
   const doi=validDoi(raw.doi||raw.DOI||raw.identificador_doi);
+  if(doi)return "doi:"+doi;
   const url=normalizedUrl(raw.url||raw.source_url||raw.link);
-  if(doi)fingerprints.push("doi:"+doi);
-  if(url)fingerprints.push("url:"+url);
-  return [...new Set(fingerprints)];
+  if(!url)return "";
+  const title=firstText(raw,["title","titulo","name","nome"])
+   .normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("pt-BR");
+  const publication=firstText(raw,["publication_year","ano_publicacao","published_at","period","periodo","date","data"])
+   .normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
+  return "url:"+url+(title||publication?"|"+title+"|"+publication:"");
  }
  function normalizedDocumentTitle(record){
   return firstText(record?.rawRecord||{},["document_title","titulo_documento","title","titulo"])
@@ -348,16 +351,14 @@
   const groupFingerprint=(rows,fingerprint)=>{
    const map=new Map();
    rows.forEach(record=>{
-    const values=fingerprint(record);
-    for(const value of (Array.isArray(values)?values:[values])){
-     if(!value)continue;
-     if(!map.has(value))map.set(value,[]);
-     if(!map.get(value).includes(record))map.get(value).push(record);
-    }
+    const value=fingerprint(record);
+    if(!value)return;
+    if(!map.has(value))map.set(value,[]);
+    map.get(value).push(record);
    });
    return map;
   };
-  const sourceFingerprints=groupFingerprint(sources,sourceFingerprints);
+  const sourceFingerprints=groupFingerprint(sources,sourceFingerprint);
   const evidenceFingerprints=groupFingerprint(evidences,evidenceFingerprint);
   const evidenceDocumentFingerprints=groupFingerprint(evidences,evidenceDocumentFingerprint);
   const evidenceTitleFingerprints=groupFingerprint(evidences,evidenceTitleFingerprint);
@@ -445,8 +446,8 @@
    if(!sourceType||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(sourceType))issues.push({code:"BIBLIOGRAPHIC_SOURCE_TYPE_UNCLASSIFIED",field:"source_type"});
    if(!normalizedUrl(sourceUrl)&&!doi)issues.push({code:"BIBLIOGRAPHIC_URL_OR_DOI_MISSING",field:"url"});
    if(doi||normalizedUrl(sourceUrl)){
-    const fingerprints=sourceFingerprints(sourceRecord);
-    if(fingerprints.some(fingerprint=>registryIndex.duplicateSourceFingerprintKeys.has(fingerprint)))
+    const fingerprint=sourceFingerprint(sourceRecord);
+    if(fingerprint&&registryIndex.duplicateSourceFingerprintKeys.has(fingerprint))
      issues.push({code:"POSSIBLE_DUPLICATE_BIBLIOGRAPHIC_SOURCE",field:"url/doi"});
    }
   }
