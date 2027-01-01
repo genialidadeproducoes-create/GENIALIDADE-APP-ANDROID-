@@ -27,7 +27,11 @@ function sourceRecord(overrides={}){
    publication_year:"2022",source_type:"Relatório institucional",url:"https://example.org/source",...reviewFields(),
    ...(overrides.rawRecord||{})
   },
-  provenance:{fields:{fonte_id:{sheet:"Fontes",cell:"A2"},title:{sheet:"Fontes",cell:"B2"}}},
+  provenance:{fields:{
+   fonte_id:{sheet:"Fontes",cell:"A2"},title:{sheet:"Fontes",cell:"B2"},
+   institution:{sheet:"Fontes",cell:"C2"},publication_year:{sheet:"Fontes",cell:"D2"},
+   source_type:{sheet:"Fontes",cell:"E2"},url:{sheet:"Fontes",cell:"F2"}
+  }},
   ...Object.fromEntries(Object.entries(overrides).filter(([key])=>key!=="rawRecord"))
  };
 }
@@ -35,11 +39,17 @@ function evidenceRecord(overrides={}){
  return {
   sourceId:evidenceRef.sourceId,recordId:evidenceRef.recordId,
   rawRecord:{
-   evidencia_id:evidenceRef.recordId,document_title:"Tabela 4 — série anual",document_type:"Tabela estatística",
+   evidencia_id:evidenceRef.recordId,fonte_id:sourceRef.recordId,
+   document_title:"Tabela 4 — série anual",document_type:"Tabela estatística",
    locator:{table:"Tabela 4",row:"8"},period:"2022",evento_id:"event-1",catalog_id:"catalog-1",...reviewFields(),
    ...(overrides.rawRecord||{})
   },
-  provenance:{fields:{evidencia_id:{sheet:"Evidencias",cell:"A2"},locator:{sheet:"Evidencias",cell:"F2"}}},
+  provenance:{fields:{
+   evidencia_id:{sheet:"Evidencias",cell:"A2"},fonte_id:{sheet:"Evidencias",cell:"B2"},
+   document_title:{sheet:"Evidencias",cell:"C2"},document_type:{sheet:"Evidencias",cell:"D2"},
+   locator:{sheet:"Evidencias",cell:"F2"},evento_id:{sheet:"Evidencias",cell:"G2"},
+   catalog_id:{sheet:"Evidencias",cell:"H2"}
+  }},
   references:{sourceRef},
   ...Object.fromEntries(Object.entries(overrides).filter(([key])=>key!=="rawRecord"))
  };
@@ -124,7 +134,7 @@ test("SRC/EVD: DOI ou URL idêntico em registros-fonte diferentes é sinalizado,
  };
  const secondEvidence={
   ...evidenceRecord(),sourceId:"bundle-iceh-2",recordId:"EVD-002",
-  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-002"},
+  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-002",fonte_id:"SRC-002"},
   references:{sourceRef:{sourceId:"bundle-iceh-2",recordId:"SRC-002"}}
  };
  const secondFiche=study("FICHA-PT-2022",{evidenceRef:{sourceId:"bundle-iceh-2",recordId:"EVD-002"}});
@@ -214,7 +224,10 @@ test("SRC/EVD: evidência regional sem evento único pode permanecer assim após
   event_scope_status:"REGIONAL_CONTEXT",
   event_scope_reason:"Tabela 1 da RBA apresenta fluxos para mercados emergentes e agregados regionais, sem decomposição dos três países do evento.",
   ...reviewFields()
- }});
+ },provenance:{fields:{
+  event_scope_status:{sheet:"Evidencias",cell:"I2"},
+  event_scope_reason:{sheet:"Evidencias",cell:"J2"}
+ }}});
  const audit=Project.auditSourceEvidenceReconciliation(
   [],[],registry({evidences:[regionalEvidence]})
  );
@@ -279,7 +292,8 @@ test("SRC/EVD: registros tipados sem revisão final aparecem no relatório mesmo
   [],[],registry({sources:[pendingSource],evidences:[]})
  );
  assert.equal(audit.summary.unclassifiedRegistryRecordCount,1);
- assert.equal(audit.summary.registryStructureIssueCount,1);
+ assert.ok(audit.registryStructureIssues.some(issue=>issue.code==="PROVENANCE_MISSING"));
+ assert.ok(audit.registryStructureIssues.some(issue=>issue.code==="FIELD_PROVENANCE_MISSING"));
  assert.equal(audit.unclassifiedRegistryRecords[0].recordId,"SRC-001");
  assert.equal(audit.unclassifiedRegistryRecords[0].status,"PENDENTE");
  assert.ok(audit.registryStructureIssues.some(issue=>issue.code==="PROVENANCE_MISSING"));
@@ -362,3 +376,38 @@ test("SRC/EVD: divergências entre ficha e documento continuam bloqueando a extr
  assert.ok(codes.includes("EVIDENCE_CATALOG_MISMATCH"));
 });
 
+
+
+test("SRC/EVD: fonte tipada deve coincidir com fonte_id bruto da evidência",()=>{
+ const mismatched=evidenceRecord({rawRecord:{fonte_id:"SRC-OTHER"}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({evidences:[mismatched]})
+ );
+ const codes=audit.perIndicator[0].issues.map(issue=>issue.code);
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(codes.includes("EVIDENCE_SOURCE_REFERENCE_MISMATCH"));
+ assert.ok(audit.registryStructureIssues.some(issue=>issue.code==="EVIDENCE_SOURCE_REFERENCE_MISMATCH"));
+});
+
+test("SRC/EVD: campo documental sem proveniência de célula bloqueia extração",()=>{
+ const missingProvenance=evidenceRecord();
+ delete missingProvenance.provenance.fields.document_title;
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({evidences:[missingProvenance]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="EVIDENCE_FIELD_PROVENANCE_MISSING"&&issue.field==="document_title"
+ ));
+});
+
+test("SRC/EVD: evidência órfã ou sem fonte tipada é reportada mesmo sem indicador vinculado",()=>{
+ const orphan=evidenceRecord({references:{sourceRef:{sourceId:"bundle-iceh-1",recordId:"SRC-NOT-FOUND"}}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({evidences:[orphan]})
+ );
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+ assert.ok(audit.registryStructureIssues.some(issue=>
+  issue.code==="EVIDENCE_SOURCE_REFERENCE_UNRESOLVED"
+ ));
+});
