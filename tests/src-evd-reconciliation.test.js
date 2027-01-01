@@ -195,6 +195,18 @@ test("SRC/EVD: referências compartilhadas não mascaram uma pendência em uma d
 });
 
 
+
+test("SRC/EVD: evidência tipada sem evento explícito aparece no inventário geral, sem atribuição automática",()=>{
+ const eventUnclassified=evidenceRecord({rawRecord:{evento_id:""}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({evidences:[eventUnclassified]})
+ );
+ assert.ok(audit.registryMetadataIssues.some(issue=>
+  issue.recordId==="EVD-001"&&issue.code==="EVENT_REFERENCE_UNCLASSIFIED"
+ ));
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
+
 test("SRC/EVD: fichas históricas do catálogo entram no relatório e não são promovidas por URL isolada",()=>{
  const result=Project.build({
   catalog:[{id:"EVENTO-TESTE",countryData:{
