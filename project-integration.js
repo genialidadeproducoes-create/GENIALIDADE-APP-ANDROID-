@@ -539,9 +539,10 @@
     const typed=typedReference({sourceId:record?.sourceId,recordId:record?.recordId});
     const type=firstText(raw,typeFields);
     const generic=!type||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(type);
+    const reviewDate=firstText(raw,["reconciliation_date"]);
     const reviewComplete=raw.reconciliation_status==="RECONCILED"&&
      Boolean(firstText(raw,["reconciliation_reviewer"]))&&
-     Boolean(firstText(raw,["reconciliation_date"]))&&
+     isValidReviewDate(reviewDate)&&
      Boolean(firstText(raw,["reconciliation_reference"]));
     if(!typed)registryStructureIssues.push({table,index,recordId,code:"COMPOSITE_RECORD_IDENTITY_MISSING"});
     if(!isObject(record?.rawRecord))registryStructureIssues.push({table,index,recordId,code:"RAW_RECORD_MISSING"});
@@ -592,6 +593,8 @@
       ["reconciliation_reference",raw.reconciliation_reference]
      ])if(!firstText({value},["value"]))addRegistryMetadataIssue(table,index,recordId,field,"REVIEW_METADATA_MISSING");
     }
+    if(reviewDate&&!isValidReviewDate(reviewDate))
+     addRegistryMetadataIssue(table,index,recordId,"reconciliation_date","REVIEW_DATE_INVALID");
     if(generic)addRegistryMetadataIssue(table,index,recordId,typeFields[0],"TYPE_UNCLASSIFIED");
     if(table==="Fontes"){
      if(!firstText(raw,["title","titulo","name","nome"]))addRegistryMetadataIssue(table,index,recordId,"title","BIBLIOGRAPHIC_TITLE_MISSING");
