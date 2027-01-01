@@ -15,7 +15,8 @@
    });
    return counts;
   };
-  const local=list(localEvents),catalog=list(catalogEvents);
+  const local=Array.isArray(localEvents)?localEvents:[];
+  const catalog=Array.isArray(catalogEvents)?catalogEvents:[];
   const localCounts=countById(local),catalogCounts=countById(catalog);
   const entries=new Map();
   catalog.forEach(event=>{
