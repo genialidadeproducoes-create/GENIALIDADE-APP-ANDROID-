@@ -546,12 +546,12 @@ function initCatalog(){
   const studyBox=document.querySelector("#countryStudyForm"),historyBox=document.querySelector("#countryStudyHistory"),countrySelect=document.querySelector("#studyCountry");
   function drawStudyHistory(){
    const rows=(db.countryStudies||[]).filter(r=>r.catalogId===x.id);
-   historyBox.innerHTML=rows.length?'<h4>Países já consultados</h4>'+rows.map(r=>'<article class="record"><b>'+esc(r.country)+'</b><p>Período nacional: '+esc(r.periodLabel||"Não consolidado") +'</p><p>'+esc(r.status||"Ficha consultada")+'</p></article>').join(""):'<p class="muted">As fichas nacionais consultadas aparecerão aqui automaticamente.</p>';
+   historyBox.innerHTML=rows.length?'<h4>Entidades geográficas já consultadas</h4>'+rows.map(r=>'<article class="record"><b>'+esc(r.country)+'</b><p>Período da entidade: '+esc(r.periodLabel||"Não consolidado") +'</p><p>'+esc(r.status||"Ficha consultada")+'</p></article>').join(""):'<p class="muted">As fichas nacionais consultadas aparecerão aqui automaticamente.</p>';
   }
   function showStudyForm(){
    if(!canMutate())return;
    const countryName=countrySelect.value;
-   if(!countryName){studyBox.innerHTML='<p class="muted">Selecione um país envolvido neste acontecimento.</p>';return;}
+   if(!countryName){studyBox.innerHTML='<p class="muted">Selecione um país, território ou entidade geográfica envolvida neste acontecimento.</p>';return;}
    const data=x.countryData?.[countryName],indicators=data?.indicators||[];
    const record={id:id(),catalogId:x.id,eventTitle:x.title,country:countryName,periodLabel:data?.period||"Período nacional não consolidado",indicatorData:indicators,startDate:data?.startDate||"",endDate:data?.endDate||"",durationText:data?.durationText||"Duração nacional não consolidada",status:indicators.length?"Indicadores nacionais cadastrados no catálogo; cronologia nacional não consolidada":"Ficha estruturada; indicadores e cronologia nacionais pendentes",updatedAt:new Date().toISOString()};
    db.countryStudies=db.countryStudies||[];
