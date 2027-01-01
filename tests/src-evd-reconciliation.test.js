@@ -579,3 +579,31 @@ test("SRC/EVD: títulos bibliográficos com espaços equivalentes geram a mesma 
  assert.deepEqual(audit.possibleDuplicateSources[0].records.map(row=>row.recordId),["SRC-001","SRC-002"]);
  assert.equal(audit.summary.eligibleIndicatorCount,0);
 });
+
+test("SRC/EVD: fontes sem evidência e evidências sem indicador são inventariadas sem bloqueio automático",()=>{
+ const unusedSource=sourceRecord({sourceId:"bundle-unused",recordId:"SRC-UNUSED",rawRecord:{
+  ...sourceRecord().rawRecord,fonte_id:"SRC-UNUSED",title:"Publicação de referência ainda não utilizada",
+  url:"https://example.org/unused"
+ }});
+ const unusedEvidence={
+  ...evidenceRecord(),sourceId:"bundle-unused",recordId:"EVD-UNUSED",
+  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-UNUSED"},
+  references:{sourceRef}
+ };
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({sources:[sourceRecord(),unusedSource],evidences:[evidenceRecord(),unusedEvidence]})
+ );
+ assert.equal(audit.unlinkedSourceRecords.length,1);
+ assert.deepEqual(audit.unlinkedSourceRecords[0],{
+  sourceId:"bundle-unused",recordId:"SRC-UNUSED",status:"CATALOG_SOURCE_NOT_USED",
+  reason:"Fonte bibliográfica cadastrada sem evidência documental vinculada; requer classificação de uso, não fusão automática."
+ });
+ assert.equal(audit.unlinkedEvidenceRecords.length,1);
+ assert.equal(audit.unlinkedEvidenceRecords[0].recordId,"EVD-UNUSED");
+ assert.equal(audit.unlinkedEvidenceRecords[0].status,"DOCUMENT_EVIDENCE_NOT_USED");
+ assert.equal(audit.summary.unlinkedSourceRecordCount,1);
+ assert.equal(audit.summary.unlinkedEvidenceRecordCount,1);
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.status,"SRC_EVD_RECONCILIADO");
+});
+
