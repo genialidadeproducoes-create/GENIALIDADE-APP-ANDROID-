@@ -443,3 +443,12 @@ test("o Painel identifica as investigações como entidades geográficas, não a
   assert.match(appSource, /Fichas de entidades geográficas com indicadores associados/);
   assert.match(html, /Investigações por acontecimento e entidade geográfica/);
 });
+
+test("o filtro geográfico do catálogo inclui entidades presentes apenas em countryData", () => {
+  assert.match(appSource, /catalogHistoricalLabels=EVENT_CATALOG\.flatMap\(x=>\[\.\.\.\(x\.countries\|\|\[\]\),\.\.\.Object\.keys\(x\.countryData\|\|\{\}\)\]/);
+  assert.match(appSource, /!countryValue\|\|studyEntityNames\(x\)\.includes\(countryValue\)/);
+});
+
+test("o painel calcula cobertura por entidades presentes nas fichas nacionais, sem depender só de countries", () => {
+  assert.match(appSource, /catalogCountries=catalog\.flatMap\(event=>\[\.\.\.new Set\(\[\.\.\.\(event\.countries\|\|\[\]\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]\)\]/);
+});
