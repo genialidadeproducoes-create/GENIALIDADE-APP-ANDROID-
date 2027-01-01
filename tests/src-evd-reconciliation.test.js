@@ -148,6 +148,28 @@ test("SRC/EVD: DOI ou URL idêntico em registros-fonte diferentes é sinalizado,
  assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="POSSIBLE_DUPLICATE_BIBLIOGRAPHIC_SOURCE"));
 });
 
+test("SRC/EVD: URL institucional compartilhada por publicações distintas não é duplicidade bibliográfica automática",()=>{
+ const second=sourceRecord({
+  sourceId:"bundle-iceh-2",recordId:"SRC-002",
+  rawRecord:{fonte_id:"SRC-002",title:"Boletim estatístico anual",publication_year:"2023",
+   url:"https://example.org/source"}
+ });
+ const first=sourceRecord({rawRecord:{title:"Relatório estatístico oficial",publication_year:"2022"}});
+ const secondEvidence={
+  ...evidenceRecord(),sourceId:"bundle-iceh-2",recordId:"EVD-002",
+  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-002",fonte_id:"SRC-002"},
+  references:{sourceRef:{sourceId:"bundle-iceh-2",recordId:"SRC-002"}}
+ };
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022"),study("FICHA-PT-2023",{evidenceRef:{sourceId:"bundle-iceh-2",recordId:"EVD-002"}})],[],
+  registry({sources:[first,second],evidences:[evidenceRecord(),secondEvidence]})
+ );
+ assert.equal(audit.possibleDuplicateSources.length,0);
+ assert.equal(audit.summary.possibleDuplicateSourceCount,0);
+ assert.equal(audit.summary.duplicateSourceIdentityCount,0);
+ assert.equal(audit.perIndicator.every(item=>item.extractable),true);
+});
+
 test("SRC/EVD: classificação, revisão, proveniência e localizador incompletos mantêm o indicador bloqueado",()=>{
  const weakEvidence=evidenceRecord({rawRecord:{
   ...reviewFields(),evidencia_id:evidenceRef.recordId,document_title:"Documento",document_type:"Registro / evidência",
