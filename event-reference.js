@@ -1,9 +1,11 @@
 "use strict";
 (function(root){
  function findEvent(eventId,localEvents,catalogEvents){
-  const local=(Array.isArray(localEvents)?localEvents:[]).find(event=>event&&event.id===eventId);
-  if(local)return local;
-  return (Array.isArray(catalogEvents)?catalogEvents:[]).find(event=>event&&event.id===eventId)||null;
+  const local=(Array.isArray(localEvents)?localEvents:[]).filter(event=>event&&event.id===eventId);
+  if(local.length>1)return null;
+  if(local.length===1)return local[0];
+  const catalog=(Array.isArray(catalogEvents)?catalogEvents:[]).filter(event=>event&&event.id===eventId);
+  return catalog.length===1?catalog[0]:null;
  }
  function listEventOptions(localEvents,catalogEvents){
   const countById=records=>{
