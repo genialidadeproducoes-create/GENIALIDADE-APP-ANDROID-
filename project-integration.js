@@ -304,7 +304,7 @@
   const url=normalizedUrl(raw.url||raw.source_url||raw.link);
   if(!url)return "";
   const title=firstText(raw,["title","titulo","name","nome"])
-   .normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase("pt-BR");
+   .normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("pt-BR");
   const publication=firstText(raw,["publication_year","ano_publicacao","published_at","period","periodo","date","data"])
    .normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
   return "url:"+url+(title||publication?"|"+title+"|"+publication:"");
