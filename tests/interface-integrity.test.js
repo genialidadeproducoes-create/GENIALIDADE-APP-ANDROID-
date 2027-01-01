@@ -413,10 +413,10 @@ test("o Painel apresenta os HEADs e as execuções de CI atuais das PRs 83 e 84"
   assert.match(status[0], /#1449/);
   assert.match(status[0], /#1450/);
   assert.match(status[0], /#85/);
-  assert.match(status[0], /5477eec/);
-  assert.match(status[0], /#1496/);
-  assert.match(status[0], /#1497/);
-  assert.match(status[0], /401 testes principais e 82 testes adicionais/);
+  assert.match(status[0], /197c4a9/);
+  assert.match(status[0], /#1505/);
+  assert.match(status[0], /#1506/);
+  assert.match(status[0], /402 testes principais e 82 testes adicionais/);
   assert.match(status[0], /proxy_estimate/);
   assert.match(status[0], /não comprovam reconciliação documental das 90 fichas/);
   assert.match(status[0], /Nenhum merge ou deploy de produção foi realizado/);
