@@ -459,3 +459,159 @@ test("eventId explicitamente vazio ou nulo não ativa fallback por catalogId",()
   assert.equal(extracted.missing.includes("F1"),true);
  }
 });
+
+
+test("auditoria de evidências: confirma vínculos únicos entre ficha nacional, candidatura e registro documental",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [{eventId:"event-1",catalogId:"catalog-1",indicatorData:[
+   {icehComponent:"F1",evidenceId:"ev-1"}
+  ]}],
+  [{id:"ev-1",eventId:"event-1",catalogId:"catalog-1"},{id:"ev-unused"}],
+  [{eventId:"event-1",evidenceId:"ev-1"}]
+ );
+ assert.equal(audit.status,"REFERENCIAS_EVIDENCIA_CONSISTENTES");
+ assert.equal(audit.checkedReferenceCount,2);
+ assert.equal(audit.duplicateEvidenceIds.length,0);
+ assert.equal(audit.unreferencedEvidenceCount,1);
+ assert.equal(audit.issues.length,0);
+});
+
+test("auditoria de evidências: referências ausentes e inexistentes ficam pendentes sem apagar registros",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [{indicatorData:[{icehComponent:"R1"}]}],
+  [{id:"ev-available"}],
+  [{evidenceId:"ev-missing"}]
+ );
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.deepEqual(audit.issues.map(item=>item.reason),[
+  "EVIDENCE_ID_AUSENTE","EVIDENCIA_INEXISTENTE"
+ ]);
+ assert.equal(audit.evidenceCount,1);
+ assert.equal(audit.unreferencedEvidenceCount,1);
+});
+
+test("auditoria de evidências: IDs documentais duplicados não são escolhidos automaticamente",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [{indicatorData:[{icehComponent:"F2",evidenceId:"ev-duplicate"}]}],
+  [{id:"ev-duplicate"},{id:"ev-duplicate"}],
+  []
+ );
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.deepEqual(audit.duplicateEvidenceIds,["ev-duplicate"]);
+ assert.equal(audit.issues[0].reason,"EVIDENCIA_AMBIGUA");
+});
+
+test("auditoria de evidências: divergência de acontecimento entre registro e fonte é sinalizada",()=>{
+ const audit=require("../project-integration.js").auditEvidenceReferences(
+  [],
+  [{id:"ev-1",eventId:"event-source"}],
+  [{evidenceId:"ev-1",eventId:"event-record"}]
+ );
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.equal(audit.issues[0].reason,"EVENTO_DA_EVIDENCIA_DIVERGENTE");
+});
+
+
+test("auditoria documental: metadados completos e URL HTTP(S) válida são contabilizados",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-complete",title:"Relatório oficial",author:"Instituição",period:"2022",url:"https://example.org/report",notes:"Tabela 2",kind:"Fonte primária"}
+ ]);
+ assert.equal(audit.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(audit.recordCount,1);
+ assert.equal(audit.completeCount,1);
+ assert.equal(audit.incompleteCount,0);
+ assert.equal(audit.validUrlCount,1);
+ assert.equal(audit.issues.length,0);
+});
+
+test("auditoria documental: campos ausentes e URL inválida permanecem pendentes",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-incomplete",title:"Documento",kind:"Fonte primária",author:"Instituição",period:"",url:"javascript:alert(1)",notes:""}
+ ]);
+ assert.equal(audit.status,"PENDENTE_METADADOS_DOCUMENTAIS");
+ assert.equal(audit.completeCount,0);
+ assert.equal(audit.incompleteCount,1);
+ assert.equal(audit.validUrlCount,0);
+ assert.deepEqual(audit.issues[0].missingFields,["period","url"]);
+});
+
+test("auditoria documental: tipo genérico não é confundido com fonte classificada",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-generic",title:"Documento",author:"Instituição",period:"2022",url:"https://example.org/doc",notes:"Observação",kind:"Registro / evidência"}
+ ]);
+ assert.equal(audit.status,"PENDENTE_METADADOS_DOCUMENTAIS");
+ assert.equal(audit.completeCount,1);
+ assert.equal(audit.incompleteCount,0);
+ assert.equal(audit.issues[0].reason,"TIPO_DOCUMENTAL_GENERICO_PENDENTE");
+});
+
+test("auditoria documental: coleção vazia não inventa documentos nem pendências",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([]);
+ assert.equal(audit.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(audit.recordCount,0);
+ assert.equal(audit.completeCount,0);
+ assert.equal(audit.issues.length,0);
+});
+
+
+test("auditoria documental: respeita os quatro campos da ficha de qualidade existente",()=>{
+ const audit=require("../project-integration.js").auditEvidenceMetadata([
+  {id:"ev-legacy",kind:"Fonte secundária",author:"Instituição",period:"2020",url:"https://example.org/source"}
+ ]);
+ assert.equal(audit.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(audit.completeCount,1);
+ assert.equal(audit.issues.length,0);
+});
+
+
+test("build integrado expõe auditoria documental sem promover evidência a score ICEH",()=>{
+ const result=build({
+  evidences:[{
+   id:"ev-panel",kind:"Fonte primária",author:"Instituição",period:"2021",
+   url:"https://example.org/panel",title:"Relatório",notes:"Tabela"
+  }],
+  icehContext:{selected:false}
+ },services);
+ assert.equal(result.evidenceMetadata.status,"METADADOS_DOCUMENTAIS_COMPLETOS");
+ assert.equal(result.evidenceMetadata.completeCount,1);
+ assert.equal(result.evidenceMetadata.pendingCount,0);
+ assert.equal(result.iceh.score,null);
+});
+
+
+test("auditoria de evidências: registros sem ID próprio são pendências, sem gerar identificadores",()=>{
+ const evidences=[
+  {id:"ev-valid",author:"Instituição",url:"https://example.org/valid"},
+  {author:"Documento legado",url:"https://example.org/legacy"},
+  {id:"   ",author:"Documento sem ID",url:"https://example.org/no-id"}
+ ];
+ const audit=require("../project-integration.js").auditEvidenceReferences([],evidences,[]);
+ assert.equal(audit.status,"PENDENTE_REFERENCIAS_EVIDENCIA");
+ assert.deepEqual(audit.invalidEvidenceIds,[1,2]);
+ assert.equal(audit.invalidEvidenceIdCount,2);
+ assert.deepEqual(audit.issues.map(item=>item.reason),[
+  "ID_EVIDENCIA_AUSENTE","ID_EVIDENCIA_AUSENTE"
+ ]);
+ assert.equal(evidences[1].id,undefined);
+ assert.equal(evidences[2].id,"   ");
+});
+
+
+test("ICEH rejeita ID de evidência vazio ou ausente antes de formar componente",()=>{
+ const spec=icehIntegrity.getSpecification();
+ const studies=[{indicatorData:[
+  {icehComponent:"R3",value:10,unit:"índice",period:"2022",evidenceId:"   ",method:"Método",limitations:"Limite"},
+  {icehComponent:"F4",value:20,unit:"%",period:"2022",method:"Método",limitations:"Limite"}
+ ]}];
+ const evidences=[
+  {id:"   ",author:"Fonte sem ID",url:"https://example.org/blank",notes:"Limite"},
+  {id:"ev-valid",author:"Fonte válida",url:"https://example.org/valid",notes:"Limite"}
+ ];
+ const extracted=collectInTestContext(studies,evidences,spec);
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing.includes("R3"),true);
+ assert.equal(extracted.missing.includes("F4"),true);
+ assert.deepEqual(extracted.rejected.map(item=>item.reason),[
+  "ID_EVIDENCIA_AUSENTE","ID_EVIDENCIA_AUSENTE"
+ ]);
+});

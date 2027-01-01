@@ -161,3 +161,208 @@ test("painel ICEH expõe metadados inválidos e componentes sem entrada para rev
   assert.match(source, /audit\.missingComponents/);
   assert.match(source, /Campos pendentes por componente/);
 });
+
+test("contrato integrado de ponta a ponta: os módulos permanecem conectados e o ICEH não libera score prematuro", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const CausalRecordIntegrity = require("../causal-record.js");
+  const ImpactCostIntegrity = require("../impact-cost-integrity.js");
+  const snapshot = ProjectIntegration.build({
+    catalog: [],
+    events: [],
+    evidences: [],
+    causes: [],
+    impacts: [],
+    countryStudies: [],
+    icehContext: { selected: false },
+    master
+  }, {
+    calculator: { calculateChange },
+    impactIntegrity: ImpactCostIntegrity,
+    causalIntegrity: CausalRecordIntegrity,
+    icehIntegrity: ICEH
+  });
+
+  assert.equal(snapshot.status, "INTEGRACAO_COM_PENDENCIAS");
+  assert.equal(snapshot.calculator.status, "SEM_LINHA_BASE_EXPLICITA");
+  assert.equal(snapshot.causality.status, "PENDENTE_REVISAO");
+  assert.equal(snapshot.impacts.status, "PENDENTE_REVISAO");
+  assert.equal(snapshot.iceh.status, "PENDENTE_REGRAS_COMPONENTE");
+  assert.equal(snapshot.iceh.score, null);
+  assert.equal(snapshot.iceh.gatePreserved, true);
+  assert.equal(snapshot.panel.eventCount, 0);
+  assert.equal(snapshot.panel.evidenceCount, 0);
+});
+
+test("contrato integrado: linha de base zero gera variação absoluta, mas percentual indefinido", () => {
+  const change = calculateChange({
+    baseline: 0,
+    observed: 12,
+    unit: "unidades",
+    baselinePeriod: "2020",
+    observedPeriod: "2021",
+    source: "Fonte sintética de teste",
+    sourceUrl: "https://example.org/zero-baseline",
+    method: "Comparação direta em unidade comum",
+    limitations: "Cenário sintético; não representa observação histórica."
+  });
+
+  assert.equal(change.status, "CALCULADO");
+  assert.equal(change.absoluteChange, 12);
+  assert.equal(change.percentChange, null);
+});
+
+test("contrato integrado: impactos sem evento, órfãos ou com evento duplicado ficam pendentes", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const events = [{ id: "event-1" }, { id: "event-duplicate" }, { id: "event-duplicate" }];
+  const impacts = [
+    { eventId: "event-1" },
+    { eventId: "event-missing" },
+    { eventId: "event-duplicate" },
+    {}
+  ];
+  const audit = ProjectIntegration.auditEventReferences(events, impacts, []);
+  assert.equal(audit.status, "PENDENTE_REFERENCIAS_EVENTO");
+  assert.deepEqual(audit.duplicateEventIds, ["event-duplicate"]);
+  assert.deepEqual(audit.issues.map(item => item.reason), [
+    "EVENTO_INEXISTENTE", "EVENTO_AMBIGUO", "EVENT_ID_AUSENTE"
+  ]);
+});
+
+test("contrato integrado: referência válida de evento permanece consistente", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEventReferences(
+    [{ id: "event-2008" }],
+    [{ eventId: "event-2008" }],
+    [{ eventId: "event-2008" }]
+  );
+  assert.equal(audit.status, "REFERENCIAS_EVENTO_CONSISTENTES");
+  assert.equal(audit.issues.length, 0);
+});
+
+
+test("contrato integrado: impacto pode referenciar evento do catálogo histórico", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const CausalRecordIntegrity = require("../causal-record.js");
+  const ImpactCostIntegrity = require("../impact-cost-integrity.js");
+  const result = ProjectIntegration.build({
+    catalog: [{ id: "catalog-event-2008", title: "Crise histórica" }],
+    events: [],
+    impacts: [{ eventId: "catalog-event-2008" }],
+    causes: [],
+    master
+  }, {
+    calculator: { calculateChange },
+    impactIntegrity: ImpactCostIntegrity,
+    causalIntegrity: CausalRecordIntegrity,
+    icehIntegrity: ICEH
+  });
+
+  assert.equal(result.eventReferences.status, "REFERENCIAS_EVENTO_CONSISTENTES");
+  assert.equal(result.eventReferences.eventCount, 0);
+  assert.equal(result.eventReferences.catalogEventCount, 1);
+  assert.equal(result.eventReferences.issues.length, 0);
+});
+
+test("contrato integrado: cadastro local prevalece sobre colisão no catálogo conforme o resolvedor do app", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEventReferences(
+    [{ id: "event-local" }],
+    [{ eventId: "event-local" }],
+    [],
+    [{ id: "event-local" }, { id: "event-local" }]
+  );
+
+  assert.equal(audit.status, "REFERENCIAS_EVENTO_CONSISTENTES");
+  assert.deepEqual(audit.duplicateEventIds, []);
+  assert.equal(audit.issues.length, 0);
+});
+
+test("contrato integrado: duplicidade no catálogo sem cadastro local permanece ambígua", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEventReferences(
+    [],
+    [{ eventId: "catalog-duplicate" }],
+    [],
+    [{ id: "catalog-duplicate" }, { id: "catalog-duplicate" }]
+  );
+
+  assert.equal(audit.status, "PENDENTE_REFERENCIAS_EVENTO");
+  assert.deepEqual(audit.duplicateEventIds, ["catalog-duplicate"]);
+  assert.equal(audit.issues[0].reason, "EVENTO_AMBIGUO");
+});
+
+
+test("contrato integrado: cadastro de pesos R1–R5 e F1–F6 coincide com a Versão-Mestre sem deriva", () => {
+  require("../project-integrated-core.js");
+  const Core = globalThis.ProjectIntegratedCore;
+  const integrity = ICEH.getSpecification();
+  const expectedIds = ["R1","R2","R3","R4","R5","F1","F2","F3","F4","F5","F6"];
+  assert.deepEqual(Core.COMPONENTS.map(item => item.id), expectedIds);
+  assert.deepEqual(integrity.components.map(item => item.id), expectedIds);
+
+  for (let index = 0; index < expectedIds.length; index += 1) {
+    const core = Core.COMPONENTS[index];
+    const masterItem = integrity.components[index];
+    assert.equal(core.block, index < 5 ? "R" : "F");
+    assert.equal(core.overallWeight, index < 5 ? 0.1 : 1 / 12);
+    assert.equal(core.withinBlockWeight, index < 5 ? 0.2 : 1 / 6);
+    assert.equal(masterItem.numerator, 1);
+    assert.equal(masterItem.denominator, index < 5 ? 10 : 12);
+  }
+
+  const exactR = integrity.components.slice(0, 5).reduce((sum, item) => sum + item.numerator / item.denominator, 0);
+  const exactF = integrity.components.slice(5).reduce((sum, item) => sum + item.numerator / item.denominator, 0);
+  assert.ok(Math.abs(exactR - 0.5) < 1e-12);
+  assert.ok(Math.abs(exactF - 0.5) < 1e-12);
+  assert.ok(Math.abs(exactR + exactF - 1) < 1e-12);
+});
+
+test("contrato integrado: tabela-mestre mantém onze componentes visíveis e nenhum agregado prematuro", () => {
+  require("../project-integrated-core.js");
+  const Core = globalThis.ProjectIntegratedCore;
+  const workspace = Core.emptyWorkspace();
+  const table = Core.buildIcehMasterResultsTable(workspace, {}, { mode: "synthetic_test", fixtureId: "empty-contract" });
+
+  assert.equal(table.componentCountExpected, 11);
+  assert.equal(table.rows.length, 11);
+  assert.equal(table.calculationStatus, "blocked");
+  assert.deepEqual(table.aggregate, { R: null, F: null, ICEH: null });
+  assert.ok(table.rows.every(row => row.includedInScore === false));
+  assert.ok(table.rows.every(row => row.weightedContribution === null));
+  assert.ok(table.rows.every(row => row.status === "missing"));
+});
+
+
+test("contrato integrado: proxy_estimate é bloqueado e não pode entrar no cálculo ICEH", () => {
+  require("../project-integrated-core.js");
+  const Core = globalThis.ProjectIntegratedCore;
+  const workspace = Core.emptyWorkspace();
+  workspace.icehInputs.push({
+    id: "input-r1-proxy",
+    componentId: "R1",
+    value: 12,
+    valueBasis: "normalized",
+    unit: "índice",
+    period: "2022",
+    method: "método sintético",
+    dataClass: "proxy_estimate",
+    status: "validated",
+    sourceId: null,
+    evidenceId: null,
+    specificationVersion: "test-1",
+    normalizationVersion: "test-1",
+    definitionApproved: true
+  });
+  const assessment = Core.assessIceh(
+    workspace,
+    { approved: true, version: "test-1", specificationId: "test-master", componentSpecifications: [] },
+    { mode: "synthetic_test", fixtureId: "proxy-estimate-must-block" }
+  );
+  assert.equal(assessment.status, "blocked");
+  assert.equal(assessment.score, null);
+  assert.ok(assessment.blockers.includes(
+    "R1: classe de dado ausente ou não elegível para cálculo; proxy_estimate não é aceito."
+  ));
+  assert.equal(assessment.canPersist, false);
+  assert.equal(assessment.canPublish, false);
+});

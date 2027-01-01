@@ -157,7 +157,7 @@
       if (!nonBlank(row.unit) || !nonBlank(row.period) || !nonBlank(row.method) || !nonBlank(row.normalizationVersion)) blockers.push(component.id + ": unidade, período, método ou normalização não documentados.");
       if (row.valueBasis !== "normalized") blockers.push(component.id + ": valor não identificado como normalizado.");
       if (row.definitionApproved !== true) blockers.push(component.id + ": definição individual não aprovada.");
-      if (!["observed","derived","proxy_estimate"].includes(row.dataClass)) blockers.push(component.id + ": classe de dado ausente ou não elegível para cálculo.");
+      if (!["observed","derived"].includes(row.dataClass)) blockers.push(component.id + ": classe de dado ausente ou não elegível para cálculo; proxy_estimate não é aceito.");
     }
     if (blockers.length) {
       return {

@@ -32,7 +32,7 @@
   }
   const evidenceGroups=new Map();
   for(const evidence of list(evidences)){
-   if(!evidence||typeof evidence.id!=="string")continue;
+   if(!evidence||typeof evidence.id!=="string"||!evidence.id.trim())continue;
    if(!evidenceGroups.has(evidence.id))evidenceGroups.set(evidence.id,[]);
    evidenceGroups.get(evidence.id).push(evidence);
   }
@@ -42,6 +42,9 @@
   for(const study of scopedStudies)for(const indicator of list(study?.indicatorData)){
    const component=String(indicator?.icehComponent||indicator?.componentId||"").trim();
    if(!expected.has(component))continue;
+   if(typeof indicator.evidenceId!=="string"||!indicator.evidenceId.trim()){
+    rejected.push({component,reason:"ID_EVIDENCIA_AUSENTE"});continue;
+   }
    if(ambiguousEvidenceIds.has(indicator.evidenceId)){
     rejected.push({component,reason:"ID_EVIDENCIA_AMBIGUO"});continue;
    }
@@ -81,6 +84,143 @@
   }
   return {components,matchedCount:Object.keys(components).length,
    missing:[...expected].filter(id=>!components[id]),rejected};
+ }
+ function auditEventReferences(events,impacts,causes,catalogEvents){
+  const countIds=records=>{
+   const counts=new Map();
+   for(const event of list(records)){
+    if(typeof event?.id!=="string"||!event.id.trim())continue;
+    counts.set(event.id,(counts.get(event.id)||0)+1);
+   }
+   return counts;
+  };
+  const localCounts=countIds(events);
+  const catalogCounts=countIds(catalogEvents);
+  // A resolução segue EventReference.findEvent: primeiro o cadastro local,
+  // depois o catálogo. IDs repetidos na fonte efetivamente consultada são ambíguos.
+  const duplicateEventIds=[
+   ...[...localCounts].filter(([,count])=>count>1).map(([id])=>id),
+   ...[...catalogCounts].filter(([id,count])=>count>1&&!localCounts.has(id)).map(([id])=>id)
+  ];
+  const resolve=id=>{
+   if(localCounts.has(id))return localCounts.get(id)===1?"VALIDO":"AMBIGUO";
+   if(catalogCounts.has(id))return catalogCounts.get(id)===1?"VALIDO":"AMBIGUO";
+   return "INEXISTENTE";
+  };
+  const inspect=(records,kind,required)=>{
+   const issues=[];
+   for(let index=0;index<list(records).length;index++){
+    const id=records[index]?.eventId;
+    if(typeof id!=="string"||!id.trim()){
+     if(required)issues.push({kind,index,reason:"EVENT_ID_AUSENTE"});
+     continue;
+    }
+    const resolution=resolve(id);
+    if(resolution==="INEXISTENTE")issues.push({kind,index,eventId:id,reason:"EVENTO_INEXISTENTE"});
+    else if(resolution==="AMBIGUO")issues.push({kind,index,eventId:id,reason:"EVENTO_AMBIGUO"});
+   }
+   return issues;
+  };
+  const issues=[...inspect(impacts,"IMPACTO",true),...inspect(causes,"CAUSALIDADE",false)];
+  return {status:issues.length||duplicateEventIds.length?"PENDENTE_REFERENCIAS_EVENTO":"REFERENCIAS_EVENTO_CONSISTENTES",
+   eventCount:list(events).length,catalogEventCount:list(catalogEvents).length,duplicateEventIds,
+   checkedImpactCount:list(impacts).length,
+   checkedCauseCount:list(causes).filter(item=>typeof item?.eventId==="string"&&item.eventId.trim()).length,issues};
+ }
+
+ function auditEvidenceReferences(countryStudies,evidences,icehCandidates){
+  const counts=new Map();
+  for(const evidence of list(evidences)){
+   if(typeof evidence?.id!=="string"||!evidence.id.trim())continue;
+   counts.set(evidence.id,(counts.get(evidence.id)||0)+1);
+  }
+  const duplicateEvidenceIds=[...counts].filter(([,count])=>count>1).map(([id])=>id);
+  const referencedIds=new Set(),issues=[];
+  const invalidEvidenceIds=[];
+  for(let index=0;index<list(evidences).length;index++){
+   const id=list(evidences)[index]?.id;
+   if(typeof id!=="string"||!id.trim()){
+    invalidEvidenceIds.push(index);
+    issues.push({kind:"REGISTRO_DOCUMENTAL",index,reason:"ID_EVIDENCIA_AUSENTE"});
+   }
+  }
+  let checkedReferenceCount=0;
+  const inspect=(record,kind,index,required)=>{
+   const evidenceId=record?.evidenceId;
+   if(typeof evidenceId!=="string"||!evidenceId.trim()){
+    if(required)issues.push({kind,index,reason:"EVIDENCE_ID_AUSENTE"});
+    return;
+   }
+   checkedReferenceCount++;
+   referencedIds.add(evidenceId);
+   const count=counts.get(evidenceId)||0;
+   if(count===0){issues.push({kind,index,evidenceId,reason:"EVIDENCIA_INEXISTENTE"});return;}
+   if(count>1){issues.push({kind,index,evidenceId,reason:"EVIDENCIA_AMBIGUA"});return;}
+   const evidence=list(evidences).find(item=>item?.id===evidenceId);
+   if(record?.eventId&&evidence?.eventId&&record.eventId!==evidence.eventId){
+    issues.push({kind,index,evidenceId,reason:"EVENTO_DA_EVIDENCIA_DIVERGENTE"});
+   }
+   if(record?.catalogId&&evidence?.catalogId&&record.catalogId!==evidence.catalogId){
+    issues.push({kind,index,evidenceId,reason:"CATALOGO_DA_EVIDENCIA_DIVERGENTE"});
+   }
+  };
+  for(let studyIndex=0;studyIndex<list(countryStudies).length;studyIndex++){
+   const study=list(countryStudies)[studyIndex];
+   for(let indicatorIndex=0;indicatorIndex<list(study?.indicatorData).length;indicatorIndex++){
+    const indicator=list(study.indicatorData)[indicatorIndex];
+    const isIcehComponent=Boolean(String(indicator?.icehComponent||indicator?.componentId||"").trim());
+    if(isIcehComponent||typeof indicator?.evidenceId==="string"){
+     inspect({...indicator,eventId:indicator?.eventId||study?.eventId,catalogId:indicator?.catalogId||study?.catalogId},
+      "INDICADOR_FICHA_NACIONAL",indicatorIndex,isIcehComponent);
+    }
+   }
+  }
+  for(let index=0;index<list(icehCandidates).length;index++){
+   inspect(list(icehCandidates)[index],"CANDIDATURA_ICEH",index,true);
+  }
+  const uniqueEvidenceIds=[...counts].filter(([,count])=>count===1).map(([id])=>id);
+  const unreferencedEvidenceCount=uniqueEvidenceIds.filter(id=>!referencedIds.has(id)).length;
+  return {
+   status:issues.length||duplicateEvidenceIds.length||invalidEvidenceIds.length?"PENDENTE_REFERENCIAS_EVIDENCIA":"REFERENCIAS_EVIDENCIA_CONSISTENTES",
+   evidenceCount:list(evidences).length,uniqueEvidenceCount:uniqueEvidenceIds.length,
+   duplicateEvidenceIds,invalidEvidenceIds,invalidEvidenceIdCount:invalidEvidenceIds.length,
+   checkedReferenceCount,unreferencedEvidenceCount,issues
+  };
+ }
+ function auditEvidenceMetadata(evidences){
+  const requiredFields=["kind","author","period","url"];
+  const issues=[];
+  let completeCount=0;
+  let validUrlCount=0;
+  for(let index=0;index<list(evidences).length;index++){
+   const evidence=list(evidences)[index];
+   const missingFields=requiredFields.filter(field=>
+    typeof evidence?.[field]!=="string"||!evidence[field].trim()
+   );
+   const urlValid=isHttpUrl(evidence?.url);
+   if(urlValid)validUrlCount++;
+   if(!urlValid&&!missingFields.includes("url"))missingFields.push("url");
+   missingFields.sort((left,right)=>requiredFields.indexOf(left)-requiredFields.indexOf(right));
+   if(missingFields.length===0)completeCount++;
+   if(missingFields.length){
+    issues.push({
+     index,evidenceId:typeof evidence?.id==="string"?evidence.id:"",
+     reason:"METADADOS_DOCUMENTAIS_INCOMPLETOS",missingFields
+    });
+   }
+   if(evidence?.kind==="Registro / evidência"){
+    issues.push({
+     index,evidenceId:typeof evidence?.id==="string"?evidence.id:"",
+     reason:"TIPO_DOCUMENTAL_GENERICO_PENDENTE",missingFields:[]
+    });
+   }
+  }
+  return {
+   status:issues.length?"PENDENTE_METADADOS_DOCUMENTAIS":"METADADOS_DOCUMENTAIS_COMPLETOS",
+   recordCount:list(evidences).length,completeCount,
+   incompleteCount:list(evidences).length-completeCount,
+   pendingCount:issues.length,validUrlCount,issues
+  };
  }
  function build(input,services){
   const data=isObject(input)?input:{};
@@ -143,6 +283,9 @@
   const impactOverlaps=list(impactIntegrity.analyzeOverlap(impacts));
 
   const causes=list(data.causes);
+  const eventReferenceAudit=auditEventReferences(data.events,impacts,causes,catalog);
+  const evidenceReferenceAudit=auditEvidenceReferences(data.countryStudies,data.evidences,data.icehCandidates);
+  const evidenceMetadataAudit=auditEvidenceMetadata(data.evidences);
   const causalReviews=causes.map(record=>causalIntegrity.assess(record));
   const causalReady=causalReviews.filter(result=>result.readyForReview===true).length;
 
@@ -201,6 +344,9 @@
 
   return {
    status:"INTEGRACAO_COM_PENDENCIAS",
+   eventReferences:eventReferenceAudit,
+   evidenceReferences:evidenceReferenceAudit,
+   evidenceMetadata:evidenceMetadataAudit,
    calculator:{
     status:comparisons.length===0?"SEM_LINHA_BASE_EXPLICITA":pendingComparisons===0?"COMPARACOES_CALCULADAS":"COMPARACOES_PARCIAIS",
     catalogCountryCount,
@@ -249,10 +395,11 @@
     "Registros causais e de custos completos ficam disponíveis para revisão humana, não são automaticamente validados.",
     "Grupos de possível sobreposição são sinalizados e não são somados.",
     "Nenhum indicador é associado a R1–R5 ou F1–F6 sem regra metodológica e evidência aprovadas.",
-    "O ICEH permanece sem score enquanto houver regra de componente, dado ou validação pendente."
+    "O ICEH permanece sem score enquanto houver regra de componente, dado ou validação pendente.",
+    "A auditoria documental verifica campos operacionais e referências estruturais; não autentica documentos, não avalia a qualidade da fonte e não classifica conteúdo metodológico."
    ]
   };
  }
- root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl};
+ root.ProjectIntegration={build,hasExplicitBaseline,collectIcehComponents,isHttpUrl,auditEventReferences,auditEvidenceReferences,auditEvidenceMetadata};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.ProjectIntegration;
 })(typeof window!=="undefined"?window:globalThis);
