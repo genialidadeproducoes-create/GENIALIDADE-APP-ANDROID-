@@ -462,7 +462,10 @@
     status:"LEGACY_UNCLASSIFIED",
     reason:"Registro operacional legado; não há separação comprovada entre fonte bibliográfica e evidência documental."});
   }
-  const unclassifiedRegistryRecords=[],registryStructureIssues=[];
+  const unclassifiedRegistryRecords=[],registryStructureIssues=[],registryMetadataIssues=[];
+  const addRegistryMetadataIssue=(table,index,recordId,field,code)=>{
+   registryMetadataIssues.push({table,index,recordId,field,code});
+  };
   const inspectRegistryRows=(table,kind,typeFields)=>{
    const rows=list(registryIndex[table==="Fontes"?"sources":"evidences"]);
    rows.forEach((record,index)=>{
@@ -478,6 +481,29 @@
     if(!typed)registryStructureIssues.push({table,index,recordId,code:"COMPOSITE_RECORD_IDENTITY_MISSING"});
     if(!isObject(record?.rawRecord))registryStructureIssues.push({table,index,recordId,code:"RAW_RECORD_MISSING"});
     if(!isObject(record?.provenance)||Object.keys(record.provenance).length===0)registryStructureIssues.push({table,index,recordId,code:"PROVENANCE_MISSING"});
+    if(!reviewComplete){
+     for(const [field,value] of [
+      ["reconciliation_status",raw.reconciliation_status],
+      ["reconciliation_reviewer",raw.reconciliation_reviewer],
+      ["reconciliation_date",raw.reconciliation_date],
+      ["reconciliation_reference",raw.reconciliation_reference]
+     ])if(!firstText({value},["value"]))addRegistryMetadataIssue(table,index,recordId,field,"REVIEW_METADATA_MISSING");
+    }
+    if(generic)addRegistryMetadataIssue(table,index,recordId,typeFields[0],"TYPE_UNCLASSIFIED");
+    if(table==="Fontes"){
+     if(!firstText(raw,["title","titulo","name","nome"]))addRegistryMetadataIssue(table,index,recordId,"title","BIBLIOGRAPHIC_TITLE_MISSING");
+     if(!firstText(raw,["institution","instituicao","author","autor","publisher","editor"]))addRegistryMetadataIssue(table,index,recordId,"institution","BIBLIOGRAPHIC_AUTHOR_OR_INSTITUTION_MISSING");
+     if(!firstText(raw,["publication_year","ano_publicacao","published_at","period","periodo","date","data"]))addRegistryMetadataIssue(table,index,recordId,"publication_year","BIBLIOGRAPHIC_PUBLICATION_PERIOD_MISSING");
+     const url=raw.url||raw.source_url||raw.link,doi=raw.doi||raw.DOI||raw.identificador_doi;
+     if(!normalizedUrl(url)&&!validDoi(doi))addRegistryMetadataIssue(table,index,recordId,"url/doi","BIBLIOGRAPHIC_URL_OR_DOI_MISSING");
+    }else{
+     if(!firstText(raw,["document_title","titulo_documento","title","titulo"]))addRegistryMetadataIssue(table,index,recordId,"document_title","DOCUMENT_TITLE_MISSING");
+     const locator=raw.locator??raw.localizador??raw.document_locator;
+     const locatorFields=["page","page_number","table","tabela","row","linha","sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
+     const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
+      isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
+     if(!locatorComplete)addRegistryMetadataIssue(table,index,recordId,"locator","DOCUMENT_LOCATOR_MISSING");
+    }
     if(!reviewComplete||generic){
      const reason=raw.reconciliation_status!=="RECONCILED"?"Revisão SRC/EVD não concluída":
       generic?"Tipo bibliográfico/documental ausente ou genérico":"Metadados de revisão incompletos";
@@ -500,13 +526,13 @@
   return {
    status:blockedCount||registryIndex.duplicateSourceKeys.size||registryIndex.duplicateEvidenceKeys.size||
     possibleDuplicateSources.length||possibleDuplicateEvidences.length||
-    unclassifiedLegacyRecords.length||unclassifiedRegistryRecords.length||registryStructureIssues.length
+    unclassifiedLegacyRecords.length||unclassifiedRegistryRecords.length||registryStructureIssues.length||registryMetadataIssues.length
     ?"PENDENTE_RECONCILIACAO_SRC_EVD":"SRC_EVD_RECONCILIADO",
    summary:{fichaCount:perFiche.length,catalogFicheCount,operationalFicheCount,
     indicatorCount:perIndicator.length,eligibleIndicatorCount:eligibleCount,blockedIndicatorCount:blockedCount,
     legacyUnclassifiedCount:unclassifiedLegacyRecords.length,sourceRecordCount:registryIndex.sources.length,
     documentaryEvidenceCount:registryIndex.evidences.length,unclassifiedRegistryRecordCount:unclassifiedRegistryRecords.length,
-    registryStructureIssueCount:registryStructureIssues.length,
+    registryStructureIssueCount:registryStructureIssues.length,registryMetadataIssueCount:registryMetadataIssues.length,
     duplicateSourceIdentityCount:registryIndex.duplicateSourceKeys.size,
     duplicateEvidenceIdentityCount:registryIndex.duplicateEvidenceKeys.size,
     possibleDuplicateSourceCount:possibleDuplicateSources.length,
@@ -518,7 +544,7 @@
    perFiche,perIndicator,sharedEvidenceReferences,sharedSourceReferences,
    sharedLegacyEvidenceReferences,sharedLegacySourceUrls,
    possibleDuplicateSources,possibleDuplicateEvidences,unclassifiedLegacyRecords,
-   unclassifiedRegistryRecords,registryStructureIssues
+   unclassifiedRegistryRecords,registryStructureIssues,registryMetadataIssues
   };
  }
  function build(input,services){
