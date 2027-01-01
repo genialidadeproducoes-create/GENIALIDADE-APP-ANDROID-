@@ -178,3 +178,38 @@ Enquanto essa revisão não estiver documentada, o estado correto é pendente e 
 A auditoria de qualidade também percorre todas as linhas das tabelas Fontes e Evidencias, mesmo quando nenhuma ficha ou indicador as referencia. Assim, um registro não fica invisível apenas por ainda não ter sido associado a um indicador. O relatório aponta metadados de revisão ausentes, tipo genérico, título bibliográfico/documental, autoria/instituição, período de publicação, URL/DOI ou localizador documental ausentes.
 
 Essas pendências não convertem o registro em evidência elegível. A linha permanece preservada no staging e só poderá mudar de estado após a revisão documental correspondente.
+
+
+### 9.10 Inventário estrutural da candidata v14.1 — leitura de 31/12/2026
+
+Foi inspecionada em modo somente leitura a candidata `GENIALIDADE_PROJETO_INTEGRADO_v14_1_CANDIDATA_CORRIGIDA_STATUS_2026-12-31.xlsx`. Ela permanece identificada como candidata não aprovada; este inventário não a promove a base-mestre nem substitui a autoridade metodológica ICEH 1.0.
+
+A leitura das abas canônicas encontrou:
+- 107 registros SRC, com 107 IDs `fonte_id` distintos;
+- 124 registros EVD, com 124 IDs `evidencia_id` distintos;
+- 91 IDs SRC distintos referenciados por EVD; nenhum EVD aponta para `fonte_id` inexistente;
+- 16 registros SRC ainda sem vínculo a EVD;
+- 4 EVD sem `evento_id`: `EVD-HIST-058`, `EVD-HIST-059`, `EVD-HIST-062` e `EVD-HIST-065`;
+- 3 EVD sem data de publicação registrada: `EVD-HIST-048`, `EVD-HIST-049` e `EVD-HIST-050`;
+- 2 SRC sem data de publicação registrada: `SRC-HIST-041` e `SRC-HIST-042`;
+- 67 EVD com status textual exatamente `Em verificação`.
+
+A ausência de `evento_id` não é preenchida em lote. `EVD-HIST-058` descreve metodologia geral do World Bank DRS; `EVD-HIST-062` descreve fluxos de capital regional/agregado. Os registros `EVD-HIST-059` e `EVD-HIST-065` referem-se a tabelas da Indonésia e exigem decisão explícita sobre seu escopo histórico antes de associá-los a um acontecimento. Até essa decisão, permanecem sem classificação de evento e bloqueados para uso que exija esse vínculo.
+
+Os 16 SRC sem EVD vinculada são: `SRC-ICEH-001`; `SRC-F-001` a `SRC-F-011`; `SRC-F-021`; `SRC-HIST-021`; `SRC-HIST-025`; e `SRC-HIST-038`. A condição significa “fonte cadastrada sem evidência apontando para ela”, não “fonte inválida”. Manter cada registro; determinar se é documentação metodológica, apoio contextual, referência superada, fonte sem extração ou vínculo pendente. Não excluir nem associar automaticamente.
+
+Foram encontrados dois pares de URLs exatamente iguais:
+- `SRC-2008-007` e `SRC-2008-011`, ambos apontando para a página Treasury “AIG Program Status”;
+- `SRC-HIST-010` e `SRC-HIST-038`, ambos apontando para o comunicado IMF Press Release 98/59 sobre o Brasil.
+
+São possíveis duplicidades bibliográficas, não duplicidades documentais confirmadas. Preservar os quatro IDs até comparar título, versão, conteúdo, escopo e referências de uso; qualquer futura consolidação deverá registrar o ID canônico, o alias e a decisão de revisão, sem apagar o histórico.
+
+Os campos `data_publicacao` vazios não devem receber a data de acesso, a data do acontecimento ou uma data inferida. Conferir a página/documento original e, se a publicação não declarar uma data, registrar explicitamente “não indicada na fonte” segundo a convenção aprovada, preservando a distinção entre data de publicação, data do documento, data de consulta e data do evento.
+
+A aba `Auditoria_Integridade` ainda apresenta snapshot de 56 abas e 121 evidências; a candidata lida contém 59 abas e 124 EVD. É uma defasagem de três abas e três evidências no resumo. Atualizar as métricas a partir das tabelas-base e reexecutar a conferência antes de aprovar a candidata. A aba `Vinculos_Evidencia_Agentes` contém cinco relações EVAG; são vínculos associativos e não devem ser somados à contagem de EVD. A aba `Fontes_ICEH_11` contém 16 códigos locais S01–S16; eles não são IDs SRC e não devem ser promovidos automaticamente à tabela `Fontes`.
+
+A coluna `status_verificacao` contém 67 linhas com o rótulo `Em verificação`, além de vários textos livres como “conferido” ou “transcrição incorporada”. O rótulo textual não comprova, isoladamente, revisão humana completa. A planilha não apresenta nas tabelas canônicas um conjunto uniforme de campos por linha que registre revisor, data e referência da revisão. A auditoria ficha a ficha deve manter esses dados em registro de revisão rastreável, sem transformar o texto de status em prova de conferência.
+
+Por fim, o catálogo operacional do aplicativo e esta candidata de planilha não devem ser fundidos só porque ambos contêm país, evento, fonte ou período. O catálogo do aplicativo foi auditado separadamente; esta candidata contém seu próprio conjunto de acontecimentos/indicadores. Até existir uma tabela de correspondência verificável entre cada ficha país–acontecimento do catálogo e os IDs SRC/EVD efetivamente relacionados, a cobertura das fichas e a cobertura documental desta planilha são denominadores separados.
+
+Este inventário é estrutural e bibliográfico preliminar. Não comprova que as 90 fichas históricas, as fichas atuais do catálogo ou os 124 registros EVD tenham sido individualmente conferidos nos documentos originais. Todas as linhas sem revisão humana registrada permanecem pendentes e impedidas de alimentar a extração ICEH.
