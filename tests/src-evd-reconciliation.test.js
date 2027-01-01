@@ -2,6 +2,11 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const Project=require("../project-integration.js");
+const calculator=require("../consequence-calculator.js");
+const impactIntegrity=require("../impact-cost-integrity.js");
+const causalIntegrity=require("../causal-record.js");
+const icehIntegrity=require("../iceh-integrity.js");
+const services={calculator,impactIntegrity,causalIntegrity,icehIntegrity};
 
 const sourceRef={sourceId:"bundle-iceh-1",recordId:"SRC-001"};
 const evidenceRef={sourceId:"bundle-iceh-1",recordId:"EVD-001"};
@@ -187,4 +192,53 @@ test("SRC/EVD: referências compartilhadas não mascaram uma pendência em uma d
  assert.equal(audit.summary.blockedIndicatorCount,1);
  assert.equal(audit.sharedEvidenceReferences.length,1);
  assert.equal(audit.perFiche.find(fiche=>fiche.fichaId==="FICHA-CL-2022").status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
+
+
+test("SRC/EVD: fichas históricas do catálogo entram no relatório e não são promovidas por URL isolada",()=>{
+ const result=Project.build({
+  catalog:[{id:"EVENTO-TESTE",countryData:{
+   Brasil:{period:"2022",indicators:[{name:"Indicador Brasil",value:1,source:"Instituição",url:"https://example.org/br"}]},
+   Chile:{period:"2021",indicators:[{name:"Indicador Chile",value:2,source:"Instituição",url:"https://example.org/cl"}]}
+  }}],
+  srcEvdRegistry:{tables:{Fontes:[],Evidencias:[]}}
+ },services);
+ const report=result.sourceEvidenceReconciliation;
+ assert.equal(report.summary.catalogFicheCount,2);
+ assert.equal(report.summary.operationalFicheCount,0);
+ assert.equal(report.summary.indicatorCount,2);
+ assert.equal(report.summary.eligibleIndicatorCount,0);
+ assert.ok(report.perFiche.some(fiche=>fiche.fichaId==="CATALOGO:EVENTO-TESTE:Brasil"));
+ assert.ok(report.perIndicator.every(item=>item.issues.some(issue=>issue.code==="EVIDENCE_REF_MISSING")));
+});
+
+test("SRC/EVD: IDs documentais legados compartilhados entre fichas são listados sem classificação ou fusão",()=>{
+ const first=study("FICHA-BR-2022",{evidenceRef:undefined,evidenceId:"LEGACY-42",sourceUrl:"https://example.org/shared"});
+ const second=study("FICHA-CL-2022",{evidenceRef:undefined,evidenceId:"LEGACY-42",sourceUrl:"https://example.org/shared"});
+ second.country="Chile";
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [first,second],[],{tables:{Fontes:[],Evidencias:[]}}
+ );
+ assert.equal(audit.summary.sharedLegacyEvidenceIdCount,1);
+ assert.equal(audit.summary.sharedLegacySourceUrlCount,1);
+ assert.equal(audit.sharedLegacyEvidenceReferences[0].recordId,"LEGACY-42");
+ assert.equal(audit.sharedLegacyEvidenceReferences[0].fichaCount,2);
+ assert.equal(audit.summary.eligibleIndicatorCount,0);
+});
+
+test("SRC/EVD: registros tipados sem revisão final aparecem no relatório mesmo sem ligação a indicador",()=>{
+ const pendingSource=sourceRecord({rawRecord:{
+  reconciliation_status:"PENDENTE",
+  source_type:""
+ }});
+ pendingSource.provenance={};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({sources:[pendingSource],evidences:[]})
+ );
+ assert.equal(audit.summary.unclassifiedRegistryRecordCount,1);
+ assert.equal(audit.summary.registryStructureIssueCount,1);
+ assert.equal(audit.unclassifiedRegistryRecords[0].recordId,"SRC-001");
+ assert.equal(audit.unclassifiedRegistryRecords[0].status,"PENDENTE");
+ assert.ok(audit.registryStructureIssues.some(issue=>issue.code==="PROVENANCE_MISSING"));
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
