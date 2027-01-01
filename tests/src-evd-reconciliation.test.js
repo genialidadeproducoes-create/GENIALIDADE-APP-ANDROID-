@@ -225,6 +225,7 @@ test("SRC/EVD: evidência regional sem evento único pode permanecer assim após
   event_scope_reason:"Tabela 1 da RBA apresenta fluxos para mercados emergentes e agregados regionais, sem decomposição dos três países do evento.",
   ...reviewFields()
  },provenance:{fields:{
+  ...evidenceRecord().provenance.fields,
   event_scope_status:{sheet:"Evidencias",cell:"I2"},
   event_scope_reason:{sheet:"Evidencias",cell:"J2"}
  }}});
