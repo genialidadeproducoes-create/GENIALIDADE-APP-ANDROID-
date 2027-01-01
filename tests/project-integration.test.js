@@ -14,7 +14,7 @@ function testSrcEvdRegistry(evidences){
   const id=typeof item?.id==="string"?item.id.trim():"";
   if(!id)continue;
   const sourceRef={sourceId,recordId:"SRC:"+id};
-  const evidenceRef={sourceId,recordId:"EVD:"+id};
+  const evidenceRef={sourceId,recordId:id};
   if(!seenSources.has(id)){
    seenSources.add(id);
    sourceRows.push({
@@ -50,7 +50,7 @@ function collectInTestContext(studies,evidences,specification){
   indicatorData:(study.indicatorData||[]).map(indicator=>({
    ...indicator,
    ...(typeof indicator.evidenceId==="string"&&indicator.evidenceId.trim()
-    ?{evidenceRef:{sourceId:"test-bundle",recordId:"EVD:"+indicator.evidenceId.trim()}}:{})
+    ?{evidenceRef:{sourceId:"test-bundle",recordId:indicator.evidenceId.trim()}}:{})
   }))
  }));
  return require("../project-integration.js").collectIcehComponents(
@@ -371,7 +371,7 @@ test("a ponte preserva o ID e os metadados metodológicos explícitos da evidên
   reproductionReference:"memoria/F2",testReference:"teste/F2",responsibleApprover:"Aprovador",
   approvalDate:"2026-12-21",approvalVersion:"1.0",approvalReference:"aprovacao/F2"
  };
- indicator.evidenceRef={sourceId:"test-bundle",recordId:"EVD:ev-meta"};
+ indicator.evidenceRef={sourceId:"test-bundle",recordId:"ev-meta"};
  const legacyEvidence=[{id:"ev-meta",author:"Instituição",url:"https://example.org/evidence",notes:"Limitação"}];
  const extracted=require("../project-integration.js").collectIcehComponents(
   [{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[indicator]}],
@@ -411,12 +411,12 @@ test("a contagem do Painel inclui candidatos selecionados só quando o ID aponta
 test("candidatura manual e ficha histórica divergentes não são mescladas silenciosamente",()=>{
  const data={
   catalog:[],countryStudies:[{catalogId:"catalog-1",country:"Brasil",periodLabel:"2022",indicatorData:[
-   {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"EVD:ev-1",evidenceRef:{sourceId:"test-bundle",recordId:"EVD:ev-1"},method:"Método histórico",classification:"observado",limitations:"Limite"}
+   {icehComponent:"F1",value:10,unit:"%",period:"2022",evidenceId:"ev-1",evidenceRef:{sourceId:"test-bundle",recordId:"ev-1"},method:"Método histórico",classification:"observado",limitations:"Limite"}
   ]}],
   evidences:[{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}],
   srcEvdRegistry:testSrcEvdRegistry([{id:"ev-1",author:"Fonte",url:"https://example.org/ev-1",notes:"Limite"}]),
   icehContext:{selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"},
-  icehComponents:{F1:{value:11,evidence:"EVD:ev-1",evidenceId:"EVD:ev-1",evidenceRef:{sourceId:"test-bundle",recordId:"EVD:ev-1"},unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método manual",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
+  icehComponents:{F1:{value:11,evidence:"ev-1",evidenceId:"ev-1",evidenceRef:{sourceId:"test-bundle",recordId:"ev-1"},unit:"%",period:"2022",sourceUrl:"https://example.org/ev-1",method:"Método manual",normalizationReference:"REGRA-F1",normalized:false,validation:"Pendente"}}
  };
  const result=build(data,services);
  assert.equal(result.iceh.score,null);
