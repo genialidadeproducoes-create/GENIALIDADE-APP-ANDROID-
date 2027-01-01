@@ -331,3 +331,38 @@ test("contrato integrado: tabela-mestre mantém onze componentes visíveis e nen
   assert.ok(table.rows.every(row => row.weightedContribution === null));
   assert.ok(table.rows.every(row => row.status === "missing"));
 });
+
+
+test("contrato integrado: proxy_estimate é bloqueado e não pode entrar no cálculo ICEH", () => {
+  require("../project-integrated-core.js");
+  const Core = globalThis.ProjectIntegratedCore;
+  const workspace = Core.emptyWorkspace();
+  workspace.icehInputs.push({
+    id: "input-r1-proxy",
+    componentId: "R1",
+    value: 12,
+    valueBasis: "normalized",
+    unit: "índice",
+    period: "2022",
+    method: "método sintético",
+    dataClass: "proxy_estimate",
+    status: "validated",
+    sourceId: null,
+    evidenceId: null,
+    specificationVersion: "test-1",
+    normalizationVersion: "test-1",
+    definitionApproved: true
+  });
+  const assessment = Core.assessIceh(
+    workspace,
+    { approved: true, version: "test-1", specificationId: "test-master", componentSpecifications: [] },
+    { mode: "synthetic_test", fixtureId: "proxy-estimate-must-block" }
+  );
+  assert.equal(assessment.status, "blocked");
+  assert.equal(assessment.score, null);
+  assert.ok(assessment.blockers.includes(
+    "R1: classe de dado ausente ou não elegível para cálculo; proxy_estimate não é aceito."
+  ));
+  assert.equal(assessment.canPersist, false);
+  assert.equal(assessment.canPublish, false);
+});
