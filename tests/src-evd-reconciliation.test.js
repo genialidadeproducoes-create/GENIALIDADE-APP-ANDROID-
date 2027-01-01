@@ -293,6 +293,19 @@ test("SRC/EVD: ficha vinculada ao catálogo exige catalog_id explícito na evid�
  assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="CATALOGO_DA_EVIDENCIA_AUSENTE"));
 });
 
+
+test("SRC/EVD: seleção por catalogId exige evento_id da evidência conforme o contexto selecionado",()=>{
+ const fiche=study("FICHA-CONTEXTO");
+ const missingEventEvidence=evidenceRecord({rawRecord:{evento_id:""}});
+ const extracted=Project.collectIcehComponents(
+  [fiche],[],{components:[{id:"F1"}]},context(),
+  registry({evidences:[missingEventEvidence]})
+ );
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing[0],"F1");
+ assert.ok(extracted.rejected.some(item=>item.fields.includes("EVENTO_DA_EVIDENCIA_AUSENTE")));
+});
+
 test("SRC/EVD: divergências entre ficha e documento continuam bloqueando a extração",()=>{
  const divergentEvidence=evidenceRecord({rawRecord:{evento_id:"event-other",catalog_id:"catalog-other"}});
  const fiche=study("FICHA-DIVERGENTE");
