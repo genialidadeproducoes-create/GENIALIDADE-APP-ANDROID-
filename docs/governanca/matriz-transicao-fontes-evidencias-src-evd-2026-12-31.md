@@ -169,3 +169,10 @@ Essa separação evita que uma lacuna de cadastro seja confundida com uma duplic
 A implementação, o gate, o relatório e os testes automatizados não significam que os registros reais já foram individualmente reconciliados. A conclusão material da curadoria depende de examinar a documentação original de cada registro, confirmar a natureza bibliográfica/documental, conferir fonte e localizador, preencher proveniência e registrar quem revisou, quando e com qual referência.
 
 Enquanto essa revisão não estiver documentada, o estado correto é pendente e o registro não alimenta a extração ICEH. Não se substitui a revisão por inferência de título, URL, autor, país, período ou proximidade entre linhas.
+
+
+### 9.9 Verificação de registros tipados não vinculados
+
+A auditoria de qualidade também percorre todas as linhas das tabelas Fontes e Evidencias, mesmo quando nenhuma ficha ou indicador as referencia. Assim, um registro não fica invisível apenas por ainda não ter sido associado a um indicador. O relatório aponta metadados de revisão ausentes, tipo genérico, título bibliográfico/documental, autoria/instituição, período de publicação, URL/DOI ou localizador documental ausentes.
+
+Essas pendências não convertem o registro em evidência elegível. A linha permanece preservada no staging e só poderá mudar de estado após a revisão documental correspondente.
