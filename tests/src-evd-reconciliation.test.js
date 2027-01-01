@@ -412,3 +412,18 @@ test("SRC/EVD: evidência órfã ou sem fonte tipada é reportada mesmo sem indi
   issue.code==="EVIDENCE_SOURCE_REFERENCE_UNRESOLVED"
  ));
 });
+
+test("SRC/EVD: data de revisão inválida não libera a extração",()=>{
+ for(const invalidDate of ["31/12/2026","2026-02-30","2026-13-01","2026-1-01","2026-12-31T00:00:00Z"]){
+  const audit=Project.auditSourceEvidenceReconciliation(
+   [study("FICHA-BR-2022")],[],
+   registry({evidences:[evidenceRecord({rawRecord:{...reviewFields(),reconciliation_date:invalidDate}})]})
+  );
+  assert.equal(audit.perIndicator[0].extractable,false,invalidDate);
+  assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="EVIDENCE_REVIEW_DATE_INVALID"),invalidDate);
+ }
+ const valid=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry()
+ );
+ assert.equal(valid.perIndicator[0].extractable,true);
+});
