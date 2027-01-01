@@ -187,6 +187,23 @@ test("SRC/EVD: mesmo documento com localizadores diferentes vira candidato de re
  assert.equal(audit.perIndicator[0].extractable,true);
 });
 
+test("SRC/EVD: título igual em períodos distintos é candidato de edições diferentes, sem fusão",()=>{
+ const second={
+  ...evidenceRecord(),sourceId:"bundle-iceh-2",recordId:"EVD-002",
+  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-002",fonte_id:"SRC-001",
+   period:"2023",locator:{table:"Tabela 4",row:"8"}},
+  references:{sourceRef}
+ };
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({evidences:[evidenceRecord(),second]})
+ );
+ assert.equal(audit.summary.sameTitleDifferentPeriodCandidateCount,1);
+ assert.equal(audit.sameTitleDifferentPeriodCandidates.length,1);
+ assert.deepEqual(audit.sameTitleDifferentPeriodCandidates[0].records.map(row=>row.period),["2022","2023"]);
+ assert.equal(audit.summary.duplicateEvidenceIdentityCount,0);
+ assert.equal(audit.perIndicator[0].extractable,true);
+});
+
 test("SRC/EVD: classificação, revisão, proveniência e localizador incompletos mantêm o indicador bloqueado",()=>{
  const weakEvidence=evidenceRecord({rawRecord:{
   ...reviewFields(),evidencia_id:evidenceRef.recordId,document_title:"Documento",document_type:"Registro / evidência",
