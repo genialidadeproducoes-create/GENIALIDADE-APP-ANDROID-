@@ -61,7 +61,7 @@ test("painel executa a agregação R/F com dados mistos sem contar liberados ou 
   assert.ok(start >= 0 && end > start, "bloco real de agregação do painel deve existir");
   const productionAggregation = app.slice(start, end);
   const calculate = new Function("sourceEvidence", "esc", productionAggregation +
-    "\\n return { pending: sourceEvidencePendingIndicators, counts: sourceEvidenceComponentCounts, unclassified: sourceEvidenceUnclassifiedCount };");
+    "\n return { pending: sourceEvidencePendingIndicators, counts: sourceEvidenceComponentCounts, unclassified: sourceEvidenceUnclassifiedCount };");
   const result = calculate({
     perFiche: [
       { fichaId: "FICHA-A", indicators: [
