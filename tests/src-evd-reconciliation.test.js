@@ -220,6 +220,22 @@ test("SRC/EVD: classificação, revisão, proveniência e localizador incompleto
  assert.ok(codes.includes("DOCUMENT_LOCATOR_MISSING"));
 });
 
+test("SRC/EVD: referência bibliográfica explícita malformada no indicador bloqueia a extração",()=>{
+ const malformedRefs=[
+  {recordId:"SRC-001"},
+  {sourceId:"bundle-iceh-1"},
+  {sourceId:"bundle-iceh-1",recordId:"SRC-001",extra:"não permitido"},
+  "SRC-001"
+ ];
+ for(const sourceRef of malformedRefs){
+  const audit=Project.auditSourceEvidenceReconciliation(
+   [study("FICHA-BR-2022",{sourceRef})],[],registry()
+  );
+  assert.equal(audit.perIndicator[0].extractable,false,JSON.stringify(sourceRef));
+  assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="INDICATOR_SOURCE_REFERENCE_INVALID"),JSON.stringify(sourceRef));
+ }
+});
+
 test("SRC/EVD: referência bibliográfica declarada no indicador deve coincidir com a fonte da evidência",()=>{
  const otherRef={sourceId:"bundle-iceh-other",recordId:"SRC-OTHER"};
  const audit=Project.auditSourceEvidenceReconciliation(
