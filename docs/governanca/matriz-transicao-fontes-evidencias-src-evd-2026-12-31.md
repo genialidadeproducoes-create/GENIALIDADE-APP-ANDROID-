@@ -123,7 +123,7 @@ O estado **RECONCILED** só deve ser aplicado depois de conferência humana e re
 
 A auditoria diferencia:
 - IDs compostos duplicados dentro da mesma tabela/pacote — bloqueadores;
-- fontes com DOI ou URL exatos repetidos em registros diferentes — possíveis duplicidades a revisar, sem fusão automática;
+- fontes com DOI exato repetido — possíveis duplicidades a revisar; URL normalizada repetida só gera candidatura quando também coincide o título bibliográfico e o período/ano de publicação; URL institucional genérica compartilhada por publicações distintas não é duplicidade automática;
 - evidências com mesma fonte, título documental e localizador — possíveis duplicidades a revisar, sem fusão automática;
 - mesma referência usada por mais de uma ficha — referência compartilhada, exibida com todas as fichas/indicadores, sem tratá-la automaticamente como erro ou como duplicação de conteúdo.
 
