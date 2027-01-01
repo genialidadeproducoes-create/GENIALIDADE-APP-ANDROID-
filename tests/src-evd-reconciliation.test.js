@@ -36,7 +36,7 @@ function evidenceRecord(overrides={}){
   sourceId:evidenceRef.sourceId,recordId:evidenceRef.recordId,
   rawRecord:{
    evidencia_id:evidenceRef.recordId,document_title:"Tabela 4 — série anual",document_type:"Tabela estatística",
-   locator:{table:"Tabela 4",row:"8"},period:"2022",...reviewFields(),
+   locator:{table:"Tabela 4",row:"8"},period:"2022",evento_id:"event-1",catalog_id:"catalog-1",...reviewFields(),
    ...(overrides.rawRecord||{})
   },
   provenance:{fields:{evidencia_id:{sheet:"Evidencias",cell:"A2"},locator:{sheet:"Evidencias",cell:"F2"}}},
@@ -208,7 +208,7 @@ test("SRC/EVD: fichas históricas do catálogo entram no relatório e não são 
  assert.equal(report.summary.operationalFicheCount,0);
  assert.equal(report.summary.indicatorCount,2);
  assert.equal(report.summary.eligibleIndicatorCount,0);
- assert.ok(report.perFiche.some(fiche=>fiche.fichaId==="CATALOGO:EVENTO-TESTE:Brasil"));
+ assert.ok(report.perFiche.some(fiche=>fiche.fichaId==="CATALOGO:EVENTO-TESTE:Brasil"&&fiche.origin==="CATALOGO_ATUAL"));
  assert.ok(report.perIndicator.every(item=>item.issues.some(issue=>issue.code==="EVIDENCE_REF_MISSING")));
 });
 
@@ -272,3 +272,37 @@ test("SRC/EVD: metadados bibliográficos e documentais ausentes são reportados 
  assert.equal(audit.summary.registryMetadataIssueCount,6);
  assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
+
+test("SRC/EVD: ficha com acontecimento identificado exige evento_id explícito na evidência",()=>{
+ const missingEventEvidence=evidenceRecord({rawRecord:{evento_id:""}});
+ const fiche=study("FICHA-EVENTO");
+ fiche.eventId="event-1";
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [fiche],[],registry({evidences:[missingEventEvidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="EVENTO_DA_EVIDENCIA_AUSENTE"));
+});
+
+test("SRC/EVD: ficha vinculada ao catálogo exige catalog_id explícito na evidência",()=>{
+ const missingCatalogEvidence=evidenceRecord({rawRecord:{catalog_id:""}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-CATALOGO")],[],registry({evidences:[missingCatalogEvidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="CATALOGO_DA_EVIDENCIA_AUSENTE"));
+});
+
+test("SRC/EVD: divergências entre ficha e documento continuam bloqueando a extração",()=>{
+ const divergentEvidence=evidenceRecord({rawRecord:{evento_id:"event-other",catalog_id:"catalog-other"}});
+ const fiche=study("FICHA-DIVERGENTE");
+ fiche.eventId="event-1";
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [fiche],[],registry({evidences:[divergentEvidence]})
+ );
+ const codes=audit.perIndicator[0].issues.map(issue=>issue.code);
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(codes.includes("EVIDENCE_EVENT_MISMATCH"));
+ assert.ok(codes.includes("EVIDENCE_CATALOG_MISMATCH"));
+});
+
