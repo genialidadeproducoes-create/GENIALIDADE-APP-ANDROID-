@@ -1,6 +1,6 @@
 // Interface v33: validação de backups e recuperação segura dos dados locais.
 const KEY="genialidade-projeto-integrado-v1";
-const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[]});
+const empty=()=>({events:[],evidences:[],causes:[],impacts:[],assessments:[],countryStudies:[],icehCandidates:[],srcEvdRegistry:{tables:{Fontes:[],Evidencias:[]}}});
 function validateBackupData(data){return window.BackupValidation.validateBackupData(data,window.EVENT_CATALOG||[]);}
 let loadIssue=null,loadIssueRaw=null,persistedSnapshot=null;
 let db=load();
