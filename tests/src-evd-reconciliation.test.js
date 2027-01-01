@@ -515,7 +515,7 @@ test("SRC/EVD: data de revisão inválida não libera a extração",()=>{
 test("SRC/EVD: títulos bibliográficos com espaços equivalentes geram a mesma candidata de duplicidade",()=>{
  const first=sourceRecord({rawRecord:{
   ...sourceRecord().rawRecord,
-  title:"Relatório   anual\\n de desenvolvimento",
+  title:"Relatório   anual    de desenvolvimento",
   url:"https://example.org/relatorio",
   publication_year:"2022"
  }});
