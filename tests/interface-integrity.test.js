@@ -493,3 +493,14 @@ test("a consulta e a investigação usam rótulos inclusivos para países, terri
   assert.match(appSource, /Selecione um país, território ou entidade geográfica envolvida/);
   assert.match(appSource, /Período da entidade:/);
 });
+
+test("o resultado principal e a ficha de investigação mantêm terminologia específica para entidades geográficas", () => {
+  assert.match(appSource, /Período da entidade:/);
+  assert.match(appSource, /Entidade geográfica:/);
+  assert.match(appSource, /Nenhuma investigação geográfica salva/);
+  assert.match(appSource, /Investigação por entidade geográfica/);
+  assert.match(appSource, /Impactos a verificar nesta entidade/);
+  assert.match(appSource, /Indicadores da entidade cadastrados no catálogo/);
+  assert.match(appSource, /Duração, contração e recuperação específicas da entidade exigem séries próprias/);
+  assert.match(appSource, /INVESTIGAÇÕES POR ENTIDADE GEOGRÁFICA/);
+});
