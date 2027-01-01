@@ -179,7 +179,7 @@ A auditoria de qualidade também percorre todas as linhas das tabelas Fontes e E
 
 Essas pendências não convertem o registro em evidência elegível. A linha permanece preservada no staging e só poderá mudar de estado após a revisão documental correspondente.
 
-Para registros EVD, a ausência de associação explícita a um acontecimento também aparece no inventário global como `EVENT_REFERENCE_UNCLASSIFIED`, mesmo que ainda não exista indicador consumidor. Isso sinaliza uma decisão de classificação pendente; não presume que toda evidência precise pertencer a um único evento nem preenche a referência automaticamente.
+Para registros EVD, a ausência de associação explícita a um acontecimento aparece no inventário global como `EVENT_REFERENCE_UNCLASSIFIED`, mesmo que ainda não exista indicador consumidor, exceto quando a linha declara um escopo não-eventual revisado. Para preservar evidências legítimas sem evento único, o contrato aceita `event_scope_status` igual a `GENERAL_METHODOLOGY`, `REGIONAL_CONTEXT` ou `MULTI_EVENT_CONTEXT`, acompanhado de `event_scope_reason` e dos quatro campos completos de revisão (`reconciliation_status=RECONCILED`, revisor, data e referência). Sem esses elementos, a linha permanece pendente. Mesmo com escopo regional/metodológico aprovado, a evidência não pode ser usada em extração específica de um evento sem `evento_id` correspondente.
 
 
 ### 9.10 Inventário estrutural da candidata v14.1 — leitura de 31/12/2026
@@ -226,3 +226,13 @@ Resultado da conferência de localizador e escopo:
 - `EVD-HIST-058`: a seção metodológica do documento distingue dívida pública e publicamente garantida reportada em base loan-by-loan (com exceções para informações de alguns credores multilaterais) de dívida privada não garantida, que é publicada em agregados anuais e pode conter estimativas quando não há reporte. Essa limitação deve permanecer ligada ao indicador e à evidência; não converter o agregado privado em observação por empréstimo.
 
 A conferência foi documental/técnica do arquivo publicado e dos localizadores; não substitui a revisão humana independente exigida pelo protocolo. Não foram alteradas as linhas da planilha candidata, os valores transcritos, o identificador do evento ou qualquer pontuação. As correções propostas — ajuste do localizador de `EVD-HIST-059` e decisão explícita sobre a associação temática de `EVD-HIST-059`/`065` — devem ser lançadas na candidata apenas após o revisor autorizado registrar nome, data e referência da revisão.
+### 9.12 Conferência da fonte RBA — SRC-HIST-051 / EVD-HIST-062
+
+A URL oficial da Reserve Bank of Australia para *Capital Flows to East Asia: The Facts*, de Gordon de Brouwer (RBA Annual Conference, 1999), foi aberta e cotejada com a descrição e o quadro da evidência:
+`https://www.rba.gov.au/publications/confs/1999/de-brouwer.html`
+
+A página confirma que a Tabela 1, *Net Private Capital Flows to Emerging Markets*, apresenta duas classificações distintas: fluxos por instrumento para o conjunto dos mercados emergentes (FDI, carteira, empréstimos bancários e outros) e fluxos por região (Ásia, América Latina e outras regiões). As colunas cobrem médias para 1977–1982, 1983–1989 e 1990–1994, seguidas de valores anuais para 1995, 1996, 1997 e 1998. A linha Ásia é agregada regional; não é uma decomposição por Indonésia, Coreia ou Tailândia.
+
+O texto introdutório também informa que a discussão de fluxos asiáticos considera cinco economias afetadas — Indonésia, Coreia, Malásia, Filipinas e Tailândia — enquanto a definição atual de `EVT-1997-001` lista três casos centrais (Tailândia, Indonésia e Coreia do Sul). Portanto, a evidência apoia o contexto regional e a reversão de fluxos, mas não deve ser tratada como observação individual de um desses três países nem atribuída automaticamente a um único evento nacional.
+
+Tratamento proposto: manter `EVD-HIST-062` sem `evento_id` até que a revisão humana registre `event_scope_status=REGIONAL_CONTEXT`, uma justificativa explícita e a referência de revisão. O período e os cortes por instrumento/região devem permanecer distintos; não somar as duas classificações. A fonte e a tabela foram localizadas, mas a classificação formal e a aprovação metodológica continuam pendentes.
