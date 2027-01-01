@@ -383,3 +383,33 @@ test("o catálogo histórico apresenta resultados em lotes sem limitar os filtro
   assert.match(appSource,/visibleLimit=PAGE_SIZE/);
   assert.match(appSource,/EVENT_CATALOG\.filter/);
 });
+
+test("os resultados da consulta são anunciados e distinguem classificação declarada de URL cadastrada", () => {
+  const result = html.match(/<div id="calcResults"[^>]*>/);
+  const causes = html.match(/<div id="causeCatalogResults"[^>]*>/);
+  assert.ok(result, "a região de resultados da consulta deve existir");
+  assert.ok(causes, "a região de causas e consequências deve existir");
+  assert.match(result[0], /aria-live="polite"/);
+  assert.match(causes[0], /aria-live="polite"/);
+  assert.match(appSource, /Classificação declarada:/);
+  assert.match(appSource, /URL de referência cadastrada/);
+  assert.match(appSource, /URL de referência não cadastrada/);
+  assert.match(appSource, /a presença de URL não valida o conteúdo nem libera score ICEH/);
+  assert.match(appSource, /Indicadores registrados/);
+});
+
+test("o Painel apresenta os HEADs e as execuções de CI atuais das PRs 83 e 84", () => {
+  const status = html.match(/<p class="notice" id="repositoryVerificationStatus">[\s\S]*?<\/p>/);
+  assert.ok(status, "o status verificado do repositório deve existir");
+  assert.match(status[0], /consulta de 31\/12\/2026/);
+  assert.match(status[0], /89d6fe2/);
+  assert.match(status[0], /#1444/);
+  assert.match(status[0], /#1445/);
+  assert.match(status[0], /2e0b0b9/);
+  assert.match(status[0], /#1449/);
+  assert.match(status[0], /#1450/);
+  assert.match(status[0], /proxy_estimate/);
+  assert.match(status[0], /não comprovam reconciliação documental das 90 fichas/);
+  assert.match(status[0], /Nenhum merge ou deploy de produção foi realizado/);
+  assert.doesNotMatch(status[0], /ab27c7b|#1321|#1322/);
+});
