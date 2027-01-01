@@ -139,3 +139,35 @@ Os estados acima descrevem o fluxo de trabalho; não são pontuações e não de
 - Preview Cloudflare Pages: https://0362a8ba.genialidade-producoes-app.pages.dev, build e deploy de preview concluídos.
 - A proposta SRC/EVD permanece apenas documental/staging: não divide nem migra os registros operacionais. Nenhuma fórmula, peso, score, ficha histórica, planilha original ou produção foi alterada.
 - **Leitura para o painel:** avanço técnico integrado, ainda não mesclado e sem aprovação metodológica final. Testes e preview não substituem revisão humana, validação de dados ou autorização de produção.
+
+
+## Atualização técnica verificável — 01/01/2027
+
+Esta seção corrige e complementa os estados de CI registrados nas seções anteriores. Ela não altera a data-base histórica de 20/12/2026 nem encerra qualquer pendência metodológica.
+
+### PR #82 — ciclo do Service Worker
+
+- HEAD: `eda4d3d064cce0074691b26711433df8df4c0d73`.
+- CI push #1261: concluído com sucesso.
+- Não foi localizada execução `pull_request` para esse HEAD. Portanto, o CI de PR permanece não comprovado neste commit.
+- Os testes são automatizados; não substituem ensaio físico de instalação, persistência e navegação offline.
+
+### PR #83 — contrato integrado e SRC/EVD
+
+- HEAD atual: `1de5b1b26cb7a34141e8628fde09cdff39cad6b5`.
+- CI push #1330 e CI pull_request #1331: ambos concluídos com sucesso.
+- O texto anterior que indicava HEAD `83e66ec7...` e execuções #1317/#1318 é histórico e não identifica o HEAD atual.
+- O contrato estrutural continua sem autenticar conteúdo de fonte, validar metodologia ou provar causalidade.
+
+### PR #84 — contrato estrutural de componentes R/F
+
+- HEAD atual: `7a3b0d10508400e146a7e1d539e2d0211fc3fd98`.
+- CI push #1332 e CI pull_request #1333: ambos concluídos com sucesso.
+- A tolerância numérica de `1e-12` está restrita às asserções dos testes para comparação de ponto flutuante. Não houve arredondamento ou alteração dos pesos/fórmulas de produção.
+- O teste protege consistência estrutural entre registros; não aprova regras individuais, qualidade de dados, ponderação metodológica ou score.
+
+### Estado de integração e salvaguardas
+
+Na consulta de 01/01/2027, as PRs #81, #82, #83 e #84 permaneciam abertas, Draft e não mescladas. As PRs #83 e #84 estavam com CI push e pull_request aprovados nos HEADs acima; a PR #82 tinha somente CI push confirmado no HEAD consultado; a PR #81 ainda requer CI do novo commit documental. Nenhuma execução de CI equivale a revisão independente ou aprovação metodológica.
+
+Nenhuma fórmula, peso, score, ficha, catálogo, planilha original ou produção Cloudflare foi alterada por esta atualização documental.
