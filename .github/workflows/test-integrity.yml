@@ -1,7 +1,7 @@
 name: Testes de integridade do aplicativo
 on:
   push:
-    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, test/integrated-project-end-to-end-contract-2026-12-31]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, test/integrated-project-end-to-end-contract-2026-12-31, feat/iceh-results-tabs-a11y-and-status-2026-12-31]
     paths:
       - "*.js"
       - "index.html"
@@ -19,7 +19,7 @@ on:
       - "docs/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30]
+    branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, test/integrated-project-end-to-end-contract-2026-12-31]
     paths:
       - "*.js"
       - "index.html"
