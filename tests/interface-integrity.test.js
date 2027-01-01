@@ -506,7 +506,22 @@ test("o resultado principal e a ficha de investigação mantêm terminologia esp
 });
 
 test("a ficha detalhada trata valor e unidade ausentes sem exibir null, undefined ou zero presumido", () => {
-  assert.match(appSource, /i\.value===null\|\|i\.value===undefined\|\|i\.value===""\?"não informado"/);
-  assert.match(appSource, /\(i\.unit\?" "\+esc\(i\.unit\):""\)/);
+  assert.match(appSource, /function originalIndicatorValueHtml\(indicator,formatValue\)/);
+  assert.match(appSource, /originalIndicatorValueHtml\(i,fmt\)/);
   assert.match(appSource, /Valor original registrado:/);
+});
+
+test("o rótulo do valor original permanece correto para números, texto, zero e valores ausentes", () => {
+  const vm = require("node:vm");
+  const helperMatch = appSource.match(/function originalIndicatorValueHtml\(indicator,formatValue\)\{[\s\S]*?\n\}/);
+  assert.ok(helperMatch, "a função de apresentação do valor original deve existir");
+  const renderValue = vm.runInNewContext(helperMatch[0] + "; originalIndicatorValueHtml", { esc: value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[char])) });
+  const format = value => "FMT(" + value + ")";
+  assert.equal(renderValue({ value: 12.5, unit: "USD" }, format), '<p><b>Valor original registrado:</b> FMT(12.5) USD</p>');
+  assert.equal(renderValue({ value: "texto", unit: "unidade" }, format), '<p><b>Valor original registrado:</b> texto unidade</p>');
+  assert.equal(renderValue({ value: 0, unit: "" }, format), '<p><b>Valor original registrado:</b> FMT(0)</p>');
+  assert.equal(renderValue({ value: null, unit: "kg" }, format), '<p><b>Valor original registrado:</b> não informado kg</p>');
+  assert.equal(renderValue({ value: undefined }, format), '<p><b>Valor original registrado:</b> não informado</p>');
+  assert.equal(renderValue({ value: "" }, format), '<p><b>Valor original registrado:</b> não informado</p>');
+  assert.equal(renderValue({ value: "<script>" }, format), '<p><b>Valor original registrado:</b> &lt;script&gt;</p>');
 });
