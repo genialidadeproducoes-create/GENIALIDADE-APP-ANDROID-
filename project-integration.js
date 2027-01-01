@@ -157,11 +157,19 @@
    if(count===0){issues.push({kind,index,evidenceId,reason:"EVIDENCIA_INEXISTENTE"});return;}
    if(count>1){issues.push({kind,index,evidenceId,reason:"EVIDENCIA_AMBIGUA"});return;}
    const evidence=list(evidences).find(item=>item?.id===evidenceId);
-   if(record?.eventId&&evidence?.eventId&&record.eventId!==evidence.eventId){
-    issues.push({kind,index,evidenceId,reason:"EVENTO_DA_EVIDENCIA_DIVERGENTE"});
+   if(record?.eventId){
+    if(!evidence?.eventId){
+     issues.push({kind,index,evidenceId,reason:"EVENTO_DA_EVIDENCIA_AUSENTE"});
+    }else if(record.eventId!==evidence.eventId){
+     issues.push({kind,index,evidenceId,reason:"EVENTO_DA_EVIDENCIA_DIVERGENTE"});
+    }
    }
-   if(record?.catalogId&&evidence?.catalogId&&record.catalogId!==evidence.catalogId){
-    issues.push({kind,index,evidenceId,reason:"CATALOGO_DA_EVIDENCIA_DIVERGENTE"});
+   if(record?.catalogId){
+    if(!evidence?.catalogId){
+     issues.push({kind,index,evidenceId,reason:"CATALOGO_DA_EVIDENCIA_AUSENTE"});
+    }else if(record.catalogId!==evidence.catalogId){
+     issues.push({kind,index,evidenceId,reason:"CATALOGO_DA_EVIDENCIA_DIVERGENTE"});
+    }
    }
   };
   for(let studyIndex=0;studyIndex<list(countryStudies).length;studyIndex++){
