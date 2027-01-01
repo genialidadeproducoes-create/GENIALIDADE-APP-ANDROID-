@@ -585,10 +585,11 @@ test("SRC/EVD: fontes sem evidência e evidências sem indicador são inventaria
   ...sourceRecord().rawRecord,fonte_id:"SRC-UNUSED",title:"Publicação de referência ainda não utilizada",
   url:"https://example.org/unused"
  }});
+ const unusedSourceRef={sourceId:"bundle-unused",recordId:"SRC-UNUSED"};
  const unusedEvidence={
   ...evidenceRecord(),sourceId:"bundle-unused",recordId:"EVD-UNUSED",
-  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-UNUSED"},
-  references:{sourceRef}
+  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-UNUSED",fonte_id:"SRC-UNUSED"},
+  references:{sourceRef:unusedSourceRef}
  };
  const audit=Project.auditSourceEvidenceReconciliation(
   [study("FICHA-BR-2022")],[],registry({sources:[sourceRecord(),unusedSource],evidences:[evidenceRecord(),unusedEvidence]})
