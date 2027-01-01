@@ -91,3 +91,52 @@ Esta proposta não:
 - autoriza importação, merge, deploy ou publicação em produção.
 
 O contrato `genialidade.iceh.interchange` 0.2.0 permanece `preview-only`. A Calculadora, o Índice ICEH e o Painel continuam módulos do mesmo projeto integrado.
+
+## 9. Contrato de reconciliação e relatório por ficha/indicador
+
+A reconciliação executável usa as tabelas tipadas do pacote de staging em **srcEvdRegistry.tables.Fontes** e **srcEvdRegistry.tables.Evidencias**. O manifesto **sources[]** do pacote continua reservado aos artefatos de extração; ele não é a tabela de fontes bibliográficas.
+
+### 9.1 Identidade e vínculo tipado
+
+Cada registro tipado mantém **sourceId + recordId**, **rawRecord**, **provenance** e, no caso de uma evidência, **references.sourceRef**. A chave composta é obrigatória: um **recordId** isolado não identifica univocamente um registro entre arquivos/pacotes.
+
+- **Fontes**: **recordId** deve coincidir com **rawRecord.fonte_id**.
+- **Evidencias**: **recordId** deve coincidir com **rawRecord.evidencia_id**.
+- **Evidencias.references.sourceRef** deve resolver para exatamente uma linha de **Fontes**.
+- O indicador deve referenciar a evidência por **evidenceRef** composto. **evidenceId** legado, isolado, não é suficiente.
+- Se o indicador também informar **sourceRef**, ele deve coincidir com a fonte vinculada à evidência.
+- Não se estabelece vínculo por título parecido, nome de instituição, URL aproximada ou coincidência de período.
+
+### 9.2 Classificação e revisão explícitas
+
+A tabela de destino distingue a natureza do registro: **Fontes** é referência bibliográfica; **Evidencias** é documento/observação/trecho efetivamente usado. Para que qualquer um dos dois possa alimentar extração ICEH, a linha deve apresentar:
+
+- **rawRecord.reconciliation_status = "RECONCILED"**;
+- **rawRecord.reconciliation_reviewer**, **rawRecord.reconciliation_date** e **rawRecord.reconciliation_reference**;
+- **provenance** não vazio;
+- Fonte bibliográfica: título, autor/instituição, período/ano de publicação, tipo de fonte não genérico e URL HTTP(S) ou DOI válido;
+- Evidência documental: título do documento, tipo documental não genérico e localizador específico (**page**, **table**, **row**, **sheet**, **section**, **paragraph**, **figure**, **item**, **record** ou equivalente).
+
+O estado **RECONCILED** só deve ser aplicado depois de conferência humana e registro da referência de revisão. A presença de campos, sozinha, não autentica documento nem aprova metodologia.
+
+### 9.3 Duplicidades e referências compartilhadas
+
+A auditoria diferencia:
+- IDs compostos duplicados dentro da mesma tabela/pacote — bloqueadores;
+- fontes com DOI ou URL exatos repetidos em registros diferentes — possíveis duplicidades a revisar, sem fusão automática;
+- evidências com mesma fonte, título documental e localizador — possíveis duplicidades a revisar, sem fusão automática;
+- mesma referência usada por mais de uma ficha — referência compartilhada, exibida com todas as fichas/indicadores, sem tratá-la automaticamente como erro ou como duplicação de conteúdo.
+
+A normalização de URL remove fragmentos e parâmetros comuns de rastreamento apenas para localizar coincidências exatas. Ela não substitui validação bibliográfica, comparação documental ou decisão humana.
+
+### 9.4 Relatório por ficha e indicador
+
+O Painel Integrado apresenta, por ficha, país, período, identificador da ficha, quantidade de indicadores, indicadores elegíveis e bloqueados, além dos códigos objetivos de cada pendência. As referências compartilhadas são listadas separadamente, com o identificador composto, quantidade de usos e fichas/indicadores vinculados.
+
+Os registros operacionais anteriores em **evidences[]** continuam identificados como **LEGACY_UNCLASSIFIED** nesta etapa. São preservados integralmente; não recebem classificação automática nem são divididos em duas entidades. A ausência de **srcEvdRegistry** produz bloqueio fechado para extração, não um preenchimento presumido.
+
+### 9.5 Gate de extração
+
+A extração de R1–R5 e F1–F6 só aceita indicador cujo vínculo completo evidência → fonte bibliográfica esteja reconciliado e sem ambiguidades ou possíveis duplicidades exatas. Candidaturas manuais passam pelo mesmo gate. Registro legado, referência ausente, referência composta não resolvida, ID duplicado, classificação genérica, revisão ausente, proveniência ausente, localizador documental ausente ou fonte bibliográfica incompleta resultam em pendência e não entram nos componentes extraídos.
+
+Esse gate não altera fórmula, peso, normalização, score ou regra metodológica. Apenas impede que entradas documentais ainda não reconciliadas cheguem à etapa de avaliação ICEH.
