@@ -541,6 +541,13 @@
     perIndicator.push(item);
    }
    fiche.status=fiche.indicatorCount===0?"SEM_INDICADORES":fiche.blockedIndicatorCount?"PENDENTE_RECONCILIACAO_SRC_EVD":"RECONCILIADA";
+   fiche.issueCodes=[...new Set(fiche.indicators.flatMap(item=>item.issues.map(issue=>issue.code)))].sort();
+   fiche.pendingIndicators=fiche.indicators.filter(item=>!item.extractable).map(item=>({
+    indicatorId:item.indicatorId,component:item.component,period:item.period,
+    evidenceRef:item.evidenceRef,sourceRef:item.sourceRef,
+    issueCodes:[...new Set(item.issues.map(issue=>issue.code))].sort(),
+    fields:[...new Set(item.issues.map(issue=>issue.field).filter(Boolean))].sort()
+   }));
    perFiche.push(fiche);
   }
   const shared=(map)=>[...map].filter(([,uses])=>new Set(uses.map(use=>use.fichaId)).size>1).map(([reference,uses])=>({
