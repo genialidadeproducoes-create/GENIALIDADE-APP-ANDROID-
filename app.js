@@ -532,7 +532,7 @@ function initCatalog(){
    '<h3>1. Linha do tempo do acontecimento</h3><ol class="event-timeline">'+timeline+'</ol>'+
    '<h3>2. O que levou ao acontecimento?</h3>'+bullets(x.causes)+
    '<h3>3. Como as consequências se propagaram?</h3>'+bullets(x.sequence)+
-   '<h3>4. Países e regiões envolvidos</h3>'+bullets(x.countries||[x.region])+
+   '<h3>4. Países, territórios e entidades com registros no catálogo</h3>'+bullets(studyEntityNames(x))+
    '<h3>5. Consequências humanas e econômicas a investigar</h3>'+bullets(x.impacts)+
    '<h3>6. Danos, perdas e montantes</h3><p>'+esc(x.amounts)+'</p><p class="muted">Os montantes serão exibidos quando houver fonte, moeda, período, unidade e metodologia identificáveis. Não há preenchimento automático com números sem comprovação.</p>'+
    '<h3>7. Resposta, reconstrução e recuperação</h3><p>'+esc(x.reconstruction)+'</p><h4>Tempo de recuperação</h4><p>'+esc(x.recovery)+'</p>'+
