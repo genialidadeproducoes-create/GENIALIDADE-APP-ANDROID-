@@ -290,3 +290,68 @@ test("contrato integrado: duplicidade no catálogo sem cadastro local permanece 
   assert.deepEqual(audit.duplicateEventIds, ["catalog-duplicate"]);
   assert.equal(audit.issues[0].reason, "EVENTO_AMBIGUO");
 });
+
+
+test("contrato integrado: vínculo documental exige evento e catálogo explícitos quando a ficha os informa", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEvidenceReferences(
+    [{
+      eventId: "event-2008",
+      catalogId: "catalog-2008",
+      indicatorData: [{ componentId: "R1", evidenceId: "EVD-1" }]
+    }],
+    [{ id: "EVD-1", url: "https://example.org/evidence" }],
+    []
+  );
+
+  assert.equal(audit.status, "PENDENTE_REFERENCIAS_EVIDENCIA");
+  assert.deepEqual(audit.issues.map(item => item.reason), [
+    "EVENTO_DA_EVIDENCIA_AUSENTE",
+    "CATALOGO_DA_EVIDENCIA_AUSENTE"
+  ]);
+});
+
+test("contrato integrado: vínculo documental divergente continua pendente mesmo com IDs existentes", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEvidenceReferences(
+    [{
+      eventId: "event-2008",
+      catalogId: "catalog-2008",
+      indicatorData: [{ componentId: "R1", evidenceId: "EVD-1" }]
+    }],
+    [{
+      id: "EVD-1",
+      eventId: "event-2009",
+      catalogId: "catalog-2009",
+      url: "https://example.org/evidence"
+    }],
+    []
+  );
+
+  assert.equal(audit.status, "PENDENTE_REFERENCIAS_EVIDENCIA");
+  assert.deepEqual(audit.issues.map(item => item.reason), [
+    "EVENTO_DA_EVIDENCIA_DIVERGENTE",
+    "CATALOGO_DA_EVIDENCIA_DIVERGENTE"
+  ]);
+});
+
+test("contrato integrado: vínculos explícitos e coincidentes de evento e catálogo permanecem consistentes", () => {
+  const ProjectIntegration = require("../project-integration.js");
+  const audit = ProjectIntegration.auditEvidenceReferences(
+    [{
+      eventId: "event-2008",
+      catalogId: "catalog-2008",
+      indicatorData: [{ componentId: "R1", evidenceId: "EVD-1" }]
+    }],
+    [{
+      id: "EVD-1",
+      eventId: "event-2008",
+      catalogId: "catalog-2008",
+      url: "https://example.org/evidence"
+    }],
+    []
+  );
+
+  assert.equal(audit.status, "REFERENCIAS_EVIDENCIA_CONSISTENTES");
+  assert.equal(audit.issues.length, 0);
+});
