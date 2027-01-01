@@ -513,6 +513,7 @@
      const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
       isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
      if(!locatorComplete)addRegistryMetadataIssue(table,index,recordId,"locator","DOCUMENT_LOCATOR_MISSING");
+     if(!firstText(raw,["evento_id","eventId"]))addRegistryMetadataIssue(table,index,recordId,"evento_id","EVENT_REFERENCE_UNCLASSIFIED");
     }
     if(!reviewComplete||generic){
      const reason=raw.reconciliation_status!=="RECONCILED"?"Revisão SRC/EVD não concluída":
