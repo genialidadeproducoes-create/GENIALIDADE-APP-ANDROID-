@@ -55,8 +55,9 @@ test("painel SRC/EVD apresenta códigos, campos e referências distintas por ind
 
 test("painel executa a agregação R/F com dados mistos sem contar liberados ou inferir componentes", () => {
   const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-  const start = app.indexOf(" const sourceEvidencePendingIndicators=");
-  const end = app.indexOf("\\n const sourceEvidenceRefLabel", start);
+  const marker = app.indexOf("sourceEvidencePendingIndicators=");
+  const start = app.lastIndexOf("const ", marker);
+  const end = app.indexOf("const sourceEvidenceRefLabel", marker);
   assert.ok(start >= 0 && end > start, "bloco real de agregação do painel deve existir");
   const productionAggregation = app.slice(start, end);
   const calculate = new Function("sourceEvidence", "esc", productionAggregation +
