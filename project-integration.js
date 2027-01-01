@@ -288,14 +288,21 @@
    return typeof value==="string"?Boolean(value.trim()):value!==null&&value!==undefined;
   })||"";
  }
- function hasFieldProvenance(record,field){
+ function fieldProvenanceProblem(record,field,expectedSheet){
   const fields=record?.provenance?.fields;
   const entry=isObject(fields)?fields[field]:null;
-  return isObject(entry)&&Boolean(firstText(entry,["sheet"]))&&Boolean(firstText(entry,["cell"]));
+  if(!isObject(entry)||!firstText(entry,["sheet"])||!firstText(entry,["cell"]))return "MISSING";
+  if(expectedSheet&&firstText(entry,["sheet"])!==expectedSheet)return "SHEET_MISMATCH";
+  return "";
+ }
+ function hasFieldProvenance(record,field,expectedSheet){
+  return fieldProvenanceProblem(record,field,expectedSheet)==="";
  }
  function addFieldProvenanceIssue(issues,record,kind,fields){
   const field=fieldWithValue(record,fields);
-  if(field&&!hasFieldProvenance(record,field))issues.push({code:kind+"_FIELD_PROVENANCE_MISSING",field});
+  const expectedSheet=kind==="SOURCE"?"Fontes":"Evidencias";
+  const problem=field?fieldProvenanceProblem(record,field,expectedSheet):"";
+  if(problem)issues.push({code:kind+"_FIELD_PROVENANCE_"+problem,field});
  }
  function sourceFingerprint(record){
   const raw=record?.rawRecord||{};
@@ -496,8 +503,10 @@
   ])addFieldProvenanceIssue(issues,sourceRecord,"SOURCE",fields);
   const sourceLocationField=["url","source_url","link"].find(field=>normalizedUrl(sourceRaw[field]))||
    ["doi","DOI","identificador_doi"].find(field=>validDoi(sourceRaw[field]));
-  if(sourceLocationField&&!hasFieldProvenance(sourceRecord,sourceLocationField))
-   issues.push({code:"SOURCE_FIELD_PROVENANCE_MISSING",field:sourceLocationField});
+  if(sourceLocationField){
+   const problem=fieldProvenanceProblem(sourceRecord,sourceLocationField,"Fontes");
+   if(problem)issues.push({code:"SOURCE_FIELD_PROVENANCE_"+problem,field:sourceLocationField});
+  }
   return {ok:issues.length===0,issues,evidenceRef,sourceRef,evidenceRecord,sourceRecord,evidenceRaw,sourceRaw};
  }
  function auditSourceEvidenceReconciliation(countryStudies,legacyEvidences,registry){
@@ -616,8 +625,10 @@
     ];
     for(const fields of requiredProvenanceGroups){
      const field=fieldWithValue(record,fields);
-     if(field&&!hasFieldProvenance(record,field))
-      registryStructureIssues.push({table,index,recordId,field,code:"FIELD_PROVENANCE_MISSING"});
+     if(field){
+      const problem=fieldProvenanceProblem(record,field,table);
+      if(problem)registryStructureIssues.push({table,index,recordId,field,code:"FIELD_PROVENANCE_"+problem});
+     }
     }
     if(table==="Evidencias"){
      const rawSourceId=firstText(raw,["fonte_id"]);
