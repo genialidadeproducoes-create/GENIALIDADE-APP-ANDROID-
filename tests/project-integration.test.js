@@ -34,6 +34,7 @@ function testSrcEvdRegistry(evidences){
    rawRecord:{
     evidencia_id:evidenceRef.recordId,document_title:item.title||("Documento "+id),
     document_type:"Tabela estatística",locator:{record:id},period:item.period||"2022",
+    evento_id:item.eventId||"event-1",catalog_id:item.catalogId||"catalog-1",
     notes:item.notes||"Limitação de teste",
     reconciliation_status:"RECONCILED",reconciliation_reviewer:"Revisor sintético de teste",
     reconciliation_date:"2026-12-31",reconciliation_reference:"TEST-SRC-EVD"
@@ -46,15 +47,21 @@ function testSrcEvdRegistry(evidences){
 function collectInTestContext(studies,evidences,specification){
  const context={selected:true,eventId:"event-test",catalogId:"catalog-test",country:"Brasil",period:"2022"};
  const contextualStudies=studies.map(study=>({
-  catalogId:context.catalogId,country:context.country,periodLabel:context.period,...study,
+  eventId:context.eventId,catalogId:context.catalogId,country:context.country,periodLabel:context.period,...study,
   indicatorData:(study.indicatorData||[]).map(indicator=>({
    ...indicator,
    ...(typeof indicator.evidenceId==="string"&&indicator.evidenceId.trim()
     ?{evidenceRef:{sourceId:"test-bundle",recordId:indicator.evidenceId.trim()}}:{})
   }))
  }));
+ const expectedByEvidence=new Map();
+ for(const study of contextualStudies)for(const indicator of study.indicatorData||[]){
+  const id=indicator.evidenceId||indicator.evidenceRef?.recordId;
+  if(id)expectedByEvidence.set(id,{eventId:study.eventId||context.eventId,catalogId:study.catalogId||context.catalogId});
+ }
+ const registryEvidence=evidences.map(item=>({...item,...(expectedByEvidence.get(item.id)||{})}));
  return require("../project-integration.js").collectIcehComponents(
-  contextualStudies,evidences,specification,context,testSrcEvdRegistry(evidences)
+  contextualStudies,evidences,specification,context,testSrcEvdRegistry(registryEvidence)
  );
 }
 function completeImpact(id,group){
