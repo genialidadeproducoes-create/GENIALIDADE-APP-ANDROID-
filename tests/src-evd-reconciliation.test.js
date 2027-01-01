@@ -649,3 +649,32 @@ test("SRC/EVD: recordIds iguais em pacotes distintos são inventariados sem coli
  assert.equal(audit.perIndicator[0].extractable,true);
 });
 
+
+
+test("SRC/EVD: proveniência aponta para a aba correta do registro, não apenas para uma célula existente",()=>{
+ const wrongEvidenceSheet=evidenceRecord();
+ wrongEvidenceSheet.provenance.fields.document_title.sheet="Fontes";
+ const evidenceAudit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-EVIDENCIA-ABA")],[],registry({evidences:[wrongEvidenceSheet]})
+ );
+ assert.equal(evidenceAudit.perIndicator[0].extractable,false);
+ assert.ok(evidenceAudit.perIndicator[0].issues.some(issue=>
+  issue.code==="EVIDENCE_FIELD_PROVENANCE_SHEET_MISMATCH"&&issue.field==="document_title"
+ ));
+ assert.ok(evidenceAudit.registryStructureIssues.some(issue=>
+  issue.table==="Evidencias"&&issue.code==="FIELD_PROVENANCE_SHEET_MISMATCH"&&issue.field==="document_title"
+ ));
+
+ const wrongSourceSheet=sourceRecord();
+ wrongSourceSheet.provenance.fields.title.sheet="Evidencias";
+ const sourceAudit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-FONTE-ABA")],[],registry({sources:[wrongSourceSheet]})
+ );
+ assert.equal(sourceAudit.perIndicator[0].extractable,false);
+ assert.ok(sourceAudit.perIndicator[0].issues.some(issue=>
+  issue.code==="SOURCE_FIELD_PROVENANCE_SHEET_MISMATCH"&&issue.field==="title"
+ ));
+ assert.ok(sourceAudit.registryStructureIssues.some(issue=>
+  issue.table==="Fontes"&&issue.code==="FIELD_PROVENANCE_SHEET_MISMATCH"&&issue.field==="title"
+ ));
+});
