@@ -511,3 +511,26 @@ test("SRC/EVD: data de revisão inválida não libera a extração",()=>{
  );
  assert.equal(valid.perIndicator[0].extractable,true);
 });
+
+test("SRC/EVD: títulos bibliográficos com espaços equivalentes geram a mesma candidata de duplicidade",()=>{
+ const first=sourceRecord({rawRecord:{
+  ...sourceRecord().rawRecord,
+  title:"Relatório   anual\\n de desenvolvimento",
+  url:"https://example.org/relatorio",
+  publication_year:"2022"
+ }});
+ const second=sourceRecord({sourceId:"bundle-iceh-2",recordId:"SRC-002",rawRecord:{
+  ...sourceRecord().rawRecord,
+  fonte_id:"SRC-002",
+  title:"Relatório anual de desenvolvimento",
+  url:"https://example.org/relatorio",
+  publication_year:"2022"
+ }});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({sources:[first,second],evidences:[]})
+ );
+ assert.equal(audit.summary.possibleDuplicateSourceCount,1);
+ assert.equal(audit.possibleDuplicateSources.length,1);
+ assert.deepEqual(audit.possibleDuplicateSources[0].records.map(row=>row.recordId),["SRC-001","SRC-002"]);
+ assert.equal(audit.summary.eligibleIndicatorCount,0);
+});
