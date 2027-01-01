@@ -176,8 +176,10 @@ test("SRC/EVD: candidatura manual sem referências reconciliadas não contorna o
 });
 
 test("SRC/EVD: referências compartilhadas não mascaram uma pendência em uma das fichas",()=>{
- const incomplete=study("FICHA-CL-2022",{evidenceRef:undefined,evidenceId:"EVD-001"});
+ const incomplete=study("FICHA-CL-2022");
  incomplete.country="Chile";
+ incomplete.periodLabel="";
+ incomplete.indicatorData[0].period="";
  const audit=Project.auditSourceEvidenceReconciliation(
   [study("FICHA-BR-2022"),incomplete],[],registry()
  );
