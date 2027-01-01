@@ -269,6 +269,29 @@ test("SRC/EVD: aliases de localizador equivalentes não criam conflito artificia
  assert.equal(audit.perIndicator[0].issues.some(item=>item.code==="DOCUMENT_LOCATOR_ALIAS_CONFLICT"),false);
 });
 
+test("SRC/EVD: componentes de localizador contraditórios bloqueiam e identificam a dimensão",()=>{
+ const conflicting=evidenceRecord({rawRecord:{locator:{page:"12",page_number:"13",table:"Tabela 4"}}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-LOCALIZADOR-CONFLITO")],[],registry({evidences:[conflicting]})
+ );
+ const issue=audit.perIndicator[0].issues.find(item=>item.code==="DOCUMENT_LOCATOR_COMPONENT_CONFLICT");
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.deepEqual(issue.components,[["page","page_number"]]);
+});
+
+test("SRC/EVD: localizadores estruturados equivalentes ignoram chaves vazias e ordem de propriedades",()=>{
+ const equivalent=evidenceRecord({rawRecord:{
+  locator:{table:" Tabela 4 ",row:"8",page:null},
+  localizador:{row:"8",table:"tabela 4"}
+ }});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-LOCALIZADOR-EQUIVALENTE")],[],registry({evidences:[equivalent]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.perIndicator[0].issues.some(item=>
+  ["DOCUMENT_LOCATOR_ALIAS_CONFLICT","DOCUMENT_LOCATOR_COMPONENT_CONFLICT"].includes(item.code)),false);
+});
+
 test("SRC/EVD: classificação, revisão, proveniência e localizador incompletos mantêm o indicador bloqueado",()=>{
  const weakEvidence=evidenceRecord({rawRecord:{
   ...reviewFields(),evidencia_id:evidenceRef.recordId,document_title:"Documento",document_type:"Registro / evidência",
