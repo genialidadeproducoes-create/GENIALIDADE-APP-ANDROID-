@@ -102,7 +102,7 @@ Cada registro tipado mantém **sourceId + recordId**, **rawRecord**, **provenanc
 
 - **Fontes**: **recordId** deve coincidir com **rawRecord.fonte_id**.
 - **Evidencias**: **recordId** deve coincidir com **rawRecord.evidencia_id**.
-- **Evidencias.references.sourceRef** deve resolver para exatamente uma linha de **Fontes**.
+- **Evidencias.references.sourceRef** deve resolver para exatamente uma linha de **Fontes** e seu **recordId** deve coincidir exatamente com **Evidencias.rawRecord.fonte_id**; uma referência tipada divergente, ausente ou órfã bloqueia a reconciliação.
 - O indicador deve referenciar a evidência por **evidenceRef** composto. **evidenceId** legado, isolado, não é suficiente.
 - Se o indicador também informar **sourceRef**, ele deve coincidir com a fonte vinculada à evidência.
 - Não se estabelece vínculo por título parecido, nome de instituição, URL aproximada ou coincidência de período.
@@ -113,9 +113,9 @@ A tabela de destino distingue a natureza do registro: **Fontes** é referência 
 
 - **rawRecord.reconciliation_status = "RECONCILED"**;
 - **rawRecord.reconciliation_reviewer**, **rawRecord.reconciliation_date** e **rawRecord.reconciliation_reference**;
-- **provenance** não vazio;
-- Fonte bibliográfica: título, autor/instituição, período/ano de publicação, tipo de fonte não genérico e URL HTTP(S) ou DOI válido;
-- Evidência documental: título do documento, tipo documental não genérico e localizador específico (**page**, **table**, **row**, **sheet**, **section**, **paragraph**, **figure**, **item**, **record** ou equivalente).
+- **provenance.fields** deve conter, para cada campo bruto utilizado na identidade, classificação, referência ou metadado obrigatório, uma localização de origem com **sheet** e **cell** não vazios; um objeto de proveniência meramente não vazio não basta;
+- Fonte bibliográfica: título, autor/instituição, período/ano de publicação, tipo de fonte não genérico e URL HTTP(S) ou DOI válido, cada qual com proveniência de célula;
+- Evidência documental: título do documento, tipo documental não genérico e localizador específico (**page**, **table**, **row**, **sheet**, **section**, **paragraph**, **figure**, **item**, **record** ou equivalente), com proveniência de célula para esses campos e para **evidencia_id**, **fonte_id** e referências de evento/catálogo presentes.
 
 O estado **RECONCILED** só deve ser aplicado depois de conferência humana e registro da referência de revisão. A presença de campos, sozinha, não autentica documento nem aprova metodologia.
 
