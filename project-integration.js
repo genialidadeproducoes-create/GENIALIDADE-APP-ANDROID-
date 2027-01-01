@@ -302,7 +302,12 @@
   const doi=validDoi(raw.doi||raw.DOI||raw.identificador_doi);
   if(doi)return "doi:"+doi;
   const url=normalizedUrl(raw.url||raw.source_url||raw.link);
-  return url?"url:"+url:"";
+  if(!url)return "";
+  const title=firstText(raw,["title","titulo","name","nome"])
+   .normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase("pt-BR");
+  const publication=firstText(raw,["publication_year","ano_publicacao","published_at","period","periodo","date","data"])
+   .normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
+  return "url:"+url+(title||publication?"|"+title+"|"+publication:"");
  }
  function evidenceFingerprint(record){
   const raw=record?.rawRecord||{};
