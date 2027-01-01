@@ -4,6 +4,7 @@ on:
     branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, test/integrated-project-end-to-end-contract-2026-12-31]
     paths:
       - "*.js"
+      - "APP_ANDROID/**"
       - "index.html"
       - "style.css"
       - "package.json"
@@ -22,6 +23,7 @@ on:
     branches: [main, docs/iceh-reconciled-90-fichas-2026-12-30, test/integrated-project-end-to-end-contract-2026-12-31]
     paths:
       - "*.js"
+      - "APP_ANDROID/**"
       - "index.html"
       - "style.css"
       - "package.json"
