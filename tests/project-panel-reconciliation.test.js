@@ -18,7 +18,9 @@ test("painel preserva a visão histórica e apresenta reconciliação posterior 
   for (const id of ["PEND-001","PEND-002","PEND-003","PEND-004","PEND-005","PEND-006"]) {
     assert.match(updateBlock, new RegExp(id));
   }
-  assert.match(updateBlock, /PR #83.*permanece aberta, Draft e não mesclada/);
+  assert.match(updateBlock, /#83<\/a> permanece aberta, Draft e não mesclada/);
+  assert.match(updateBlock, /HEAD atual <code>86e4338<\/code>/);
+  assert.match(updateBlock, /CI push #1456 e pull_request #1457 concluídos com sucesso/);
   assert.match(updateBlock, /HEAD <code>89d6fe2<\/code>/);
   assert.match(updateBlock, /CI push #1444 e pull_request #1445 concluídos com sucesso/);
   assert.match(updateBlock, /PR.*#84.*permanece aberta, Draft e não mesclada/);
