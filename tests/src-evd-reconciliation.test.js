@@ -586,17 +586,21 @@ test("SRC/EVD: fontes sem evidência e evidências sem indicador são inventaria
   url:"https://example.org/unused"
  }});
  const unusedSourceRef={sourceId:"bundle-unused",recordId:"SRC-UNUSED"};
+ const orphanSource=sourceRecord({sourceId:"bundle-orphan",recordId:"SRC-ORPHAN",rawRecord:{
+  ...sourceRecord().rawRecord,fonte_id:"SRC-ORPHAN",title:"Referência bibliográfica sem evidência",
+  url:"https://example.org/orphan"
+ }});
  const unusedEvidence={
   ...evidenceRecord(),sourceId:"bundle-unused",recordId:"EVD-UNUSED",
   rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-UNUSED",fonte_id:"SRC-UNUSED"},
   references:{sourceRef:unusedSourceRef}
  };
  const audit=Project.auditSourceEvidenceReconciliation(
-  [study("FICHA-BR-2022")],[],registry({sources:[sourceRecord(),unusedSource],evidences:[evidenceRecord(),unusedEvidence]})
+  [study("FICHA-BR-2022")],[],registry({sources:[sourceRecord(),unusedSource,orphanSource],evidences:[evidenceRecord(),unusedEvidence]})
  );
  assert.equal(audit.unlinkedSourceRecords.length,1);
  assert.deepEqual(audit.unlinkedSourceRecords[0],{
-  sourceId:"bundle-unused",recordId:"SRC-UNUSED",status:"CATALOG_SOURCE_NOT_USED",
+  sourceId:"bundle-orphan",recordId:"SRC-ORPHAN",status:"CATALOG_SOURCE_NOT_USED",
   reason:"Fonte bibliográfica cadastrada sem evidência documental vinculada; requer classificação de uso, não fusão automática."
  });
  assert.equal(audit.unlinkedEvidenceRecords.length,1);
