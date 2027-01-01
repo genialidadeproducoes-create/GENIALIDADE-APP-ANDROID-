@@ -612,3 +612,40 @@ test("SRC/EVD: fontes sem evidência e evidências sem indicador são inventaria
  assert.equal(audit.status,"SRC_EVD_RECONCILIADO");
 });
 
+test("SRC/EVD: recordIds iguais em pacotes distintos são inventariados sem colisão nem bloqueio",()=>{
+ const sourceA=sourceRecord({rawRecord:{title:"Relatório anual A",publication_year:"2022",url:"https://example.org/a"}});
+ const sourceB=sourceRecord({sourceId:"bundle-iceh-2",rawRecord:{
+  fonte_id:"SRC-001",title:"Relatório anual B",publication_year:"2023",
+  url:"https://example.org/b"
+ }});
+ const evidenceA=evidenceRecord();
+ const evidenceB={
+  ...evidenceRecord(),sourceId:"bundle-iceh-2",
+  rawRecord:{...evidenceRecord().rawRecord,document_title:"Tabela anual B",
+   locator:{table:"Tabela B",row:"9"}},
+  references:{sourceRef:{sourceId:"bundle-iceh-2",recordId:"SRC-001"}}
+ };
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({
+   sources:[sourceA,sourceB],evidences:[evidenceA,evidenceB]
+  })
+ );
+ assert.equal(audit.summary.duplicateSourceIdentityCount,0);
+ assert.equal(audit.summary.duplicateEvidenceIdentityCount,0);
+ assert.deepEqual(audit.sameSourceRecordIdAcrossPackages,[{
+  recordId:"SRC-001",sourcePackages:[
+   {sourceId:"bundle-iceh-1",occurrenceCount:1},
+   {sourceId:"bundle-iceh-2",occurrenceCount:1}
+  ]
+ }]);
+ assert.deepEqual(audit.sameEvidenceRecordIdAcrossPackages,[{
+  recordId:"EVD-001",sourcePackages:[
+   {sourceId:"bundle-iceh-1",occurrenceCount:1},
+   {sourceId:"bundle-iceh-2",occurrenceCount:1}
+  ]
+ }]);
+ assert.equal(audit.summary.sameSourceRecordIdAcrossPackagesCount,1);
+ assert.equal(audit.summary.sameEvidenceRecordIdAcrossPackagesCount,1);
+ assert.equal(audit.perIndicator[0].extractable,true);
+});
+
