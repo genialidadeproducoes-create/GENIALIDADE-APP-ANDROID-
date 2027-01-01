@@ -207,6 +207,37 @@ test("SRC/EVD: evidência tipada sem evento explícito aparece no inventário ge
  assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
 
+
+test("SRC/EVD: evidência regional sem evento único pode permanecer assim após revisão rastreável",()=>{
+ const regionalEvidence=evidenceRecord({rawRecord:{
+  evento_id:"",
+  event_scope_status:"REGIONAL_CONTEXT",
+  event_scope_reason:"Tabela 1 da RBA apresenta fluxos para mercados emergentes e agregados regionais, sem decomposição dos três países do evento.",
+  ...reviewFields()
+ }});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({evidences:[regionalEvidence]})
+ );
+ assert.equal(audit.registryMetadataIssues.some(issue=>issue.code==="EVENT_REFERENCE_UNCLASSIFIED"),false);
+ assert.equal(audit.status,"SRC_EVD_RECONCILIADO");
+});
+
+test("SRC/EVD: escopo geral ou regional não substitui evento_id em extração específica",()=>{
+ const fiche=study("FICHA-EVENTO-REGIONAL");
+ fiche.eventId="event-1";
+ const regionalEvidence=evidenceRecord({rawRecord:{
+  evento_id:"",
+  event_scope_status:"REGIONAL_CONTEXT",
+  event_scope_reason:"Agregado regional sem decomposição por país.",
+  ...reviewFields()
+ }});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [fiche],[],registry({evidences:[regionalEvidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="EVENTO_DA_EVIDENCIA_AUSENTE"));
+});
+
 test("SRC/EVD: fichas históricas do catálogo entram no relatório e não são promovidas por URL isolada",()=>{
  const result=Project.build({
   catalog:[{id:"EVENTO-TESTE",countryData:{
