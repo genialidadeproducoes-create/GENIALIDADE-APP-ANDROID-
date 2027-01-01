@@ -1,0 +1,188 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const Project=require("../project-integration.js");
+
+const sourceRef={sourceId:"bundle-iceh-1",recordId:"SRC-001"};
+const evidenceRef={sourceId:"bundle-iceh-1",recordId:"EVD-001"};
+
+function reviewFields(){
+ return {
+  reconciliation_status:"RECONCILED",
+  reconciliation_reviewer:"Revisão independente de teste",
+  reconciliation_date:"2026-12-31",
+  reconciliation_reference:"REV-SRC-EVD-TEST-001"
+ };
+}
+function sourceRecord(overrides={}){
+ return {
+  sourceId:sourceRef.sourceId,recordId:sourceRef.recordId,
+  rawRecord:{
+   fonte_id:sourceRef.recordId,title:"Relatório estatístico oficial",institution:"Instituição de teste",
+   publication_year:"2022",source_type:"Relatório institucional",url:"https://example.org/source",...reviewFields(),
+   ...(overrides.rawRecord||{})
+  },
+  provenance:{fields:{fonte_id:{sheet:"Fontes",cell:"A2"},title:{sheet:"Fontes",cell:"B2"}}},
+  ...Object.fromEntries(Object.entries(overrides).filter(([key])=>key!=="rawRecord"))
+ };
+}
+function evidenceRecord(overrides={}){
+ return {
+  sourceId:evidenceRef.sourceId,recordId:evidenceRef.recordId,
+  rawRecord:{
+   evidencia_id:evidenceRef.recordId,document_title:"Tabela 4 — série anual",document_type:"Tabela estatística",
+   locator:{table:"Tabela 4",row:"8"},period:"2022",...reviewFields(),
+   ...(overrides.rawRecord||{})
+  },
+  provenance:{fields:{evidencia_id:{sheet:"Evidencias",cell:"A2"},locator:{sheet:"Evidencias",cell:"F2"}}},
+  references:{sourceRef},
+  ...Object.fromEntries(Object.entries(overrides).filter(([key])=>key!=="rawRecord"))
+ };
+}
+function registry({sources,evidences}={}){
+ return {tables:{
+  Fontes:sources||[sourceRecord()],
+  Evidencias:evidences||[evidenceRecord()]
+ }};
+}
+function study(id,indicatorOverrides={}){
+ return {
+  id,country:"Brasil",periodLabel:"2022",
+  indicatorData:[{
+   indicatorId:"SERIE-F1",icehComponent:"F1",value:10,unit:"índice",period:"2022",
+   evidenceRef:{...evidenceRef},method:"Método de cálculo documentado",
+   limitations:"Cobertura documental parcial",...indicatorOverrides
+  }]
+ };
+}
+function context(){
+ return {selected:true,eventId:"event-1",catalogId:"catalog-1",country:"Brasil",period:"2022"};
+}
+
+test("SRC/EVD: registros legados mistos permanecem sem classificação e bloqueiam extração",()=>{
+ const oldStudy=study("FICHA-BR-2022",{evidenceId:"ev-legacy",evidenceRef:undefined});
+ const oldEvidence=[{id:"ev-legacy",title:"Relatório",author:"Instituição",period:"2022",url:"https://example.org/legacy",kind:"Fonte primária"}];
+ const audit=Project.auditSourceEvidenceReconciliation([oldStudy],oldEvidence,{tables:{Fontes:[],Evidencias:[]}});
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+ assert.equal(audit.summary.eligibleIndicatorCount,0);
+ assert.equal(audit.summary.blockedIndicatorCount,1);
+ assert.equal(audit.summary.legacyUnclassifiedCount,1);
+ assert.equal(audit.perFiche[0].fichaId,"FICHA-BR-2022");
+ assert.equal(audit.perIndicator[0].issues[0].code,"LEGACY_EVIDENCE_ID_ONLY");
+ const extracted=Project.collectIcehComponents([oldStudy],oldEvidence,{components:[{id:"F1"}]},context(),{tables:{Fontes:[],Evidencias:[]}});
+ assert.equal(extracted.matchedCount,0);
+ assert.equal(extracted.missing[0],"F1");
+});
+
+test("SRC/EVD: fonte bibliográfica e evidência documental reconciliadas liberam somente o indicador vinculado",()=>{
+ const audit=Project.auditSourceEvidenceReconciliation([study("FICHA-BR-2022")],[],registry());
+ assert.equal(audit.status,"SRC_EVD_RECONCILIADO");
+ assert.equal(audit.summary.eligibleIndicatorCount,1);
+ assert.equal(audit.summary.blockedIndicatorCount,0);
+ assert.equal(audit.perFiche[0].status,"RECONCILIADA");
+ assert.equal(audit.perIndicator[0].extractable,true);
+ const extracted=Project.collectIcehComponents([study("FICHA-BR-2022")],[],{components:[{id:"F1"}]},context(),registry());
+ assert.equal(extracted.matchedCount,1);
+ assert.equal(extracted.components.F1.evidenceRef.recordId,"EVD-001");
+ assert.equal(extracted.components.F1.sourceRef.recordId,"SRC-001");
+ assert.equal(extracted.components.F1.sourceUrl,"https://example.org/source");
+});
+
+test("SRC/EVD: uma mesma evidência referenciada em fichas diferentes é listada como compartilhada, sem fusão",()=>{
+ const rows=[study("FICHA-BR-2022"),study("FICHA-CL-2022")];
+ rows[1].country="Chile";
+ const audit=Project.auditSourceEvidenceReconciliation(rows,[],registry());
+ assert.equal(audit.summary.eligibleIndicatorCount,2);
+ assert.equal(audit.sharedEvidenceReferences.length,1);
+ assert.equal(audit.sharedEvidenceReferences[0].recordId,"EVD-001");
+ assert.equal(audit.sharedEvidenceReferences[0].fichaCount,2);
+ assert.deepEqual(audit.sharedEvidenceReferences[0].uses.map(use=>use.fichaId),["FICHA-BR-2022","FICHA-CL-2022"]);
+ assert.equal(audit.perFiche.length,2);
+});
+
+test("SRC/EVD: IDs compostos documentais duplicados bloqueiam a referência ambígua",()=>{
+ const duplicate=evidenceRecord();
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({evidences:[evidenceRecord(),duplicate]})
+ );
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+ assert.equal(audit.summary.duplicateEvidenceIdentityCount,1);
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.equal(audit.perIndicator[0].issues[0].code,"DUPLICATE_EVIDENCE_REFERENCE");
+});
+
+test("SRC/EVD: DOI ou URL idêntico em registros-fonte diferentes é sinalizado, não fundido",()=>{
+ const secondSource={
+  sourceId:"bundle-iceh-2",recordId:"SRC-002",
+  rawRecord:{...sourceRecord().rawRecord,fonte_id:"SRC-002"},
+  provenance:{fields:{fonte_id:{sheet:"Fontes",cell:"A3"}}}
+ };
+ const secondEvidence={
+  ...evidenceRecord(),sourceId:"bundle-iceh-2",recordId:"EVD-002",
+  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-002"},
+  references:{sourceRef:{sourceId:"bundle-iceh-2",recordId:"SRC-002"}}
+ };
+ const secondFiche=study("FICHA-PT-2022",{evidenceRef:{sourceId:"bundle-iceh-2",recordId:"EVD-002"}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022"),secondFiche],[],
+  registry({sources:[sourceRecord(),secondSource],evidences:[evidenceRecord(),secondEvidence]})
+ );
+ assert.equal(audit.possibleDuplicateSources.length,1);
+ assert.equal(audit.summary.possibleDuplicateSourceCount,1);
+ assert.equal(audit.perIndicator.every(item=>!item.extractable),true);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="POSSIBLE_DUPLICATE_BIBLIOGRAPHIC_SOURCE"));
+});
+
+test("SRC/EVD: classificação, revisão, proveniência e localizador incompletos mantêm o indicador bloqueado",()=>{
+ const weakEvidence=evidenceRecord({rawRecord:{
+  ...reviewFields(),evidencia_id:evidenceRef.recordId,document_title:"Documento",document_type:"Registro / evidência",
+  locator:null,reconciliation_status:"PENDENTE"
+ },provenance:{}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({evidences:[weakEvidence]})
+ );
+ const codes=audit.perIndicator[0].issues.map(issue=>issue.code);
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(codes.includes("EVIDENCE_NOT_RECONCILED"));
+ assert.ok(codes.includes("EVIDENCE_PROVENANCE_MISSING"));
+ assert.ok(codes.includes("DOCUMENT_TYPE_UNCLASSIFIED"));
+ assert.ok(codes.includes("DOCUMENT_LOCATOR_MISSING"));
+});
+
+test("SRC/EVD: referência bibliográfica declarada no indicador deve coincidir com a fonte da evidência",()=>{
+ const otherRef={sourceId:"bundle-iceh-other",recordId:"SRC-OTHER"};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022",{sourceRef:otherRef})],[],registry()
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>issue.code==="INDICATOR_SOURCE_REFERENCE_MISMATCH"));
+});
+
+test("SRC/EVD: candidatura manual sem referências reconciliadas não contorna o gate integrado",()=>{
+ const calculator=require("../consequence-calculator.js");
+ const impactIntegrity=require("../impact-cost-integrity.js");
+ const causalIntegrity=require("../causal-record.js");
+ const icehIntegrity=require("../iceh-integrity.js");
+ const candidate={value:10,evidenceId:"ev-legacy",evidence:"ev-legacy",period:"2022",sourceUrl:"https://example.org/legacy",method:"Método",limitations:"Limite"};
+ const result=Project.build({
+  evidences:[{id:"ev-legacy",author:"Instituição",url:"https://example.org/legacy",period:"2022",kind:"Fonte primária"}],
+  icehContext:context(),icehComponents:{F1:candidate}
+ },{
+  calculator,impactIntegrity,causalIntegrity,icehIntegrity
+ });
+ assert.equal(result.iceh.score,null);
+ assert.equal(result.iceh.linkedEvidenceComponentCount,0);
+ assert.ok(result.iceh.rejectedCandidates.some(item=>item.reason==="CANDIDATO_SRC_EVD_NAO_RECONCILIADO"));
+});
+
+test("SRC/EVD: referências compartilhadas não mascaram uma pendência em uma das fichas",()=>{
+ const incomplete=study("FICHA-CL-2022",{evidenceRef:undefined,evidenceId:"EVD-001"});
+ incomplete.country="Chile";
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022"),incomplete],[],registry()
+ );
+ assert.equal(audit.summary.eligibleIndicatorCount,1);
+ assert.equal(audit.summary.blockedIndicatorCount,1);
+ assert.equal(audit.sharedEvidenceReferences.length,1);
+ assert.equal(audit.perFiche.find(fiche=>fiche.fichaId==="FICHA-CL-2022").status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
