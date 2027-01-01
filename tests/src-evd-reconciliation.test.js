@@ -242,3 +242,33 @@ test("SRC/EVD: registros tipados sem revisão final aparecem no relatório mesmo
  assert.ok(audit.registryStructureIssues.some(issue=>issue.code==="PROVENANCE_MISSING"));
  assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
+
+
+test("SRC/EVD: metadados bibliográficos e documentais ausentes são reportados mesmo sem vínculo com indicador",()=>{
+ const incompleteSource={
+  sourceId:"bundle-pending",recordId:"SRC-PENDING",
+  rawRecord:{fonte_id:"SRC-PENDING",source_type:"Relatório institucional",reconciliation_status:"RECONCILED",
+   reconciliation_reviewer:"Revisor",reconciliation_date:"2026-12-31",reconciliation_reference:"REV-1"},
+  provenance:{fields:{fonte_id:{sheet:"Fontes",cell:"A2"}}}
+ };
+ const incompleteEvidence={
+  sourceId:"bundle-pending",recordId:"EVD-PENDING",
+  rawRecord:{evidencia_id:"EVD-PENDING",document_type:"Tabela estatística",
+   reconciliation_status:"RECONCILED",reconciliation_reviewer:"Revisor",
+   reconciliation_date:"2026-12-31",reconciliation_reference:"REV-2"},
+  provenance:{fields:{evidencia_id:{sheet:"Evidencias",cell:"A2"}}},
+  references:{sourceRef:{sourceId:"bundle-pending",recordId:"SRC-PENDING"}}
+ };
+ const audit=Project.auditSourceEvidenceReconciliation([],[],{
+  tables:{Fontes:[incompleteSource],Evidencias:[incompleteEvidence]}
+ });
+ const issues=audit.registryMetadataIssues.map(item=>item.code);
+ assert.ok(issues.includes("BIBLIOGRAPHIC_TITLE_MISSING"));
+ assert.ok(issues.includes("BIBLIOGRAPHIC_AUTHOR_OR_INSTITUTION_MISSING"));
+ assert.ok(issues.includes("BIBLIOGRAPHIC_PUBLICATION_PERIOD_MISSING"));
+ assert.ok(issues.includes("BIBLIOGRAPHIC_URL_OR_DOI_MISSING"));
+ assert.ok(issues.includes("DOCUMENT_TITLE_MISSING"));
+ assert.ok(issues.includes("DOCUMENT_LOCATOR_MISSING"));
+ assert.equal(audit.summary.registryMetadataIssueCount,6);
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
