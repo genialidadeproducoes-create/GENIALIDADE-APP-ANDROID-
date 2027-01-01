@@ -75,6 +75,8 @@ Esses estados são proposta de staging; não são valores gravados na coleção 
 - Referências tipadas resolvidas por `sourceId` + `recordId`.
 - Proveniência por campo/célula mantida quando a origem for XLSX.
 - Campos ausentes mantidos como ausentes; nunca preenchidos com zero, texto presumido ou proxy.
+- Para a elegibilidade de cálculo ICEH, `proxy_estimate`, projeções e hipóteses não substituem observações nem valores derivados reproduzíveis; registros candidatos podem permanecer classificados no catálogo, mas não entram no score final por essa classificação.
+- Valores `derived` só podem ser considerados quando a transformação, entradas, unidade, período, método, fonte e evidência estiverem documentados e aprovados pelos gates aplicáveis.
 - Teste de round-trip sem perda do conteúdo bruto.
 - Relatório de diferenças e aprovação humana independente.
 - Plano de rollback e autorização específica antes de qualquer gravação no cadastro operacional.
