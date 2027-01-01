@@ -552,6 +552,14 @@
    }));
    perFiche.push(fiche);
   }
+  const ficheIdentityGroups=new Map();
+  for(const fiche of perFiche){
+   const key=JSON.stringify([fiche.origin,fiche.fichaId]);
+   if(!ficheIdentityGroups.has(key))ficheIdentityGroups.set(key,[]);
+   ficheIdentityGroups.get(key).push({studyIndex:fiche.studyIndex,fichaId:fiche.fichaId,origin:fiche.origin});
+  }
+  const duplicateFicheIdentities=[...ficheIdentityGroups].filter(([,rows])=>rows.length>1)
+   .map(([identity,rows])=>({identity,origin:rows[0].origin,fichaId:rows[0].fichaId,occurrences:rows}));
   const shared=(map)=>[...map].filter(([,uses])=>new Set(uses.map(use=>use.fichaId)).size>1).map(([reference,uses])=>({
    reference,
    recordId:(()=>{try{return JSON.parse(reference)[1];}catch{return reference;}})(),
@@ -688,9 +696,11 @@
   return {
    status:blockedCount||registryIndex.duplicateSourceKeys.size||registryIndex.duplicateEvidenceKeys.size||
     possibleDuplicateSources.length||possibleDuplicateEvidences.length||
-    unclassifiedLegacyRecords.length||unclassifiedRegistryRecords.length||registryStructureIssues.length||registryMetadataIssues.length
+    unclassifiedLegacyRecords.length||unclassifiedRegistryRecords.length||registryStructureIssues.length||registryMetadataIssues.length||
+    duplicateFicheIdentities.length
     ?"PENDENTE_RECONCILIACAO_SRC_EVD":"SRC_EVD_RECONCILIADO",
    summary:{fichaCount:perFiche.length,catalogFicheCount,operationalFicheCount,
+    duplicateFicheIdentityCount:duplicateFicheIdentities.length,
     indicatorCount:perIndicator.length,eligibleIndicatorCount:eligibleCount,blockedIndicatorCount:blockedCount,
     legacyUnclassifiedCount:unclassifiedLegacyRecords.length,sourceRecordCount:registryIndex.sources.length,
     documentaryEvidenceCount:registryIndex.evidences.length,unclassifiedRegistryRecordCount:unclassifiedRegistryRecords.length,
@@ -705,7 +715,7 @@
     sharedSourceReferenceCount:sharedSourceReferences.length,
     sharedLegacyEvidenceIdCount:sharedLegacyEvidenceReferences.length,
     sharedLegacySourceUrlCount:sharedLegacySourceUrls.length},
-   perFiche,perIndicator,sharedEvidenceReferences,sharedSourceReferences,
+   perFiche,perIndicator,duplicateFicheIdentities,sharedEvidenceReferences,sharedSourceReferences,
    sharedLegacyEvidenceReferences,sharedLegacySourceUrls,
    possibleDuplicateSources,possibleDuplicateEvidences,sameDocumentDifferentLocatorCandidates,sameTitleDifferentPeriodCandidates,unclassifiedLegacyRecords,
    unclassifiedRegistryRecords,registryStructureIssues,registryMetadataIssues
