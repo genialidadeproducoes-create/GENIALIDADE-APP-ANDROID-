@@ -560,11 +560,16 @@
   }
   const duplicateFicheIdentities=[...ficheIdentityGroups].filter(([,rows])=>rows.length>1)
    .map(([identity,rows])=>({identity,origin:rows[0].origin,fichaId:rows[0].fichaId,occurrences:rows}));
-  const shared=(map)=>[...map].filter(([,uses])=>new Set(uses.map(use=>use.fichaId)).size>1).map(([reference,uses])=>({
-   reference,
-   recordId:(()=>{try{return JSON.parse(reference)[1];}catch{return reference;}})(),
-   useCount:uses.length,fichaCount:new Set(uses.map(use=>use.fichaId)).size,uses
-  }));
+  const shared=(map)=>[...map].map(([reference,uses])=>{
+   const ficheIdentities=new Map();
+   for(const use of uses){
+    const identity=JSON.stringify([use.origin||"FICHA_OPERACIONAL",use.fichaId]);
+    if(!ficheIdentities.has(identity))ficheIdentities.set(identity,{origin:use.origin||"FICHA_OPERACIONAL",fichaId:use.fichaId});
+   }
+   const fichas=[...ficheIdentities.values()];
+   return {reference,recordId:(()=>{try{return JSON.parse(reference)[1];}catch{return reference;}})(),
+    useCount:uses.length,fichaCount:fichas.length,fichas,uses};
+  }).filter(item=>item.fichaCount>1);
   for(let index=0;index<list(legacyEvidences).length;index++){
    const record=list(legacyEvidences)[index];
    unclassifiedLegacyRecords.push({index,evidenceId:firstText(record,["id"]),title:firstText(record,["title"]),
