@@ -444,13 +444,19 @@ test("o Painel identifica as investigações como entidades geográficas, não a
   assert.match(html, /Investigações por acontecimento e entidade geográfica/);
 });
 
-test("o filtro geográfico do catálogo inclui entidades presentes apenas em countryData", () => {
-  assert.match(appSource, /catalogHistoricalLabels=EVENT_CATALOG\.flatMap\(x=>\[\.\.\.\(x\.countries\|\|\[\]\),\.\.\.Object\.keys\(x\.countryData\|\|\{\}\)\]/);
+test("o filtro geográfico do catálogo usa o cadastro unificado de entidades e respeita fichas nacionais", () => {
+  assert.match(appSource, /allCountries=\[\.\.\.new Set\(WORLD_ENTITY_REGISTRY\.map\(entity=>entity\.name\)\)\]/);
   assert.match(appSource, /!countryValue\|\|studyEntityNames\(x\)\.includes\(countryValue\)/);
 });
 
-test("o painel calcula cobertura por entidades presentes nas fichas nacionais, sem depender só de countries", () => {
-  assert.match(appSource, /catalogCountries=catalog\.flatMap\(event=>\[\.\.\.new Set\(\[\.\.\.\(event\.countries\|\|\[\]\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]\)\]/);
+test("o painel calcula cobertura por entidades das listas e de todas as fichas nacionais", () => {
+  const dashboardStart = appSource.indexOf("const catalog=window.EVENT_CATALOG||[];");
+  const dashboardEnd = appSource.indexOf("const catalogIndicators", dashboardStart);
+  const dashboardCoverage = appSource.slice(dashboardStart, dashboardEnd);
+  assert.match(dashboardCoverage, /catalogCountries=catalog\.flatMap\(event=>/);
+  assert.match(dashboardCoverage, /event\.countries\|\|\[\]/);
+  assert.match(dashboardCoverage, /filter\(country=>window\.isCatalogCountryLabel\(country\)\)/);
+  assert.match(dashboardCoverage, /Object\.keys\(event\.countryData\|\|\{\}\)/);
 });
 
 test("o filtro geográfico usa todo o cadastro de entidades derivado dos dados do catálogo", () => {
