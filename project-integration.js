@@ -417,6 +417,14 @@
   const documentTitle=firstText(evidenceRaw,["document_title","titulo_documento","title","titulo"]);
   const documentType=firstText(evidenceRaw,["document_type","tipo_documental","kind","tipo"]);
   const locator=evidenceRaw.locator??evidenceRaw.localizador??evidenceRaw.document_locator;
+  const locatorAliases=["locator","localizador","document_locator"]
+   .filter(field=>evidenceRaw[field]!==null&&evidenceRaw[field]!==undefined&&evidenceRaw[field]!=="")
+   .map(field=>({field,value:stableValue(typeof evidenceRaw[field]==="string"
+    ?evidenceRaw[field].normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase("pt-BR")
+    :evidenceRaw[field])}));
+  if(new Set(locatorAliases.map(item=>item.value)).size>1)
+   issues.push({code:"DOCUMENT_LOCATOR_ALIAS_CONFLICT",field:"locator",
+    aliases:locatorAliases.map(item=>item.field)});
   const locatorFields=["page","page_number","table","tabela","row","linha","sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
   const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
    isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
