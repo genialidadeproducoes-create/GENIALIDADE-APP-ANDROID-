@@ -422,3 +422,24 @@ test("o workflow de integridade cobre a branch desta melhoria e sua base de inte
   assert.match(workflow, /push:[\s\S]*?branches:\s*\[[^\]]*feat\/iceh-results-tabs-a11y-and-status-2026-12-31/);
   assert.match(workflow, /pull_request:[\s\S]*?branches:\s*\[[^\]]*test\/integrated-project-end-to-end-contract-2026-12-31/);
 });
+
+test("a ficha por país ou entidade considera tanto a lista do evento quanto as chaves com dados nacionais", () => {
+  assert.match(appSource, /function studyEntityNames\(event\)/);
+  assert.match(appSource, /\[\.\.\.\(event\.countries\|\|\[\]\),\.\.\.Object\.keys\(event\.countryData\|\|\{\}\)\]/);
+  assert.match(appSource, /studyEntityNames\(x\)\.map\(c=>/);
+  assert.match(appSource, /ENTIDADES LISTADAS/);
+});
+
+test("a ficha nacional apresenta indicadores como registros de catálogo, com classificação e referência sem atestar validação", () => {
+  assert.match(appSource, /Indicadores nacionais cadastrados no catálogo; cronologia nacional não consolidada/);
+  assert.match(appSource, /Classificação declarada:/);
+  assert.match(appSource, /Referência cadastrada:/);
+  assert.match(appSource, /não informado/);
+  assert.match(appSource, /não equivale à validação documental nem libera score ICEH/);
+});
+
+test("o Painel identifica as investigações como entidades geográficas, não apenas países", () => {
+  assert.match(appSource, /ENTIDADES GEOGRÁFICAS INVESTIGADAS/);
+  assert.match(appSource, /Fichas de entidades geográficas com indicadores associados/);
+  assert.match(html, /Investigações por acontecimento e entidade geográfica/);
+});
