@@ -255,7 +255,7 @@ function renderDashboard(){
   const rows=audited.filter(x=>x.missing.length).map(({e,missing})=>'<article class="record"><b>'+esc(e.title||"Fonte sem título")+'</b><p>Campos ainda não informados: '+esc(missing.join(", "))+'</p></article>').join("");
   const withIndicators=studies.filter(x=>(x.indicatorData||[]).length>0).length;
   const catalog=window.EVENT_CATALOG||[];
-  const catalogCountries=catalog.flatMap(event=>[...new Set([...(event.countries||[]),...Object.keys(event.countryData||{})])].filter(country=>window.isCatalogCountryLabel(country)).map(country=>({country,indicators:event.countryData?.[country]?.indicators||[],dimensionAssessments:event.countryData?.[country]?.dimensionAssessments||{}})));
+  const catalogCountries=catalog.flatMap(event=>[...new Set([...(event.countries||[]).filter(country=>window.isCatalogCountryLabel(country)),...Object.keys(event.countryData||{})])].map(country=>({country,indicators:event.countryData?.[country]?.indicators||[],dimensionAssessments:event.countryData?.[country]?.dimensionAssessments||{}})));
   const coveredCountries=catalogCountries.filter(item=>item.indicators.length).length;
   const catalogIndicators=catalogCountries.flatMap(item=>item.indicators);
   const unclassifiedIndicators=catalogIndicators.filter(item=>!String(item.classification||"").trim()).length;
@@ -495,8 +495,7 @@ function initCatalog(){
  if(!list||!window.EVENT_CATALOG)return;
  const PAGE_SIZE=30;
  let visibleLimit=PAGE_SIZE;
- const catalogHistoricalLabels=EVENT_CATALOG.flatMap(x=>[...(x.countries||[]),...Object.keys(x.countryData||{})].filter(window.isCatalogCountryLabel));
- const allCountries=[...new Set([...WORLD_COUNTRIES,...catalogHistoricalLabels])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ const allCountries=[...new Set(WORLD_ENTITY_REGISTRY.map(entity=>entity.name))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
  country.innerHTML='<option value="">Todos os países e regiões</option>'+allCountries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
  const categories=[...new Set(EVENT_CATALOG.map(x=>x.category))].sort();
  category.innerHTML='<option value="">Todas as categorias</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
