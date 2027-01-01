@@ -170,6 +170,23 @@ test("SRC/EVD: URL institucional compartilhada por publicações distintas não 
  assert.equal(audit.perIndicator.every(item=>item.extractable),true);
 });
 
+test("SRC/EVD: mesmo documento com localizadores diferentes vira candidato de revisão, sem fusão",()=>{
+ const second={
+  ...evidenceRecord(),sourceId:"bundle-iceh-2",recordId:"EVD-002",
+  rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-002",fonte_id:"SRC-001",
+   locator:{table:"Tabela 4",row:"9"}},
+  references:{sourceRef}
+ };
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022")],[],registry({evidences:[evidenceRecord(),second]})
+ );
+ assert.equal(audit.summary.sameDocumentDifferentLocatorCandidateCount,1);
+ assert.equal(audit.sameDocumentDifferentLocatorCandidates.length,1);
+ assert.deepEqual(audit.sameDocumentDifferentLocatorCandidates[0].records.map(row=>row.recordId),["EVD-001","EVD-002"]);
+ assert.equal(audit.summary.duplicateEvidenceIdentityCount,0);
+ assert.equal(audit.perIndicator[0].extractable,true);
+});
+
 test("SRC/EVD: classificação, revisão, proveniência e localizador incompletos mantêm o indicador bloqueado",()=>{
  const weakEvidence=evidenceRecord({rawRecord:{
   ...reviewFields(),evidencia_id:evidenceRef.recordId,document_title:"Documento",document_type:"Registro / evidência",
