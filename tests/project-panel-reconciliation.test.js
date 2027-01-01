@@ -45,7 +45,7 @@ test("painel SRC/EVD apresenta códigos, campos e referências distintas por ind
   assert.match(app, /fonte declarada: não informada/);
   assert.match(app, /fonte vinculada: não informada/);
   assert.match(app, /evidência: não informada/);
-  assert.match(app, /Pendências por componente R\\/F/);
+  assert.ok(app.includes("Pendências por componente R/F"));
   assert.match(app, /sourceEvidencePendingIndicators/);
   assert.match(app, /sourceEvidenceUnclassifiedCount/);
   assert.match(app, /item.extractable===false/);
