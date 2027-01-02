@@ -32,3 +32,5 @@ button,.filebtn{min-height:44px}
 .future-project-card p{line-height:1.65}
 .future-project-status{display:inline-block;padding:6px 9px;border-radius:6px;background:#eef1f5;color:#455468;font-size:11px;font-weight:800;letter-spacing:.04em}
 .future-project-link{border-style:dashed}
+
+.tool-link[href]{text-decoration:none}
