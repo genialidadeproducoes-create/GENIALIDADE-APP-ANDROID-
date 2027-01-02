@@ -131,5 +131,18 @@
     const result=convertPiUnits(value,String(from[0]),String(from[1]),from[2],String(to[0]),String(to[1]),to[2],places);
     return Object.assign({},result,{dimension,fromUnit,toUnit});
   }
-  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays,calculateDCPower,calculateACPower,calculateFrequencyPeriod,convertPiUnits,convertAngularUnit});
+  function calculateAngularDisplacement(initialAngularVelocity,angularAcceleration,time,places=9){
+    const w0=parseDecimal(initialAngularVelocity),alpha=parseDecimal(angularAcceleration),t=parseDecimal(time),half=rational(1n,2n);
+    const result=add(mul(w0,t),mul(half,mul(alpha,mul(t,t))));
+    return {value:roundDecimal(result,places),exactBeforeRounding:result.n.toString()+"/"+result.d.toString(),formula:"θ = ω₀t + ½αt²",unit:"rad",places,rounding:"half-away-from-zero",classification:"exact-rational-from-inputs"};
+  }
+  function calculateRotationalWork(torque,angularDisplacement,places=9){
+    const result=mul(parseDecimal(torque),parseDecimal(angularDisplacement));
+    return {value:roundDecimal(result,places),exactBeforeRounding:result.n.toString()+"/"+result.d.toString(),formula:"W = τθ",unit:"J",places,rounding:"half-away-from-zero",classification:"exact-rational-from-inputs"};
+  }
+  function calculateRotationalPower(torque,angularVelocity,places=9){
+    const result=mul(parseDecimal(torque),parseDecimal(angularVelocity));
+    return {value:roundDecimal(result,places),exactBeforeRounding:result.n.toString()+"/"+result.d.toString(),formula:"P = τω",unit:"W",places,rounding:"half-away-from-zero",classification:"exact-rational-from-inputs"};
+  }
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays,calculateDCPower,calculateACPower,calculateFrequencyPeriod,convertPiUnits,convertAngularUnit,calculateAngularDisplacement,calculateRotationalWork,calculateRotationalPower});
 });
