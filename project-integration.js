@@ -486,6 +486,8 @@ function hasLocatorValue(value){
  }
  function sourceEvidenceUse(indicator,study,registryIndex){
   const issues=[];
+  if(indicator?.sourceRef!==undefined&&indicator.sourceRef!==null&&!typedReference(indicator.sourceRef))
+   issues.push({code:"INDICATOR_SOURCE_REFERENCE_INVALID",field:"sourceRef"});
   const evidenceRef=indicator?.evidenceRef;
   if(!typedReference(evidenceRef)){
    issues.push({code:typeof indicator?.evidenceId==="string"&&indicator.evidenceId.trim()?"LEGACY_EVIDENCE_ID_ONLY":"EVIDENCE_REF_MISSING",field:"evidenceRef"});
@@ -553,13 +555,9 @@ function hasLocatorValue(value){
    }
   }
   if(registryIndex.duplicateEvidenceFingerprintKeys.has(evidenceFingerprint(evidenceRecord)))issues.push({code:"POSSIBLE_DUPLICATE_DOCUMENTARY_EVIDENCE",field:"document_title/locator"});
-  if(indicator?.sourceRef!==undefined&&indicator.sourceRef!==null){
-   if(!typedReference(indicator.sourceRef)){
-    issues.push({code:"INDICATOR_SOURCE_REFERENCE_INVALID",field:"sourceRef"});
-   }else if(typedReference(sourceRef)&&typedReferenceKey(indicator.sourceRef)!==typedReferenceKey(sourceRef)){
-    issues.push({code:"INDICATOR_SOURCE_REFERENCE_MISMATCH",field:"sourceRef"});
-   }
-  }
+  if(typedReference(indicator?.sourceRef)&&typedReference(sourceRef)&&
+   typedReferenceKey(indicator.sourceRef)!==typedReferenceKey(sourceRef))
+   issues.push({code:"INDICATOR_SOURCE_REFERENCE_MISMATCH",field:"sourceRef"});
   const indicatorPeriod=firstText(indicator,["period","periodLabel"])||firstText(study,["periodLabel","period"]);
   if(!indicatorPeriod)issues.push({code:"INDICATOR_PERIOD_MISSING",field:"period"});
   const expectedEventId=firstText(study,["eventId"])||firstText(indicator,["eventId"]);

@@ -397,6 +397,19 @@ test("SRC/EVD: referência bibliográfica declarada no indicador deve coincidir 
  assert.deepEqual(audit.perFiche[0].pendingIndicators[0].sourceRef,sourceRef);
 });
 
+test("SRC/EVD: referência de fonte declarada inválida é preservada mesmo quando falta evidenceRef",()=>{
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-BR-2022",{evidenceRef:undefined,sourceRef:{sourceId:"bundle-iceh-1",recordId:"SRC-001",extra:"invalid"}})],
+  [],registry()
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ const codes=audit.perIndicator[0].issues.map(issue=>issue.code);
+ assert.ok(codes.includes("EVIDENCE_REF_MISSING"));
+ assert.ok(codes.includes("INDICATOR_SOURCE_REFERENCE_INVALID"));
+ assert.deepEqual(audit.perIndicator[0].declaredSourceRef,
+  {sourceId:"bundle-iceh-1",recordId:"SRC-001",extra:"invalid"});
+});
+
 test("SRC/EVD: candidatura manual sem referências reconciliadas não contorna o gate integrado",()=>{
  const calculator=require("../consequence-calculator.js");
  const impactIntegrity=require("../impact-cost-integrity.js");
