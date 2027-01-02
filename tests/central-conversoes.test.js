@@ -175,3 +175,12 @@ test("conversor angular tipado: aceleração em graus/s² para rad/s²",()=>{
 test("conversor angular tipado bloqueia Hz como velocidade de rotação",()=>{
  assert.throws(()=>core.convertAngularUnit("60","angularVelocity","Hz","rad_s"));
 });
+
+test("converte 180 graus em π radianos e identifica aproximação decimal",()=>{const r=core.convertAngularUnit("180","angle","deg","rad",9);assert.equal(r.symbolicExact,"π");assert.equal(r.value,"3.141592654");assert.equal(r.classification,"decimal-approximation-from-symbolic-pi")});
+test("converte uma revolução em 2π radianos",()=>assert.equal(core.convertAngularUnit("1","angle","rev","rad",9).symbolicExact,"2 × π"));
+test("converte rpm em velocidade angular",()=>{const r=core.convertAngularUnit("60","angularVelocity","rpm","rad_s",9);assert.equal(r.symbolicExact,"2 × π");assert.equal(r.value,"6.283185307")});
+test("converte Hz em frequência angular",()=>{const r=core.convertAngularUnit("50","angularFrequency","Hz","rad_s",9);assert.equal(r.symbolicExact,"100 × π");assert.equal(r.value,"314.159265359")});
+test("rejeita mistura de unidades de grandezas angulares diferentes",()=>assert.throws(()=>core.convertAngularUnit("1","angle","deg","rpm",9)));
+test("calcula deslocamento angular com aceleração constante",()=>{const r=core.calculateAngularDisplacement("0","2","3",6);assert.equal(r.value,"9.000000");assert.equal(r.formula,"θ = ω₀t + ½αt²")});
+test("calcula trabalho rotacional com torque e deslocamento",()=>assert.equal(core.calculateRotationalWork("2","3",3).value,"6.000"));
+test("calcula potência rotacional com torque e velocidade angular",()=>assert.equal(core.calculateRotationalPower("2","5",3).value,"10.000"));
