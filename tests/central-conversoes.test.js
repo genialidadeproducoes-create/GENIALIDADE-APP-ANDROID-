@@ -151,3 +151,27 @@ test("conversão angular rejeita razões e expoentes inválidos",()=>{
  assert.throws(()=>core.convertPiUnits("1","0","1",1,"1","1",0));
  assert.throws(()=>core.convertPiUnits("1","1","1",2,"1","1",0));
 });
+
+test("conversor angular tipado: 180 graus para radianos retorna π",()=>{
+ const r=core.convertAngularUnit("180","angle","deg","rad",12);
+ assert.equal(r.symbolicExact,"π"); assert.equal(r.value,"3.141592653590");
+});
+test("conversor angular tipado: 60 rpm para rad/s retorna 2π",()=>{
+ const r=core.convertAngularUnit("60","angularVelocity","rpm","rad_s",9);
+ assert.equal(r.symbolicExact,"2 × π"); assert.equal(r.value,"6.283185307");
+});
+test("conversor angular tipado: 90 graus por segundo para rad/s retorna π/2",()=>{
+ const r=core.convertAngularUnit("90","angularVelocity","deg_s","rad_s",9);
+ assert.equal(r.symbolicExact,"1/2 × π"); assert.equal(r.value,"1.570796327");
+});
+test("conversor angular tipado: 1 Hz corresponde a 2π rad/s de frequência angular",()=>{
+ const r=core.convertAngularUnit("1","angularFrequency","Hz","rad_s",9);
+ assert.equal(r.symbolicExact,"2 × π"); assert.equal(r.value,"6.283185307");
+});
+test("conversor angular tipado: aceleração em graus/s² para rad/s²",()=>{
+ const r=core.convertAngularUnit("180","angularAcceleration","deg_s2","rad_s2",9);
+ assert.equal(r.symbolicExact,"π"); assert.equal(r.value,"3.141592654");
+});
+test("conversor angular tipado bloqueia Hz como velocidade de rotação",()=>{
+ assert.throws(()=>core.convertAngularUnit("60","angularVelocity","Hz","rad_s"));
+});
