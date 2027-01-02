@@ -10,8 +10,8 @@
  mass:{rational:true,units:[["Miligrama (mg)","1","1000000"],["Grama (g)","1","1000"],["Quilograma (kg)","1","1"],["Tonelada métrica (t)","1000","1"],["Onça avoirdupois (oz)","0.028349523125","1"],["Libra avoirdupois (lb)","0.45359237","1"]]},
  speed:{rational:true,units:[["Metro por segundo (m/s)","1","1"],["Quilômetro por hora (km/h)","5","18"],["Milha por hora (mph)","0.44704","1"],["Nó internacional (kn)","463","900"],["Pé por segundo (ft/s)","0.3048","1"]]},
  acceleration:{rational:true,units:[["Metro por segundo ao quadrado (m/s²)","1","1"],["Aceleração padrão da gravidade (g₀)","9.80665","1"],["Pé por segundo ao quadrado (ft/s²)","0.3048","1"]]},
- force:{rational:true,units:[["Newton (N)","1","1"],["Quilonewton (kN)","1000","1"],["Dina (dyn)","1","100000"],["Libra-força (lbf)","4.4482216152605","1"]]},
- energy:{rational:true,units:[["Joule (J)","1","1"],["Quilojoule (kJ)","1000","1"],["Caloria termoquímica (cal)","4.184","1"],["Caloria IT (calIT)","4.1868","1"],["Watt-hora (Wh)","3600","1"],["Quilowatt-hora (kWh)","3600000","1"],["Elétron-volt (eV)","0.0000000000000000001602176634","1"],["BTU internacional (BTU IT)","1055.05585262","1"]]},
+ force:{rational:true,units:[["Newton (N)","1","1"],["Quilonewton (kN)","1000","1"],["Dina (dyn)","1","100000"],["Quilograma-força (kgf)","9.80665","1"],["Libra-força (lbf)","4.4482216152605","1"]]},
+ energy:{rational:true,units:[["Joule (J)","1","1"],["Quilojoule (kJ)","1000","1"],["Caloria termoquímica (cal)","4.184","1"],["Caloria IT (calIT)","4.1868","1"],["Watt-hora (Wh)","3600","1"],["Quilowatt-hora (kWh)","3600000","1"],["Elétron-volt (eV)","0.0000000000000000001602176634","1"],["Erg","0.0000001","1"],["BTU internacional (BTU IT)","1055.05585262","1"]]},
  power:{rational:true,units:[["Watt (W)","1","1"],["Quilowatt (kW)","1000","1"],["Megawatt (MW)","1000000","1"],["Cavalo-vapor mecânico (hp)","745.69987158227022","1"],["Cavalo-vapor métrico (cv)","735.49875","1"]]}
  };
  const temperature={toC:(v,u)=>u==="C"?v:u==="F"?(v-32)*5/9:v-273.15,fromC:(v,u)=>u==="C"?v:u==="F"?v*9/5+32:v+273.15};

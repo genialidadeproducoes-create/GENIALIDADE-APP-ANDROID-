@@ -33,3 +33,7 @@ test("converte pressão absoluta em manométrica",()=>assert.equal(core.convertP
 test("mantém pressão diferencial em unidades diferentes",()=>assert.equal(core.convertPressure("1","1000","1","differential","differential","101325",0).value,"1000"));
 test("bloqueia conversão diferencial sem pressão-base",()=>assert.throws(()=>core.convertPressure("1","1","1","differential","absolute","101325")));
 test("bloqueia pressão ambiente nula ou negativa",()=>{assert.throws(()=>core.convertPressure("1","1","1","gauge","absolute","0"));assert.throws(()=>core.convertPressure("1","1","1","gauge","absolute","-1"))});
+
+test("alqueires regionais permanecem fatores distintos",()=>{assert.equal(core.convertFactors("1","24200","1",0).value,"24200");assert.equal(core.convertFactors("1","48400","1",0).value,"48400")});
+test("um microssegundo equivale a um milionésimo de segundo",()=>assert.equal(core.convertFactors("1","0.000001","1",6).value,"0.000001"));
+test("um quilograma-força usa gravidade padrão convencional",()=>assert.equal(core.convertRatios("1","9.80665","1","1","1",5).value,"9.80665"));
