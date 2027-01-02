@@ -49,3 +49,7 @@ jobs:
         run: npm run check:syntax
       - name: Executar testes unitários
         run: npm run test:unit
+      - name: Compilar site estático da Central
+        run: npm run build:web
+      - name: Conferir artefatos essenciais do site
+        run: test -s www/central-conversoes.html && test -s www/central-conversoes.js && test -s www/central-conversoes-core.js && test -s www/sw.js
