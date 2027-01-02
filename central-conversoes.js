@@ -17,8 +17,8 @@
  function renderHistory(){const list=$("history");list.replaceChildren();getHistory().forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li)})}
  function record(value){try{const items=getHistory();items.unshift(new Date().toLocaleString("pt-BR")+" — "+value);localStorage.setItem(historyKey,JSON.stringify(items.slice(0,50)));renderHistory()}catch{$("history").textContent="Não foi possível guardar o histórico neste aparelho."}}
  function convert(kind){
-  const d=definitions[kind],prefix={time:"time",length:"length",area:"area",volume:"volume",pressure:"pressure"}[kind],value=Number($(prefix+"Value").value),from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)],result=value*from[1]/to[1];
-  if(!Number.isFinite(value)||!Number.isFinite(result)){$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
+  const d=definitions[kind],prefix={time:"time",length:"length",area:"area",volume:"volume",pressure:"pressure"}[kind],raw=$(prefix+"Value").value,value=Number(raw),from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)],result=value*from[1]/to[1];
+  if(String(raw).trim()===""||!Number.isFinite(value)||!Number.isFinite(result)){$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
   $(prefix+"Result").textContent=fmt(result)+" — "+to[0];
   $(prefix+"Meta").textContent="Origem: "+from[0]+". Destino: "+to[0]+". Sem arredondamento intermediário; exibição com até 9 casas decimais. "+(kind==="time"&&(from[2]==="média"||to[2]==="média")?"Média convencional; não representa mês civil.":"Fatores definidos para as unidades indicadas.");
   record(fmt(value)+" "+from[0]+" = "+fmt(result)+" "+to[0]);
@@ -26,8 +26,8 @@
  $("timeConvert").addEventListener("click",()=>convert("time"));
  document.querySelectorAll("[data-convert]").forEach(b=>b.addEventListener("click",()=>convert(b.dataset.convert)));
  const tempButton=document.createElement("button");tempButton.textContent="Converter";tempButton.addEventListener("click",()=>{
-  const value=Number($("temperatureValue").value),from=$("temperatureFrom").value,to=$("temperatureTo").value;
-  if(!Number.isFinite(value)){$("temperatureResult").textContent="Informe um número válido.";return}
+  const raw=$("temperatureValue").value,value=Number(raw),from=$("temperatureFrom").value,to=$("temperatureTo").value;
+  if(String(raw).trim()===""||!Number.isFinite(value)||(from==="K"&&value<0)){$("temperatureResult").textContent="Informe um valor válido. Kelvin não pode ser negativo.";return}
   const result=temperature.fromC(temperature.toC(value,from),to);$("temperatureResult").textContent=fmt(result)+" °"+to;$("temperatureMeta").textContent="Conversão afim; exibição com até 9 casas decimais.";record(fmt(value)+" °"+from+" = "+fmt(result)+" °"+to);
  });document.querySelector("#temperatura .form-grid").after(tempButton);
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.panel))}));
