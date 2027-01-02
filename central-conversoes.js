@@ -19,7 +19,7 @@
  inductance:{rational:true,units:[["Henry (H)","1","1"],["Milihenry (mH)","0.001","1"],["Microhenry (µH)","0.000001","1"]]},
  apparentPower:{rational:true,units:[["Volt-ampere (VA)","1","1"],["Quilovolt-ampere (kVA)","1000","1"],["Megavolt-ampere (MVA)","1000000","1"]]},
  reactivePower:{rational:true,units:[["Volt-ampere reativo (var)","1","1"],["Quilovar (kvar)","1000","1"],["Megavar (Mvar)","1000000","1"]]},
- pressure:{rational:true,units:[["Pascal (Pa)","1","1"],["Quilopascal (kPa)","1000","1"],["Megapascal (MPa)","1000000","1"],["Bar","100000","1"],["Atmosfera padrão (atm)","101325","1"],["PSI (lbf/in²)","6894.757293168","1"],["Milímetro de mercúrio (mmHg)","133.322387415","1"]]},
+ pressure:{rational:true,units:[["Pascal (Pa)","1","1"],["Quilopascal (kPa)","1000","1"],["Megapascal (MPa)","1000000","1"],["Bar","100000","1"],["Atmosfera padrão (atm)","101325","1"],["PSI (lbf/in²)","6894.757293168","1"],["Milímetro de mercúrio convencional (mmHg; Hg a 0 °C, g₀)","133.322387415","1"]]},
  mass:{rational:true,units:[["Miligrama (mg)","1","1000000"],["Grama (g)","1","1000"],["Quilograma (kg)","1","1"],["Tonelada métrica (t)","1000","1"],["Onça avoirdupois (oz)","0.028349523125","1"],["Libra avoirdupois (lb)","0.45359237","1"]]},
  speed:{rational:true,units:[["Metro por segundo (m/s)","1","1"],["Quilômetro por hora (km/h)","5","18"],["Milha por hora (mph)","0.44704","1"],["Nó internacional (kn)","463","900"],["Pé por segundo (ft/s)","0.3048","1"]]},
  acceleration:{rational:true,units:[["Metro por segundo ao quadrado (m/s²)","1","1"],["Aceleração padrão da gravidade (g₀)","9.80665","1"],["Pé por segundo ao quadrado (ft/s²)","0.3048","1"]]},
