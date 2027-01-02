@@ -184,3 +184,26 @@ test("rejeita mistura de unidades de grandezas angulares diferentes",()=>assert.
 test("calcula deslocamento angular com aceleração constante",()=>{const r=core.calculateAngularDisplacement("0","2","3",6);assert.equal(r.value,"9.000000");assert.equal(r.formula,"θ = ω₀t + ½αt²")});
 test("calcula trabalho rotacional com torque e deslocamento",()=>assert.equal(core.calculateRotationalWork("2","3",3).value,"6.000"));
 test("calcula potência rotacional com torque e velocidade angular",()=>assert.equal(core.calculateRotationalPower("2","5",3).value,"10.000"));
+
+test("cálculo de deslocamento angular rejeita qualquer entrada ausente",()=>{
+ assert.throws(()=>core.calculateAngularDisplacement("","2","3",6));
+ assert.throws(()=>core.calculateAngularDisplacement("0","","3",6));
+ assert.throws(()=>core.calculateAngularDisplacement("0","2","",6));
+});
+test("trabalho rotacional rejeita torque ou deslocamento ausente",()=>{
+ assert.throws(()=>core.calculateRotationalWork("","3",6));
+ assert.throws(()=>core.calculateRotationalWork("2","",6));
+});
+test("potência rotacional rejeita torque ou velocidade angular ausente",()=>{
+ assert.throws(()=>core.calculateRotationalPower("","3",6));
+ assert.throws(()=>core.calculateRotationalPower("2","",6));
+});
+test("potência rotacional preserva o sinal do torque e da rotação",()=>{
+ assert.equal(core.calculateRotationalPower("-2","5",3).value,"-10.000");
+ assert.equal(core.calculateRotationalPower("-2","-5",3).value,"10.000");
+});
+test("trabalho rotacional com torque nulo resulta exatamente em zero",()=>{
+ const r=core.calculateRotationalWork("0","3.141592653589793",6);
+ assert.equal(r.value,"0.000000");
+ assert.equal(r.exactBeforeRounding,"0/1");
+});
