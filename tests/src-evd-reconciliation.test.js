@@ -479,7 +479,15 @@ test("SRC/EVD: referências compartilhadas não mascaram uma pendência em uma d
  assert.equal(audit.summary.eligibleIndicatorCount,1);
  assert.equal(audit.summary.blockedIndicatorCount,1);
  assert.equal(audit.sharedEvidenceReferences.length,1);
- assert.equal(audit.perFiche.find(fiche=>fiche.fichaId==="FICHA-CL-2022").status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+ const brazil=audit.perFiche.find(f=>f.fichaId==="FICHA-BR-2022");
+ const chile=audit.perFiche.find(f=>f.fichaId==="FICHA-CL-2022");
+ assert.equal(brazil.status,"RECONCILIADA");
+ assert.equal(brazil.pendingIndicators.length,0);
+ assert.equal(chile.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+ assert.equal(chile.blockedIndicatorCount,1);
+ assert.equal(chile.pendingIndicators.length,1);
+ assert.equal(chile.pendingIndicators[0].issueCodes.includes("INDICATOR_PERIOD_MISSING"),true);
+ assert.equal(chile.issueCodes.includes("INDICATOR_PERIOD_MISSING"),true);
 });
 
 
