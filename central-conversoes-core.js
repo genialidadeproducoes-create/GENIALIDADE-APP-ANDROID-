@@ -53,6 +53,7 @@
       ambient=parseDecimal(ambientPa);
       if(ambient.n<=0n)throw new RangeError("A pressão ambiente de referência deve ser positiva.");
       const absolutePa=sourceReference==="absolute"?valuePa:add(valuePa,ambient);
+      if(absolutePa.n<0n)throw new RangeError("Pressão absoluta não pode ser negativa.");
       resultPa=targetReference==="absolute"?absolutePa:sub(absolutePa,ambient);
     }
     const exact=div(resultPa,to);

@@ -38,3 +38,9 @@ test("alqueires regionais permanecem fatores distintos",()=>{assert.equal(core.c
 test("um microssegundo equivale a um milionésimo de segundo",()=>assert.equal(core.convertFactors("1","0.000001","1",6).value,"0.000001"));
 test("um quilograma-força usa gravidade padrão convencional",()=>assert.equal(core.convertRatios("1","9.80665","1","1","1",5).value,"9.80665"));
 test("pressão diferencial não depende de pressão ambiente",()=>{const r=core.convertPressure("2","1000","1","differential","differential","",3);assert.equal(r.value,"2000.000");assert.equal(r.ambientPa,null)});
+
+test("rejeita pressão absoluta negativa",()=>{assert.throws(()=>core.convertPressure("-1","1","1","absolute","absolute","101325"));assert.throws(()=>core.convertPressure("-101326","1","1","gauge","absolute","101325"))});
+test("converte densidade g/cm³ para kg/m³",()=>assert.equal(core.convertRatios("1","1000","1","1","1",0).value,"1000"));
+test("converte vazão L/min para m³/s",()=>assert.equal(core.convertRatios("60","1","60000","1","1",6).value,"0.001000"));
+test("converte viscosidade dinâmica cP para Pa·s",()=>assert.equal(core.convertRatios("1","1","1000","1","1",6).value,"0.001000"));
+test("converte viscosidade cinemática cSt para m²/s",()=>assert.equal(core.convertRatios("1","0.000001","1","1","1",9).value,"0.000001000"));
