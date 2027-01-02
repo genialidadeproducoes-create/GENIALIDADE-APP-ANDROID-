@@ -100,3 +100,13 @@ Foi acrescentada ao núcleo `central-conversoes-core.js` a função experimental
 A função recusa expoentes não suportados e razões inválidas. Foram acrescentados testes para 180° → π rad, revolução → 2π rad, rpm → rad/s, Hz → frequência angular e conversão racional sem π.
 
 **Limite atual:** a função ainda não foi ligada às categorias e aos controles da interface. Não representa π² nem π⁻², e a aproximação decimal não deve ser apresentada como igualdade exata. A categoria de frequência cíclica existente permanece inalterada.
+
+### 7.1. Camada tipada de conversão angular
+
+Foi acrescentado `convertAngularUnit`, com dimensões isoladas:
+- `angle`: rad, deg, rev;
+- `angularVelocity`: rad/s, deg/s, rpm, rev/s;
+- `angularFrequency`: rad/s, Hz, kHz;
+- `angularAcceleration`: rad/s², deg/s², rev/s².
+
+A função recusa unidades de outra dimensão (por exemplo, Hz como unidade de velocidade angular), e cada resultado retorna a grandeza, a unidade de origem e a unidade de destino. Os testes cobrem 180° → π rad, 60 rpm → 2π rad/s, 90°/s → π/2 rad/s, 1 Hz → 2π rad/s e aceleração angular. A conversão permanece apenas no núcleo: a interface e o catálogo visível ainda não foram alterados.
