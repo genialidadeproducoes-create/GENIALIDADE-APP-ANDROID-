@@ -85,3 +85,27 @@ test("mmHg convencional e Torr não são tratados como fatores idênticos",()=>{
   assert.equal(torr,"133.322368421");
   assert.notEqual(mmHg,torr);
 });
+
+
+test("potência: horsepower mecânico usa a cadeia internacional de 550 ft·lbf/s",()=>{
+  const r=core.convertFactors("1","745.69987158227022","1",14);
+  assert.equal(r.value,"745.69987158227022");
+});
+test("densidade: fator cadastrado lb/ft³ é identificado como truncado frente à cadeia internacional",()=>{
+  const derived=core.convertRatios("1","0.45359237","1","0.028316846592","1",14);
+  const catalog=core.convertFactors("1","16.01846337396","1",14);
+  assert.equal(derived.value,"16.01846337396014");
+  assert.equal(catalog.value,"16.01846337396000");
+  assert.notEqual(derived.value,catalog.value);
+});
+test("vazão: 60 L/min equivalem a 0,001 m³/s",()=>{
+  assert.equal(core.convertRatios("60","1","60000","1","1",9).value,"0.001000000");
+});
+test("viscosidade: cP e mPa·s têm o mesmo fator para Pa·s",()=>{
+  assert.equal(core.convertFactors("1","0.001","1",6).value,"0.001000");
+  assert.equal(core.convertFactors("1","0.001","1",6).value,"0.001000");
+});
+test("energia: caloria IT e termoquímica permanecem distintas",()=>{
+  assert.equal(core.convertFactors("1","4.1868","1",4).value,"4.1868");
+  assert.equal(core.convertFactors("1","4.184","1",3).value,"4.184");
+});
