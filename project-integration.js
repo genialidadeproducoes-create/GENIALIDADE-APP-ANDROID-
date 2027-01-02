@@ -285,7 +285,7 @@ function hasLocatorValue(value){
   if(typeof value==="string"){
    const normalized=value.normalize("NFKC").trim();
    const coordinateFields=["page","page_number","row","linha","cell","celula"];
-   if(coordinateFields.includes(field)&&/^[+-]?[0-9]+([.][0-9]*)?$|^[+-]?[.][0-9]+$/.test(normalized)){{
+   if(coordinateFields.includes(field)&&/^[+-]?[0-9]+([.][0-9]*)?$|^[+-]?[.][0-9]+$/.test(normalized)){
     const numeric=Number(normalized);
     return Number.isSafeInteger(numeric)&&numeric>=1?"":"INVALID_NUMERIC_COORDINATE";
    }
@@ -502,7 +502,7 @@ function hasLocatorValue(value){
   const documentTitle=firstText(evidenceRaw,["document_title","titulo_documento","title","titulo"]);
   const documentType=firstText(evidenceRaw,["document_type","tipo_documental","kind","tipo"]);
   if(!documentTitle)issues.push({code:"DOCUMENT_TITLE_MISSING",field:"document_title"});
-  if(!documentType||/^(registro\\s*\\/\\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(documentType))
+  if(!documentType||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(documentType))
    issues.push({code:"DOCUMENT_TYPE_UNCLASSIFIED",field:"document_type"});
   const locatorAudit=inspectDocumentLocator(evidenceRaw);
   const locator=locatorAudit.locator;
