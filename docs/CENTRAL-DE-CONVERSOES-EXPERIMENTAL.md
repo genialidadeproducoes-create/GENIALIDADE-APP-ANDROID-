@@ -12,9 +12,9 @@ Ferramenta independente do ICEH e do módulo GENIALIDADE IA. Não inclui calend�
 - O histórico é local ao navegador, com limite de 50 entradas; não é sincronizado nem enviado a servidores.
 
 ## Limitações da primeira etapa
-- Meses civis requerem datas e calendário de referência; não são convertidos por fator fixo.
+- Meses civis requerem datas e calendário de referência; a interface calcula intervalos no calendário gregoriano com início incluído e fim excluído. Não há fator fixo universal para mês.
 - Alqueires regionais não foram cadastrados como unidade genérica. Exigem região, definição e fonte.
-- Pressão: converter unidades não equivale a avaliar segurança de instalação ou equipamento; absoluta, manométrica e diferencial devem permanecer identificadas.
+- Temperatura: conversões entre Celsius, Fahrenheit e Kelvin são afins, não multiplicativas; o motor usa frações racionais e rejeita valores abaixo do zero absoluto.\n- Pressão: converter unidades não equivale a avaliar segurança de instalação ou equipamento; absoluta, manométrica e diferencial devem permanecer identificadas.
 - Gases, líquidos, densidade, vazão, viscosidade, propriedades de combustíveis e cálculos térmicos ficam para etapa posterior, após documentação de fontes e validação.
 - Não fornecer instruções operacionais de ignição, explosão ou manuseio perigoso.
 

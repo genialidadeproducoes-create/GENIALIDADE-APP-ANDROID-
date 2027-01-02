@@ -27,11 +27,17 @@
  $("timeConvert").addEventListener("click",()=>convert("time"));
  document.querySelectorAll("[data-convert]").forEach(b=>b.addEventListener("click",()=>convert(b.dataset.convert)));
  const tempButton=document.createElement("button");tempButton.textContent="Converter";tempButton.addEventListener("click",()=>{
-  const raw=$("temperatureValue").value,value=Number(raw),from=$("temperatureFrom").value,to=$("temperatureTo").value;
-  if(String(raw).trim()===""||!Number.isFinite(value)||(from==="K"&&value<0)){$("temperatureResult").textContent="Informe um valor válido. Kelvin não pode ser negativo.";return}
-  const result=temperature.fromC(temperature.toC(value,from),to);$("temperatureResult").textContent=fmt(result)+" °"+to;$("temperatureMeta").textContent="Conversão afim em ponto flutuante; exibição arredondada com até 9 casas decimais.";record(fmt(value)+" °"+from+" = "+fmt(result)+" °"+to);
+  const raw=$("temperatureValue").value,from=$("temperatureFrom").value,to=$("temperatureTo").value;
+  let converted;try{converted=CentralConversoesCore.convertTemperature(raw,from,to,9)}catch(error){$("temperatureResult").textContent=error.message==="Temperatura abaixo do zero absoluto"?"Temperatura abaixo do zero absoluto.":"Informe um valor e uma escala válidos.";return}
+  const shown=converted.value.replace(".",",");$("temperatureResult").textContent=shown+" °"+to;$("temperatureMeta").textContent="Conversão afim por frações racionais exatas; exibição arredondada para 9 casas (half-away-from-zero). Fração exata: "+converted.exactBeforeRounding+". Zero absoluto respeitado.";record(raw+" °"+from+" = "+shown+" °"+to);
  });document.querySelector("#temperatura .form-grid").after(tempButton);
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.panel))}));
  $("clearHistory").addEventListener("click",()=>{localStorage.removeItem(historyKey);renderHistory()});renderHistory();
  
+ $("calendarCalculate").addEventListener("click",()=>{
+  const start=$("calendarStart").value,end=$("calendarEnd").value;
+  try{const days=CentralConversoesCore.calendarIntervalDays(start,end);$("calendarResult").textContent=days+" dia(s) decorridos no calendário gregoriano (intervalo [início, fim)).";$("calendarMeta").textContent="Início incluído; data final excluída. Para contar ambas as datas do calendário, some 1 dia quando o intervalo for não negativo.";record(start+" até "+end+" = "+days+" dias (gregoriano, [início,fim))")}
+  catch(error){$("calendarResult").textContent="Informe duas datas válidas no formato do calendário."; $("calendarMeta").textContent=error.message}
+ });
+ $("calendarStart").value="2025-01-01";$("calendarEnd").value="2025-02-01";
 })();

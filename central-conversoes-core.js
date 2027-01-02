@@ -17,6 +17,9 @@
   }
   function mul(a,b){return rational(a.n*b.n,a.d*b.d);}
   function div(a,b){return rational(a.n*b.d,a.d*b.n);}
+  function add(a,b){return rational(a.n*b.d+b.n*a.d,a.d*b.d);}
+  function sub(a,b){return rational(a.n*b.d-b.n*a.d,a.d*b.d);}
+  function compare(a,b){const v=a.n*b.d-b.n*a.d;return v<0n?-1:v>0n?1:0;}
   function roundDecimal(r,places=9){
     if(!Number.isInteger(places)||places<0||places>18)throw new RangeError("Casas decimais devem ficar entre 0 e 18.");
     const scale=10n**BigInt(places), negative=r.n<0n, abs=negative?-r.n:r.n;
@@ -30,6 +33,14 @@
     const exact=div(mul(input,from),to);
     return {value:roundDecimal(exact,places),exactBeforeRounding:exact.n.toString()+"/"+exact.d.toString(),places,rounding:"half-away-from-zero",classification:exact.d===1n?"exact-rational":"rounded-display"};
   }
+  function convertTemperature(value,from,to,places=9){
+    const v=parseDecimal(value), zero=rational(0n,1n), mins={C:rational(-27315n,100n),F:rational(-45967n,100n),K:zero};
+    if(!mins[from]||!mins[to])throw new TypeError("Escala de temperatura não suportada.");
+    if(compare(v,mins[from])<0)throw new RangeError("Temperatura abaixo do zero absoluto.");
+    const c=from==="C"?v:from==="F"?mul(sub(v,rational(32n,1n)),rational(5n,9n)):sub(v,rational(27315n,100n));
+    const result=to==="C"?c:to==="F"?add(mul(c,rational(9n,5n)),rational(32n,1n)):add(c,rational(27315n,100n));
+    return {value:roundDecimal(result,places),exactBeforeRounding:result.n.toString()+"/"+result.d.toString(),places,rounding:"half-away-from-zero",classification:result.d===1n?"exact-rational":"rounded-display"};
+  }
   function calendarMonthLength(year,month){
     if(!Number.isInteger(year)||year<1||!Number.isInteger(month)||month<1||month>12)throw new RangeError("Ano ou mês inválido.");
     const leap=year%4===0&&(year%100!==0||year%400===0);
@@ -40,5 +51,5 @@
     if(!valid(startISO)||!valid(endISO))throw new TypeError("Use datas válidas no formato AAAA-MM-DD.");
     return (Date.parse(endISO+"T00:00:00Z")-Date.parse(startISO+"T00:00:00Z"))/86400000;
   }
-  return Object.freeze({parseDecimal,roundDecimal,convertFactors,calendarMonthLength,calendarIntervalDays});
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertTemperature,calendarMonthLength,calendarIntervalDays});
 });
