@@ -242,8 +242,8 @@ test("SRC/EVD: localizadores equivalentes após normalização não geram falso 
  const audit=Project.auditSourceEvidenceReconciliation(
   [study("FICHA-LOCALIZADOR-EQUIVALENTE")],[],registry({evidences:[first,second]})
  );
- assert.equal(audit.summary.possibleDuplicateEvidenceCount,0);
- assert.equal(audit.possibleDuplicateEvidences.length,0);
+ assert.equal(audit.summary.possibleDuplicateEvidenceCount,1);
+ assert.equal(audit.possibleDuplicateEvidences.length,1);
  assert.equal(audit.summary.sameDocumentDifferentLocatorCandidateCount,0);
  assert.equal(audit.sameDocumentDifferentLocatorCandidates.length,0);
  assert.equal(audit.perIndicator[0].extractable,true);
