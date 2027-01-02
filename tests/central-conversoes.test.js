@@ -46,3 +46,6 @@ test("converte viscosidade dinâmica cP para Pa·s",()=>assert.equal(core.conver
 test("converte viscosidade cinemática cSt para m²/s",()=>assert.equal(core.convertRatios("1","0.000001","1","1","1",9).value,"0.000001000"));
 test("ano médio gregoriano segue a convenção de 365,2425 dias",()=>assert.equal(core.convertFactors("1","31556952","86400",4).value,"365.2425"));
 test("um microssegundo equivale a 0,000001 segundo e um dia convencional a 86400 segundos",()=>{assert.equal(core.convertFactors("1","0.000001","1",6).value,"0.000001");assert.equal(core.convertFactors("1","86400","1",0).value,"86400")});
+test("distingue galão americano e imperial",()=>{assert.equal(core.convertFactors("1","0.003785411784","0.001",9).value,"3.785411784");assert.equal(core.convertFactors("1","0.00454609","0.001",5).value,"4.54609")});
+test("converte onças fluidas americanas e imperiais sem confundi-las",()=>{assert.equal(core.convertFactors("1","0.0000295735295625","0.000001",9).value,"29.573529563");assert.equal(core.convertFactors("1","0.0000284130625","0.000001",9).value,"28.413062500")});
+test("converte pé cúbico para litros",()=>assert.equal(core.convertFactors("1","0.028316846592","0.001",9).value,"28.316846592"));
