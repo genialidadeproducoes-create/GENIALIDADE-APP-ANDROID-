@@ -77,5 +77,24 @@
     if(!valid(startISO)||!valid(endISO))throw new TypeError("Use datas válidas no formato AAAA-MM-DD.");
     return (Date.parse(endISO+"T00:00:00Z")-Date.parse(startISO+"T00:00:00Z"))/86400000;
   }
-  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays});
+
+  function calculateDCPower(voltage,current,places=9){
+    const v=parseDecimal(voltage),i=parseDecimal(current);
+    const exact=mul(v,i);
+    return {value:roundDecimal(exact,places),exactBeforeRounding:exact.n.toString()+"/"+exact.d.toString(),places,rounding:"half-away-from-zero",classification:exact.d===1n?"exact-rational":"rounded-display",unit:"W",mode:"DC"};
+  }
+  function calculateACPower(voltageRms,currentRms,powerFactor,places=9){
+    const v=parseDecimal(voltageRms),i=parseDecimal(currentRms),pf=parseDecimal(powerFactor);
+    if(v.n<0n||i.n<0n)throw new RangeError("Valores RMS não podem ser negativos.");
+    if(pf.n<0n||compare(pf,rational(1n,1n))>0)throw new RangeError("Fator de potência deve estar entre 0 e 1.");
+    const apparent=mul(v,i),active=mul(apparent,pf);
+    return {apparentVA:roundDecimal(apparent,places),apparentExact:apparent.n.toString()+"/"+apparent.d.toString(),activeW:roundDecimal(active,places),activeExact:active.n.toString()+"/"+active.d.toString(),places,rounding:"half-away-from-zero",classification:"exact-rational-from-inputs",mode:"AC",powerFactor:roundDecimal(pf,places),reactivePower:"not-calculated"};
+  }
+  function calculateFrequencyPeriod(frequency,places=9){
+    const f=parseDecimal(frequency);
+    if(f.n<=0n)throw new RangeError("Frequência deve ser maior que zero.");
+    const period=div(rational(1n,1n),f);
+    return {value:roundDecimal(period,places),exactBeforeRounding:period.n.toString()+"/"+period.d.toString(),places,rounding:"half-away-from-zero",classification:period.d===1n?"exact-rational":"rounded-display",unit:"s"};
+  }
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays,calculateDCPower,calculateACPower,calculateFrequencyPeriod});
 });
