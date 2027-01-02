@@ -74,7 +74,7 @@ test("força: kgf e lbf seguem gravidade padrão declarada",()=>{
 test("PSI: cadeia exata de libra-força por polegada quadrada revela truncamento do fator cadastrado",()=>{
   const derived=core.convertFactors("1","4.4482216152605","0.00064516",15);
   const catalog=core.convertFactors("1","6894.757293168","1",15);
-  assert.equal(derived.value,"6894.757293168361");
+  assert.equal(derived.value,"6894.757293168361337");
   assert.equal(catalog.value,"6894.757293168000");
   assert.notEqual(derived.value,catalog.value);
 });
