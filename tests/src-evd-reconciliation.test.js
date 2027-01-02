@@ -771,6 +771,30 @@ test("SRC/EVD: recordIds iguais em pacotes distintos são inventariados sem coli
 
 
 
+test("SRC/EVD: identidade composta duplicada de fonte é explicitada por registro no inventário",()=>{
+ const duplicate=sourceRecord();
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({sources:[sourceRecord(),duplicate],evidences:[]})
+ );
+ const issues=audit.registryStructureIssues.filter(issue=>issue.code==="DUPLICATE_SOURCE_COMPOSITE_IDENTITY");
+ assert.equal(issues.length,2);
+ assert.deepEqual(issues.map(issue=>issue.sourceId),["bundle-iceh-1","bundle-iceh-1"]);
+ assert.equal(audit.summary.duplicateSourceIdentityCount,1);
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
+
+test("SRC/EVD: identidade composta duplicada de evidência é explicitada por registro no inventário",()=>{
+ const duplicate=evidenceRecord();
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({sources:[],evidences:[evidenceRecord(),duplicate]})
+ );
+ const issues=audit.registryStructureIssues.filter(issue=>issue.code==="DUPLICATE_EVIDENCE_COMPOSITE_IDENTITY");
+ assert.equal(issues.length,2);
+ assert.deepEqual(issues.map(issue=>issue.sourceId),["bundle-iceh-1","bundle-iceh-1"]);
+ assert.equal(audit.summary.duplicateEvidenceIdentityCount,1);
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
+
 test("SRC/EVD: cada alias preenchido exige proveniência própria na evidência",()=>{
  const evidence=evidenceRecord({rawRecord:{title:"Título alternativo sem proveniência"}});
  const audit=Project.auditSourceEvidenceReconciliation(

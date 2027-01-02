@@ -689,6 +689,11 @@ function hasLocatorValue(value){
     const raw=isObject(record?.rawRecord)?record.rawRecord:{};
     const recordId=firstText(record,["recordId"])||firstText(raw,[table==="Fontes"?"fonte_id":"evidencia_id"]);
     const typed=typedReference({sourceId:record?.sourceId,recordId:record?.recordId});
+    const compositeKey=typedReferenceKey({sourceId:record?.sourceId,recordId:record?.recordId});
+    const duplicateIdentitySet=table==="Fontes"?registryIndex.duplicateSourceKeys:registryIndex.duplicateEvidenceKeys;
+    if(compositeKey&&duplicateIdentitySet.has(compositeKey))
+     registryStructureIssues.push({table,index,recordId,sourceId:record.sourceId,
+      code:table==="Fontes"?"DUPLICATE_SOURCE_COMPOSITE_IDENTITY":"DUPLICATE_EVIDENCE_COMPOSITE_IDENTITY"});
     const type=firstText(raw,typeFields);
     const generic=!type||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(type);
     const reviewDate=firstText(raw,["reconciliation_date"]);
