@@ -38,12 +38,13 @@ test("cada aba aponta para um painel existente", () => {
 });
 
 
+
 test("catálogo explicita a convenção do mmHg e não mascara truncamento do PSI", () => {
-  assert.match(script, /Milímetro de mercúrio convencional \\(mmHg; Hg a 0 °C, g₀\\)/);
-  assert.match(script, /\\["PSI \\(lbf\/in²\\)","6894\\.757293168","1"\\]/);
-  assert.match(script, /Aritmética exata em relação aos fatores cadastrados; isso não certifica a exatidão metrológica do fator nem da medição/);
+  assert.ok(script.includes("Milímetro de mercúrio convencional (mmHg; Hg a 0 °C, g₀)"));
+  assert.ok(script.includes('["PSI (lbf/in²)","6894.757293168","1"]'));
+  assert.ok(script.includes("Aritmética exata em relação aos fatores cadastrados; isso não certifica a exatidão metrológica do fator nem da medição"));
 });
 
 test("interface explica a diferença entre mmHg convencional e Torr", () => {
-  assert.match(html, /O mmHg cadastrado segue a convenção de mercúrio a 0 °C e gravidade padrão; não é idêntico ao Torr por definição/);
+  assert.ok(html.includes("O mmHg cadastrado segue a convenção de mercúrio a 0 °C e gravidade padrão; não é idêntico ao Torr por definição"));
 });
