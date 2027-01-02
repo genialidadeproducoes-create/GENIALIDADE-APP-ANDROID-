@@ -117,5 +117,19 @@
     const approximate=mul(coefficient,piFactor);
     return {value:roundDecimal(approximate,places),symbolicExact:formatPiExpression(coefficient,power),piPower:power,piApproximation:"3.14159265358979323846264338327950288419716939937510 (50 casas decimais)",places,rounding:"half-away-from-zero",classification:power===0?"exact-rational":"decimal-approximation-from-symbolic-pi",exactCoefficient:coefficient.n.toString()+"/"+coefficient.d.toString()};
   }
-  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays,calculateDCPower,calculateACPower,calculateFrequencyPeriod,convertPiUnits});
+  const ANGULAR_UNITS=Object.freeze({
+    angle:Object.freeze({rad:[1,1,0],deg:[1,180,1],rev:[2,1,1]}),
+    angularVelocity:Object.freeze({rad_s:[1,1,0],deg_s:[1,180,1],rpm:[1,30,1],rev_s:[2,1,1]}),
+    angularFrequency:Object.freeze({rad_s:[1,1,0],Hz:[2,1,1],kHz:[2000,1,1]}),
+    angularAcceleration:Object.freeze({rad_s2:[1,1,0],deg_s2:[1,180,1],rev_s2:[2,1,1]})
+  });
+  function convertAngularUnit(value,dimension,fromUnit,toUnit,places=9){
+    const units=ANGULAR_UNITS[dimension];
+    if(!units)throw new TypeError("Grandeza angular não suportada.");
+    if(!Object.prototype.hasOwnProperty.call(units,fromUnit)||!Object.prototype.hasOwnProperty.call(units,toUnit))throw new TypeError("Unidade incompatível com a grandeza angular selecionada.");
+    const from=units[fromUnit],to=units[toUnit];
+    const result=convertPiUnits(value,String(from[0]),String(from[1]),from[2],String(to[0]),String(to[1]),to[2],places);
+    return Object.assign({},result,{dimension,fromUnit,toUnit});
+  }
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays,calculateDCPower,calculateACPower,calculateFrequencyPeriod,convertPiUnits,convertAngularUnit});
 });
