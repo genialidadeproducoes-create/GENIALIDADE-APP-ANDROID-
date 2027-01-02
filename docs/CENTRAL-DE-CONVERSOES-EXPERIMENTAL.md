@@ -8,7 +8,7 @@ Ferramenta independente do ICEH e do módulo GENIALIDADE IA. Não inclui calend�
 - Mês médio gregoriano: 365,2425 / 12 = 30,436875 dias; é média convencional.
 - Ano médio gregoriano: 365,2425 dias; um ano civil específico pode ter 365 ou 366 dias.
 - Dia nesta ferramenta: convenção de 24 horas = 86.400 segundos.
-- Fatores SI e fatores internacionais exatos são declarados no código; resultados não são arredondados internamente e são exibidos com até 9 casas decimais.
+- Os fatores usados são declarados no código. O cálculo usa ponto flutuante de precisão finita; a interface exibe até 9 casas decimais. Isso não substitui validação metrológica de alta precisão.
 - O histórico é local ao navegador, com limite de 50 entradas; não é sincronizado nem enviado a servidores.
 
 ## Limitações da primeira etapa
