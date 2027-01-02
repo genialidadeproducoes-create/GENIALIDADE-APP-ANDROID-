@@ -757,6 +757,10 @@ function hasLocatorValue(value){
      if(!firstText(raw,["publication_year","ano_publicacao","published_at","period","periodo","date","data"]))addRegistryMetadataIssue(table,index,recordId,"publication_year","BIBLIOGRAPHIC_PUBLICATION_PERIOD_MISSING");
      const url=raw.url||raw.source_url||raw.link,doi=raw.doi||raw.DOI||raw.identificador_doi;
      if(!normalizedUrl(url)&&!validDoi(doi))addRegistryMetadataIssue(table,index,recordId,"url/doi","BIBLIOGRAPHIC_URL_OR_DOI_MISSING");
+     const urlAliasConflicts=bibliographicAliasConflict(raw,["url","source_url","link"],normalizedUrl);
+     if(urlAliasConflicts.length)addRegistryMetadataIssue(table,index,recordId,"url","BIBLIOGRAPHIC_URL_ALIAS_CONFLICT");
+     const doiAliasConflicts=bibliographicAliasConflict(raw,["doi","DOI","identificador_doi"],validDoi);
+     if(doiAliasConflicts.length)addRegistryMetadataIssue(table,index,recordId,"doi","BIBLIOGRAPHIC_DOI_ALIAS_CONFLICT");
     }else{
      if(!firstText(raw,["document_title","titulo_documento","title","titulo"]))addRegistryMetadataIssue(table,index,recordId,"document_title","DOCUMENT_TITLE_MISSING");
      const locatorAudit=inspectDocumentLocator(raw);

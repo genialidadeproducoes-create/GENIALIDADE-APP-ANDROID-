@@ -792,6 +792,31 @@ test("SRC/EVD: URL e DOI simultâneos exigem proveniência individual",()=>{
   issue.code==="SOURCE_FIELD_PROVENANCE_MISSING"&&issue.field==="doi"));
 });
 
+test("SRC/EVD: aliases de URL divergentes são inventariados mesmo sem indicador vinculado",()=>{
+ const source=sourceRecord({rawRecord:{source_url:"https://example.org/orphan-other"}});
+ source.provenance.fields.source_url={sheet:"Fontes",cell:"G2"};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({sources:[source],evidences:[]})
+ );
+ assert.ok(audit.registryMetadataIssues.some(issue=>
+  issue.recordId==="SRC-001"&&issue.code==="BIBLIOGRAPHIC_URL_ALIAS_CONFLICT"));
+ assert.equal(audit.summary.eligibleIndicatorCount,0);
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
+
+test("SRC/EVD: aliases de DOI divergentes são inventariados mesmo sem indicador vinculado",()=>{
+ const source=sourceRecord({rawRecord:{doi:"10.1234/first",DOI:"10.5678/second"}});
+ source.provenance.fields.doi={sheet:"Fontes",cell:"H2"};
+ source.provenance.fields.DOI={sheet:"Fontes",cell:"I2"};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [],[],registry({sources:[source],evidences:[]})
+ );
+ assert.ok(audit.registryMetadataIssues.some(issue=>
+  issue.recordId==="SRC-001"&&issue.code==="BIBLIOGRAPHIC_DOI_ALIAS_CONFLICT"));
+ assert.equal(audit.summary.eligibleIndicatorCount,0);
+ assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
+});
+
 test("SRC/EVD: URLs bibliográficas divergentes entre aliases bloqueiam a extração",()=>{
  const source=sourceRecord({rawRecord:{source_url:"https://example.org/other"}});
  source.provenance.fields.source_url={sheet:"Fontes",cell:"G2"};
