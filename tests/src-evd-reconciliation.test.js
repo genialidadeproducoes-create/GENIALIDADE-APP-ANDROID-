@@ -229,7 +229,7 @@ test("SRC/EVD: mesmo documento com localizadores diferentes vira candidato de re
  assert.equal(audit.perIndicator[0].extractable,true);
 });
 
-test("SRC/EVD: localizadores equivalentes após normalização não geram falso candidato de duplicidade",()=>{
+test("SRC/EVD: localizadores equivalentes em pacotes distintos são sinalizados e aguardam revisão humana",()=>{
  const second={
   ...evidenceRecord(),sourceId:"bundle-iceh-2",recordId:"EVD-002",
   rawRecord:{...evidenceRecord().rawRecord,evidencia_id:"EVD-002",fonte_id:"SRC-001",
@@ -246,7 +246,8 @@ test("SRC/EVD: localizadores equivalentes após normalização não geram falso 
  assert.equal(audit.possibleDuplicateEvidences.length,1);
  assert.equal(audit.summary.sameDocumentDifferentLocatorCandidateCount,0);
  assert.equal(audit.sameDocumentDifferentLocatorCandidates.length,0);
- assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.equal(audit.perIndicator[0].issues.some(issue=>issue.code==="POSSIBLE_DUPLICATE_DOCUMENTARY_EVIDENCE"),true);
 });
 
 test("SRC/EVD: título igual em períodos distintos é candidato de edições diferentes, sem fusão",()=>{
