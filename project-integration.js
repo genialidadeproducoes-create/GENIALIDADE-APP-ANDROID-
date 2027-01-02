@@ -266,7 +266,7 @@ function hasLocatorValue(value){
    .map(field=>raw?.[field]).find(hasLocatorValue);
  }
  function normalizedLocatorValue(value){
-  if(typeof value==="string")return value.normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase("pt-BR");
+  if(typeof value==="string")return value.normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("pt-BR");
   if(Array.isArray(value))return value.map(normalizedLocatorValue);
   if(isObject(value)){
    const normalized={};

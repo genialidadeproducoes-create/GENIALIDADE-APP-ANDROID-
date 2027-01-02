@@ -258,6 +258,19 @@ test("SRC/EVD: localizadores documentais divergentes entre aliases bloqueiam a e
  assert.deepEqual(issue.aliases,["locator","localizador"]);
 });
 
+test("SRC/EVD: normalização de localizador colapsa espaços internos em aliases e componentes",()=>{
+ const equivalent=evidenceRecord({rawRecord:{
+  locator:{table:"Tabela   4",row:" 8 "},
+  localizador:{row:"8",table:"tabela 4"}
+ }});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-LOCALIZADOR-ESPACOS")],[],registry({evidences:[equivalent]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.perIndicator[0].issues.some(issue=>
+  ["DOCUMENT_LOCATOR_ALIAS_CONFLICT","DOCUMENT_LOCATOR_COMPONENT_CONFLICT"].includes(issue.code)),false);
+});
+
 test("SRC/EVD: aliases de localizador equivalentes não criam conflito artificial",()=>{
  const equivalent=evidenceRecord({rawRecord:{
   locator:"  Página 12  ",localizador:"página 12"
