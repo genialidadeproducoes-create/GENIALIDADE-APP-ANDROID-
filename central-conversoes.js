@@ -49,6 +49,17 @@
  }
  $("timeConvert").addEventListener("click",()=>convert("time"));
  document.querySelectorAll("[data-convert]").forEach(b=>b.addEventListener("click",()=>convert(b.dataset.convert)));
+ document.querySelectorAll("[data-angular-convert]").forEach(b=>b.addEventListener("click",()=>{
+  const kind=b.dataset.angularConvert,raw=$(kind+"Value").value,from=$(kind+"From").value,to=$(kind+"To").value;
+  const labels={angle:{rad:"rad",deg:"°",rev:"rev"},angularVelocity:{rad_s:"rad/s",deg_s:"°/s",rpm:"rpm",rev_s:"rev/s"},angularFrequency:{rad_s:"rad/s",Hz:"Hz",kHz:"kHz"},angularAcceleration:{rad_s2:"rad/s²",deg_s2:"°/s²",rev_s2:"rev/s²"}};
+  try{const r=CentralConversoesCore.convertAngularUnit(raw,kind,from,to,9);$(kind+"Result").textContent=r.value.replace(".",",")+" "+labels[kind][to];$(kind+"Meta").textContent="Expressão simbólica exata: "+r.symbolicExact+" "+labels[kind][to]+". Valor decimal aproximado com π = "+r.piApproximation+"; arredondado para 9 casas. A aproximação não é uma igualdade exata.";record(raw+" "+labels[kind][from]+" = "+r.symbolicExact+" "+labels[kind][to]+" (≈ "+r.value+")")}
+  catch(e){$(kind+"Result").textContent="Confira o valor e as unidades da mesma grandeza.";$(kind+"Meta").textContent=e.message}
+ }));
+ function showRotation(prefix,r){$(prefix+"Result").textContent=r.value.replace(".",",")+" "+r.unit;$(prefix+"Meta").textContent=r.formula+". Fração exata: "+r.exactBeforeRounding+". Resultado calculado exatamente para as entradas informadas; exibição arredondada para 9 casas.";record(r.formula+" = "+r.value+" "+r.unit)}
+ $("rotationDisplacementCalculate").addEventListener("click",()=>{try{showRotation("rotationDisplacement",CentralConversoesCore.calculateAngularDisplacement($("rotationW0").value,$("rotationAlpha").value,$("rotationTime").value,9))}catch(e){$("rotationDisplacementResult").textContent="Confira ω₀, α e o tempo."; $("rotationDisplacementMeta").textContent=e.message}});
+ $("rotationWorkCalculate").addEventListener("click",()=>{try{showRotation("rotationWork",CentralConversoesCore.calculateRotationalWork($("rotationTorqueWork").value,$("rotationAngleWork").value,9))}catch(e){$("rotationWorkResult").textContent="Informe torque e deslocamento angular."; $("rotationWorkMeta").textContent=e.message}});
+ $("rotationPowerCalculate").addEventListener("click",()=>{try{showRotation("rotationPower",CentralConversoesCore.calculateRotationalPower($("rotationTorquePower").value,$("rotationOmegaPower").value,9))}catch(e){$("rotationPowerResult").textContent="Informe torque e velocidade angular."; $("rotationPowerMeta").textContent=e.message}});
+
  const tempButton=document.createElement("button");tempButton.textContent="Converter";tempButton.addEventListener("click",()=>{
   const raw=$("temperatureValue").value,from=$("temperatureFrom").value,to=$("temperatureTo").value;
   let converted;try{converted=CentralConversoesCore.convertTemperature(raw,from,to,9)}catch(error){$("temperatureResult").textContent=error.message.includes("abaixo do zero absoluto")?"Temperatura abaixo do zero absoluto.":"Informe um valor e uma escala válidos.";return}
