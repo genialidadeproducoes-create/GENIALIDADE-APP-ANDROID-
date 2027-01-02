@@ -444,7 +444,7 @@ function hasLocatorValue(value){
   const documentKey=evidenceDocumentFingerprint(record);
   const raw=record?.rawRecord||{};
   const locator=resolveDocumentLocator(raw)||"";
-  const normalizedLocator=stableValue(locator);
+  const normalizedLocator=stableValue(normalizedLocatorValue(locator));
   if(!documentKey||!normalizedLocator||normalizedLocator==="null"||normalizedLocator==="{}"||normalizedLocator==="\"\"")return "";
   return JSON.stringify([documentKey,normalizedLocator]);
  }
@@ -825,7 +825,7 @@ function hasLocatorValue(value){
   const possibleDuplicateEvidences=[...registryIndex.evidenceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
   const sameDocumentDifferentLocatorCandidates=[...registryIndex.evidenceDocumentFingerprints].filter(([,rows])=>{
    if(rows.length<2)return false;
-   const locators=new Set(rows.map(row=>stableValue(resolveDocumentLocator(row.rawRecord||{})??"")));
+   const locators=new Set(rows.map(row=>stableValue(normalizedLocatorValue(resolveDocumentLocator(row.rawRecord||{})??""))));
    return locators.size>1;
   }).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId,
    locator:resolveDocumentLocator(row.rawRecord||{})??null}))}));
