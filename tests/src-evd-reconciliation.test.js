@@ -795,6 +795,33 @@ test("SRC/EVD: identidade composta duplicada de evidência é explicitada por re
  assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
 
+test("SRC/EVD: localizadores de célula malformados não comprovam proveniência",()=>{
+ const source=sourceRecord({provenance:{fields:{...sourceRecord().provenance.fields,title:{sheet:"Fontes",cell:"Tabela 2"}}}});
+ const evidence=evidenceRecord({provenance:{fields:{...evidenceRecord().provenance.fields,document_title:{sheet:"Evidencias",cell:"Página 4"}}}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-CELL-REFERENCE")],[],registry({sources:[source],evidences:[evidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="EVIDENCE_FIELD_PROVENANCE_INVALID_CELL_REFERENCE"&&issue.field==="document_title"));
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="SOURCE_FIELD_PROVENANCE_INVALID_CELL_REFERENCE"&&issue.field==="title"));
+ assert.ok(audit.registryStructureIssues.some(issue=>
+  issue.table==="Fontes"&&issue.field==="title"&&issue.code==="FIELD_PROVENANCE_INVALID_CELL_REFERENCE"));
+ assert.ok(audit.registryStructureIssues.some(issue=>
+  issue.table==="Evidencias"&&issue.field==="document_title"&&issue.code==="FIELD_PROVENANCE_INVALID_CELL_REFERENCE"));
+});
+
+test("SRC/EVD: intervalos válidos de células preservam proveniência",()=>{
+ const source=sourceRecord({provenance:{fields:{...sourceRecord().provenance.fields,title:{sheet:"Fontes",cell:"B2:C2"}}}});
+ const evidence=evidenceRecord({provenance:{fields:{...evidenceRecord().provenance.fields,document_title:{sheet:"Evidencias",cell:"C2:C3"}}}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-CELL-RANGE")],[],registry({sources:[source],evidences:[evidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.ok(!audit.perIndicator[0].issues.some(issue=>issue.code.endsWith("INVALID_CELL_REFERENCE")));
+});
+
 test("SRC/EVD: cada alias preenchido exige proveniência própria na evidência",()=>{
  const evidence=evidenceRecord({rawRecord:{title:"Título alternativo sem proveniência"}});
  const audit=Project.auditSourceEvidenceReconciliation(

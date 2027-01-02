@@ -378,11 +378,27 @@ function hasLocatorValue(value){
    return typeof value==="string"?Boolean(value.trim()):value!==null&&value!==undefined;
   });
  }
+ function validSpreadsheetCellReference(value){
+  if(typeof value!=="string")return false;
+  const match=value.trim().match(/^\$?([A-Z]{1,3})\$?([1-9]\d{0,6})(?::\$?([A-Z]{1,3})\$?([1-9]\d{0,6}))?$/i);
+  if(!match)return false;
+  const columnNumber=letters=>{
+   let number=0;
+   for(const letter of letters.toUpperCase())number=number*26+letter.charCodeAt(0)-64;
+   return number;
+  };
+  const firstColumn=columnNumber(match[1]),firstRow=Number(match[2]);
+  const lastColumn=match[3]?columnNumber(match[3]):firstColumn;
+  const lastRow=match[4]?Number(match[4]):firstRow;
+  return firstColumn<=16384&&lastColumn<=16384&&firstRow<=1048576&&lastRow<=1048576&&
+   lastColumn>=firstColumn&&lastRow>=firstRow;
+ }
  function fieldProvenanceProblem(record,field,expectedSheet){
   const fields=record?.provenance?.fields;
   const entry=isObject(fields)?fields[field]:null;
   if(!isObject(entry)||!firstText(entry,["sheet"])||!firstText(entry,["cell"]))return "MISSING";
   if(expectedSheet&&firstText(entry,["sheet"])!==expectedSheet)return "SHEET_MISMATCH";
+  if(!validSpreadsheetCellReference(firstText(entry,["cell"])))return "INVALID_CELL_REFERENCE";
   return "";
  }
  function hasFieldProvenance(record,field,expectedSheet){
