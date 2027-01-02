@@ -1,0 +1,36 @@
+"use strict";
+(() => {
+ const $=id=>document.getElementById(id), DAY=86400;
+ const definitions={
+ time:{units:[["Milissegundo (ms)",.001,"exata"],["Segundo (s)",1,"exata"],["Minuto (min)",60,"exata"],["Hora (h)",3600,"exata"],["Dia de 24 h",DAY,"convenção"],["Semana",7*DAY,"convenção"],["Mês médio gregoriano",30.436875*DAY,"média"],["Ano médio gregoriano",365.2425*DAY,"média"]]},
+ length:{units:[["Milímetro (mm)",.001],["Centímetro (cm)",.01],["Metro (m)",1],["Quilômetro (km)",1000],["Polegada (in)",.0254],["Pé (ft)",.3048],["Jarda (yd)",.9144],["Milha terrestre",1609.344],["Milha náutica",1852]]},
+ area:{units:[["Metro quadrado (m²)",1],["Are (a)",100],["Hectare (ha)",10000],["Acre internacional",4046.8564224],["Quilômetro quadrado (km²)",1000000]]},
+ volume:{units:[["Mililitro (mL)",.000001],["Litro (L)",.001],["Metro cúbico (m³)",1],["Galão americano (US)",.003785411784]]},
+ pressure:{units:[["Pascal (Pa)",1],["Quilopascal (kPa)",1000],["Megapascal (MPa)",1000000],["Bar",100000],["Atmosfera padrão (atm)",101325],["PSI (lbf/in²)",6894.757293168],["Milímetro de mercúrio (mmHg)",133.322387415]]}
+ };
+ const temperature={toC:(v,u)=>u==="C"?v:u==="F"?(v-32)*5/9:v-273.15,fromC:(v,u)=>u==="C"?v:u==="F"?v*9/5+32:v+273.15};
+ const historyKey="genialidade-central-conversoes-history-v1",fmt=n=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:9}).format(n);
+ function fill(kind){["From","To"].forEach((suffix,index)=>{const select=$(kind+suffix);select.replaceChildren();definitions[kind].units.forEach((u,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=u[0];select.appendChild(o)});select.value=index===0?"0":String(Math.min(1,definitions[kind].units.length-1))})}
+ Object.keys(definitions).forEach(fill);
+ ["Celsius (°C)","Fahrenheit (°F)","Kelvin (K)"].forEach((name,i)=>{["temperatureFrom","temperatureTo"].forEach((id,j)=>{const o=document.createElement("option");o.value=["C","F","K"][i];o.textContent=name;$(id).appendChild(o);$(id).value=j===0?"C":"F"})});
+ function getHistory(){try{const v=JSON.parse(localStorage.getItem(historyKey)||"[]");return Array.isArray(v)?v.slice(0,50):[]}catch{return []}}
+ function renderHistory(){const list=$("history");list.replaceChildren();getHistory().forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li)})}
+ function record(value){try{const items=getHistory();items.unshift(new Date().toLocaleString("pt-BR")+" — "+value);localStorage.setItem(historyKey,JSON.stringify(items.slice(0,50)));renderHistory()}catch{$("history").textContent="Não foi possível guardar o histórico neste aparelho."}}
+ function convert(kind){
+  const d=definitions[kind],prefix={time:"time",length:"length",area:"area",volume:"volume",pressure:"pressure"}[kind],value=Number($(prefix+"Value").value),from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)],result=value*from[1]/to[1];
+  if(!Number.isFinite(value)||!Number.isFinite(result)){$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
+  $(prefix+"Result").textContent=fmt(result)+" — "+to[0];
+  $(prefix+"Meta").textContent="Origem: "+from[0]+". Destino: "+to[0]+". Sem arredondamento intermediário; exibição com até 9 casas decimais. "+(kind==="time"&&(from[2]==="média"||to[2]==="média")?"Média convencional; não representa mês civil.":"Fatores definidos para as unidades indicadas.");
+  record(fmt(value)+" "+from[0]+" = "+fmt(result)+" "+to[0]);
+ }
+ $("timeConvert").addEventListener("click",()=>convert("time"));
+ document.querySelectorAll("[data-convert]").forEach(b=>b.addEventListener("click",()=>convert(b.dataset.convert)));
+ const tempButton=document.createElement("button");tempButton.textContent="Converter";tempButton.addEventListener("click",()=>{
+  const value=Number($("temperatureValue").value),from=$("temperatureFrom").value,to=$("temperatureTo").value;
+  if(!Number.isFinite(value)){$("temperatureResult").textContent="Informe um número válido.";return}
+  const result=temperature.fromC(temperature.toC(value,from),to);$("temperatureResult").textContent=fmt(result)+" °"+to;$("temperatureMeta").textContent="Conversão afim; exibição com até 9 casas decimais.";record(fmt(value)+" °"+from+" = "+fmt(result)+" °"+to);
+ });$("temperatura .form-grid")?.after(tempButton);
+ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.panel))}));
+ $("clearHistory").addEventListener("click",()=>{localStorage.removeItem(historyKey);renderHistory()});renderHistory();
+ ["time","length","area","volume","pressure"].forEach(kind=>convert(kind));
+})();
