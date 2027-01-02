@@ -44,3 +44,5 @@ test("converte densidade g/cm³ para kg/m³",()=>assert.equal(core.convertRatios
 test("converte vazão L/min para m³/s",()=>assert.equal(core.convertRatios("60","1","60000","1","1",6).value,"0.001000"));
 test("converte viscosidade dinâmica cP para Pa·s",()=>assert.equal(core.convertRatios("1","1","1000","1","1",6).value,"0.001000"));
 test("converte viscosidade cinemática cSt para m²/s",()=>assert.equal(core.convertRatios("1","0.000001","1","1","1",9).value,"0.000001000"));
+test("ano médio gregoriano segue a convenção de 365,2425 dias",()=>assert.equal(core.convertFactors("1","31556952","86400",4).value,"365.2425"));
+test("um microssegundo equivale a 0,000001 segundo e um dia convencional a 86400 segundos",()=>{assert.equal(core.convertFactors("1","0.000001","1",6).value,"0.000001");assert.equal(core.convertFactors("1","86400","1",0).value,"86400")});
