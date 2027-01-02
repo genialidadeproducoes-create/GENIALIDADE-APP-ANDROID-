@@ -1,0 +1,45 @@
+name: Validar Central de Conversões
+
+on:
+  pull_request:
+    branches:
+      - feat/genialidade-ia-integrada
+    paths:
+      - "central-conversoes.html"
+      - "central-conversoes.css"
+      - "central-conversoes-core.js"
+      - "central-conversoes.js"
+      - "tests/central-conversoes.test.js"
+      - "package.json"
+      - ".github/workflows/central-conversoes-validation.yml"
+  push:
+    branches:
+      - feat/central-conversoes-experimental-2027-01-02
+    paths:
+      - "central-conversoes.html"
+      - "central-conversoes.css"
+      - "central-conversoes-core.js"
+      - "central-conversoes.js"
+      - "tests/central-conversoes.test.js"
+      - "package.json"
+      - ".github/workflows/central-conversoes-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-unit-tests:
+    name: Sintaxe e testes unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar sintaxe do projeto
+        run: npm run check:syntax
+      - name: Executar testes unitários
+        run: npm run test:unit
