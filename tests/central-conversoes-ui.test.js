@@ -26,7 +26,8 @@ test("cada categoria de conversão possui campos e saídas no HTML", () => {
     }
   }
   const buttons = new Set([...html.matchAll(/data-convert="([^"]+)"/g)].map(match => match[1]));
-  assert.deepEqual([...buttons].sort(), [...categories].sort());
+  assert.deepEqual([...buttons].sort(), categories.filter(category => category !== "time").sort());
+  assert.ok(ids.has("timeConvert"), "controle dedicado da categoria tempo ausente");
 });
 
 test("cada aba aponta para um painel existente", () => {
