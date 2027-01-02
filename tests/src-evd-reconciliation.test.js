@@ -292,6 +292,67 @@ test("SRC/EVD: localizadores estruturados equivalentes ignoram chaves vazias e o
   ["DOCUMENT_LOCATOR_ALIAS_CONFLICT","DOCUMENT_LOCATOR_COMPONENT_CONFLICT"].includes(item.code)),false);
 });
 
+test("SRC/EVD: localizador por célula é válido sem exigir página, tabela ou linha",()=>{
+ const evidence=evidenceRecord({rawRecord:{locator:{cell:"B12"}}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-LOCALIZADOR-CELULA")],[],registry({evidences:[evidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.perIndicator[0].issues.some(issue=>issue.code==="DOCUMENT_LOCATOR_MISSING"),false);
+});
+
+test("SRC/EVD: aliases de célula contraditórios bloqueiam e identificam a dimensão",()=>{
+ const evidence=evidenceRecord({rawRecord:{locator:{cell:"B12",celula:"C12"}}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-LOCALIZADOR-CELULA-CONFLITO")],[],registry({evidences:[evidence]})
+ );
+ const issue=audit.perIndicator[0].issues.find(item=>item.code==="DOCUMENT_LOCATOR_COMPONENT_CONFLICT");
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.deepEqual(issue.components,[["cell","celula"]]);
+});
+
+test("SRC/EVD: alias vazio não oculta localizador alternativo preenchido",()=>{
+ const evidence=evidenceRecord({rawRecord:{locator:"   ",localizador:{cell:"B12"},document_locator:null}});
+ evidence.provenance.fields.localizador={sheet:"Evidencias",cell:"F2"};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-LOCALIZADOR-ALIAS-VAZIO")],[],registry({evidences:[evidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.perIndicator[0].issues.some(issue=>
+  ["DOCUMENT_LOCATOR_ALIAS_CONFLICT","DOCUMENT_LOCATOR_MISSING"].includes(issue.code)),false);
+});
+
+test("SRC/EVD: tipos e valores numéricos inválidos em coordenadas documentais bloqueiam extração",()=>{
+ const invalidValues=[
+  ["page",false],
+  ["row",0],
+  ["cell","0"],
+  ["page_number",-1],
+  ["table",[]],
+  ["row",1.5]
+ ];
+ for(const [field,value] of invalidValues){
+  const evidence=evidenceRecord({rawRecord:{locator:{[field]:value}}});
+  const audit=Project.auditSourceEvidenceReconciliation(
+   [study("FICHA-LOCALIZADOR-INVALIDO-"+field)],[],registry({evidences:[evidence]})
+  );
+  const issue=audit.perIndicator[0].issues.find(item=>item.code==="DOCUMENT_LOCATOR_COMPONENT_INVALID");
+  assert.equal(audit.perIndicator[0].extractable,false,field);
+  assert.ok(issue,field);
+  assert.ok(issue.invalidComponents.some(item=>item.field===field),field);
+ }
+});
+
+test("SRC/EVD: valores estruturados numéricos positivos permanecem aceitos",()=>{
+ const evidence=evidenceRecord({rawRecord:{locator:{page:12,table:4,row:8,cell:"B8"}}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-LOCALIZADOR-NUMERICO-VALIDO")],[],registry({evidences:[evidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.perIndicator[0].issues.some(issue=>
+  ["DOCUMENT_LOCATOR_COMPONENT_INVALID","DOCUMENT_LOCATOR_COMPONENT_CONFLICT"].includes(issue.code)),false);
+});
+
 test("SRC/EVD: classificação, revisão, proveniência e localizador incompletos mantêm o indicador bloqueado",()=>{
  const weakEvidence=evidenceRecord({rawRecord:{
   ...reviewFields(),evidencia_id:evidenceRef.recordId,document_title:"Documento",document_type:"Registro / evidência",

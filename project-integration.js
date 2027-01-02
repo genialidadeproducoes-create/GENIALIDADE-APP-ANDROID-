@@ -258,32 +258,90 @@
   if(Array.isArray(value))return "["+value.map(stableValue).join(",")+"]";
   return "{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+stableValue(value[key])).join(",")+"}";
  }
-function normalizedLocatorValue(value){
+function hasLocatorValue(value){
+  return value!==null&&value!==undefined&&!(typeof value==="string"&&!value.trim());
+ }
+ function resolveDocumentLocator(raw){
+  return ["locator","localizador","document_locator"]
+   .map(field=>raw?.[field]).find(hasLocatorValue);
+ }
+ function normalizedLocatorValue(value){
   if(typeof value==="string")return value.normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase("pt-BR");
   if(Array.isArray(value))return value.map(normalizedLocatorValue);
   if(isObject(value)){
    const normalized={};
    for(const key of Object.keys(value).sort()){
     const item=value[key];
-    if(item===null||item===undefined||(typeof item==="string"&&!item.trim()))continue;
+    if(!hasLocatorValue(item))continue;
     normalized[key]=normalizedLocatorValue(item);
    }
    return normalized;
   }
   return value;
  }
-function locatorComponentConflicts(locator){
+ function locatorComponentValueIssue(field,value){
+  if(!hasLocatorValue(value))return "";
+  if(typeof value==="number")return Number.isSafeInteger(value)&&value>=1?"":"INVALID_NUMERIC_VALUE";
+  if(typeof value==="string"){
+   const normalized=value.normalize("NFKC").trim();
+   const coordinateFields=["page","page_number","row","linha","cell","celula"];
+   if(coordinateFields.includes(field)&&/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(normalized)){
+    const numeric=Number(normalized);
+    return Number.isSafeInteger(numeric)&&numeric>=1?"":"INVALID_NUMERIC_COORDINATE";
+   }
+   return "";
+  }
+  return "INVALID_COMPONENT_TYPE";
+ }
+ function locatorComponentValueIssues(locator){
+  if(!isObject(locator)||Array.isArray(locator))return [];
+  const fields=["page","page_number","table","tabela","row","linha","cell","celula",
+   "sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
+  return fields.flatMap(field=>{
+   if(!hasLocatorValue(locator[field]))return [];
+   const reason=locatorComponentValueIssue(field,locator[field]);
+   return reason?[{field,reason}]:[];
+  });
+ }
+ function locatorComponentConflicts(locator){
   if(!isObject(locator)||Array.isArray(locator))return [];
   const groups=[
-   ["page","page_number"],["table","tabela"],["row","linha"],
+   ["page","page_number"],["table","tabela"],["row","linha"],["cell","celula"],
    ["sheet","folha"],["section","secao"],["paragraph","paragrafo"],
    ["figure","figura"]
   ];
   return groups.filter(fields=>{
-   const values=fields.filter(field=>locator[field]!==null&&locator[field]!==undefined&&locator[field]!=="")
+   const values=fields.filter(field=>hasLocatorValue(locator[field]))
     .map(field=>stableValue(normalizedLocatorValue(locator[field])));
    return new Set(values).size>1;
   });
+ }
+ function inspectDocumentLocator(raw){
+  const aliasFields=["locator","localizador","document_locator"];
+  const locator=resolveDocumentLocator(raw);
+  const aliases=aliasFields.filter(field=>hasLocatorValue(raw?.[field]))
+   .map(field=>({field,value:stableValue(normalizedLocatorValue(raw[field]))}));
+  const issues=[];
+  if(new Set(aliases.map(item=>item.value)).size>1)
+   issues.push({code:"DOCUMENT_LOCATOR_ALIAS_CONFLICT",field:"locator",aliases:aliases.map(item=>item.field)});
+  const componentConflicts=locatorComponentConflicts(locator);
+  if(componentConflicts.length)
+   issues.push({code:"DOCUMENT_LOCATOR_COMPONENT_CONFLICT",field:"locator",components:componentConflicts});
+  const invalidComponents=locatorComponentValueIssues(locator);
+  if(invalidComponents.length)
+   issues.push({code:"DOCUMENT_LOCATOR_COMPONENT_INVALID",field:"locator",invalidComponents});
+  const containerInvalid=hasLocatorValue(locator)&&typeof locator!=="string"&&
+   (!isObject(locator)||Array.isArray(locator));
+  if(containerInvalid)issues.push({code:"DOCUMENT_LOCATOR_INVALID_TYPE",field:"locator"});
+  const fields=["page","page_number","table","tabela","row","linha","cell","celula",
+   "sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
+  const invalidFields=new Set(invalidComponents.map(item=>item.field));
+  const complete=typeof locator==="string"?Boolean(locator.trim()):
+   isObject(locator)&&!Array.isArray(locator)&&fields.some(field=>
+    hasLocatorValue(locator[field])&&!invalidFields.has(field));
+  if(!complete&&!invalidComponents.length&&!containerInvalid)
+   issues.push({code:"DOCUMENT_LOCATOR_MISSING",field:"locator"});
+  return {locator,complete,issues};
  }
  function validDoi(value){
   if(typeof value!=="string")return "";
@@ -363,7 +421,7 @@ function locatorComponentConflicts(locator){
  function evidenceFingerprint(record){
   const documentKey=evidenceDocumentFingerprint(record);
   const raw=record?.rawRecord||{};
-  const locator=raw.locator??raw.localizador??raw.document_locator??"";
+  const locator=resolveDocumentLocator(raw)||"";
   const normalizedLocator=stableValue(locator);
   if(!documentKey||!normalizedLocator||normalizedLocator==="null"||normalizedLocator==="{}"||normalizedLocator==="\"\"")return "";
   return JSON.stringify([documentKey,normalizedLocator]);
@@ -443,23 +501,9 @@ function locatorComponentConflicts(locator){
   issues.push(...reviewMetadataIssues(evidenceRecord,"EVIDENCE"));
   const documentTitle=firstText(evidenceRaw,["document_title","titulo_documento","title","titulo"]);
   const documentType=firstText(evidenceRaw,["document_type","tipo_documental","kind","tipo"]);
-  const locator=evidenceRaw.locator??evidenceRaw.localizador??evidenceRaw.document_locator;
-  const locatorAliases=["locator","localizador","document_locator"]
-   .filter(field=>evidenceRaw[field]!==null&&evidenceRaw[field]!==undefined&&evidenceRaw[field]!=="")
-   .map(field=>({field,value:stableValue(normalizedLocatorValue(evidenceRaw[field]))}));
-  if(new Set(locatorAliases.map(item=>item.value)).size>1)
-   issues.push({code:"DOCUMENT_LOCATOR_ALIAS_CONFLICT",field:"locator",
-    aliases:locatorAliases.map(item=>item.field)});
-  const componentConflicts=locatorComponentConflicts(locator);
-  if(componentConflicts.length)
-   issues.push({code:"DOCUMENT_LOCATOR_COMPONENT_CONFLICT",field:"locator",
-    components:componentConflicts});
-  const locatorFields=["page","page_number","table","tabela","row","linha","sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
-  const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
-   isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
-  if(!documentTitle)issues.push({code:"DOCUMENT_TITLE_MISSING",field:"document_title"});
-  if(!documentType||/^(registro\s*\/\s*evid[eê]ncia|documento|não classificado|nao classificado)$/i.test(documentType))issues.push({code:"DOCUMENT_TYPE_UNCLASSIFIED",field:"document_type"});
-  if(!locatorComplete)issues.push({code:"DOCUMENT_LOCATOR_MISSING",field:"locator"});
+  const locatorAudit=inspectDocumentLocator(evidenceRaw);
+  const locator=locatorAudit.locator;
+  issues.push(...locatorAudit.issues);
   const sourceRef=evidenceRecord.references?.sourceRef;
   const evidenceSourceId=firstText(evidenceRaw,["fonte_id"]);
   if(!evidenceSourceId)issues.push({code:"EVIDENCE_SOURCE_RAW_ID_MISSING",field:"fonte_id"});
@@ -701,11 +745,9 @@ function locatorComponentConflicts(locator){
      if(!normalizedUrl(url)&&!validDoi(doi))addRegistryMetadataIssue(table,index,recordId,"url/doi","BIBLIOGRAPHIC_URL_OR_DOI_MISSING");
     }else{
      if(!firstText(raw,["document_title","titulo_documento","title","titulo"]))addRegistryMetadataIssue(table,index,recordId,"document_title","DOCUMENT_TITLE_MISSING");
-     const locator=raw.locator??raw.localizador??raw.document_locator;
-     const locatorFields=["page","page_number","table","tabela","row","linha","sheet","folha","section","secao","paragraph","paragrafo","figure","figura","item","record","registro"];
-     const locatorComplete=typeof locator==="string"?Boolean(locator.trim()):
-      isObject(locator)&&locatorFields.some(field=>typeof locator[field]==="string"?locator[field].trim():locator[field]!==null&&locator[field]!==undefined);
-     if(!locatorComplete)addRegistryMetadataIssue(table,index,recordId,"locator","DOCUMENT_LOCATOR_MISSING");
+     const locatorAudit=inspectDocumentLocator(raw);
+     for(const issue of locatorAudit.issues)
+      addRegistryMetadataIssue(table,index,recordId,"locator",issue.code);
      const eventId=firstText(raw,["evento_id","eventId"]);
      const eventScopeStatus=firstText(raw,["event_scope_status","eventScopeStatus"]).toUpperCase();
      const eventScopeReason=firstText(raw,["event_scope_reason","eventScopeReason"]);
@@ -746,10 +788,10 @@ function locatorComponentConflicts(locator){
   const possibleDuplicateEvidences=[...registryIndex.evidenceFingerprints].filter(([,rows])=>rows.length>1).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId}))}));
   const sameDocumentDifferentLocatorCandidates=[...registryIndex.evidenceDocumentFingerprints].filter(([,rows])=>{
    if(rows.length<2)return false;
-   const locators=new Set(rows.map(row=>stableValue(row.rawRecord?.locator??row.rawRecord?.localizador??row.rawRecord?.document_locator??"")));
+   const locators=new Set(rows.map(row=>stableValue(resolveDocumentLocator(row.rawRecord||{})??"")));
    return locators.size>1;
   }).map(([fingerprint,rows])=>({fingerprint,records:rows.map(row=>({sourceId:row.sourceId,recordId:row.recordId,
-   locator:row.rawRecord?.locator??row.rawRecord?.localizador??row.rawRecord?.document_locator??null}))}));
+   locator:resolveDocumentLocator(row.rawRecord||{})??null}))}));
   const sameTitleDifferentPeriodCandidates=[...registryIndex.evidenceTitleFingerprints].filter(([,rows])=>{
    if(rows.length<2)return false;
    const periods=new Set(rows.map(row=>firstText(row.rawRecord||{},["period","periodo","publication_year","ano_publicacao","date","data"]).normalize("NFKC").trim().toLocaleLowerCase("pt-BR")));
