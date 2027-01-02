@@ -40,6 +40,24 @@
     const exact=div(mul(input,from),to);
     return {value:roundDecimal(exact,places),exactBeforeRounding:exact.n.toString()+"/"+exact.d.toString(),places,rounding:"half-away-from-zero",classification:exact.d===1n?"exact-rational":"rounded-display"};
   }
+  function convertPressure(value,fromFactor,toFactor,sourceReference,targetReference,ambientPa="101325",places=9){
+    const input=parseDecimal(value),from=parseDecimal(fromFactor),to=parseDecimal(toFactor);
+    if(from.n<=0n||to.n<=0n)throw new RangeError("Fatores de pressão devem ser positivos.");
+    const valid=["absolute","gauge","differential"];
+    if(!valid.includes(sourceReference)||!valid.includes(targetReference))throw new TypeError("Referência de pressão inválida.");
+    const valuePa=mul(input,from),ambient=parseDecimal(ambientPa);
+    if(ambient.n<=0n)throw new RangeError("A pressão ambiente de referência deve ser positiva.");
+    let resultPa;
+    if(sourceReference==="differential"||targetReference==="differential"){
+      if(sourceReference!=="differential"||targetReference!=="differential")throw new TypeError("Pressão diferencial exige uma referência de base; não pode ser convertida diretamente em absoluta ou manométrica.");
+      resultPa=valuePa;
+    }else{
+      const absolutePa=sourceReference==="absolute"?valuePa:add(valuePa,ambient);
+      resultPa=targetReference==="absolute"?absolutePa:sub(absolutePa,ambient);
+    }
+    const exact=div(resultPa,to);
+    return {value:roundDecimal(exact,places),exactBeforeRounding:exact.n.toString()+"/"+exact.d.toString(),places,rounding:"half-away-from-zero",classification:exact.d===1n?"exact-rational":"rounded-display",sourceReference,targetReference,ambientPa:roundDecimal(ambient,3)};
+  }
   function convertTemperature(value,from,to,places=9){
     const v=parseDecimal(value), zero=rational(0n,1n), mins={C:rational(-27315n,100n),F:rational(-45967n,100n),K:zero};
     if(!Object.prototype.hasOwnProperty.call(mins,from)||!Object.prototype.hasOwnProperty.call(mins,to))throw new TypeError("Escala de temperatura não suportada.");
@@ -58,5 +76,5 @@
     if(!valid(startISO)||!valid(endISO))throw new TypeError("Use datas válidas no formato AAAA-MM-DD.");
     return (Date.parse(endISO+"T00:00:00Z")-Date.parse(startISO+"T00:00:00Z"))/86400000;
   }
-  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertTemperature,calendarMonthLength,calendarIntervalDays});
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays});
 });

@@ -24,11 +24,11 @@
  function record(value){try{const items=getHistory();items.unshift(new Date().toLocaleString("pt-BR")+" — "+value);localStorage.setItem(historyKey,JSON.stringify(items.slice(0,50)));renderHistory()}catch{$("history").textContent="Não foi possível guardar o histórico neste aparelho."}}
  function convert(kind){
   const d=definitions[kind],prefix=kind,raw=$(prefix+"Value").value,from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)];
-  let converted;try{converted=d.rational?CentralConversoesCore.convertRatios(raw,String(from[1]),String(from[2]),String(to[1]),String(to[2]),9):CentralConversoesCore.convertFactors(raw,String(from[1]),String(to[1]),9)}catch{$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
+  let converted;try{converted=kind==="pressure"?CentralConversoesCore.convertPressure(raw,String(from[1]),String(to[1]),$("pressureReferenceFrom").value,$("pressureReferenceTo").value,$("pressureAmbient").value,9):d.rational?CentralConversoesCore.convertRatios(raw,String(from[1]),String(from[2]),String(to[1]),String(to[2]),9):CentralConversoesCore.convertFactors(raw,String(from[1]),String(to[1]),9)}catch{$(prefix+"Result").textContent=kind==="pressure"?"Confira o valor, o tipo de pressão e a pressão ambiente de referência.":"Informe um número válido.";$(prefix+"Meta").textContent="";return}
   const shown=converted.value.replace(".",",");
   $(prefix+"Result").textContent=shown+" — "+to[0];
   $(prefix+"Meta").textContent="Origem: "+from[0]+". Destino: "+to[0]+". Resultado calculado por frações decimais exatas; exibição arredondada para 9 casas (half-away-from-zero). Fração exata antes do arredondamento: "+converted.exactBeforeRounding+". "+(kind==="time"&&(from[2]==="média"||to[2]==="média")?"Média convencional; não representa mês civil.":d.rational?"Fatores racionais definidos para as unidades indicadas.":"Fatores definidos para as unidades indicadas.");
-  record(raw+" "+from[0]+" = "+shown+" "+to[0]);
+  record(raw+" "+from[0]+" = "+shown+" "+to[0]+(kind==="pressure"?" ("+converted.sourceReference+" → "+converted.targetReference+")":""));
  }
  $("timeConvert").addEventListener("click",()=>convert("time"));
  document.querySelectorAll("[data-convert]").forEach(b=>b.addEventListener("click",()=>convert(b.dataset.convert)));

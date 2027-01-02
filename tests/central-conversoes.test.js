@@ -27,3 +27,9 @@ test("converte libra avoirdupois para quilogramas",()=>assert.equal(core.convert
 test("converte kWh para joules",()=>assert.equal(core.convertRatios("1","3600000","1","1","1",0).value,"3600000"));
 test("converte horsepower mecânico para watts",()=>assert.equal(core.convertRatios("1","745.69987158227022","1","1","1",5).value,"745.69987"));
 test("rejeita razões de unidades nulas ou negativas",()=>{assert.throws(()=>core.convertRatios("1","0","1","1","1"));assert.throws(()=>core.convertRatios("1","1","-1","1","1"))});
+
+test("converte pressão manométrica em absoluta usando ambiente informado",()=>assert.equal(core.convertPressure("0","1","1","gauge","absolute","101325",0).value,"101325"));
+test("converte pressão absoluta em manométrica",()=>assert.equal(core.convertPressure("101325","1","1","absolute","gauge","101325",0).value,"0"));
+test("mantém pressão diferencial em unidades diferentes",()=>assert.equal(core.convertPressure("1","1000","1","differential","differential","101325",0).value,"1000"));
+test("bloqueia conversão diferencial sem pressão-base",()=>assert.throws(()=>core.convertPressure("1","1","1","differential","absolute","101325")));
+test("bloqueia pressão ambiente nula ou negativa",()=>{assert.throws(()=>core.convertPressure("1","1","1","gauge","absolute","0"));assert.throws(()=>core.convertPressure("1","1","1","gauge","absolute","-1"))});
