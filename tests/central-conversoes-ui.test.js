@@ -7,18 +7,18 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "central-conversoes.html"), "utf8");
 const script = fs.readFileSync(path.join(root, "central-conversoes.js"), "utf8");
-const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
+const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 
 test("todos os seletores estáticos do controlador existem no HTML", () => {
-  const selectors = [...script.matchAll(/\\$\\("([^"]+)"\\)/g)].map(match => match[1]);
+  const selectors = [...script.matchAll(/\$\("([^"]+)"\)/g)].map(match => match[1]);
   const missing = [...new Set(selectors)].filter(id => !ids.has(id));
   assert.deepEqual(missing, []);
 });
 
 test("cada categoria de conversão possui campos e saídas no HTML", () => {
-  const block = script.match(/const definitions=\\{([\\s\\S]*?)\\n \\};/);
+  const block = script.match(/const definitions=\{([\s\S]*?)\n \};/);
   assert.ok(block, "catálogo de unidades não localizado");
-  const categories = [...block[1].matchAll(/^\\s*([A-Za-z][\\w]*):\\{rational:/gm)].map(match => match[1]);
+  const categories = [...block[1].matchAll(/^\s*([A-Za-z][\w]*):\{rational:/gm)].map(match => match[1]);
   assert.ok(categories.length > 0, "nenhuma categoria foi localizada");
   for (const category of categories) {
     for (const suffix of ["Value", "From", "To", "Result", "Meta"]) {
