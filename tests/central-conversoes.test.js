@@ -49,3 +49,15 @@ test("um microssegundo equivale a 0,000001 segundo e um dia convencional a 86400
 test("distingue galão americano e imperial",()=>{assert.equal(core.convertFactors("1","0.003785411784","0.001",9).value,"3.785411784");assert.equal(core.convertFactors("1","0.00454609","0.001",5).value,"4.54609")});
 test("converte onças fluidas americanas e imperiais sem confundi-las",()=>{assert.equal(core.convertFactors("1","0.0000295735295625","0.000001",9).value,"29.573529563");assert.equal(core.convertFactors("1","0.0000284130625","0.000001",9).value,"28.413062500")});
 test("converte pé cúbico para litros",()=>assert.equal(core.convertFactors("1","0.028316846592","0.001",9).value,"28.316846592"));
+
+test("converte Ah para coulomb com fator exato",()=>assert.equal(core.convertFactors("1","3600","1",0).value,"3600"));
+test("converte miliampere-hora para coulomb",()=>assert.equal(core.convertFactors("1","3.6","1",1).value,"3.6"));
+test("converte microfarad para farad",()=>assert.equal(core.convertFactors("1","0.000001","1",6).value,"0.000001"));
+test("converte MHz para Hz",()=>assert.equal(core.convertFactors("1","1000000","1",0).value,"1000000"));
+test("converte mT para T",()=>assert.equal(core.convertFactors("1","0.001","1",3).value,"0.001"));
+test("calcula potência CC por V vezes I",()=>assert.equal(core.calculateDCPower("12","2",3).value,"24.000"));
+test("calcula potência aparente e ativa CA com fator de potência informado",()=>{const r=core.calculateACPower("230","2","0.9",2);assert.equal(r.apparentVA,"460.00");assert.equal(r.activeW,"414.00");assert.equal(r.reactivePower,"not-calculated")});
+test("rejeita fator de potência fora de 0 a 1",()=>{assert.throws(()=>core.calculateACPower("230","2","1.01"));assert.throws(()=>core.calculateACPower("230","2","-0.1"))});
+test("rejeita valores RMS negativos",()=>assert.throws(()=>core.calculateACPower("-230","2","0.9")));
+test("calcula período para 50 Hz",()=>assert.equal(core.calculateFrequencyPeriod("50",6).value,"0.020000"));
+test("rejeita frequência nula ou negativa no cálculo do período",()=>{assert.throws(()=>core.calculateFrequencyPeriod("0"));assert.throws(()=>core.calculateFrequencyPeriod("-50"))});
