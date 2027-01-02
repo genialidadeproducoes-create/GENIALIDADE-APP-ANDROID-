@@ -614,6 +614,10 @@ test("SRC/EVD: metadados bibliográficos e documentais ausentes são reportados 
  assert.ok(issues.includes("DOCUMENT_TITLE_MISSING"));
  assert.ok(issues.includes("DOCUMENT_LOCATOR_MISSING"));
  assert.equal(audit.summary.registryMetadataIssueCount,7);
+ assert.equal(audit.registryMetadataIssues.filter(item=>item.table==="Fontes"&&item.recordId==="SRC-PENDING").length,4);
+ assert.equal(audit.registryMetadataIssues.filter(item=>item.table==="Evidencias"&&item.recordId==="EVD-PENDING").length,3);
+ assert.ok(audit.registryMetadataIssues.every(item=>Number.isInteger(item.index)&&item.index===0));
+ assert.deepEqual(audit.registryMetadataIssues.map(item=>item.table).sort(),["Evidencias","Evidencias","Evidencias","Fontes","Fontes","Fontes","Fontes"]);
  assert.equal(audit.status,"PENDENTE_RECONCILIACAO_SRC_EVD");
 });
 
