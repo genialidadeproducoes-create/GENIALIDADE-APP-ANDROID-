@@ -10,7 +10,8 @@ test("rejeita entrada inválida e precisão excessiva",()=>{assert.throws(()=>co
 test("calcula fevereiro em anos bissextos gregorianos",()=>{assert.equal(core.calendarMonthLength(2024,2),29);assert.equal(core.calendarMonthLength(2025,2),28);assert.equal(core.calendarMonthLength(2000,2),29);assert.equal(core.calendarMonthLength(1900,2),28)});
 test("calcula intervalo civil como [início,fim)",()=>assert.equal(core.calendarIntervalDays("2025-01-01","2025-02-01"),31));
 test("rejeita datas civis inválidas",()=>assert.throws(()=>core.calendarIntervalDays("2025-02-30","2025-03-01")));
-\ntest("converte temperatura com frações exatas",()=>{assert.equal(core.convertTemperature("32","F","C",2).value,"0.00");assert.equal(core.convertTemperature("0","C","F",2).value,"32.00");assert.equal(core.convertTemperature("0","C","K",2).value,"273.15")});
+
+test("converte temperatura com frações exatas",()=>{assert.equal(core.convertTemperature("32","F","C",2).value,"0.00");assert.equal(core.convertTemperature("0","C","F",2).value,"32.00");assert.equal(core.convertTemperature("0","C","K",2).value,"273.15")});
 test("rejeita temperatura abaixo do zero absoluto",()=>{assert.throws(()=>core.convertTemperature("-273.16","C","K"));assert.throws(()=>core.convertTemperature("-459.68","F","C"));assert.throws(()=>core.convertTemperature("-0.01","K","C"))});
 test("rejeita escalas de temperatura desconhecidas",()=>assert.throws(()=>core.convertTemperature("10","R","C")));
 test("calcula intervalos de datas em anos bissextos",()=>assert.equal(core.calendarIntervalDays("2024-02-28","2024-03-01"),2));
