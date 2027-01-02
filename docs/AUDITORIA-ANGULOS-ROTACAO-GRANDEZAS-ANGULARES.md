@@ -2,7 +2,7 @@
 
 **Projeto:** Central de Conversões GENIALIDADE  
 **Data:** 2027-01-02  
-**Estado:** auditoria documental e especificação; nenhuma categoria angular foi inserida no catálogo nesta etapa.
+**Estado:** auditoria documental concluída; núcleo matemático experimental com suporte simbólico a π implementado e coberto por testes. As categorias angulares ainda não foram integradas ao catálogo nem à interface.
 
 ## 1. Regra fundamental: não confundir grandezas
 
@@ -87,3 +87,16 @@ Nesta auditoria, não foram alterados fatores, fórmulas, pesos, dados originais
 - NIST, *Guide to the SI*, Chapter 4 — classes de unidades e nomes especiais: https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes
 
 **Conclusão:** a próxima implementação deve preservar π simbolicamente, separar grandezas angulares e exigir dados físicos suficientes. Até que essa representação esteja pronta, a conversão angular não deve ser simulada com fatores decimais supostamente exatos.
+
+
+## 7. Atualização de implementação — 2027-01-02
+
+Foi acrescentada ao núcleo `central-conversoes-core.js` a função experimental `convertPiUnits`. Ela mantém separadamente:
+- coeficiente racional exato;
+- expoente simbólico de π (-1, 0 ou +1);
+- expressão simbólica exata;
+- aproximação decimal calculada com π a 50 casas e arredondada conforme a política do motor.
+
+A função recusa expoentes não suportados e razões inválidas. Foram acrescentados testes para 180° → π rad, revolução → 2π rad, rpm → rad/s, Hz → frequência angular e conversão racional sem π.
+
+**Limite atual:** a função ainda não foi ligada às categorias e aos controles da interface. Não representa π² nem π⁻², e a aproximação decimal não deve ser apresentada como igualdade exata. A categoria de frequência cíclica existente permanece inalterada.
