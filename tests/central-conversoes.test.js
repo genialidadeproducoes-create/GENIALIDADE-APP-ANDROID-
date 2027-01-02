@@ -61,3 +61,27 @@ test("rejeita fator de potência fora de 0 a 1",()=>{assert.throws(()=>core.calc
 test("rejeita valores RMS negativos",()=>assert.throws(()=>core.calculateACPower("-230","2","0.9")));
 test("calcula período para 50 Hz",()=>assert.equal(core.calculateFrequencyPeriod("50",6).value,"0.020000"));
 test("rejeita frequência nula ou negativa no cálculo do período",()=>{assert.throws(()=>core.calculateFrequencyPeriod("0"));assert.throws(()=>core.calculateFrequencyPeriod("-50"))});
+
+
+test("massa: libra e onça avoirdupois usam a libra internacional",()=>{
+  assert.equal(core.convertFactors("1","0.45359237","1",8).value,"0.45359237");
+  assert.equal(core.convertFactors("1","0.028349523125","1",12).value,"0.028349523125");
+});
+test("força: kgf e lbf seguem gravidade padrão declarada",()=>{
+  assert.equal(core.convertFactors("1","9.80665","1",5).value,"9.80665");
+  assert.equal(core.convertFactors("1","4.4482216152605","1",13).value,"4.4482216152605");
+});
+test("PSI: cadeia exata de libra-força por polegada quadrada revela truncamento do fator cadastrado",()=>{
+  const derived=core.convertFactors("1","4.4482216152605","0.00064516",15);
+  const catalog=core.convertFactors("1","6894.757293168","1",15);
+  assert.equal(derived.value,"6894.757293168361");
+  assert.equal(catalog.value,"6894.757293168000");
+  assert.notEqual(derived.value,catalog.value);
+});
+test("mmHg convencional e Torr não são tratados como fatores idênticos",()=>{
+  const mmHg=core.convertFactors("1","133.322387415","1",9).value;
+  const torr=core.convertRatios("1","101325","760","1","1",9).value;
+  assert.equal(mmHg,"133.322387415");
+  assert.equal(torr,"133.322368421");
+  assert.notEqual(mmHg,torr);
+});
