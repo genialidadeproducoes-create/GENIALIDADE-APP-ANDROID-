@@ -11,7 +11,8 @@ on:
       - "central-conversoes.js"
       - "tests/central-conversoes.test.js"
       - "tests/central-conversoes-ui.test.js"
-      - "tests/central-conversoes-ui.test.js"
+      - "docs/**"
+      - "sw.js"
       - "package.json"
       - ".github/workflows/central-conversoes-validation.yml"
   push:
