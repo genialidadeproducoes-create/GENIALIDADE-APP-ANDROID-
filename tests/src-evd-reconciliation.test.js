@@ -47,7 +47,7 @@ function evidenceRecord(overrides={}){
   provenance:{fields:{
    evidencia_id:{sheet:"Evidencias",cell:"A2"},fonte_id:{sheet:"Evidencias",cell:"B2"},
    document_title:{sheet:"Evidencias",cell:"C2"},document_type:{sheet:"Evidencias",cell:"D2"},
-   locator:{sheet:"Evidencias",cell:"F2"},evento_id:{sheet:"Evidencias",cell:"G2"},
+   locator:{sheet:"Evidencias",cell:"F2"},localizador:{sheet:"Evidencias",cell:"F2"},document_locator:{sheet:"Evidencias",cell:"F2"},evento_id:{sheet:"Evidencias",cell:"G2"},
    catalog_id:{sheet:"Evidencias",cell:"H2"}
   }},
   references:{sourceRef},
