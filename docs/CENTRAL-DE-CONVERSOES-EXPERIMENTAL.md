@@ -14,8 +14,11 @@ Ferramenta independente do ICEH e do módulo GENIALIDADE IA. Não inclui calend�
 ## Cobertura atual e limitações
 - Meses civis requerem datas e calendário de referência; a interface calcula intervalos no calendário gregoriano com início incluído e fim excluído. Não há fator fixo universal para mês.
 - Alqueires regionais não foram cadastrados como unidade genérica. Exigem região, definição e fonte.
-- Temperatura: conversões entre Celsius, Fahrenheit e Kelvin são afins, não multiplicativas; o motor usa frações racionais e rejeita valores abaixo do zero absoluto.\n- Pressão: converter unidades não equivale a avaliar segurança de instalação ou equipamento; absoluta, manométrica e diferencial devem permanecer identificadas.
-- Massa, velocidade, aceleração, força, energia e potência foram acrescentadas. Os fatores são strings decimais ou razões racionais, sem passagem por ponto flutuante binário durante o cálculo. km/h e nós usam razões exatas; unidades convencionais como hp, cv e BTU IT mantêm suas definições identificadas.\n- A biblioteca de fatores ainda exige uma etapa formal de conferência bibliográfica, especialmente para unidades convencionais e fatores que dependem de condições de referência.\n- Gases, líquidos, densidade, vazão, viscosidade, propriedades de combustíveis e cálculos térmicos ficam para etapa posterior, após documentação de fontes e validação.
+- Temperatura: conversões entre Celsius, Fahrenheit e Kelvin são afins, não multiplicativas; o motor usa frações racionais e rejeita valores abaixo do zero absoluto.
+- Pressão: converter unidades não equivale a avaliar segurança de instalação ou equipamento; absoluta, manométrica e diferencial devem permanecer identificadas.
+- Massa, velocidade, aceleração, força, energia e potência foram acrescentadas. Os fatores são strings decimais ou razões racionais, sem passagem por ponto flutuante binário durante o cálculo. km/h e nós usam razões exatas; unidades convencionais como hp, cv e BTU IT mantêm suas definições identificadas.
+- A biblioteca de fatores ainda exige uma etapa formal de conferência bibliográfica, especialmente para unidades convencionais e fatores que dependem de condições de referência.
+- Gases, líquidos, densidade, vazão, viscosidade, propriedades de combustíveis e cálculos térmicos ficam para etapa posterior, após documentação de fontes e validação.
 - Não fornecer instruções operacionais de ignição, explosão ou manuseio perigoso.
 
 ## Salvaguardas

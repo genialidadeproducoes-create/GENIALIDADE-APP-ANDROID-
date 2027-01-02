@@ -1,12 +1,12 @@
 "use strict";
 (() => {
- const $=id=>document.getElementById(id);
+ const $=id=>document.getElementById(id), DAY=86400;
  const definitions={
- time:{units:[["Milissegundo (ms)","0.001","exata"],["Segundo (s)","1","exata"],["Minuto (min)","60","exata"],["Hora (h)","3600","exata"],["Dia de 24 h","86400","convenção"],["Semana","604800","convenção"],["Mês médio gregoriano","2629746","média"],["Ano médio gregoriano","31556952","média"]]},
- length:{units:[["Milímetro (mm)","0.001"],["Centímetro (cm)","0.01"],["Metro (m)","1"],["Quilômetro (km)","1000"],["Polegada (in)","0.0254"],["Pé (ft)","0.3048"],["Jarda (yd)","0.9144"],["Milha terrestre","1609.344"],["Milha náutica","1852"]]},
- area:{units:[["Metro quadrado (m²)","1"],["Are (a)","100"],["Hectare (ha)","10000"],["Acre internacional","4046.8564224"],["Quilômetro quadrado (km²)","1000000"]]},
- volume:{units:[["Mililitro (mL)","0.000001"],["Litro (L)","0.001"],["Metro cúbico (m³)","1"],["Galão americano (US)","0.003785411784"]]},
- pressure:{units:[["Pascal (Pa)","1"],["Quilopascal (kPa)","1000"],["Megapascal (MPa)","1000000"],["Bar","100000"],["Atmosfera padrão (atm)","101325"],["PSI (lbf/in²)","6894.757293168"],["Milímetro de mercúrio (mmHg)","133.322387415"]]},
+ time:{units:[["Milissegundo (ms)",.001,"exata"],["Segundo (s)",1,"exata"],["Minuto (min)",60,"exata"],["Hora (h)",3600,"exata"],["Dia de 24 h",DAY,"convenção"],["Semana",7*DAY,"convenção"],["Mês médio gregoriano",30.436875*DAY,"média"],["Ano médio gregoriano",365.2425*DAY,"média"]]},
+ length:{units:[["Milímetro (mm)",.001],["Centímetro (cm)",.01],["Metro (m)",1],["Quilômetro (km)",1000],["Polegada (in)",.0254],["Pé (ft)",.3048],["Jarda (yd)",.9144],["Milha terrestre",1609.344],["Milha náutica",1852]]},
+ area:{units:[["Metro quadrado (m²)",1],["Are (a)",100],["Hectare (ha)",10000],["Acre internacional",4046.8564224],["Quilômetro quadrado (km²)",1000000]]},
+ volume:{units:[["Mililitro (mL)",.000001],["Litro (L)",.001],["Metro cúbico (m³)",1],["Galão americano (US)",.003785411784]]},
+ pressure:{units:[["Pascal (Pa)",1],["Quilopascal (kPa)",1000],["Megapascal (MPa)",1000000],["Bar",100000],["Atmosfera padrão (atm)",101325],["PSI (lbf/in²)",6894.757293168],["Milímetro de mercúrio (mmHg)",133.322387415]]},
  mass:{rational:true,units:[["Miligrama (mg)","1","1000000"],["Grama (g)","1","1000"],["Quilograma (kg)","1","1"],["Tonelada métrica (t)","1000","1"],["Onça avoirdupois (oz)","0.028349523125","1"],["Libra avoirdupois (lb)","0.45359237","1"]]},
  speed:{rational:true,units:[["Metro por segundo (m/s)","1","1"],["Quilômetro por hora (km/h)","5","18"],["Milha por hora (mph)","0.44704","1"],["Nó internacional (kn)","463","900"],["Pé por segundo (ft/s)","0.3048","1"]]},
  acceleration:{rational:true,units:[["Metro por segundo ao quadrado (m/s²)","1","1"],["Aceleração padrão da gravidade (g₀)","9.80665","1"],["Pé por segundo ao quadrado (ft/s²)","0.3048","1"]]},
@@ -14,7 +14,8 @@
  energy:{rational:true,units:[["Joule (J)","1","1"],["Quilojoule (kJ)","1000","1"],["Caloria termoquímica (cal)","4.184","1"],["Caloria IT (calIT)","4.1868","1"],["Watt-hora (Wh)","3600","1"],["Quilowatt-hora (kWh)","3600000","1"],["Elétron-volt (eV)","0.0000000000000000001602176634","1"],["BTU internacional (BTU IT)","1055.05585262","1"]]},
  power:{rational:true,units:[["Watt (W)","1","1"],["Quilowatt (kW)","1000","1"],["Megawatt (MW)","1000000","1"],["Cavalo-vapor mecânico (hp)","745.69987158227022","1"],["Cavalo-vapor métrico (cv)","735.49875","1"]]}
  };
- const historyKey="genialidade-central-conversoes-history-v1";
+ const temperature={toC:(v,u)=>u==="C"?v:u==="F"?(v-32)*5/9:v-273.15,fromC:(v,u)=>u==="C"?v:u==="F"?v*9/5+32:v+273.15};
+ const historyKey="genialidade-central-conversoes-history-v1",fmt=n=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:9}).format(n);
  function fill(kind){["From","To"].forEach((suffix,index)=>{const select=$(kind+suffix);select.replaceChildren();definitions[kind].units.forEach((u,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=u[0];select.appendChild(o)});select.value=index===0?"0":String(Math.min(1,definitions[kind].units.length-1))})}
  Object.keys(definitions).forEach(fill);
  ["Celsius (°C)","Fahrenheit (°F)","Kelvin (K)"].forEach((name,i)=>{["temperatureFrom","temperatureTo"].forEach((id,j)=>{const o=document.createElement("option");o.value=["C","F","K"][i];o.textContent=name;$(id).appendChild(o);$(id).value=j===0?"C":"F"})});
