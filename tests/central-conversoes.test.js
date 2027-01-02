@@ -37,3 +37,4 @@ test("bloqueia pressão ambiente nula ou negativa",()=>{assert.throws(()=>core.c
 test("alqueires regionais permanecem fatores distintos",()=>{assert.equal(core.convertFactors("1","24200","1",0).value,"24200");assert.equal(core.convertFactors("1","48400","1",0).value,"48400")});
 test("um microssegundo equivale a um milionésimo de segundo",()=>assert.equal(core.convertFactors("1","0.000001","1",6).value,"0.000001"));
 test("um quilograma-força usa gravidade padrão convencional",()=>assert.equal(core.convertRatios("1","9.80665","1","1","1",5).value,"9.80665"));
+test("pressão diferencial não depende de pressão ambiente",()=>{const r=core.convertPressure("2","1000","1","differential","differential","",3);assert.equal(r.value,"2000.000");assert.equal(r.ambientPa,null)});
