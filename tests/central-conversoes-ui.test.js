@@ -60,3 +60,13 @@ test("a aba angular oferece seletores independentes para as quatro grandezas", (
     assert.ok(ids.has(id), "entrada rotacional ausente: " + id);
   }
 });
+
+test("cálculos rotacionais não preenchem dados demonstrativos e exigem todas as entradas", () => {
+  const requiredIds = ["rotationW0","rotationAlpha","rotationTime","rotationTorqueWork","rotationAngleWork","rotationTorquePower","rotationOmegaPower"];
+  for (const id of requiredIds) {
+    const match = html.match(new RegExp('<input\\b[^>]*\\bid="' + id + '"[^>]*>'));
+    assert.ok(match, "campo não localizado: " + id);
+    assert.match(match[0], /\\brequired(?:\\s|>|=)/, "campo não marcado como obrigatório: " + id);
+    assert.doesNotMatch(match[0], /\\bvalue\\s*=/, "campo possui valor demonstrativo: " + id);
+  }
+});
