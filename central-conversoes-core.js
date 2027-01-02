@@ -1,0 +1,44 @@
+"use strict";
+(function(root,factory){
+  if(typeof module==="object"&&module.exports) module.exports=factory();
+  else root.CentralConversoesCore=factory();
+})(typeof globalThis!=="undefined"?globalThis:this,function(){
+  function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){const t=a%b;a=b;b=t;}return a||1n;}
+  function rational(n,d){if(d===0n)throw new RangeError("Divisor zero.");if(d<0n){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};}
+  function parseDecimal(value){
+    const s=String(value).trim().replace(",",".");
+    const m=s.match(/^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/);
+    if(!m)throw new TypeError("Número decimal inválido.");
+    const exp=Number(m[4]||0), frac=m[3]||"";
+    if(!Number.isSafeInteger(exp)||Math.abs(exp)>100||frac.length>100)throw new RangeError("Precisão de entrada fora do limite.");
+    let n=BigInt((m[1]==="-"?"-":"")+(m[2]+frac)), d=10n**BigInt(frac.length);
+    if(exp>0)n*=10n**BigInt(exp); else if(exp<0)d*=10n**BigInt(-exp);
+    return rational(n,d);
+  }
+  function mul(a,b){return rational(a.n*b.n,a.d*b.d);}
+  function div(a,b){return rational(a.n*b.d,a.d*b.n);}
+  function roundDecimal(r,places=9){
+    if(!Number.isInteger(places)||places<0||places>18)throw new RangeError("Casas decimais devem ficar entre 0 e 18.");
+    const scale=10n**BigInt(places), negative=r.n<0n, abs=negative?-r.n:r.n;
+    let q=abs*scale/r.d, rem=abs*scale%r.d;
+    if(rem*2n>=r.d)q+=1n;
+    const whole=q/scale, frac=(q%scale).toString().padStart(places,"0");
+    return (negative&&q!==0n?"-":"")+whole.toString()+(places?"."+frac:"");
+  }
+  function convertFactors(value,fromFactor,toFactor,places=9){
+    const input=parseDecimal(value), from=parseDecimal(fromFactor), to=parseDecimal(toFactor);
+    const exact=div(mul(input,from),to);
+    return {value:roundDecimal(exact,places),exactBeforeRounding:exact.n.toString()+"/"+exact.d.toString(),places,rounding:"half-away-from-zero",classification:exact.d===1n?"exact-rational":"rounded-display"};
+  }
+  function calendarMonthLength(year,month){
+    if(!Number.isInteger(year)||year<1||!Number.isInteger(month)||month<1||month>12)throw new RangeError("Ano ou mês inválido.");
+    const leap=year%4===0&&(year%100!==0||year%400===0);
+    return [31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month-1];
+  }
+  function calendarIntervalDays(startISO,endISO){
+    const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
+    if(!valid(startISO)||!valid(endISO))throw new TypeError("Use datas válidas no formato AAAA-MM-DD.");
+    return (Date.parse(endISO+"T00:00:00Z")-Date.parse(startISO+"T00:00:00Z"))/86400000;
+  }
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,calendarMonthLength,calendarIntervalDays});
+});

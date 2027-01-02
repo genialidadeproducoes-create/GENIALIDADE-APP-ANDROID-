@@ -17,11 +17,12 @@
  function renderHistory(){const list=$("history");list.replaceChildren();getHistory().forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li)})}
  function record(value){try{const items=getHistory();items.unshift(new Date().toLocaleString("pt-BR")+" — "+value);localStorage.setItem(historyKey,JSON.stringify(items.slice(0,50)));renderHistory()}catch{$("history").textContent="Não foi possível guardar o histórico neste aparelho."}}
  function convert(kind){
-  const d=definitions[kind],prefix={time:"time",length:"length",area:"area",volume:"volume",pressure:"pressure"}[kind],raw=$(prefix+"Value").value,value=Number(raw),from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)],result=value*from[1]/to[1];
-  if(String(raw).trim()===""||!Number.isFinite(value)||!Number.isFinite(result)){$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
-  $(prefix+"Result").textContent=fmt(result)+" — "+to[0];
-  $(prefix+"Meta").textContent="Origem: "+from[0]+". Destino: "+to[0]+". Cálculo em ponto flutuante (precisão finita); exibição arredondada com até 9 casas decimais. "+(kind==="time"&&(from[2]==="média"||to[2]==="média")?"Média convencional; não representa mês civil.":"Fatores definidos para as unidades indicadas.");
-  record(fmt(value)+" "+from[0]+" = "+fmt(result)+" "+to[0]);
+  const d=definitions[kind],prefix={time:"time",length:"length",area:"area",volume:"volume",pressure:"pressure"}[kind],raw=$(prefix+"Value").value,from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)];
+  let converted;try{converted=CentralConversoesCore.convertFactors(raw,String(from[1]),String(to[1]),9)}catch{$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
+  const shown=converted.value.replace(".",",");
+  $(prefix+"Result").textContent=shown+" — "+to[0];
+  $(prefix+"Meta").textContent="Origem: "+from[0]+". Destino: "+to[0]+". Resultado calculado por frações decimais exatas; exibição arredondada para 9 casas (half-away-from-zero). Fração exata antes do arredondamento: "+converted.exactBeforeRounding+". "+(kind==="time"&&(from[2]==="média"||to[2]==="média")?"Média convencional; não representa mês civil.":"Fatores definidos para as unidades indicadas.");
+  record(raw+" "+from[0]+" = "+shown+" "+to[0]);
  }
  $("timeConvert").addEventListener("click",()=>convert("time"));
  document.querySelectorAll("[data-convert]").forEach(b=>b.addEventListener("click",()=>convert(b.dataset.convert)));
