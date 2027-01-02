@@ -96,5 +96,26 @@
     const period=div(rational(1n,1n),f);
     return {value:roundDecimal(period,places),exactBeforeRounding:period.n.toString()+"/"+period.d.toString(),places,rounding:"half-away-from-zero",classification:period.d===1n?"exact-rational":"rounded-display",unit:"s"};
   }
-  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays,calculateDCPower,calculateACPower,calculateFrequencyPeriod});
+  const PI_DECIMAL=rational(314159265358979323846264338327950288419716939937510n,10n**50n);
+  function pow10(n){return 10n**BigInt(n);}
+  function formatPiExpression(coefficient,power){
+    const sign=coefficient.n<0n?"-":"",n=coefficient.n<0n?-coefficient.n:coefficient.n;
+    const coeff=n===0n?"0":coefficient.d===1n?n.toString():n.toString()+"/"+coefficient.d.toString();
+    if(power===0)return sign+coeff;
+    if(power===1)return sign+(coeff==="1"?"":coeff+" × ")+"π";
+    if(power===-1)return sign+(coeff==="1"?"1":coeff)+" / π";
+    throw new RangeError("Expoente de π não suportado.");
+  }
+  function convertPiUnits(value,fromNumerator,fromDenominator,fromPiPower,toNumerator,toDenominator,toPiPower,places=9){
+    const input=parseDecimal(value),fn=parseDecimal(fromNumerator),fd=parseDecimal(fromDenominator),tn=parseDecimal(toNumerator),td=parseDecimal(toDenominator);
+    if(fn.n<=0n||fd.n<=0n||tn.n<=0n||td.n<=0n)throw new RangeError("Razões de unidade devem ser positivas.");
+    if(![-1,0,1].includes(fromPiPower)||![-1,0,1].includes(toPiPower))throw new RangeError("Expoente de π não suportado.");
+    const power=fromPiPower-toPiPower;
+    if(![-1,0,1].includes(power))throw new RangeError("Esta conversão exigiria π² ou π⁻² e não está disponível.");
+    const coefficient=div(mul(mul(mul(input,fn),td),rational(1n,1n)),mul(fd,tn));
+    const piFactor=power===1?PI_DECIMAL:power===-1?div(rational(1n,1n),PI_DECIMAL):rational(1n,1n);
+    const approximate=mul(coefficient,piFactor);
+    return {value:roundDecimal(approximate,places),symbolicExact:formatPiExpression(coefficient,power),piPower:power,piApproximation:"3.14159265358979323846264338327950288419716939937510 (50 casas decimais)",places,rounding:"half-away-from-zero",classification:power===0?"exact-rational":"decimal-approximation-from-symbolic-pi",exactCoefficient:coefficient.n.toString()+"/"+coefficient.d.toString()};
+  }
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertPressure,convertTemperature,calendarMonthLength,calendarIntervalDays,calculateDCPower,calculateACPower,calculateFrequencyPeriod,convertPiUnits});
 });
