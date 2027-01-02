@@ -366,12 +366,12 @@ function hasLocatorValue(value){
   }
   return "";
  }
- function fieldWithValue(record,fields){
+ function fieldsWithValue(record,fields){
   const raw=isObject(record?.rawRecord)?record.rawRecord:{};
-  return fields.find(field=>{
+  return fields.filter(field=>{
    const value=raw[field];
    return typeof value==="string"?Boolean(value.trim()):value!==null&&value!==undefined;
-  })||"";
+  });
  }
  function fieldProvenanceProblem(record,field,expectedSheet){
   const fields=record?.provenance?.fields;
@@ -384,10 +384,11 @@ function hasLocatorValue(value){
   return fieldProvenanceProblem(record,field,expectedSheet)==="";
  }
  function addFieldProvenanceIssue(issues,record,kind,fields){
-  const field=fieldWithValue(record,fields);
   const expectedSheet=kind==="SOURCE"?"Fontes":"Evidencias";
-  const problem=field?fieldProvenanceProblem(record,field,expectedSheet):"";
-  if(problem)issues.push({code:kind+"_FIELD_PROVENANCE_"+problem,field});
+  for(const field of fieldsWithValue(record,fields)){
+   const problem=fieldProvenanceProblem(record,field,expectedSheet);
+   if(problem)issues.push({code:kind+"_FIELD_PROVENANCE_"+problem,field});
+  }
  }
  function sourceFingerprint(record){
   const raw=record?.rawRecord||{};
@@ -585,9 +586,11 @@ function hasLocatorValue(value){
    ["publication_year","ano_publicacao","published_at","period","periodo","date","data"],
    ["source_type","tipo_fonte","kind","tipo"]
   ])addFieldProvenanceIssue(issues,sourceRecord,"SOURCE",fields);
-  const sourceLocationField=["url","source_url","link"].find(field=>normalizedUrl(sourceRaw[field]))||
-   ["doi","DOI","identificador_doi"].find(field=>validDoi(sourceRaw[field]));
-  if(sourceLocationField){
+  const sourceLocationFields=[
+   ...["url","source_url","link"].filter(field=>normalizedUrl(sourceRaw[field])),
+   ...["doi","DOI","identificador_doi"].filter(field=>validDoi(sourceRaw[field]))
+  ];
+  for(const sourceLocationField of sourceLocationFields){
    const problem=fieldProvenanceProblem(sourceRecord,sourceLocationField,"Fontes");
    if(problem)issues.push({code:"SOURCE_FIELD_PROVENANCE_"+problem,field:sourceLocationField});
   }
@@ -708,8 +711,7 @@ function hasLocatorValue(value){
      ["event_scope_status","eventScopeStatus"],["event_scope_reason","eventScopeReason"]
     ];
     for(const fields of requiredProvenanceGroups){
-     const field=fieldWithValue(record,fields);
-     if(field){
+     for(const field of fieldsWithValue(record,fields)){
       const problem=fieldProvenanceProblem(record,field,table);
       if(problem)registryStructureIssues.push({table,index,recordId,field,code:"FIELD_PROVENANCE_"+problem});
      }

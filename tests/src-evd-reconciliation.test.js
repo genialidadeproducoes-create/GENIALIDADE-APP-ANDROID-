@@ -758,6 +758,40 @@ test("SRC/EVD: recordIds iguais em pacotes distintos são inventariados sem coli
 
 
 
+test("SRC/EVD: cada alias preenchido exige proveniência própria na evidência",()=>{
+ const evidence=evidenceRecord({rawRecord:{title:"Título alternativo sem proveniência"}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-PROVENIENCIA-ALIAS-EVIDENCIA")],[],registry({evidences:[evidence]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="EVIDENCE_FIELD_PROVENANCE_MISSING"&&issue.field==="title"));
+ assert.ok(audit.registryStructureIssues.some(issue=>
+  issue.table==="Evidencias"&&issue.field==="title"&&issue.code==="FIELD_PROVENANCE_MISSING"));
+});
+
+test("SRC/EVD: cada alias preenchido exige proveniência própria na fonte bibliográfica",()=>{
+ const source=sourceRecord({rawRecord:{titulo:"Título alternativo sem proveniência"}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-PROVENIENCIA-ALIAS-FONTE")],[],registry({sources:[source]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="SOURCE_FIELD_PROVENANCE_MISSING"&&issue.field==="titulo"));
+ assert.ok(audit.registryStructureIssues.some(issue=>
+  issue.table==="Fontes"&&issue.field==="titulo"&&issue.code==="FIELD_PROVENANCE_MISSING"));
+});
+
+test("SRC/EVD: URL e DOI simultâneos exigem proveniência individual",()=>{
+ const source=sourceRecord({rawRecord:{doi:"10.1234/exemplo"}});
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-PROVENIENCIA-URL-DOI")],[],registry({sources:[source]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="SOURCE_FIELD_PROVENANCE_MISSING"&&issue.field==="doi"));
+});
+
 test("SRC/EVD: proveniência aponta para a aba correta do registro, não apenas para uma célula existente",()=>{
  const wrongEvidenceSheet=evidenceRecord();
  wrongEvidenceSheet.provenance.fields.document_title.sheet="Fontes";
