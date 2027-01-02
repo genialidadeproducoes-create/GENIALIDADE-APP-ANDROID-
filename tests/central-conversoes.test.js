@@ -119,3 +119,35 @@ test("torque: libra-força polegada é um doze avos de libra-força pé",()=>{
   const inch=core.convertFactors("1","0.1129848290276167","1",16).value;
   assert.equal(core.convertFactors("12",inch,foot,12).value,"1.000000000000");
 });
+
+test("ângulo: 180 graus preserva π radianos simbolicamente",()=>{
+ const r=core.convertPiUnits("180","1","180",1,"1","1",0,12);
+ assert.equal(r.symbolicExact,"1 × π");
+ assert.equal(r.value,"3.141592653590");
+ assert.equal(r.classification,"decimal-approximation-from-symbolic-pi");
+});
+test("ângulo: uma revolução equivale simbolicamente a 2π radianos",()=>{
+ const r=core.convertPiUnits("1","2","1",1,"1","1",0,9);
+ assert.equal(r.symbolicExact,"2 × π");
+ assert.equal(r.value,"6.283185307");
+});
+test("velocidade angular: rpm para rad/s preserva π/30",()=>{
+ const r=core.convertPiUnits("60","1","30",1,"1","1",0,9);
+ assert.equal(r.symbolicExact,"2 × π");
+ assert.equal(r.value,"6.283185307");
+});
+test("frequência cíclica em Hz para frequência angular preserva 2π",()=>{
+ const r=core.convertPiUnits("50","2","1",1,"1","1",0,9);
+ assert.equal(r.symbolicExact,"100 × π");
+ assert.equal(r.value,"314.159265359");
+});
+test("conversão angular racional entre graus e graus não introduz π",()=>{
+ const r=core.convertPiUnits("90","1","1",0,"1","1",0,2);
+ assert.equal(r.symbolicExact,"90");
+ assert.equal(r.value,"90.00");
+ assert.equal(r.classification,"exact-rational");
+});
+test("conversão angular rejeita razões e expoentes inválidos",()=>{
+ assert.throws(()=>core.convertPiUnits("1","0","1",1,"1","1",0));
+ assert.throws(()=>core.convertPiUnits("1","1","1",2,"1","1",0));
+});
