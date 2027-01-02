@@ -109,3 +109,13 @@ test("energia: caloria IT e termoquímica permanecem distintas",()=>{
   assert.equal(core.convertFactors("1","4.1868","1",4).value,"4.1868");
   assert.equal(core.convertFactors("1","4.184","1",3).value,"4.184");
 });
+
+
+test("torque: libra-força pé usa pé e libra-força internacionais",()=>{
+  assert.equal(core.convertFactors("1","1.3558179483314004","1",16).value,"1.3558179483314004");
+});
+test("torque: libra-força polegada é um doze avos de libra-força pé",()=>{
+  const foot=core.convertFactors("1","1.3558179483314004","1",16).value;
+  const inch=core.convertFactors("1","0.1129848290276167","1",16).value;
+  assert.equal(core.convertFactors("12",inch,foot,12).value,"1.000000000000");
+});
