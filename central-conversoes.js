@@ -6,7 +6,13 @@
  length:{units:[["Milímetro (mm)",.001],["Centímetro (cm)",.01],["Metro (m)",1],["Quilômetro (km)",1000],["Polegada (in)",.0254],["Pé (ft)",.3048],["Jarda (yd)",.9144],["Milha terrestre",1609.344],["Milha náutica",1852]]},
  area:{units:[["Metro quadrado (m²)",1],["Are (a)",100],["Hectare (ha)",10000],["Acre internacional",4046.8564224],["Quilômetro quadrado (km²)",1000000]]},
  volume:{units:[["Mililitro (mL)",.000001],["Litro (L)",.001],["Metro cúbico (m³)",1],["Galão americano (US)",.003785411784]]},
- pressure:{units:[["Pascal (Pa)",1],["Quilopascal (kPa)",1000],["Megapascal (MPa)",1000000],["Bar",100000],["Atmosfera padrão (atm)",101325],["PSI (lbf/in²)",6894.757293168],["Milímetro de mercúrio (mmHg)",133.322387415]]}
+ pressure:{units:[["Pascal (Pa)",1],["Quilopascal (kPa)",1000],["Megapascal (MPa)",1000000],["Bar",100000],["Atmosfera padrão (atm)",101325],["PSI (lbf/in²)",6894.757293168],["Milímetro de mercúrio (mmHg)",133.322387415]]},
+ mass:{rational:true,units:[["Miligrama (mg)","1","1000000"],["Grama (g)","1","1000"],["Quilograma (kg)","1","1"],["Tonelada métrica (t)","1000","1"],["Onça avoirdupois (oz)","0.028349523125","1"],["Libra avoirdupois (lb)","0.45359237","1"]]},
+ speed:{rational:true,units:[["Metro por segundo (m/s)","1","1"],["Quilômetro por hora (km/h)","5","18"],["Milha por hora (mph)","0.44704","1"],["Nó internacional (kn)","463","900"],["Pé por segundo (ft/s)","0.3048","1"]]},
+ acceleration:{rational:true,units:[["Metro por segundo ao quadrado (m/s²)","1","1"],["Aceleração padrão da gravidade (g₀)","9.80665","1"],["Pé por segundo ao quadrado (ft/s²)","0.3048","1"]]},
+ force:{rational:true,units:[["Newton (N)","1","1"],["Quilonewton (kN)","1000","1"],["Dina (dyn)","1","100000"],["Libra-força (lbf)","4.4482216152605","1"]]},
+ energy:{rational:true,units:[["Joule (J)","1","1"],["Quilojoule (kJ)","1000","1"],["Caloria termoquímica (cal)","4.184","1"],["Caloria IT (calIT)","4.1868","1"],["Watt-hora (Wh)","3600","1"],["Quilowatt-hora (kWh)","3600000","1"],["Elétron-volt (eV)","0.0000000000000000001602176634","1"],["BTU internacional (BTU IT)","1055.05585262","1"]]},
+ power:{rational:true,units:[["Watt (W)","1","1"],["Quilowatt (kW)","1000","1"],["Megawatt (MW)","1000000","1"],["Cavalo-vapor mecânico (hp)","745.69987158227022","1"],["Cavalo-vapor métrico (cv)","735.49875","1"]]}
  };
  const temperature={toC:(v,u)=>u==="C"?v:u==="F"?(v-32)*5/9:v-273.15,fromC:(v,u)=>u==="C"?v:u==="F"?v*9/5+32:v+273.15};
  const historyKey="genialidade-central-conversoes-history-v1",fmt=n=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:9}).format(n);
@@ -17,11 +23,11 @@
  function renderHistory(){const list=$("history");list.replaceChildren();getHistory().forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li)})}
  function record(value){try{const items=getHistory();items.unshift(new Date().toLocaleString("pt-BR")+" — "+value);localStorage.setItem(historyKey,JSON.stringify(items.slice(0,50)));renderHistory()}catch{$("history").textContent="Não foi possível guardar o histórico neste aparelho."}}
  function convert(kind){
-  const d=definitions[kind],prefix={time:"time",length:"length",area:"area",volume:"volume",pressure:"pressure"}[kind],raw=$(prefix+"Value").value,from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)];
-  let converted;try{converted=CentralConversoesCore.convertFactors(raw,String(from[1]),String(to[1]),9)}catch{$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
+  const d=definitions[kind],prefix=kind,raw=$(prefix+"Value").value,from=d.units[Number($(kind+"From").value)],to=d.units[Number($(kind+"To").value)];
+  let converted;try{converted=d.rational?CentralConversoesCore.convertRatios(raw,String(from[1]),String(from[2]),String(to[1]),String(to[2]),9):CentralConversoesCore.convertFactors(raw,String(from[1]),String(to[1]),9)}catch{$(prefix+"Result").textContent="Informe um número válido.";$(prefix+"Meta").textContent="";return}
   const shown=converted.value.replace(".",",");
   $(prefix+"Result").textContent=shown+" — "+to[0];
-  $(prefix+"Meta").textContent="Origem: "+from[0]+". Destino: "+to[0]+". Resultado calculado por frações decimais exatas; exibição arredondada para 9 casas (half-away-from-zero). Fração exata antes do arredondamento: "+converted.exactBeforeRounding+". "+(kind==="time"&&(from[2]==="média"||to[2]==="média")?"Média convencional; não representa mês civil.":"Fatores definidos para as unidades indicadas.");
+  $(prefix+"Meta").textContent="Origem: "+from[0]+". Destino: "+to[0]+". Resultado calculado por frações decimais exatas; exibição arredondada para 9 casas (half-away-from-zero). Fração exata antes do arredondamento: "+converted.exactBeforeRounding+". "+(kind==="time"&&(from[2]==="média"||to[2]==="média")?"Média convencional; não representa mês civil.":d.rational?"Fatores racionais definidos para as unidades indicadas.":"Fatores definidos para as unidades indicadas.");
   record(raw+" "+from[0]+" = "+shown+" "+to[0]);
  }
  $("timeConvert").addEventListener("click",()=>convert("time"));

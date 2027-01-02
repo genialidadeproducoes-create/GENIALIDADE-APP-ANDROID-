@@ -28,6 +28,12 @@
     const whole=q/scale, frac=(q%scale).toString().padStart(places,"0");
     return (negative&&q!==0n?"-":"")+whole.toString()+(places?"."+frac:"");
   }
+  function convertRatios(value,fromNumerator,fromDenominator,toNumerator,toDenominator,places=9){
+    const input=parseDecimal(value), fn=parseDecimal(fromNumerator), fd=parseDecimal(fromDenominator), tn=parseDecimal(toNumerator), td=parseDecimal(toDenominator);
+    if(fn.n<=0n||fd.n<=0n||tn.n<=0n||td.n<=0n)throw new RangeError("Razões de unidade devem ser positivas.");
+    const exact=div(mul(mul(input,fn),td),mul(fd,tn));
+    return {value:roundDecimal(exact,places),exactBeforeRounding:exact.n.toString()+"/"+exact.d.toString(),places,rounding:"half-away-from-zero",classification:exact.d===1n?"exact-rational":"rounded-display"};
+  }
   function convertFactors(value,fromFactor,toFactor,places=9){
     const input=parseDecimal(value), from=parseDecimal(fromFactor), to=parseDecimal(toFactor);
     if(from.n<=0n||to.n<=0n)throw new RangeError("Fatores de unidade devem ser positivos.");
@@ -52,5 +58,5 @@
     if(!valid(startISO)||!valid(endISO))throw new TypeError("Use datas válidas no formato AAAA-MM-DD.");
     return (Date.parse(endISO+"T00:00:00Z")-Date.parse(startISO+"T00:00:00Z"))/86400000;
   }
-  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertTemperature,calendarMonthLength,calendarIntervalDays});
+  return Object.freeze({parseDecimal,roundDecimal,convertFactors,convertRatios,convertTemperature,calendarMonthLength,calendarIntervalDays});
 });

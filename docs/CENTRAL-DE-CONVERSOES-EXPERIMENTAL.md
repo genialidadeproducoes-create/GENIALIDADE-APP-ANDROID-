@@ -8,14 +8,14 @@ Ferramenta independente do ICEH e do módulo GENIALIDADE IA. Não inclui calend�
 - Mês médio gregoriano: 365,2425 / 12 = 30,436875 dias; é média convencional.
 - Ano médio gregoriano: 365,2425 dias; um ano civil específico pode ter 365 ou 366 dias.
 - Dia nesta ferramenta: convenção de 24 horas = 86.400 segundos.
-- Os fatores usados são declarados no código. O cálculo usa ponto flutuante de precisão finita; a interface exibe até 9 casas decimais. Isso não substitui validação metrológica de alta precisão.
+- Os fatores são declarados no código; o motor representa entradas e fatores como frações racionais decimais ou razões inteiras, evitando ponto flutuante binário no cálculo. A interface exibe até 9 casas decimais, com arredondamento half-away-from-zero; a fração exata anterior ao arredondamento fica disponível no resultado.
 - O histórico é local ao navegador, com limite de 50 entradas; não é sincronizado nem enviado a servidores.
 
 ## Limitações da primeira etapa
 - Meses civis requerem datas e calendário de referência; a interface calcula intervalos no calendário gregoriano com início incluído e fim excluído. Não há fator fixo universal para mês.
 - Alqueires regionais não foram cadastrados como unidade genérica. Exigem região, definição e fonte.
 - Temperatura: conversões entre Celsius, Fahrenheit e Kelvin são afins, não multiplicativas; o motor usa frações racionais e rejeita valores abaixo do zero absoluto.\n- Pressão: converter unidades não equivale a avaliar segurança de instalação ou equipamento; absoluta, manométrica e diferencial devem permanecer identificadas.
-- Gases, líquidos, densidade, vazão, viscosidade, propriedades de combustíveis e cálculos térmicos ficam para etapa posterior, após documentação de fontes e validação.
+- Massa, velocidade, aceleração, força, energia e potência foram acrescentadas com fatores convencionais declarados. km/h e nós usam razões exatas; unidades convencionais como hp e BTU IT mantêm a definição indicada.\n- Gases, líquidos, densidade, vazão, viscosidade, propriedades de combustíveis e cálculos térmicos ficam para etapa posterior, após documentação de fontes e validação.
 - Não fornecer instruções operacionais de ignição, explosão ou manuseio perigoso.
 
 ## Salvaguardas

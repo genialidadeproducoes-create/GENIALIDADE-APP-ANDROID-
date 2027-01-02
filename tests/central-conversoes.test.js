@@ -20,3 +20,10 @@ test("rejeita fatores de unidade nulos ou negativos",()=>{assert.throws(()=>core
 test("rejeita ano zero e aceita intervalo invertido como duração negativa",()=>{assert.throws(()=>core.calendarIntervalDays("0000-01-01","0000-02-01"));assert.equal(core.calendarIntervalDays("2025-02-01","2025-01-01"),-31)});
 test("mês médio gregoriano segue a convenção declarada",()=>assert.equal(core.convertFactors("1","2629746","86400",6).value,"30.436875"));
 test("conversões de pressão preservam equivalência padrão",()=>assert.equal(core.convertFactors("1","101325","1000",3).value,"101.325"));
+
+test("converte km/h para m/s usando razão racional exata",()=>assert.equal(core.convertRatios("36","5","18","1","1",6).value,"10.000000"));
+test("converte nós para km/h sem fator decimal periódico",()=>assert.equal(core.convertRatios("1","463","900","5","18",6).value,"1.852000"));
+test("converte libra avoirdupois para quilogramas",()=>assert.equal(core.convertRatios("1","0.45359237","1","1","1",8).value,"0.45359237"));
+test("converte kWh para joules",()=>assert.equal(core.convertRatios("1","3600000","1","1","1",0).value,"3600000"));
+test("converte horsepower mecânico para watts",()=>assert.equal(core.convertRatios("1","745.69987158227022","1","1","1",5).value,"745.69987"));
+test("rejeita razões de unidades nulas ou negativas",()=>{assert.throws(()=>core.convertRatios("1","0","1","1","1"));assert.throws(()=>core.convertRatios("1","1","-1","1","1"))});
