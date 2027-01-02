@@ -248,6 +248,8 @@ test("SRC/EVD: localizadores equivalentes em pacotes distintos são sinalizados 
  assert.equal(audit.sameDocumentDifferentLocatorCandidates.length,0);
  assert.equal(audit.perIndicator[0].extractable,false);
  assert.equal(audit.perIndicator[0].issues.some(issue=>issue.code==="POSSIBLE_DUPLICATE_DOCUMENTARY_EVIDENCE"),true);
+ assert.equal(audit.perFiche[0].pendingIndicators.length,1);
+ assert.equal(audit.perFiche[0].pendingIndicators[0].issueCodes.includes("POSSIBLE_DUPLICATE_DOCUMENTARY_EVIDENCE"),true);
 });
 
 test("SRC/EVD: título igual em períodos distintos é candidato de edições diferentes, sem fusão",()=>{
