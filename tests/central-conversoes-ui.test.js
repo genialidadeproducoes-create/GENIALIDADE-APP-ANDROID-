@@ -1,0 +1,37 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "central-conversoes.html"), "utf8");
+const script = fs.readFileSync(path.join(root, "central-conversoes.js"), "utf8");
+const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
+
+test("todos os seletores estáticos do controlador existem no HTML", () => {
+  const selectors = [...script.matchAll(/\\$\\("([^"]+)"\\)/g)].map(match => match[1]);
+  const missing = [...new Set(selectors)].filter(id => !ids.has(id));
+  assert.deepEqual(missing, []);
+});
+
+test("cada categoria de conversão possui campos e saídas no HTML", () => {
+  const block = script.match(/const definitions=\\{([\\s\\S]*?)\\n \\};/);
+  assert.ok(block, "catálogo de unidades não localizado");
+  const categories = [...block[1].matchAll(/^\\s*([A-Za-z][\\w]*):\\{rational:/gm)].map(match => match[1]);
+  assert.ok(categories.length > 0, "nenhuma categoria foi localizada");
+  for (const category of categories) {
+    for (const suffix of ["Value", "From", "To", "Result", "Meta"]) {
+      assert.ok(ids.has(category + suffix), "campo ausente: " + category + suffix);
+    }
+  }
+  const buttons = new Set([...html.matchAll(/data-convert="([^"]+)"/g)].map(match => match[1]));
+  assert.deepEqual([...buttons].sort(), [...categories].sort());
+});
+
+test("cada aba aponta para um painel existente", () => {
+  const panels = new Set([...html.matchAll(/<section id="([^"]+)" class="panel/g)].map(match => match[1]));
+  const tabs = [...html.matchAll(/data-panel="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(tabs.length > 0);
+  assert.deepEqual(tabs.filter(panel => !panels.has(panel)), []);
+});
