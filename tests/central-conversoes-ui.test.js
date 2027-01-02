@@ -66,7 +66,7 @@ test("cálculos rotacionais não preenchem dados demonstrativos e exigem todas a
   for (const id of requiredIds) {
     const match = html.match(new RegExp('<input\\b[^>]*\\bid="' + id + '"[^>]*>'));
     assert.ok(match, "campo não localizado: " + id);
-    assert.match(match[0], /\\brequired(?:\\s|>|=)/, "campo não marcado como obrigatório: " + id);
-    assert.doesNotMatch(match[0], /\\bvalue\\s*=/, "campo possui valor demonstrativo: " + id);
+    assert.match(match[0], /\brequired(?:\s|>|=)/, "campo não marcado como obrigatório: " + id);
+    assert.doesNotMatch(match[0], /\bvalue\s*=/, "campo possui valor demonstrativo: " + id);
   }
 });
