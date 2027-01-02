@@ -48,3 +48,15 @@ test("catálogo explicita a convenção do mmHg e não mascara truncamento do PS
 test("interface explica a diferença entre mmHg convencional e Torr", () => {
   assert.ok(html.includes("O mmHg cadastrado segue a convenção de mercúrio a 0 °C e gravidade padrão; não é idêntico ao Torr por definição"));
 });
+
+test("a aba angular oferece seletores independentes para as quatro grandezas", () => {
+  for (const dimension of ["angle","angularVelocity","angularFrequency","angularAcceleration"]) {
+    for (const suffix of ["Value","From","To","Result","Meta"]) {
+      assert.ok(ids.has(dimension + suffix), "campo angular ausente: " + dimension + suffix);
+    }
+    assert.ok(html.includes('data-angular-convert="' + dimension + '"'), "controle angular ausente: " + dimension);
+  }
+  for (const id of ["rotationW0","rotationAlpha","rotationTime","rotationTorqueWork","rotationAngleWork","rotationTorquePower","rotationOmegaPower"]) {
+    assert.ok(ids.has(id), "entrada rotacional ausente: " + id);
+  }
+});
