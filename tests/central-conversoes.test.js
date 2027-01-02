@@ -15,3 +15,7 @@ test("rejeita temperatura abaixo do zero absoluto",()=>{assert.throws(()=>core.c
 test("rejeita escalas de temperatura desconhecidas",()=>assert.throws(()=>core.convertTemperature("10","R","C")));
 test("calcula intervalos de datas em anos bissextos",()=>assert.equal(core.calendarIntervalDays("2024-02-28","2024-03-01"),2));
 test("preserva sinal e arredondamento de conversão racional",()=>assert.equal(core.convertFactors("-1","1","3",3).value,"-0.333"));
+test("rejeita fatores de unidade nulos ou negativos",()=>{assert.throws(()=>core.convertFactors("1","0","1"));assert.throws(()=>core.convertFactors("1","1","-2"))});
+test("rejeita ano zero e aceita intervalo invertido como duração negativa",()=>{assert.throws(()=>core.calendarIntervalDays("0000-01-01","0000-02-01"));assert.equal(core.calendarIntervalDays("2025-02-01","2025-01-01"),-31)});
+test("mês médio gregoriano segue a convenção declarada",()=>assert.equal(core.convertFactors("1","2629746","86400",6).value,"30.436875"));
+test("conversões de pressão preservam equivalência padrão",()=>assert.equal(core.convertFactors("1","101325","1000",3).value,"101.325"));

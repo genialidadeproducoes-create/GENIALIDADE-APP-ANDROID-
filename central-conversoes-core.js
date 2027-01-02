@@ -30,12 +30,13 @@
   }
   function convertFactors(value,fromFactor,toFactor,places=9){
     const input=parseDecimal(value), from=parseDecimal(fromFactor), to=parseDecimal(toFactor);
+    if(from.n<=0n||to.n<=0n)throw new RangeError("Fatores de unidade devem ser positivos.");
     const exact=div(mul(input,from),to);
     return {value:roundDecimal(exact,places),exactBeforeRounding:exact.n.toString()+"/"+exact.d.toString(),places,rounding:"half-away-from-zero",classification:exact.d===1n?"exact-rational":"rounded-display"};
   }
   function convertTemperature(value,from,to,places=9){
     const v=parseDecimal(value), zero=rational(0n,1n), mins={C:rational(-27315n,100n),F:rational(-45967n,100n),K:zero};
-    if(!mins[from]||!mins[to])throw new TypeError("Escala de temperatura não suportada.");
+    if(!Object.prototype.hasOwnProperty.call(mins,from)||!Object.prototype.hasOwnProperty.call(mins,to))throw new TypeError("Escala de temperatura não suportada.");
     if(compare(v,mins[from])<0)throw new RangeError("Temperatura abaixo do zero absoluto.");
     const c=from==="C"?v:from==="F"?mul(sub(v,rational(32n,1n)),rational(5n,9n)):sub(v,rational(27315n,100n));
     const result=to==="C"?c:to==="F"?add(mul(c,rational(9n,5n)),rational(32n,1n)):add(c,rational(27315n,100n));
