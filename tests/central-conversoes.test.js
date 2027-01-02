@@ -122,7 +122,7 @@ test("torque: libra-força polegada é um doze avos de libra-força pé",()=>{
 
 test("ângulo: 180 graus preserva π radianos simbolicamente",()=>{
  const r=core.convertPiUnits("180","1","180",1,"1","1",0,12);
- assert.equal(r.symbolicExact,"1 × π");
+ assert.equal(r.symbolicExact,"π");
  assert.equal(r.value,"3.141592653590");
  assert.equal(r.classification,"decimal-approximation-from-symbolic-pi");
 });
