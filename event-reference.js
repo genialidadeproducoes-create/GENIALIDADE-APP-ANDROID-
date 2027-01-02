@@ -1,21 +1,36 @@
 "use strict";
 (function(root){
  function findEvent(eventId,localEvents,catalogEvents){
-  const local=(Array.isArray(localEvents)?localEvents:[]).find(event=>event&&event.id===eventId);
-  if(local)return local;
-  return (Array.isArray(catalogEvents)?catalogEvents:[]).find(event=>event&&event.id===eventId)||null;
+  const local=(Array.isArray(localEvents)?localEvents:[]).filter(event=>event&&event.id===eventId);
+  if(local.length>1)return null;
+  if(local.length===1)return local[0];
+  const catalog=(Array.isArray(catalogEvents)?catalogEvents:[]).filter(event=>event&&event.id===eventId);
+  return catalog.length===1?catalog[0]:null;
  }
  function listEventOptions(localEvents,catalogEvents){
+  const countById=records=>{
+   const counts=new Map();
+   (Array.isArray(records)?records:[]).forEach(event=>{
+    if(event&&typeof event.id==="string"&&event.id.trim()){
+     counts.set(event.id,(counts.get(event.id)||0)+1);
+    }
+   });
+   return counts;
+  };
+  const local=Array.isArray(localEvents)?localEvents:[];
+  const catalog=Array.isArray(catalogEvents)?catalogEvents:[];
+  const localCounts=countById(local),catalogCounts=countById(catalog);
   const entries=new Map();
-  (Array.isArray(catalogEvents)?catalogEvents:[]).forEach(event=>{
-   if(event&&typeof event.id==="string"&&event.id&&typeof event.title==="string"&&event.title.trim()){
-    entries.set(event.id,{id:event.id,title:event.title,origin:"Catálogo histórico"});
-   }
+  catalog.forEach(event=>{
+   if(!event||typeof event.id!=="string"||!event.id.trim()||
+      catalogCounts.get(event.id)!==1||localCounts.has(event.id)||
+      typeof event.title!=="string"||!event.title.trim())return;
+   entries.set(event.id,{id:event.id,title:event.title,origin:"Catálogo histórico"});
   });
-  (Array.isArray(localEvents)?localEvents:[]).forEach(event=>{
-   if(event&&typeof event.id==="string"&&event.id){
-    entries.set(event.id,{id:event.id,title:event.title||"Acontecimento sem título",origin:"Meus acontecimentos"});
-   }
+  local.forEach(event=>{
+   if(!event||typeof event.id!=="string"||!event.id.trim()||
+      localCounts.get(event.id)!==1)return;
+   entries.set(event.id,{id:event.id,title:typeof event.title==="string"&&event.title.trim()?event.title:"Acontecimento sem título",origin:"Meus acontecimentos"});
   });
   return [...entries.values()];
  }

@@ -30,6 +30,49 @@ test("registro local substitui opção de catálogo com o mesmo ID e não altera
  const localOverride={id:"crise-2008",title:"Evento local"};
  const options=listEventOptions([localOverride],catalog);
  assert.equal(options.length,2);
- assert.deepEqual(options[0],{id:"crise-2008",title:"Evento local",origin:"Meus acontecimentos"});
+ assert.deepEqual(options.find(item=>item.id==="crise-2008"),{id:"crise-2008",title:"Evento local",origin:"Meus acontecimentos"});
  assert.equal(catalog[0].title,"Crise financeira de 2008");
+});
+
+
+test("ambiguous catalog IDs are excluded from selectable event options",()=>{
+ const duplicated=[...catalog,{id:"crise-2008",title:"Outro registro com o mesmo ID"}];
+ const options=listEventOptions([],duplicated);
+ assert.deepEqual(options.map(item=>item.id),["crise-1929"]);
+});
+
+test("duplicate local IDs are excluded instead of silently selecting one record",()=>{
+ const duplicated=[
+  {id:"evento-duplicado",title:"Registro A"},
+  {id:"evento-duplicado",title:"Registro B"}
+ ];
+ assert.equal(listEventOptions(duplicated,catalog).some(item=>item.id==="evento-duplicado"),false);
+});
+
+test("one unique local record keeps priority over duplicate catalog IDs",()=>{
+ const localOverride={id:"crise-2008",title:"Revisão local única"};
+ const duplicatedCatalog=[...catalog,{id:"crise-2008",title:"Outro registro do catálogo"}];
+ const options=listEventOptions([localOverride],duplicatedCatalog);
+ assert.deepEqual(options.find(item=>item.id==="crise-2008"),{
+  id:"crise-2008",title:"Revisão local única",origin:"Meus acontecimentos"
+ });
+});
+
+test("findEvent rejeita IDs duplicados no catálogo em vez de escolher o primeiro",()=>{
+ const duplicated=[...catalog,{id:"crise-2008",title:"Registro conflitante"}];
+ assert.equal(findEvent("crise-2008",[],duplicated),null);
+});
+
+test("findEvent rejeita IDs duplicados nos registros locais em vez de escolher o primeiro",()=>{
+ const duplicated=[
+  {id:"evento-duplicado",title:"Registro A"},
+  {id:"evento-duplicado",title:"Registro B"}
+ ];
+ assert.equal(findEvent("evento-duplicado",duplicated,catalog),null);
+});
+
+test("findEvent mantém a prioridade local única mesmo quando o catálogo tem IDs duplicados",()=>{
+ const localOverride={id:"crise-2008",title:"Registro local único"};
+ const duplicated=[...catalog,{id:"crise-2008",title:"Registro do catálogo conflitante"}];
+ assert.equal(findEvent("crise-2008",[localOverride],duplicated),localOverride);
 });

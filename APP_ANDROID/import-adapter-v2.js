@@ -1,7 +1,7 @@
 "use strict";
 
 /*
- * CELULAR 2 — ICEH lossless staging adapter.
+ * Adaptador de intercâmbio e staging do projeto integrado GENIALIDADE ICEH.
  * Preview only: no storage, network, import, scoring, or production side effects.
  */
 const TABLES = Object.freeze([
@@ -166,9 +166,12 @@ function validateRecord(r, table) {
   }
   for (const [rawField,refField] of (RAW_REFS[table] || [])) {
     const raw = r.rawRecord[rawField];
-    if (raw === undefined || raw === null || raw === "") continue;
-    if (typeof raw !== "string") return "RAW_REFERENCE_NOT_TEXT";
     const ref = r.references && r.references[refField];
+    if (raw === undefined || raw === null || raw === "") {
+      if (ref !== undefined) return "RAW_REFERENCE_MISMATCH";
+      continue;
+    }
+    if (typeof raw !== "string") return "RAW_REFERENCE_NOT_TEXT";
     if (!validRef(ref) || ref.recordId !== raw) return "RAW_REFERENCE_MISMATCH";
   }
   if (table === "Cadeia_Causal" && !Array.isArray(r.references && r.references.evidenceRefs)) return "EVIDENCE_REFS_REQUIRED";

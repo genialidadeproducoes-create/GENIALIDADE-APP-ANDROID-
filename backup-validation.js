@@ -20,7 +20,8 @@
       impacts: [],
       assessments: [],
       countryStudies: [],
-      icehCandidates: []
+      icehCandidates: [],
+      srcEvdRegistry: { tables: { Fontes: [], Evidencias: [] } }
     };
   }
 
@@ -50,6 +51,22 @@
         }
         seen.add(row.id);
       }
+    }
+
+    if (data.srcEvdRegistry !== undefined) {
+      const registry = data.srcEvdRegistry;
+      if (!registry || typeof registry !== "object" || Array.isArray(registry) ||
+          !registry.tables || typeof registry.tables !== "object" || Array.isArray(registry.tables)) {
+        throw new Error("Registro SRC/EVD inválido: contêiner ou tabelas ausentes");
+      }
+      for (const table of ["Fontes", "Evidencias"]) {
+        if (!Array.isArray(registry.tables[table])) {
+          throw new Error("Registro SRC/EVD inválido: tabela " + table + " ausente ou incompatível");
+        }
+      }
+      // Rows are intentionally not coerced or auto-classified here.
+      // Incomplete identities, missing provenance, and pending review states
+      // remain byte-for-byte data for the SRC/EVD reconciliation report.
     }
 
     const events = data.events || [];

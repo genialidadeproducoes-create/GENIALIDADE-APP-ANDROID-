@@ -37,6 +37,50 @@ function validData() {
   };
 }
 
+test("preserva registros SRC/EVD incompletos e não classificados sem coerção", () => {
+  const registry = {
+    sources: [{sourceId:"extract-sha:test",filename:"base.xlsx"}],
+    tables: {
+      Fontes: [{
+        sourceId:"extract-sha:test",recordId:"SRC-001",
+        rawRecord:{fonte_id:"SRC-001",title:"Fonte ainda sem classificação",source_type:""},
+        provenance:{}
+      }],
+      Evidencias: [{
+        sourceId:"extract-sha:test",recordId:"EVD-001",
+        rawRecord:{evidencia_id:"EVD-001",document_title:"Documento pendente"},
+        provenance:{},
+        references:{}
+      }]
+    }
+  };
+  const input = {srcEvdRegistry:registry};
+  const before = structuredClone(input);
+  const result = validateBackupData(input,catalog);
+  assert.deepEqual(input,before);
+  assert.deepEqual(result.srcEvdRegistry,registry);
+});
+
+test("inicializa coleção SRC/EVD vazia sem inventar fontes ou evidências", () => {
+  const result=validateBackupData({},catalog);
+  assert.deepEqual(result.srcEvdRegistry,{tables:{Fontes:[],Evidencias:[]}});
+});
+
+test("rejeita somente contêiner SRC/EVD estruturalmente inválido sem alterar registros locais", () => {
+  for (const srcEvdRegistry of [
+    null,
+    [],
+    {},
+    {tables:{Fontes:[],Evidencias:{}}},
+    {tables:{Fontes:[]}}
+  ]) {
+    assert.throws(
+      () => validateBackupData({srcEvdRegistry},catalog),
+      /Registro SRC\/EVD inválido/
+    );
+  }
+});
+
 test("preserva o estado explícito de identificação do agente em backups", () => {
   const cause = {
     id: "cause-attribution-1",

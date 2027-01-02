@@ -653,6 +653,23 @@ test("typed references resolve only against their declared target table",()=>{
   assert.equal(plan.gates.canPersist,false);
 });
 
+test("rejects typed references when the corresponding raw identifier is empty",()=>{
+  const cases=[
+    {table:"Evidencias",rawField:"evento_id",typedField:"eventRef"},
+    {table:"Indicadores",rawField:"fonte_id",typedField:"sourceRef"},
+    {table:"Indicadores",rawField:"evidencia_id",typedField:"evidenceRef"}
+  ];
+  for(const item of cases){
+    const input=fixture();
+    input.tables[item.table][0].rawRecord[item.rawField]="";
+    const plan=buildLosslessImportPreview(input);
+    assert.ok(plan.quarantine.some(q=>q.location.table===item.table&&
+      q.location.recordId===input.tables[item.table][0].recordId&&
+      q.code==="RAW_REFERENCE_MISMATCH"),item.table+"."+item.rawField);
+    assert.equal(plan.gates.canPersist,false,item.table+"."+item.rawField);
+  }
+});
+
 test("quarantines dangling typed references",()=>{
   const input=fixture();
   input.tables.Indicadores[0].rawRecord.evidencia_id="MISSING";
