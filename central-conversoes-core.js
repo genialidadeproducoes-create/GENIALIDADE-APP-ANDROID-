@@ -48,7 +48,7 @@
     return [31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month-1];
   }
   function calendarIntervalDays(startISO,endISO){
-    const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
+    const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number(s.slice(0,4))>=1&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
     if(!valid(startISO)||!valid(endISO))throw new TypeError("Use datas válidas no formato AAAA-MM-DD.");
     return (Date.parse(endISO+"T00:00:00Z")-Date.parse(startISO+"T00:00:00Z"))/86400000;
   }
