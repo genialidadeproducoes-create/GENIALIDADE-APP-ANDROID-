@@ -358,6 +358,11 @@ function hasLocatorValue(value){
    return url.href;
   }catch{return "";}
  }
+ function bibliographicAliasConflict(raw,fields,normalizer){
+  const entries=fields.filter(field=>hasLocatorValue(raw?.[field]))
+   .map(field=>({field,value:normalizer(raw[field])})).filter(item=>item.value);
+  return new Set(entries.map(item=>item.value)).size>1?entries.map(item=>item.field):[];
+ }
  function firstText(record,fields){
   for(const field of fields){
    const value=record?.[field];
@@ -532,6 +537,10 @@ function hasLocatorValue(value){
    const sourceType=firstText(sourceRaw,["source_type","tipo_fonte","kind","tipo"]);
    const sourceUrl=sourceRaw.url||sourceRaw.source_url||sourceRaw.link;
    const doi=validDoi(sourceRaw.doi||sourceRaw.DOI||sourceRaw.identificador_doi);
+   const urlAliasConflicts=bibliographicAliasConflict(sourceRaw,["url","source_url","link"],normalizedUrl);
+   if(urlAliasConflicts.length)issues.push({code:"BIBLIOGRAPHIC_URL_ALIAS_CONFLICT",field:"url",aliases:urlAliasConflicts});
+   const doiAliasConflicts=bibliographicAliasConflict(sourceRaw,["doi","DOI","identificador_doi"],validDoi);
+   if(doiAliasConflicts.length)issues.push({code:"BIBLIOGRAPHIC_DOI_ALIAS_CONFLICT",field:"doi",aliases:doiAliasConflicts});
    if(!title)issues.push({code:"BIBLIOGRAPHIC_TITLE_MISSING",field:"title"});
    if(!institution)issues.push({code:"BIBLIOGRAPHIC_AUTHOR_OR_INSTITUTION_MISSING",field:"institution"});
    if(!period)issues.push({code:"BIBLIOGRAPHIC_PUBLICATION_PERIOD_MISSING",field:"publication_year"});

@@ -792,6 +792,49 @@ test("SRC/EVD: URL e DOI simultâneos exigem proveniência individual",()=>{
   issue.code==="SOURCE_FIELD_PROVENANCE_MISSING"&&issue.field==="doi"));
 });
 
+test("SRC/EVD: URLs bibliográficas divergentes entre aliases bloqueiam a extração",()=>{
+ const source=sourceRecord({rawRecord:{source_url:"https://example.org/other"}});
+ source.provenance.fields.source_url={sheet:"Fontes",cell:"G2"};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-URL-ALIAS-CONFLITO")],[],registry({sources:[source]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="BIBLIOGRAPHIC_URL_ALIAS_CONFLICT"&&
+  issue.aliases.includes("url")&&issue.aliases.includes("source_url")));
+});
+
+test("SRC/EVD: DOI divergentes entre aliases bloqueiam a extração",()=>{
+ const source=sourceRecord({rawRecord:{doi:"10.1234/primeiro",DOI:"10.5678/segundo"}});
+ source.provenance.fields.doi={sheet:"Fontes",cell:"G2"};
+ source.provenance.fields.DOI={sheet:"Fontes",cell:"H2"};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-DOI-ALIAS-CONFLITO")],[],registry({sources:[source]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,false);
+ assert.ok(audit.perIndicator[0].issues.some(issue=>
+  issue.code==="BIBLIOGRAPHIC_DOI_ALIAS_CONFLICT"&&
+  issue.aliases.includes("doi")&&issue.aliases.includes("DOI")));
+});
+
+test("SRC/EVD: aliases bibliográficos equivalentes após normalização não criam conflito",()=>{
+ const source=sourceRecord({rawRecord:{
+  url:"https://example.org/source?utm_source=one#top",
+  source_url:"https://example.org/source?utm_source=two#section",
+  doi:"https://doi.org/10.1234/exemplo",
+  DOI:"10.1234/EXEMPLO"
+ }});
+ source.provenance.fields.source_url={sheet:"Fontes",cell:"G2"};
+ source.provenance.fields.doi={sheet:"Fontes",cell:"H2"};
+ source.provenance.fields.DOI={sheet:"Fontes",cell:"I2"};
+ const audit=Project.auditSourceEvidenceReconciliation(
+  [study("FICHA-ALIAS-BIBLIOGRAFICO-EQUIVALENTE")],[],registry({sources:[source]})
+ );
+ assert.equal(audit.perIndicator[0].extractable,true);
+ assert.equal(audit.perIndicator[0].issues.some(issue=>
+  ["BIBLIOGRAPHIC_URL_ALIAS_CONFLICT","BIBLIOGRAPHIC_DOI_ALIAS_CONFLICT"].includes(issue.code)),false);
+});
+
 test("SRC/EVD: proveniência aponta para a aba correta do registro, não apenas para uma célula existente",()=>{
  const wrongEvidenceSheet=evidenceRecord();
  wrongEvidenceSheet.provenance.fields.document_title.sheet="Fontes";
