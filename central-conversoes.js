@@ -29,8 +29,8 @@
   const value=Number($("temperatureValue").value),from=$("temperatureFrom").value,to=$("temperatureTo").value;
   if(!Number.isFinite(value)){$("temperatureResult").textContent="Informe um número válido.";return}
   const result=temperature.fromC(temperature.toC(value,from),to);$("temperatureResult").textContent=fmt(result)+" °"+to;$("temperatureMeta").textContent="Conversão afim; exibição com até 9 casas decimais.";record(fmt(value)+" °"+from+" = "+fmt(result)+" °"+to);
- });$("temperatura .form-grid")?.after(tempButton);
+ });document.querySelector("#temperatura .form-grid").after(tempButton);
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.panel))}));
  $("clearHistory").addEventListener("click",()=>{localStorage.removeItem(historyKey);renderHistory()});renderHistory();
- ["time","length","area","volume","pressure"].forEach(kind=>convert(kind));
+ 
 })();
